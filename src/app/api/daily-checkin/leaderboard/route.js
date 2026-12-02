@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -61,8 +61,8 @@ export async function GET(req) {
   }
 
   const rows = Object.values(byUser).map(({ user, records: recs }) => {
-    const morningOnTime = recs.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h <= 9.5 }).length
-    const morningLate   = recs.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h > 9.5 }).length
+    const morningOnTime = recs.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h <= MORNING_DEADLINE_HOUR_WIB }).length
+    const morningLate   = recs.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h > MORNING_DEADLINE_HOUR_WIB }).length
     const eveningOnTime = recs.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h >= EVENING_START_HOUR_WIB && h <= EVENING_DEADLINE_HOUR_WIB }).length
     const eveningLate   = recs.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h > EVENING_DEADLINE_HOUR_WIB }).length
 

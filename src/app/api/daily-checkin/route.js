@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 // WIB = UTC+7
@@ -60,14 +60,14 @@ export async function GET(req) {
       if (!r.morningAckAt) return false
       const wib = new Date(r.morningAckAt.getTime() + 7 * 60 * 60 * 1000)
       const h = wib.getUTCHours() + wib.getUTCMinutes() / 60
-      return h <= 9.5 // <= 09:30 (konsisten dengan team route)
+      return h <= MORNING_DEADLINE_HOUR_WIB // <= 08:05 WIB
     }).length
     const morningLate = records.filter(r => {
       if (r.morningReasonStatus === 'APPROVED') return false // excuse approved = tidak dihitung terlambat
       if (!r.morningAckAt) return false
       const wib = new Date(r.morningAckAt.getTime() + 7 * 60 * 60 * 1000)
       const h = wib.getUTCHours() + wib.getUTCMinutes() / 60
-      return h > 9.5
+      return h > MORNING_DEADLINE_HOUR_WIB
     }).length
     const morningMissed = workDays.filter(wd => {
       const past = wd < date
@@ -114,7 +114,7 @@ export async function GET(req) {
 
   const currentHour = hourWIB()
   const morningLate = today?.morningAckAt
-    ? (() => { const wib = new Date(today.morningAckAt.getTime() + 7 * 60 * 60 * 1000); return (wib.getUTCHours() + wib.getUTCMinutes() / 60) > 9.5 })()
+    ? (() => { const wib = new Date(today.morningAckAt.getTime() + 7 * 60 * 60 * 1000); return (wib.getUTCHours() + wib.getUTCMinutes() / 60) > MORNING_DEADLINE_HOUR_WIB })()
     : false
 
   return NextResponse.json({

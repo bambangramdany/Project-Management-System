@@ -1,10 +1,11 @@
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
 import { NextResponse } from 'next/server'
 
-// Cron: setiap hari 08:00 WIB (01:00 UTC) — Senin s/d Jumat
+// Cron: setiap hari 08:10 WIB (01:10 UTC) — Senin s/d Jumat, setelah batas check-in 08:05 WIB
 // Notifikasi superior jika anggota tim belum morning check-in
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
@@ -65,7 +66,7 @@ export async function GET(req) {
       userId: supId,
       type: 'CHECKIN_MORNING_MISSING',
       title: `${uniqueNames.length} orang belum check-in pagi`,
-      message: `Belum check-in per pukul 08:00 WIB hari ini:\n${uniqueNames.map(n => `• ${n}`).join('\n')}`,
+      message: `Belum check-in pagi (batas 08:05 WIB) per pukul ${nowWIB.toISOString().slice(11, 16)} WIB hari ini:\n${uniqueNames.map(n => `• ${n}`).join('\n')}`,
       link: '/my-tasks',
     })
     notified++

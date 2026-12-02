@@ -14,7 +14,9 @@ export async function notifyUser({ userId, type, title, message, link }) {
     if (user?.phone) {
       const waMessage = [title, message].filter(Boolean).join('\n') +
         (link ? `\n\nKlik link aplikasi Watermark PM di bawah ini:\nhttps://team.watermark.co.id${link}` : '')
-      sendWhatsapp({ phone: user.phone, message: waMessage }) // fire-and-forget
+      // Ditunggu (bukan fire-and-forget): di Vercel, proses bisa dibekukan setelah
+      // response dikirim sehingga pesan WA yang belum selesai terkirim akan hilang.
+      await sendWhatsapp({ phone: user.phone, message: waMessage })
     }
 
     return notification

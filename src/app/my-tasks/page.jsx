@@ -8,6 +8,7 @@ import { MySharingSessionCard, AllSharingSessionsTable } from '@/components/Shar
 import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import BackButton from '@/components/BackButton'
+import { MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -394,8 +395,8 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
   const morningLate = checkIn?.morningLate
 
   const now = hourWIBNow()
-  const isOnTime    = now >= 4 && now <= 8         // 04:00–08:00 WIB tepat waktu
-  const isAfterCutoff = now > 8                    // lewat jam 08:00, dianggap terlambat
+  const isOnTime    = now >= 4 && now <= MORNING_DEADLINE_HOUR_WIB   // 04:00–08:05 WIB tepat waktu
+  const isAfterCutoff = now > MORNING_DEADLINE_HOUR_WIB              // lewat jam 08:05, dianggap terlambat
   const isWeekend   = [0, 6].includes(new Date().getDay())
 
   async function submitExcuse(type) {
@@ -456,7 +457,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
           }`}>
             <div>
               <p className="font-bold text-white text-sm">
-                {isOnTime ? '☀️ Morning Briefing 08:00 WIB' : '⚠️ Check-in pagi (terlambat)'}
+                {isOnTime ? '☀️ Morning Briefing — check-in paling lambat 08:05 WIB' : '⚠️ Check-in pagi (terlambat)'}
               </p>
               <p className="text-xs text-white/75 mt-0.5">
                 {isOnTime ? 'Klik untuk konfirmasi kehadiran briefing & cek tugas hari ini'
@@ -760,7 +761,7 @@ function DisciplineLeaderboard({ currentUserId }) {
                 })}
               </div>
               <p className="text-[10px] text-gray-400 text-center py-2 border-t border-gray-50">
-                {data.workDays} hari kerja · Pagi ≤09:30 = 100 · Sore 17–20 = 100 · Terlambat = 50
+                {data.workDays} hari kerja · Pagi ≤08:05 = 100 · Sore 17–21 = 100 · Terlambat = 50
               </p>
             </>
           )}
