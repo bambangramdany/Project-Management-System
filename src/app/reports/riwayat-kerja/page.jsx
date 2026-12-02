@@ -331,7 +331,7 @@ function RiwayatKerja() {
                   atau ≥{THRESHOLDS.onTrackOverdue}× lapor &quot;Berjalan&quot; padahal sudah lewat deadline.</li>
                 <li>&quot;Diberikan&quot; = tanggal tugas ditugaskan ke orang ini (dicatat sejak Des 2026; data lama memakai tanggal tugas dibuat).</li>
                 <li>Tanggal selesai bertanda <i>(perkiraan)</i> = data lama yang ditandai selesai tanpa update progress.</li>
-                <li>Tugas pribadi rutin (harian/mingguan/bulanan) tidak dianalisis.</li>
+                <li>Tugas pribadi rutin mingguan/bulanan/tahunan tidak dianalisis; tugas harian dianalisis jika sudah diberi kategori.</li>
                 <li>Angka ini bahan diskusi, bukan vonis: tugas yang lebih rumit dari perkiraan wajar memakan waktu lebih lama.</li>
               </ul>
             </details>

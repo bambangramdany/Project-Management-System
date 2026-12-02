@@ -10,7 +10,7 @@ import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import BackButton from '@/components/BackButton'
 import { MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
-import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS } from '@/lib/taskCategories'
+import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 
 // ── Kategori tugas: context untuk semua TaskCard di halaman ini ──────────────
 const CategoryCtx = createContext({ categoryKey: null, recent: [], saveCategory: async () => ({ ok: false }) })
@@ -258,7 +258,7 @@ function ReadOnlyTaskCard({ item }) {
 
 function TaskCard({ item, onSave, readOnly = false, onDelete }) {
   const { categoryKey, recent, saveCategory } = useContext(CategoryCtx)
-  const categoryApplies = !!categoryKey && !item.isInvoice && !(item.kind === 'personal' && item.timing)
+  const categoryApplies = !!categoryKey && !item.isInvoice && !(item.kind === 'personal' && !timingTakesCategory(item.timing))
   const hasCategory = !!item.categoryGroup
   const needsCategory = categoryApplies && !hasCategory
   const [cat, setCat] = useState({ categoryGroup: item.categoryGroup || '', categoryDetail: item.categoryDetail || '', categoryOther: item.categoryOther || '' })
@@ -1194,7 +1194,7 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
   const [adding, setAdding] = useState(false)
   const { categoryKey, recent } = useContext(CategoryCtx)
   const [cat, setCat] = useState({ categoryGroup: '', categoryDetail: '', categoryOther: '' })
-  const needCat = !!categoryKey && !timing
+  const needCat = !!categoryKey && timingTakesCategory(timing)
 
   // Sync timing when user switches tab (only when form is closed)
   useEffect(() => {
@@ -1264,9 +1264,9 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
           </select>
         </label>
       </div>
-      {categoryKey && timing && (
+      {categoryKey && !timingTakesCategory(timing) && (
         <p className="text-[11px] text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
-          Tugas rutin ({activeTiming.label.replace(/^\S+\s/, '')}) tidak perlu kategori. Pilih <b>📝 Sekali jalan</b> untuk tugas yang punya titik selesai — kategori akan diminta di sana.
+          Tugas rutin ({activeTiming.label.replace(/^\S+\s/, '')}) tidak perlu kategori. Pilih <b>☀️ Harian</b> atau <b>📝 Sekali jalan</b> untuk pekerjaan yang ingin dicatat kategorinya.
         </p>
       )}
       {needCat && (
@@ -1655,7 +1655,7 @@ function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
       <div className="px-4 pt-4">
         <AddTaskForm
           projectOptions={projectOptions}
-          defaultTiming={resolvedTab && resolvedTab !== 'other' ? resolvedTab : ''}
+          defaultTiming="daily"
           onAdd={(item) => { onAdd(item); setActiveTab(item.timing || 'other') }}
         />
       </div>

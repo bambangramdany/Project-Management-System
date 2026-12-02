@@ -3,7 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
-import { parseCategoryInput, requiresCategory, isInvoiceTask, INVOICE_DELAY_REASONS } from '@/lib/taskCategories'
+import { parseCategoryInput, requiresCategory, isInvoiceTask, timingTakesCategory, INVOICE_DELAY_REASONS } from '@/lib/taskCategories'
 
 function startOfTodayUTC() {
   const now = new Date()
@@ -52,11 +52,11 @@ export async function POST(req) {
   }
 
   // Kategori: wajib sekali per tugas (Creative/Event/PH/manajemen). Tugas rutin
-  // (punya timing) dan tugas invoice otomatis tidak perlu.
+  // mingguan/bulanan/dst. dan tugas invoice otomatis tidak perlu; harian perlu.
   const cat = parseCategoryInput(body)
   if (cat.error) return NextResponse.json({ error: cat.error }, { status: 400 })
   const invoice = !!personalTaskId && isInvoiceTask(item)
-  const categoryApplies = !invoice && !(personalTaskId && item.timing) && requiresCategory(session.user)
+  const categoryApplies = !invoice && !(personalTaskId && !timingTakesCategory(item.timing)) && requiresCategory(session.user)
   if (categoryApplies && !item.categoryGroup && !cat.data) {
     return NextResponse.json({ error: 'Pilih kategori tugas ini dulu (cukup sekali)', needCategory: true }, { status: 400 })
   }

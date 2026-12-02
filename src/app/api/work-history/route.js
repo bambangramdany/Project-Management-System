@@ -80,8 +80,9 @@ export async function GET(req) {
       },
     }),
     prisma.personalTask.findMany({
-      // Tugas rutin (harian/mingguan/...) tidak punya "selesai" yang bermakna → dikecualikan
-      where: { userId: target.id, timing: null, ...activeOrRecent },
+      // Dianalisis: sekali jalan, dan harian yang berkategori (pekerjaan nyata).
+      // Rutin mingguan/bulanan/dst. dan harian tanpa kategori (mis. kebersihan) dikecualikan.
+      where: { userId: target.id, AND: [activeOrRecent, ANALYZABLE_PERSONAL] },
       select: {
         id: true, title: true, status: true, createdAt: true, updatedAt: true, dueDate: true,
         ...CATEGORY_FIELDS, completedAt: true,
@@ -115,7 +116,7 @@ export async function GET(req) {
         take: 2000,
       }),
       prisma.personalTask.findMany({
-        where: { ...peerWhere, timing: null, userId: { not: target.id } },
+        where: { ...peerWhere, OR: [{ timing: null }, { timing: 'daily' }], userId: { not: target.id } },
         select: { id: true, title: true, status: true, createdAt: true, updatedAt: true, dueDate: true,
           ...CATEGORY_FIELDS, completedAt: true, userId: true, progressUpdates: peerUpdates },
         take: 2000,
@@ -139,6 +140,7 @@ export async function GET(req) {
 }
 
 const CATEGORY_FIELDS = { categoryGroup: true, categoryDetail: true, categoryOther: true }
+const ANALYZABLE_PERSONAL = { OR: [{ timing: null }, { timing: 'daily', categoryGroup: { not: null } }] }
 
 /**
  * Kelengkapan kategori per divisi (tugas berjalan + selesai 90 hari terakhir) dan
@@ -152,7 +154,7 @@ async function categoryOverview(users) {
   const recent = { OR: [{ status: { not: 'DONE' } }, { updatedAt: { gte: since } }] }
   const [tasks, personal] = await Promise.all([
     prisma.task.findMany({ where: { assigneeId: { in: ids }, ...recent }, select: { assigneeId: true, ...CATEGORY_FIELDS } }),
-    prisma.personalTask.findMany({ where: { userId: { in: ids }, timing: null, ...recent }, select: { userId: true, description: true, ...CATEGORY_FIELDS } }),
+    prisma.personalTask.findMany({ where: { userId: { in: ids }, AND: [recent, { OR: [{ timing: null }, { timing: 'daily' }] }] }, select: { userId: true, description: true, ...CATEGORY_FIELDS } }),
   ])
   const divOf = Object.fromEntries(relevant.map(u => [u.id, u.divisi]))
   const comp = {}

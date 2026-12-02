@@ -3,7 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
-import { isInvoiceTask, requiresCategory, parseCategoryInput } from '@/lib/taskCategories'
+import { isInvoiceTask, requiresCategory, parseCategoryInput, timingTakesCategory } from '@/lib/taskCategories'
 
 export const dynamic = 'force-dynamic'
 
@@ -329,7 +329,7 @@ export async function POST(req) {
 
   const cat = parseCategoryInput(body)
   if (cat.error) return NextResponse.json({ error: cat.error }, { status: 400 })
-  if (!body.timing && !cat.data && requiresCategory(session.user)) {
+  if (timingTakesCategory(body.timing) && !cat.data && requiresCategory(session.user)) {
     return NextResponse.json({ error: 'Kategori tugas wajib diisi', needCategory: true }, { status: 400 })
   }
 
