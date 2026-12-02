@@ -4,7 +4,8 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { isFinanceDirector } from '@/lib/rbac'
-import { analyzeItem, summarize, sortForReview, wibDate } from '@/lib/workHistory'
+import { analyzeItem, summarize, summarizeByCategory, averageByCategory, sortForReview, wibDate } from '@/lib/workHistory'
+import { requiresCategory, isInvoiceTask } from '@/lib/taskCategories'
 
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 
@@ -45,7 +46,7 @@ export async function GET(req) {
       select: { id: true, name: true, role: true, divisi: true, jobTitle: true },
       orderBy: [{ divisi: 'asc' }, { name: 'asc' }],
     })
-    return NextResponse.json({ users })
+    return NextResponse.json({ users, overview: await categoryOverview(users) })
   }
 
   const target = await prisma.user.findUnique({
@@ -64,7 +65,7 @@ export async function GET(req) {
   const activeOrRecent = { OR: [{ status: { not: 'DONE' } }, { updatedAt: { gte: from } }] }
   const updatesOfTarget = {
     where: { userId: target.id },
-    select: { date: true, status: true, note: true, late: true },
+    select: { date: true, status: true, note: true, reason: true, late: true },
     orderBy: { date: 'asc' },
   }
 
@@ -73,7 +74,7 @@ export async function GET(req) {
       where: { assigneeId: target.id, ...activeOrRecent },
       select: {
         id: true, title: true, status: true, createdAt: true, updatedAt: true,
-        startDate: true, dueDate: true,
+        startDate: true, dueDate: true, ...CATEGORY_FIELDS, assignedAt: true, completedAt: true,
         project: { select: { name: true, code: true } },
         progressUpdates: updatesOfTarget,
       },
@@ -83,6 +84,7 @@ export async function GET(req) {
       where: { userId: target.id, timing: null, ...activeOrRecent },
       select: {
         id: true, title: true, status: true, createdAt: true, updatedAt: true, dueDate: true,
+        ...CATEGORY_FIELDS, completedAt: true,
         projectName: true, project: { select: { name: true } },
         progressUpdates: updatesOfTarget,
       },
@@ -99,10 +101,79 @@ export async function GET(req) {
     // buang yang selesai sebelum periode (tersentuh lagi hanya karena diedit)
     .filter(a => !a.isDone || a.doneDate >= fromDate)
 
+  // Pembanding: anggota tim lain yang mengerjakan kategori yang sama dalam periode ini
+  const groups = [...new Set(analyzed.map(a => a.categoryGroup).filter(Boolean))]
+  let teamAvg = {}
+  if (groups.length) {
+    const peerWhere = { status: 'DONE', categoryGroup: { in: groups }, updatedAt: { gte: from } }
+    const peerUpdates = { select: { userId: true, date: true, status: true, note: true, late: true } }
+    const [peerTasks, peerPersonal] = await Promise.all([
+      prisma.task.findMany({
+        where: { ...peerWhere, assigneeId: { not: target.id } },
+        select: { id: true, title: true, status: true, createdAt: true, updatedAt: true, startDate: true, dueDate: true,
+          ...CATEGORY_FIELDS, assignedAt: true, completedAt: true, assigneeId: true, progressUpdates: peerUpdates },
+        take: 2000,
+      }),
+      prisma.personalTask.findMany({
+        where: { ...peerWhere, timing: null, userId: { not: target.id } },
+        select: { id: true, title: true, status: true, createdAt: true, updatedAt: true, dueDate: true,
+          ...CATEGORY_FIELDS, completedAt: true, userId: true, progressUpdates: peerUpdates },
+        take: 2000,
+      }),
+    ])
+    const peers = [
+      ...peerTasks.map(t => ({ ...t, kind: 'task', progressUpdates: t.progressUpdates.filter(u => u.userId === t.assigneeId) })),
+      ...peerPersonal.map(t => ({ ...t, kind: 'personal', progressUpdates: t.progressUpdates.filter(u => u.userId === t.userId) })),
+    ].map(it => analyzeItem(it, today, fromDate)).filter(a => a.doneDate >= fromDate)
+    teamAvg = averageByCategory(peers)
+  }
+
   return NextResponse.json({
     user: target,
     period: { from: fromDate, to: today, days },
+    categoryRequired: requiresCategory(target),
     summary: summarize(analyzed),
+    byCategory: summarizeByCategory(analyzed, teamAvg),
     items: sortForReview(analyzed),
   })
+}
+
+const CATEGORY_FIELDS = { categoryGroup: true, categoryDetail: true, categoryOther: true }
+
+/**
+ * Kelengkapan kategori per divisi (tugas berjalan + selesai 90 hari terakhir) dan
+ * isian "Lainnya" yang sering muncul — bahan untuk menambah kategori resmi.
+ */
+async function categoryOverview(users) {
+  const since = new Date(Date.now() - 90 * 86400000)
+  const relevant = users.filter(u => requiresCategory(u))
+  const ids = relevant.map(u => u.id)
+  if (!ids.length) return { completeness: [], others: [] }
+  const recent = { OR: [{ status: { not: 'DONE' } }, { updatedAt: { gte: since } }] }
+  const [tasks, personal] = await Promise.all([
+    prisma.task.findMany({ where: { assigneeId: { in: ids }, ...recent }, select: { assigneeId: true, ...CATEGORY_FIELDS } }),
+    prisma.personalTask.findMany({ where: { userId: { in: ids }, timing: null, ...recent }, select: { userId: true, description: true, ...CATEGORY_FIELDS } }),
+  ])
+  const divOf = Object.fromEntries(relevant.map(u => [u.id, u.divisi]))
+  const comp = {}
+  const others = {}
+  const rows = [
+    ...tasks.map(t => ({ uid: t.assigneeId, ...t })),
+    ...personal.filter(p => !isInvoiceTask(p)).map(p => ({ uid: p.userId, ...p })),
+  ]
+  for (const r of rows) {
+    const d = divOf[r.uid] || 'LAINNYA'
+    comp[d] ||= { divisi: d, total: 0, filled: 0 }
+    comp[d].total++
+    if (r.categoryGroup) comp[d].filled++
+    if (r.categoryDetail === 'Lainnya' && r.categoryOther) {
+      const k = `${r.categoryGroup} › ${r.categoryOther.trim().toLowerCase()}`
+      others[k] ||= { group: r.categoryGroup, text: r.categoryOther.trim(), count: 0 }
+      others[k].count++
+    }
+  }
+  return {
+    completeness: Object.values(comp).map(c => ({ ...c, pct: c.total ? Math.round((c.filled / c.total) * 100) : null })),
+    others: Object.values(others).sort((a, b) => b.count - a.count).slice(0, 10),
+  }
 }

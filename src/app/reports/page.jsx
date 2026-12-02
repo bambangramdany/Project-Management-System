@@ -265,6 +265,9 @@ export default function ReportsPage() {
             {['OWNER', 'DIRECTOR'].includes(session?.user?.role) && (
               <Link href="/reports/riwayat-kerja" className="btn-secondary text-sm">Riwayat Kerja</Link>
             )}
+            {['OWNER', 'DIRECTOR', 'FINANCE'].includes(session?.user?.role) && (
+              <Link href="/reports/siklus-invoice" className="btn-secondary text-sm">Siklus Invoice</Link>
+            )}
             <input type="month" value={month} onChange={e => setMonth(e.target.value)}
               className="input text-sm" />
             <select value={divisi} onChange={e => setDivisi(e.target.value)} className="select text-sm">

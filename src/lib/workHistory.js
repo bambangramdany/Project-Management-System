@@ -5,11 +5,12 @@
  *
  * Semua hitungan "hari" = HARI KERJA (Senin–Jumat).
  *
- * Keterbatasan (ditampilkan juga di UI):
- *   - "Tanggal diberikan" = tanggal tugas dibuat (tidak ada riwayat pemindahan tugas).
- *   - "Tanggal selesai" = update pertama berstatus Selesai. Jika tugas ditandai selesai
- *     di halaman project (tanpa update), dipakai tanggal terakhir tugas diubah → perkiraan.
+ * Sumber tanggal (paling akurat dulu):
+ *   - Diberikan: assignedAt (dicatat sejak Des 2026) → tanggal tugas dibuat.
+ *   - Selesai:   update pertama berstatus Selesai → completedAt (dicatat sejak Des 2026)
+ *                → tanggal terakhir tugas diubah (perkiraan, untuk data lama).
  */
+import { categoryLabel, OTHER } from './taskCategories'
 
 const BLOCKER_STATUSES = ['DELAYED', 'HOLD', 'PROBLEM']
 
@@ -79,10 +80,10 @@ export function workDaysAfter(a, b) {
  */
 export function analyzeItem(item, today, fromDate = null) {
   const updates = [...(item.progressUpdates || [])]
-    .map(u => ({ date: updateDate(u.date), status: u.status, note: u.note || null, late: !!u.late }))
+    .map(u => ({ date: updateDate(u.date), status: u.status, note: u.note || null, reason: u.reason || null, late: !!u.late }))
     .sort((a, b) => a.date.localeCompare(b.date))
 
-  const assignedDate = wibDate(item.createdAt)
+  const assignedDate = wibDate(item.assignedAt || item.createdAt)
   const plannedStart = wibDate(item.startDate)
   // Mulai dihitung dari tanggal mulai rencana, tapi tidak sebelum tugas dibuat
   const startDate = plannedStart && plannedStart > assignedDate ? plannedStart : assignedDate
@@ -90,8 +91,8 @@ export function analyzeItem(item, today, fromDate = null) {
 
   const doneUpdate = updates.find(u => u.status === 'DONE')
   const isDone = item.status === 'DONE' || !!doneUpdate
-  const doneDate = doneUpdate?.date || (isDone ? wibDate(item.updatedAt) : null)
-  const doneApprox = isDone && !doneUpdate
+  const doneDate = doneUpdate?.date || (isDone ? wibDate(item.completedAt || item.updatedAt) : null)
+  const doneApprox = isDone && !doneUpdate && !item.completedAt
   const endDate = doneDate || today
 
   const firstUpdate = updates[0]?.date || null
@@ -153,6 +154,9 @@ export function analyzeItem(item, today, fromDate = null) {
     kind: item.kind,
     title: item.title,
     projectName: item.projectName || null,
+    categoryGroup: item.categoryGroup || null,
+    categoryKey: categoryKey(item),
+    category: categoryLabel(item),
     status: isDone ? 'DONE' : item.status,
     isDone,
     assignedDate, startDate, dueDate, doneDate, doneApprox,
@@ -182,6 +186,56 @@ function median(arr) {
 /** Rasio aktual/rencana; tanpa deadline pakai lama aktual saja (dibandingkan terpisah). */
 function speedRatio(a) {
   return a.plannedDays ? a.actualDays / a.plannedDays : null
+}
+
+/** Kunci pengelompokan kategori: isian "Lainnya" digabung per kelompok besarnya. */
+export function categoryKey(item) {
+  if (!item?.categoryGroup) return null
+  return `${item.categoryGroup} › ${item.categoryDetail === OTHER ? 'Lainnya' : item.categoryDetail}`
+}
+
+/**
+ * Ringkasan per kategori, dibandingkan dengan rata-rata tim.
+ * @param {object[]} analyzed  hasil analyzeItem orang yang dilihat
+ * @param {object}   teamAvg   { [categoryKey]: { avgDays, n } } dari anggota tim lain
+ */
+export function summarizeByCategory(analyzed, teamAvg = {}) {
+  const map = {}
+  for (const a of analyzed) {
+    const key = a.categoryKey || 'Tanpa kategori'
+    if (!map[key]) map[key] = { key, total: 0, done: 0, days: [], onTime: 0, withDue: 0, blocked: 0, notes: [], others: new Set() }
+    const c = map[key]
+    c.total++
+    if (a.isDone) {
+      c.done++; c.days.push(a.actualDays)
+      if (a.dueDate) { c.withDue++; if (a.doneDate <= a.dueDate) c.onTime++ }
+    }
+    if (a.blockerCount) c.blocked++
+    if (a.category && a.category.includes('Lainnya:')) c.others.add(a.category.split('Lainnya: ')[1])
+    a.timeline.filter(u => u.note && ['DELAYED', 'HOLD', 'PROBLEM'].includes(u.status)).forEach(u => c.notes.push({ date: u.date, note: u.note }))
+  }
+  return Object.values(map).map(c => {
+    const t = teamAvg[c.key]
+    return {
+      key: c.key, total: c.total, done: c.done,
+      avgDays: avg(c.days),
+      teamAvgDays: t?.avgDays ?? null, teamN: t?.n ?? 0,
+      onTimeRate: c.withDue ? Math.round((c.onTime / c.withDue) * 100) : null,
+      blocked: c.blocked,
+      recentNotes: c.notes.sort((x, y) => y.date.localeCompare(x.date)).slice(0, 2).map(n => n.note),
+      others: [...c.others].slice(0, 5),
+    }
+  }).sort((a, b) => (a.key === 'Tanpa kategori') - (b.key === 'Tanpa kategori') || b.total - a.total)
+}
+
+/** Rata-rata lama selesai per kategori dari daftar hasil analyzeItem (tugas selesai saja). */
+export function averageByCategory(analyzed) {
+  const acc = {}
+  for (const a of analyzed) {
+    if (!a.isDone || !a.categoryKey) continue
+    ;(acc[a.categoryKey] ||= []).push(a.actualDays)
+  }
+  return Object.fromEntries(Object.entries(acc).map(([k, d]) => [k, { avgDays: avg(d), n: d.length }]))
 }
 
 export function summarize(analyzed) {

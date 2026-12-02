@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { parseCategoryInput, requiresCategory } from '@/lib/taskCategories'
 
 export async function POST(req) {
   const session = await getServerSession(authOptions)
@@ -13,6 +14,15 @@ export async function POST(req) {
 
     if (!body.projectId || !body.title) {
       return NextResponse.json({ error: 'projectId dan title wajib diisi' }, { status: 400 })
+    }
+
+    const cat = parseCategoryInput(body)
+    if (cat.error) return NextResponse.json({ error: cat.error }, { status: 400 })
+    if (body.assigneeId && !cat.data) {
+      const assignee = await prisma.user.findUnique({ where: { id: body.assigneeId }, select: { role: true, divisi: true } })
+      if (requiresCategory(assignee)) {
+        return NextResponse.json({ error: 'Kategori tugas wajib diisi untuk anggota tim ini', needCategory: true }, { status: 400 })
+      }
     }
 
     const lastTask = await prisma.task.findFirst({
@@ -26,6 +36,8 @@ export async function POST(req) {
         title: body.title,
         description: body.description || null,
         assigneeId: body.assigneeId || null,
+        assignedAt: body.assigneeId ? new Date() : null,
+        ...(cat.data || {}),
         status: body.status || 'TODO',
         priority: body.priority || 'MEDIUM',
         startDate: body.startDate ? new Date(body.startDate) : null,

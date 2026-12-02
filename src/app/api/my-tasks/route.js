@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
+import { isInvoiceTask, requiresCategory, parseCategoryInput } from '@/lib/taskCategories'
 
 export const dynamic = 'force-dynamic'
 
@@ -60,7 +61,11 @@ function shapeItem(item, kind, today, userId) {
     clientName: item.clientName || item.project?.client?.name || null,
     projectName: item.projectName || item.project?.name || null,
     assignee: item.assignee || item.user || null,
-    latestUpdate: latest ? { status: latest.status, note: latest.note, date: latest.date, savedAt: latest.updatedAt || latest.createdAt } : null,
+    latestUpdate: latest ? { status: latest.status, note: latest.note, reason: latest.reason || null, date: latest.date, savedAt: latest.updatedAt || latest.createdAt } : null,
+    categoryGroup: item.categoryGroup || null,
+    categoryDetail: item.categoryDetail || null,
+    categoryOther: item.categoryOther || null,
+    isInvoice: kind === 'personal' && isInvoiceTask(item),
     hasTodayUpdate: !!hasToday,
   }
 }
@@ -322,8 +327,15 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Judul wajib diisi' }, { status: 400 })
   }
 
+  const cat = parseCategoryInput(body)
+  if (cat.error) return NextResponse.json({ error: cat.error }, { status: 400 })
+  if (!body.timing && !cat.data && requiresCategory(session.user)) {
+    return NextResponse.json({ error: 'Kategori tugas wajib diisi', needCategory: true }, { status: 400 })
+  }
+
   const item = await prisma.personalTask.create({
     data: {
+      ...(cat.data || {}),
       userId: session.user.id,
       title: body.title.trim(),
       description: body.description || null,

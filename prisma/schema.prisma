@@ -890,6 +890,12 @@ model Task {
   dueDate     DateTime?
   openEnded   Boolean    @default(false)
   order       Int        @default(0)
+  // Kategori tugas (lihat src/lib/taskCategories.js)
+  categoryGroup  String?
+  categoryDetail String?
+  categoryOther  String?   // teks bebas jika categoryDetail = "Lainnya"
+  assignedAt     DateTime? // kapan ditugaskan ke assignee saat ini
+  completedAt    DateTime? // kapan ditandai selesai
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
@@ -951,6 +957,10 @@ model PersonalTask {
   projectId   String?
   clientName  String?
   projectName String?
+  categoryGroup  String?
+  categoryDetail String?
+  categoryOther  String?
+  completedAt    DateTime?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
@@ -974,6 +984,7 @@ model ProgressUpdate {
   date           DateTime
   status         ProgressStatus
   note           String?
+  reason         String?        // alasan tertunda terstandar (tugas invoice Finance)
   late           Boolean        @default(false)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt

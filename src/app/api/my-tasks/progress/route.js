@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
+import { parseCategoryInput, requiresCategory, isInvoiceTask, INVOICE_DELAY_REASONS } from '@/lib/taskCategories'
 
 function startOfTodayUTC() {
   const now = new Date()
@@ -23,6 +24,7 @@ export async function POST(req) {
 
   const body = await req.json()
   const { taskId, personalTaskId, status, note } = body
+  const reason = (body.reason || '').trim() || null
 
   if (!taskId && !personalTaskId) {
     return NextResponse.json({ error: 'taskId atau personalTaskId wajib diisi' }, { status: 400 })
@@ -35,22 +37,40 @@ export async function POST(req) {
   }
 
   // Ownership check
+  let item = null
   if (taskId) {
-    const task = await prisma.task.findUnique({ where: { id: taskId } })
-    if (!task || task.assigneeId !== session.user.id) {
+    item = await prisma.task.findUnique({ where: { id: taskId } })
+    if (!item || item.assigneeId !== session.user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
   }
   if (personalTaskId) {
-    const pt = await prisma.personalTask.findUnique({ where: { id: personalTaskId } })
-    if (!pt || pt.userId !== session.user.id) {
+    item = await prisma.personalTask.findUnique({ where: { id: personalTaskId } })
+    if (!item || item.userId !== session.user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
   }
 
+  // Kategori: wajib sekali per tugas (Creative/Event/PH/manajemen). Tugas rutin
+  // (punya timing) dan tugas invoice otomatis tidak perlu.
+  const cat = parseCategoryInput(body)
+  if (cat.error) return NextResponse.json({ error: cat.error }, { status: 400 })
+  const invoice = !!personalTaskId && isInvoiceTask(item)
+  const categoryApplies = !invoice && !(personalTaskId && item.timing) && requiresCategory(session.user)
+  if (categoryApplies && !item.categoryGroup && !cat.data) {
+    return NextResponse.json({ error: 'Pilih kategori tugas ini dulu (cukup sekali)', needCategory: true }, { status: 400 })
+  }
+
+  // Tugas invoice: alasan tertunda wajib dipilih saat Terlambat/Hold/Bermasalah
+  const isBlocker = ['DELAYED', 'HOLD', 'PROBLEM'].includes(status)
+  if (invoice && isBlocker && !INVOICE_DELAY_REASONS.includes(reason)) {
+    return NextResponse.json({ error: 'Pilih alasan tertunda', needReason: true }, { status: 400 })
+  }
+
   const today = startOfTodayUTC()
   const late = isPastDeadlineWIB()
-  const data = { status, note: note || null, late, userId: session.user.id, date: today }
+  const savedReason = invoice && isBlocker ? reason : null
+  const data = { status, note: note || null, reason: savedReason, late, userId: session.user.id, date: today }
 
   const where = taskId
     ? { taskId_userId_date: { taskId, userId: session.user.id, date: today } }
@@ -59,13 +79,17 @@ export async function POST(req) {
   const update = await prisma.progressUpdate.upsert({
     where,
     create: { ...data, taskId: taskId || null, personalTaskId: personalTaskId || null },
-    update: { status, note: note || null, late },
+    update: { status, note: note || null, reason: savedReason, late },
   })
 
-  // If task marked DONE via progress update, sync task/personal status
-  if (status === 'DONE') {
-    if (taskId) await prisma.task.update({ where: { id: taskId }, data: { status: 'DONE' } })
-    if (personalTaskId) await prisma.personalTask.update({ where: { id: personalTaskId }, data: { status: 'DONE' } })
+  // Sinkronkan status selesai + simpan kategori yang baru dipilih
+  const itemData = {
+    ...(cat.data || {}),
+    ...(status === 'DONE' && item.status !== 'DONE' ? { status: 'DONE', completedAt: new Date() } : {}),
+  }
+  if (Object.keys(itemData).length) {
+    if (taskId) await prisma.task.update({ where: { id: taskId }, data: itemData })
+    if (personalTaskId) await prisma.personalTask.update({ where: { id: personalTaskId }, data: itemData })
   }
 
   return NextResponse.json(update)
