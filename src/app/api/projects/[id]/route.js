@@ -21,7 +21,7 @@ export async function GET(req, { params }) {
     where: { id: params.id },
     include: {
       client: true,
-      pic: { select: { id: true, name: true, email: true, role: true, jobTitle: true } },
+      pic: { select: { id: true, name: true, email: true, role: true, jobTitle: true, divisi: true } },
       members: { include: { user: { select: { id: true, name: true, role: true, jobTitle: true, divisi: true } } } },
       tasks: {
         include: {

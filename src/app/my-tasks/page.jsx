@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, createContext, useContext, useMemo, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
@@ -9,6 +9,38 @@ import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import BackButton from '@/components/BackButton'
 import { MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
+import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS } from '@/lib/taskCategories'
+
+// ── Kategori tugas: context untuk semua TaskCard di halaman ini ──────────────
+const CategoryCtx = createContext({ categoryKey: null, recent: [], saveCategory: async () => ({ ok: false }) })
+
+function topCategories(items) {
+  const count = {}
+  for (const i of items) {
+    if (!i.categoryGroup || !i.categoryDetail || i.categoryDetail === 'Lainnya') continue
+    const k = i.categoryGroup + '\u0000' + i.categoryDetail
+    count[k] = (count[k] || 0) + 1
+  }
+  return Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k.split('\u0000'))
+}
+
+function CategoryProvider({ children }) {
+  const { data: session } = useSession()
+  const [items, setItems] = useState([])
+  const reloadRef = useRef(null)
+  const categoryKey = taxonomyKeyFor(session?.user)
+  const recent = useMemo(() => topCategories(items), [items])
+  const saveCategory = useCallback(async (item, cat) => {
+    const url = item.kind === 'task' ? `/api/tasks/${item.id}` : `/api/my-tasks/personal/${item.id}`
+    const res = await fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cat) })
+    if (res.ok) { reloadRef.current?.(); return { ok: true } }
+    const err = await res.json().catch(() => ({}))
+    return { ok: false, error: err.error || 'Gagal menyimpan kategori' }
+  }, [])
+  const value = useMemo(() => ({ categoryKey, recent, saveCategory, setItems, reloadRef }), [categoryKey, recent, saveCategory])
+  return <CategoryCtx.Provider value={value}>{children}</CategoryCtx.Provider>
+}
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -225,6 +257,13 @@ function ReadOnlyTaskCard({ item }) {
 // ── TaskCard ──────────────────────────────────────────────────────────────────
 
 function TaskCard({ item, onSave, readOnly = false, onDelete }) {
+  const { categoryKey, recent, saveCategory } = useContext(CategoryCtx)
+  const categoryApplies = !!categoryKey && !item.isInvoice && !(item.kind === 'personal' && item.timing)
+  const hasCategory = !!item.categoryGroup
+  const needsCategory = categoryApplies && !hasCategory
+  const [cat, setCat] = useState({ categoryGroup: item.categoryGroup || '', categoryDetail: item.categoryDetail || '', categoryOther: item.categoryOther || '' })
+  const [editingCat, setEditingCat] = useState(false)
+  const [reason, setReason] = useState('')
   const [statusVal, setStatusVal] = useState(item.latestUpdate?.status || '')
   const [note, setNote] = useState(item.hasTodayUpdate ? (item.latestUpdate?.note || '') : '')
   const [showNote, setShowNote] = useState(false)
@@ -242,13 +281,33 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
     if (NOTE_REQUIRED.includes(statusVal)) setShowNote(true)
   }, [statusVal])
 
+  const showReason = item.isInvoice && needNote
+  const showPicker = categoryApplies && (editingCat || (needsCategory && !!statusVal))
+
   async function save() {
     if (!statusVal) { setError('Pilih status dulu'); return }
-    if (needNote && !note.trim()) { setError('Isi catatan alasan'); return }
+    if (needsCategory && !isCategoryComplete(cat)) { setError('Pilih kategori dulu'); return }
+    if (showReason && !reason) { setError('Pilih alasan tertunda'); return }
+    if (needNote && !note.trim()) { setError('Isi penjelasan kendala'); return }
     setError(''); setSaving(true)
-    await onSave(item, statusVal, note)
-    setSaving(false); setSaved(true)
+    const extra = {}
+    if (needsCategory || (editingCat && isCategoryComplete(cat))) Object.assign(extra, cat)
+    if (showReason) extra.reason = reason
+    const ok = await onSave(item, statusVal, note, extra)
+    setSaving(false)
+    if (ok === false) return
+    setEditingCat(false)
+    setSaved(true)
     setTimeout(() => setSaved(false), 2500)
+  }
+
+  async function saveCategoryOnly() {
+    if (!isCategoryComplete(cat)) { setError('Pilih kategori dulu'); return }
+    setError(''); setSaving(true)
+    const r = await saveCategory(item, cat)
+    setSaving(false)
+    if (!r.ok) { setError(r.error); return }
+    setEditingCat(false)
   }
 
   if (readOnly) {
@@ -276,6 +335,18 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
               <p className="text-xs text-gray-400 mt-0.5">{[item.clientName, item.projectName].filter(Boolean).join(' · ')}</p>
             ) : null}
             {item.description && <p className="text-xs text-gray-400 mt-1 line-clamp-2">{item.description}</p>}
+            {categoryApplies && (
+              <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                {hasCategory ? (
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-100">{categoryLabel(item)}</span>
+                ) : (
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Kategori belum diisi</span>
+                )}
+                {hasCategory && !editingCat && (
+                  <button type="button" onClick={() => setEditingCat(true)} className="text-[11px] text-violet-600 underline">ubah</button>
+                )}
+              </div>
+            )}
           </div>
           <div className="flex flex-col items-end gap-1 shrink-0">
             {item.hasTodayUpdate && !saved && (
@@ -318,13 +389,37 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
         </div>
       </div>
 
+      {showPicker && (
+        <div className="px-4 pb-2 space-y-2">
+          <CategoryPicker taxonomyKey={categoryKey} recent={recent} value={cat} onChange={setCat}
+            title={editingCat ? 'Ubah kategori tugas ini' : 'Sekali saja: pilih kategori tugas ini'} />
+          {editingCat && !statusVal && (
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => { setEditingCat(false); setError('') }} className="btn-secondary text-xs py-1.5">Batal</button>
+              <button type="button" onClick={saveCategoryOnly} disabled={saving} className="btn-primary text-xs py-1.5">Simpan kategori</button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {showReason && (
+        <div className="px-4 pb-2">
+          <label className="block text-[11px] font-semibold text-gray-700">Alasan tertunda
+            <select className="select w-full mt-1" value={reason} onChange={e => setReason(e.target.value)}>
+              <option value="">Pilih alasan…</option>
+              {INVOICE_DELAY_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+
       {/* Note field — shown for NOTE_REQUIRED statuses or if manually toggled */}
       {(showNote || needNote) && (
         <div className="px-4 pb-2">
           <textarea
             className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 resize-none placeholder-gray-300"
-            rows={2}
-            placeholder={needNote ? '⚠ Wajib — jelaskan alasannya...' : 'Catatan tambahan (opsional)...'}
+            rows={needNote ? 3 : 2}
+            placeholder={needNote ? '⚠ Wajib — jelaskan kendalanya (apa yang ditunggu, dari siapa, kapan dijanjikan)...' : 'Catatan tambahan (opsional)...'}
             value={note}
             onChange={e => setNote(e.target.value)}
           />
@@ -1097,6 +1192,9 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
   const [projectId, setProjectId] = useState('')
   const [timing, setTiming] = useState(defaultTiming)
   const [adding, setAdding] = useState(false)
+  const { categoryKey, recent } = useContext(CategoryCtx)
+  const [cat, setCat] = useState({ categoryGroup: '', categoryDetail: '', categoryOther: '' })
+  const needCat = !!categoryKey && !timing
 
   // Sync timing when user switches tab (only when form is closed)
   useEffect(() => {
@@ -1106,10 +1204,13 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
   async function submit(e) {
     e.preventDefault()
     if (!title.trim()) return
+    if (needCat && !isCategoryComplete(cat)) { alert('Pilih kategori tugas dulu'); return }
     setAdding(true)
-    await onAdd({ title, dueDate: due || null, projectId: projectId || null, timing: timing || null })
-    setTitle(''); setDue(''); setProjectId(''); setTiming(defaultTiming); setOpen(false)
+    const ok = await onAdd({ title, dueDate: due || null, projectId: projectId || null, timing: timing || null, ...(needCat ? cat : {}) })
     setAdding(false)
+    if (ok === false) return
+    setTitle(''); setDue(''); setProjectId(''); setTiming(defaultTiming); setOpen(false)
+    setCat({ categoryGroup: '', categoryDetail: '', categoryOther: '' })
   }
 
   const activeTiming = TIMING_OPTIONS.find(o => o.value === timing) || TIMING_OPTIONS[TIMING_OPTIONS.length - 1]
@@ -1128,7 +1229,7 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
 
       {/* Timing selector — pill buttons */}
       <div>
-        <p className="text-xs text-gray-500 mb-1.5 font-medium">Kategori tugas</p>
+        <p className="text-xs text-gray-500 mb-1.5 font-medium">Frekuensi</p>
         <div className="flex flex-wrap gap-1.5">
           {TIMING_OPTIONS.map(opt => (
             <button
@@ -1157,9 +1258,12 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
           ))}
         </select>
       </div>
+      {needCat && (
+        <CategoryPicker taxonomyKey={categoryKey} recent={recent} value={cat} onChange={setCat} title="Kategori tugas · wajib" />
+      )}
       <div className="flex gap-2">
         <button onClick={() => setOpen(false)} className="btn-secondary flex-1 py-2">Batal</button>
-        <button onClick={submit} disabled={adding || !title.trim()} className="btn-primary flex-1 py-2">
+        <button onClick={submit} disabled={adding || !title.trim() || (needCat && !isCategoryComplete(cat))} className="btn-primary flex-1 py-2">
           {adding ? 'Menyimpan...' : `Tambah ke ${activeTiming.label}`}
         </button>
       </div>
@@ -1564,6 +1668,15 @@ function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function MyTasksPage() {
+  return (
+    <CategoryProvider>
+      <MyTasksPageBody />
+    </CategoryProvider>
+  )
+}
+
+function MyTasksPageBody() {
+  const catCtx = useContext(CategoryCtx)
   const { data: session, status } = useSession()
   const router = useRouter()
   const [data, setData]   = useState(null)
@@ -1585,6 +1698,12 @@ export default function MyTasksPage() {
       setLoading(false)
     })
   }, [])
+
+  // Kategori: muat ulang setelah ubah kategori, dan hitung "sering dipakai" dari tugas sendiri
+  useEffect(() => { catCtx.reloadRef.current = load }, [catCtx, load])
+  useEffect(() => {
+    if (data) catCtx.setItems([...(data.items || []), ...(data.myItems || [])])
+  }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (status !== 'authenticated') return
@@ -1626,24 +1745,27 @@ export default function MyTasksPage() {
     if (res.ok) { const d = await res.json(); setCheckIn(prev => ({ ...prev, eveningAt: d.eveningAt })) }
   }
 
-  async function saveProgress(item, statusVal, note) {
-    const payload = { status: statusVal, note }
+  async function saveProgress(item, statusVal, note, extra = {}) {
+    const payload = { status: statusVal, note, ...extra }
     if (item.kind === 'task') payload.taskId = item.id
     else payload.personalTaskId = item.id
     const res = await fetch('/api/my-tasks/progress', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     })
-    if (res.ok) load()
-    else { const err = await res.json().catch(() => ({})); alert(err.error || 'Gagal menyimpan') }
+    if (res.ok) { load(); return true }
+    const err = await res.json().catch(() => ({})); alert(err.error || 'Gagal menyimpan')
+    return false
   }
 
-  async function addPersonalTask({ title, dueDate, projectId, timing }) {
+  async function addPersonalTask({ title, dueDate, projectId, timing, ...category }) {
     const res = await fetch('/api/my-tasks', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, dueDate, projectId, timing: timing || null }),
+      body: JSON.stringify({ title, dueDate, projectId, timing: timing || null, ...category }),
     })
-    if (res.ok) load()
+    if (res.ok) { load(); return true }
+    const err = await res.json().catch(() => ({})); alert(err.error || 'Gagal menambah tugas')
+    return false
   }
 
   async function removePersonalTask(id) {

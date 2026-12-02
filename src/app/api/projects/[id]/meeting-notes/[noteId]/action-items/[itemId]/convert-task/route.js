@@ -19,6 +19,7 @@ export async function POST(req, { params }) {
       projectId: params.id,
       title: item.description,
       assigneeId: item.assigneeId || null,
+      assignedAt: item.assigneeId ? new Date() : null,
       dueDate: item.dueDate || null,
       priority: 'MEDIUM',
     },

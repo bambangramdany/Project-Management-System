@@ -47,6 +47,7 @@ function ItemCard({ a }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-gray-900 break-words">{a.title}</p>
+            {a.category && <span className="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-100">{a.category}</span>}
             <p className="text-[11px] text-gray-400 mt-0.5">
               {a.projectName || (a.kind === 'personal' ? 'Tugas pribadi' : 'Tanpa project')}
               {' · '}{a.isDone ? `Selesai ${fmtDate(a.doneDate)}${a.doneApprox ? ' (perkiraan)' : ''}` : 'Masih berjalan'}
@@ -70,7 +71,7 @@ function ItemCard({ a }) {
       {open && (
         <div className="border-t border-gray-100 px-4 py-3 bg-gray-50/50">
           <p className="text-[11px] text-gray-400 mb-2">
-            Dibuat {fmtDate(a.assignedDate)} · Mulai {fmtDate(a.startDate)} · Deadline {fmtDate(a.dueDate)}
+            Diberikan {fmtDate(a.assignedDate)} · Mulai {fmtDate(a.startDate)} · Deadline {fmtDate(a.dueDate)}
           </p>
           {a.timeline.length === 0 ? (
             <p className="text-xs text-gray-400">Belum ada update progress.</p>
@@ -83,6 +84,7 @@ function ItemCard({ a }) {
                     {STATUS_LABEL[u.status] || u.status}
                   </span>
                   <span className="text-gray-700 break-words min-w-0">
+                    {u.reason && <b className="text-gray-800">{u.reason}: </b>}
                     {u.note || <span className="text-gray-300">—</span>}
                     {u.late && <span className="ml-1 text-[10px] text-orange-600">(telat)</span>}
                   </span>
@@ -101,6 +103,7 @@ function RiwayatKerja() {
   const router = useRouter()
   const params = useSearchParams()
   const [users, setUsers] = useState([])
+  const [overview, setOverview] = useState(null)
   const [userId, setUserId] = useState(params.get('userId') || '')
   const [days, setDays] = useState(90)
   const [data, setData] = useState(null)
@@ -115,7 +118,7 @@ function RiwayatKerja() {
 
   useEffect(() => {
     if (status !== 'authenticated') return
-    fetch('/api/work-history').then(r => r.ok ? r.json() : { users: [] }).then(d => setUsers(d.users || []))
+    fetch('/api/work-history').then(r => r.ok ? r.json() : { users: [] }).then(d => { setUsers(d.users || []); setOverview(d.overview || null) })
   }, [status])
 
   useEffect(() => {
@@ -171,8 +174,30 @@ function RiwayatKerja() {
         </div>
 
         {!userId && (
-          <div className="bg-white rounded-2xl border border-gray-100 px-6 py-12 text-center text-sm text-gray-400">
+          <div className="bg-white rounded-2xl border border-gray-100 px-6 py-8 text-center text-sm text-gray-500">
             Pilih anggota tim untuk melihat riwayat kerjanya.
+          </div>
+        )}
+        {!userId && overview && (overview.completeness.length > 0 || overview.others.length > 0) && (
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div className="bg-white rounded-2xl border border-gray-100 px-4 py-3">
+              <p className="text-xs font-semibold text-gray-700 mb-2">Kelengkapan kategori tugas (berjalan + 90 hari terakhir)</p>
+              {overview.completeness.map(c => (
+                <div key={c.divisi} className="flex items-center justify-between text-xs py-1">
+                  <span className="text-gray-700">{DIVISI_LABEL[c.divisi] || c.divisi}</span>
+                  <span className={`font-semibold tabular-nums ${c.pct >= 90 ? 'text-green-600' : c.pct >= 60 ? 'text-amber-600' : 'text-red-500'}`}>{c.pct ?? '—'}% <span className="font-normal text-gray-500">({c.filled}/{c.total})</span></span>
+                </div>
+              ))}
+              <p className="text-[11px] text-gray-500 mt-1.5">Finance &amp; HRGA tidak dihitung. Tugas lama terisi saat update berikutnya.</p>
+            </div>
+            <div className="bg-white rounded-2xl border border-gray-100 px-4 py-3">
+              <p className="text-xs font-semibold text-gray-700 mb-2">Isian “Lainnya” yang sering muncul</p>
+              {overview.others.length === 0
+                ? <p className="text-xs text-gray-500">Belum ada.</p>
+                : overview.others.map(o => (
+                  <p key={o.group + o.text} className="text-xs text-gray-700 py-0.5">{o.group} › “{o.text}” <span className={o.count >= 3 ? 'font-semibold text-violet-700' : 'text-gray-500'}>— {o.count}×{o.count >= 3 ? ' · usulkan jadi kategori resmi' : ''}</span></p>
+                ))}
+            </div>
           </div>
         )}
         {error && <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl px-4 py-3 text-sm">{error}</div>}
@@ -226,6 +251,45 @@ function RiwayatKerja() {
               </div>
             </div>
 
+            {data.byCategory?.length > 0 && (
+              <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between gap-2 flex-wrap">
+                  <p className="text-xs font-semibold text-gray-700">Per kategori — dibanding rata-rata tim</p>
+                  <p className="text-[11px] text-gray-500">rata-rata tim = anggota lain, kategori sama, selesai dalam periode ini</p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs min-w-[640px]">
+                    <thead><tr className="text-gray-500 border-b border-gray-100">
+                      <th className="text-left px-4 py-2 font-medium">Kategori</th>
+                      <th className="px-2 py-2 font-medium">Tugas</th>
+                      <th className="px-2 py-2 font-medium">Rata-rata {data.user.name}</th>
+                      <th className="px-2 py-2 font-medium">Rata-rata tim</th>
+                      <th className="px-2 py-2 font-medium">Tepat waktu</th>
+                      <th className="text-left px-2 py-2 font-medium">Catatan kendala terakhir</th>
+                    </tr></thead>
+                    <tbody>{data.byCategory.map(c => {
+                      const slower = c.avgDays !== null && c.teamAvgDays !== null && c.avgDays > c.teamAvgDays * 1.25
+                      const faster = c.avgDays !== null && c.teamAvgDays !== null && c.avgDays < c.teamAvgDays * 0.8
+                      return (
+                        <tr key={c.key} className="border-b border-gray-50 text-center align-top">
+                          <td className="text-left px-4 py-2 text-gray-800">
+                            <span className={c.key === 'Tanpa kategori' ? 'text-gray-500 italic' : 'font-semibold'}>{c.key}</span>
+                            {c.others.length > 0 && <span className="block text-[10px] text-gray-500">{c.others.join(', ')}</span>}
+                          </td>
+                          <td className="py-2">{c.total}<span className="text-gray-500"> ({c.done} selesai)</span></td>
+                          <td className={`py-2 font-semibold ${slower ? 'text-red-600' : faster ? 'text-green-600' : 'text-gray-800'}`}>{c.avgDays !== null ? `${c.avgDays} hari` : '—'}</td>
+                          <td className="py-2 text-gray-700">{c.teamAvgDays !== null ? `${c.teamAvgDays} hari` : '—'}{c.teamN ? <span className="text-gray-500"> (n={c.teamN})</span> : ''}</td>
+                          <td className="py-2">{c.onTimeRate !== null ? `${c.onTimeRate}%` : '—'}</td>
+                          <td className="text-left px-2 py-2 text-gray-600">{c.recentNotes.length ? c.recentNotes.map((n, i) => <span key={i} className="block">“{n}”</span>) : '—'}</td>
+                        </tr>
+                      )
+                    })}</tbody>
+                  </table>
+                </div>
+                <p className="px-4 py-2 text-[11px] text-gray-500">Merah = &gt;25% lebih lama dari rata-rata tim; hijau = &gt;20% lebih cepat. Pembanding dengan n kecil (1–2 tugas) belum bisa dijadikan patokan.</p>
+              </div>
+            )}
+
             {s.byProject.length > 1 && (
               <details className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
                 <summary className="px-4 py-2.5 text-xs font-semibold text-gray-600 cursor-pointer select-none">Per project ({s.byProject.length})</summary>
@@ -265,8 +329,8 @@ function RiwayatKerja() {
                 <li><b>Kurang tanggap</b> jika salah satu: update pertama ≥{THRESHOLDS.slowResponseDays} hari kerja setelah tugas dibuat;
                   ≥{Math.round(THRESHOLDS.gapRatio * 100)}% hari kerja tanpa update (tugas ≥{THRESHOLDS.minTrackedDays} hari);
                   atau ≥{THRESHOLDS.onTrackOverdue}× lapor &quot;Berjalan&quot; padahal sudah lewat deadline.</li>
-                <li>&quot;Dibuat&quot; = tanggal tugas dibuat; jika tugas dipindah dari orang lain, tanggal pemindahan tidak tercatat.</li>
-                <li>Tanggal selesai bertanda <i>(perkiraan)</i> = tugas ditandai selesai di halaman project tanpa update progress.</li>
+                <li>&quot;Diberikan&quot; = tanggal tugas ditugaskan ke orang ini (dicatat sejak Des 2026; data lama memakai tanggal tugas dibuat).</li>
+                <li>Tanggal selesai bertanda <i>(perkiraan)</i> = data lama yang ditandai selesai tanpa update progress.</li>
                 <li>Tugas pribadi rutin (harian/mingguan/bulanan) tidak dianalisis.</li>
                 <li>Angka ini bahan diskusi, bukan vonis: tugas yang lebih rumit dari perkiraan wajar memakan waktu lebih lama.</li>
               </ul>

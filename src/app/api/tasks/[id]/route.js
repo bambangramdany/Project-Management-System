@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { parseCategoryInput } from '@/lib/taskCategories'
 
 export async function PATCH(req, { params }) {
   const session = await getServerSession(authOptions)
@@ -12,7 +13,13 @@ export async function PATCH(req, { params }) {
   const body = await req.json()
   const { status } = body
 
-  const existing = await prisma.task.findUnique({ where: { id: params.id }, select: { assigneeId: true, projectId: true, title: true } })
+  const existing = await prisma.task.findUnique({ where: { id: params.id }, select: { assigneeId: true, projectId: true, title: true, status: true } })
+  if (!existing) return NextResponse.json({ error: 'Task tidak ditemukan' }, { status: 404 })
+
+  const hasCategoryInput = 'categoryGroup' in body || 'categoryDetail' in body
+  const cat = hasCategoryInput ? parseCategoryInput(body) : { data: null }
+  if (cat.error) return NextResponse.json({ error: cat.error }, { status: 400 })
+  const assigneeChanged = body.assigneeId !== undefined && (body.assigneeId || null) !== existing.assigneeId
 
   // Enforce dependency lock: cannot complete task if required tasks are not done
   if (status === 'DONE') {
@@ -36,6 +43,9 @@ export async function PATCH(req, { params }) {
       ...(body.title && { title: body.title }),
       ...(body.description !== undefined && { description: body.description }),
       ...(body.assigneeId !== undefined && { assigneeId: body.assigneeId }),
+      ...(assigneeChanged && { assignedAt: body.assigneeId ? new Date() : null }),
+      ...(hasCategoryInput && (cat.data || { categoryGroup: null, categoryDetail: null, categoryOther: null })),
+      ...(status && status !== existing.status && { completedAt: status === 'DONE' ? new Date() : null }),
       ...(body.priority && { priority: body.priority }),
       ...(body.dueDate !== undefined && { dueDate: body.dueDate ? new Date(body.dueDate) : null }),
       ...(body.openEnded !== undefined && { openEnded: body.openEnded }),

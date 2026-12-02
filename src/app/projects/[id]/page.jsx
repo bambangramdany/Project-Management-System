@@ -12,6 +12,8 @@ import ProjectTimelineTab from '@/components/ProjectTimelineTab'
 import VendorShortlistTab from '@/components/VendorShortlistTab'
 import ProjectProfitabilityTab from '@/components/ProjectProfitabilityTab'
 import Link from 'next/link'
+import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
+import { taxonomyKeyFor, categoryLabel } from '@/lib/taskCategories'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -35,7 +37,7 @@ export default function ProjectDetailPage() {
   })
   const [nextStepsDismissed, setNextStepsDismissed] = useState(false)
   const [showTaskForm, setShowTaskForm] = useState(false)
-  const [taskForm, setTaskForm] = useState({ title: '', assigneeId: '', priority: 'MEDIUM', openEnded: false, dueDate: '' })
+  const [taskForm, setTaskForm] = useState({ title: '', assigneeId: '', priority: 'MEDIUM', openEnded: false, dueDate: '', categoryGroup: '', categoryDetail: '', categoryOther: '' })
   const [saving, setSaving] = useState(false)
   const [openCommentsTaskId, setOpenCommentsTaskId] = useState(null)
   const [comments, setComments] = useState({})
@@ -211,6 +213,9 @@ export default function ProjectDetailPage() {
     const assigneeObj = currentForm.assigneeId
       ? [project.pic, ...(project.members?.map(m => m.user) || [])].find(u => u?.id === currentForm.assigneeId)
       : null
+    if (assigneeObj && taxonomyKeyFor(assigneeObj) && !isCategoryComplete(currentForm)) {
+      alert('Pilih kategori tugas dulu'); return
+    }
     const tempId = 'temp_' + Date.now()
     // Optimistic: tampilkan task & tutup form langsung tanpa tunggu server
     setProject(p => ({
@@ -220,6 +225,9 @@ export default function ProjectDetailPage() {
         title: currentForm.title,
         assigneeId: currentForm.assigneeId || null,
         assignee: assigneeObj || null,
+        categoryGroup: currentForm.categoryGroup || null,
+        categoryDetail: currentForm.categoryDetail || null,
+        categoryOther: currentForm.categoryOther || null,
         priority: currentForm.priority || 'MEDIUM',
         status: 'TODO',
         openEnded: currentForm.openEnded || false,
@@ -228,7 +236,7 @@ export default function ProjectDetailPage() {
         _count: { comments: 0 },
       }]
     }))
-    setTaskForm({ title: '', assigneeId: '', priority: 'MEDIUM', openEnded: false, dueDate: '' })
+    setTaskForm({ title: '', assigneeId: '', priority: 'MEDIUM', openEnded: false, dueDate: '', categoryGroup: '', categoryDetail: '', categoryOther: '' })
     setShowTaskForm(false)
     // POST ke server di background
     const res = await fetch('/api/tasks', {
@@ -248,6 +256,8 @@ export default function ProjectDetailPage() {
     } else {
       // Rollback: hapus task optimistic jika gagal
       setProject(p => ({ ...p, tasks: (p.tasks || []).filter(t => t.id !== tempId) }))
+      const err = await res.json().catch(() => ({}))
+      alert(err.error || 'Gagal menyimpan task')
     }
   }
 
@@ -873,6 +883,7 @@ export default function ProjectDetailPage() {
                   </p>
                   <div className="flex flex-wrap gap-2 mt-0.5">
                     {task.assignee && <span className="text-xs text-gray-400">{task.assignee.name}</span>}
+                    {categoryLabel(task) && <span className="text-[10px] bg-violet-50 text-violet-700 border border-violet-100 px-1.5 py-0.5 rounded-full">{categoryLabel(task)}</span>}
                     {task.dueDate && !task.openEnded && (
                       <span className="text-xs text-gray-400">{new Date(task.dueDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span>
                     )}
@@ -998,7 +1009,7 @@ export default function ProjectDetailPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="label">Assignee</label>
-                    <select className="select" value={taskForm.assigneeId} onChange={e => setTaskForm(f => ({...f, assigneeId: e.target.value}))}>
+                    <select className="select" value={taskForm.assigneeId} onChange={e => setTaskForm(f => ({...f, assigneeId: e.target.value, categoryGroup: '', categoryDetail: '', categoryOther: ''}))}>
                       <option value="">Pilih anggota</option>
                       {[project.pic, ...(project.members?.map(m => m.user) || [])].filter(Boolean).map(u => (
                         <option key={u.id} value={u.id}>{u.name}</option>
@@ -1015,6 +1026,17 @@ export default function ProjectDetailPage() {
                     </select>
                   </div>
                 </div>
+                {(() => {
+                  const a = taskForm.assigneeId ? [project.pic, ...(project.members?.map(m => m.user) || [])].find(u => u?.id === taskForm.assigneeId) : null
+                  if (!a) return null
+                  const key = taxonomyKeyFor(a)
+                  if (!key) return <p className="text-xs text-gray-600 bg-gray-50 rounded-lg px-3 py-2">Finance &amp; HRGA tidak perlu mengisi kategori.</p>
+                  return (
+                    <CategoryPicker taxonomyKey={key} title="Kategori tugas · wajib"
+                      value={taskForm}
+                      onChange={v => setTaskForm(f => ({ ...f, ...v }))} />
+                  )
+                })()}
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
                     <label className="label">Deadline {!taskForm.openEnded && <span className="text-red-500">*</span>}</label>
