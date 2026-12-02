@@ -1182,7 +1182,7 @@ const TIMING_OPTIONS = [
   { value: 'monthly',  label: '🗓️ Bulanan',   color: 'bg-violet-100 text-violet-700 border-violet-300' },
   { value: 'yearly',   label: '📆 Tahunan',   color: 'bg-emerald-100 text-emerald-700 border-emerald-300' },
   { value: 'periodic', label: '🔁 Berkala',   color: 'bg-teal-100 text-teal-700 border-teal-300' },
-  { value: '',         label: '📝 Lainnya',   color: 'bg-gray-100 text-gray-600 border-gray-300' },
+  { value: '',         label: '📝 Sekali jalan', color: 'bg-gray-100 text-gray-600 border-gray-300' },
 ]
 
 function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
@@ -1250,14 +1250,25 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
 
       <input className="input w-full" placeholder="Nama tugas..." value={title} onChange={e => setTitle(e.target.value)} autoFocus />
       <div className="flex gap-2">
-        <input type="date" className="input flex-1" value={due} onChange={e => setDue(e.target.value)} />
-        <select className="select flex-1" value={projectId} onChange={e => setProjectId(e.target.value)}>
-          <option value="">Tanpa project</option>
-          {(projectOptions || []).map(p => (
-            <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
-          ))}
-        </select>
+        <label className="flex-1 min-w-0">
+          <span className="block text-[11px] font-semibold text-gray-600 mb-1">Deadline <span className="font-normal text-gray-500">(opsional)</span></span>
+          <input type="date" className="input w-full" value={due} onChange={e => setDue(e.target.value)} />
+        </label>
+        <label className="flex-1 min-w-0">
+          <span className="block text-[11px] font-semibold text-gray-600 mb-1">Project <span className="font-normal text-gray-500">(opsional)</span></span>
+          <select className="select w-full" value={projectId} onChange={e => setProjectId(e.target.value)}>
+            <option value="">Tanpa project</option>
+            {(projectOptions || []).map(p => (
+              <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
+            ))}
+          </select>
+        </label>
       </div>
+      {categoryKey && timing && (
+        <p className="text-[11px] text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
+          Tugas rutin ({activeTiming.label.replace(/^\S+\s/, '')}) tidak perlu kategori. Pilih <b>📝 Sekali jalan</b> untuk tugas yang punya titik selesai — kategori akan diminta di sana.
+        </p>
+      )}
       {needCat && (
         <CategoryPicker taxonomyKey={categoryKey} recent={recent} value={cat} onChange={setCat} title="Kategori tugas · wajib" />
       )}
@@ -1590,7 +1601,7 @@ const TIMING_TAB_DEFS = [
   { key: 'periodic', label: 'Berkala',  icon: '🔁',
     active: 'border-teal-500 text-teal-700 bg-teal-50',
     badge:  'bg-teal-100 text-teal-700' },
-  { key: 'other',    label: 'Lainnya',  icon: '📝',
+  { key: 'other',    label: 'Sekali jalan', icon: '📝',
     active: 'border-gray-500 text-gray-700 bg-gray-50',
     badge:  'bg-gray-200 text-gray-600' },
 ]
