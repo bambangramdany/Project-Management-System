@@ -305,7 +305,7 @@ export const CORE_KPI = [
   { key: 'teamwork',               label: 'Kolaborasi Tim', group: 'tim' },
   // Auto-dihitung dari DailyCheckIn — tidak dinilai manual
   { key: 'daily_checkin',   label: 'Disiplin Check-in Pagi (09:00)', auto: true, group: 'auto' },
-  { key: 'evening_report',  label: 'Laporan Progress Harian (17:00–20:00)', auto: true, group: 'auto' },
+  { key: 'evening_report',  label: 'Laporan Progress Harian (17:00–21:00)', auto: true, group: 'auto' },
 ]
 
 // 3 kompetensi tambahan — hanya untuk role dengan tanggung jawab memimpin.

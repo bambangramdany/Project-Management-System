@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 // GET: ringkasan check-in seluruh tim untuk periode tertentu
@@ -60,8 +61,8 @@ export async function GET(req) {
     const morningLate   = records.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h > 9.5 }).length
     const morningMissed = workDays.filter(wd => !records.find(r => r.date === wd && r.morningAckAt)).length
 
-    const eveningOnTime = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h >= 17 && h <= 20 }).length
-    const eveningLate   = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h > 20 }).length
+    const eveningOnTime = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h >= EVENING_START_HOUR_WIB && h <= EVENING_DEADLINE_HOUR_WIB }).length
+    const eveningLate   = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h > EVENING_DEADLINE_HOUR_WIB }).length
     const eveningMissed = workDays.filter(wd => !records.find(r => r.date === wd && r.eveningAt)).length
 
     const morningScore = Math.round((morningOnTime * 100 + morningLate * 50) / totalDays)

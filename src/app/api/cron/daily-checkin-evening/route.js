@@ -3,8 +3,10 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
 import { NextResponse } from 'next/server'
+import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 
-// Cron: setiap hari 17:00 UTC target (10:00 UTC) — Senin s/d Jumat
+// Cron: setiap hari 20:00 WIB (13:00 UTC) — Senin s/d Jumat
+// Pengingat 1 jam sebelum batas laporan sore (21:00 WIB, lihat lib/checkinTime.js)
 // Notifikasi superior jika anggota tim belum kirim evening progress report
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
@@ -49,7 +51,7 @@ export async function GET(req) {
       userId: user.id,
       type: 'CHECKIN_EVENING_REMINDER',
       title: 'Pengingat: laporan progress sore belum dikirim',
-      message: 'Kamu belum mengirim laporan progress sore hari ini. Segera buka Tugas Saya dan kirim laporanmu — laporan setelah pukul 20:00 WIB dinyatakan terlambat.',
+      message: `Kamu belum mengirim laporan progress sore hari ini. Segera buka Tugas Saya dan kirim laporanmu — laporan setelah pukul ${EVENING_DEADLINE_HOUR_WIB}:00 WIB dinyatakan terlambat.`,
       link: '/my-tasks',
     })
 
@@ -67,7 +69,7 @@ export async function GET(req) {
       userId: supId,
       type: 'CHECKIN_EVENING_MISSING',
       title: `${uniqueNames.length} orang belum laporan progress`,
-      message: `Belum submit laporan progress sore per pukul 20:00 WIB:\n${uniqueNames.map(n => `• ${n}`).join('\n')}`,
+      message: `Belum submit laporan progress sore per pukul ${nowWIB.toISOString().slice(11, 16)} WIB (batas ${EVENING_DEADLINE_HOUR_WIB}:00 WIB):\n${uniqueNames.map(n => `• ${n}`).join('\n')}`,
       link: '/my-tasks',
     })
     notified++

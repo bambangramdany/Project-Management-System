@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 // WIB = UTC+7
@@ -82,14 +83,14 @@ export async function GET(req) {
       if (!r.eveningAt) return false
       const wib = new Date(r.eveningAt.getTime() + 7 * 60 * 60 * 1000)
       const h = wib.getUTCHours() + wib.getUTCMinutes() / 60
-      return h >= 17 && h <= 20
+      return h >= EVENING_START_HOUR_WIB && h <= EVENING_DEADLINE_HOUR_WIB
     }).length
     const eveningLate = records.filter(r => {
       if (r.eveningReasonStatus === 'APPROVED') return false
       if (!r.eveningAt) return false
       const wib = new Date(r.eveningAt.getTime() + 7 * 60 * 60 * 1000)
       const h = wib.getUTCHours() + wib.getUTCMinutes() / 60
-      return h > 20 && h < 24
+      return h > EVENING_DEADLINE_HOUR_WIB && h < 24
     }).length
     const eveningMissed = workDays.filter(wd => {
       const past = wd < date
@@ -122,7 +123,7 @@ export async function GET(req) {
     currentHour,
     morningLate,
     showEveningForm: !today?.eveningAt,
-    eveningOverdue: currentHour >= 20 && !today?.eveningAt,
+    eveningOverdue: currentHour >= EVENING_DEADLINE_HOUR_WIB && !today?.eveningAt,
     periodSummary,
   })
 }

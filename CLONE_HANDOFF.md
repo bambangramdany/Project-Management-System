@@ -99,7 +99,7 @@ Buka `http://localhost:3000`, login dengan akun owner yang baru dibuat.
 
 ### Daily Operations (Tim Operasional)
 - `/my-tasks` — halaman utama staff: update status tugas (Berjalan/Terlambat/Hold/Bermasalah/Selesai), dikelompokkan berdasarkan urgensi
-- Daily check-in: morning ack (09:30) + evening report (17:00–20:00 WIB)
+- Daily check-in: morning ack (09:30) + evening report (17:00–21:00 WIB)
 - Event Day Mode — banner khusus saat ada event hari ini: rundown, crew status, laporan masalah
 - Staff non-manajerial otomatis redirect ke `/my-tasks` setelah login
 - Widget kinerja bulanan: streak check-in, persentase update, on-time rate

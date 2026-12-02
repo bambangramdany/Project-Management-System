@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 // Konversi skor 0-100 ke skala 1-5 (konsisten dengan KPI)
@@ -67,8 +68,8 @@ export async function GET(req) {
   const morningLate   = records.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h > 9.5 }).length
   const morningMissed = workDays.filter(wd => !records.find(r => r.date === wd && r.morningAckAt)).length
 
-  const eveningOnTime = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h >= 17 && h <= 20 }).length
-  const eveningLate   = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h > 20 }).length
+  const eveningOnTime = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h >= EVENING_START_HOUR_WIB && h <= EVENING_DEADLINE_HOUR_WIB }).length
+  const eveningLate   = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h > EVENING_DEADLINE_HOUR_WIB }).length
   const eveningMissed = workDays.filter(wd => !records.find(r => r.date === wd && r.eveningAt)).length
 
   const morningPct = Math.round((morningOnTime * 100 + morningLate * 50) / totalDays)
@@ -94,7 +95,7 @@ export async function GET(req) {
         morningDone: !!rec?.morningAckAt,
         morningOnTime: rec?.morningAckAt ? hourWIB(rec.morningAckAt) <= 9.5 : false,
         eveningDone: !!rec?.eveningAt,
-        eveningOnTime: rec?.eveningAt ? (hourWIB(rec.eveningAt) >= 17 && hourWIB(rec.eveningAt) <= 20) : false,
+        eveningOnTime: rec?.eveningAt ? (hourWIB(rec.eveningAt) >= EVENING_START_HOUR_WIB && hourWIB(rec.eveningAt) <= EVENING_DEADLINE_HOUR_WIB) : false,
         eveningNote: rec?.eveningNote || null,
       }
     }),

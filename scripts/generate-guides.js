@@ -130,12 +130,12 @@ hr.div{border:none;border-top:1px dashed #e2e8f0;margin:20px 0}
         <ul>${(dailyRoutine.morning || []).map(s=>`<li>${s}</li>`).join('')}</ul>
       </div>
       <div class="rc">
-        <div class="rc-time">17:00 – 20:00</div>
+        <div class="rc-time">17:00 – 21:00</div>
         <div class="rc-title">🌙 Laporan Progress Sore</div>
         <ul>${(dailyRoutine.evening || []).map(s=>`<li>${s}</li>`).join('')}</ul>
       </div>
     </div>
-    <div class="warn" style="margin-top:10px">⚠️ <strong>Check-in pagi paling lambat pukul 08:05 WIB.</strong> Lewat dari jam 08:05 WIB sistem otomatis mencatat sebagai <strong>tidak hadir</strong> hari itu dan mempengaruhi skor KPI Absensi kamu. Laporan sore wajib diisi antara 17:00–20:00 WIB setiap hari kerja.</div>
+    <div class="warn" style="margin-top:10px">⚠️ <strong>Check-in pagi paling lambat pukul 08:05 WIB.</strong> Lewat dari jam 08:05 WIB sistem otomatis mencatat sebagai <strong>tidak hadir</strong> hari itu dan mempengaruhi skor KPI Absensi kamu. Laporan sore wajib diisi antara 17:00–21:00 WIB setiap hari kerja.</div>
     <div class="warn-red">🚨 <strong>Penting:</strong> Sistem mengirim notifikasi ke atasanmu secara otomatis jika kamu belum check-in pada pukul 08:05 WIB. Pastikan check-in dilakukan <strong>setiap hari kerja (Senin–Jumat)</strong> tanpa terkecuali.</div>
   </div>
 
@@ -205,7 +205,7 @@ const WF_MORNING = {
 const WF_EVENING = {
   icon:'🌙', title:'ALUR LAPORAN PROGRESS SORE / TO-DO LIST',
   steps:[
-    'Antara pukul <strong>17:00–20:00 WIB</strong>, buka Dashboard',
+    'Antara pukul <strong>17:00–21:00 WIB</strong>, buka Dashboard',
     'Klik tombol <strong>"Laporan Sore"</strong> atau <strong>"Progress Hari Ini"</strong> yang muncul di dashboard',
     'Isi ringkasan kegiatan hari ini: apa saja yang sudah dikerjakan dan diselesaikan',
     'Catat <strong>to-do list untuk besok</strong>: task yang pending atau perlu dilanjutkan',
@@ -343,7 +343,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → "Laporan Sore"','Isi ringkasan PR yang sudah diproses','Catat PR yang masih pending','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Pusat informasi utama kamu setiap hari.',steps:['Ringkasan project aktif seluruh divisi','Notifikasi PR yang menunggu persetujuanmu','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Pusat informasi utama kamu setiap hari.',steps:['Ringkasan project aktif seluruh divisi','Notifikasi PR yang menunggu persetujuanmu','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📁',name:'Projects',url:'/projects',desc:'Pantau semua project dari seluruh divisi.',steps:['Akses semua project dari semua divisi','Tab Profitabilitas: pantau margin dan realisasi budget','Tab Finance di project: validasi alur keuangan per project']},
       {icon:'💰',name:'Finance',url:'/finance',desc:'Menu utamamu sebagai Finance Director.',steps:[
         'Tab <strong>Perlu Ditindaki</strong>: PR yang sudah disetujui Direktur Divisi, menunggu persetujuanmu',
@@ -416,7 +416,7 @@ const PEOPLE = [
       {category:'Kompetensi Individu',items:['Kecepatan Respons & Komunikasi','Ketepatan Waktu Eksekusi','Kualitas Kerja & Ketelitian','Tanggung Jawab & Inisiatif']},
       {category:'Kepemimpinan',items:['Ketepatan Keputusan Financial','Arahan & Delegasi ke Tim','Pengembangan Kompetensi Tim']},
       {category:'Spesifik Finance Director',items:['Approval PR dalam 1×24 jam','Akurasi laporan keuangan','Evaluasi HRD selesai tanggal 23']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -435,7 +435,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi ringkasan kegiatan project PH hari ini','Catat PR dan agenda esok','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan semua project PH aktif.',steps:['Pantau project PH aktif dan alert task overdue','Notifikasi PR dari Bastya dan Jamal','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan semua project PH aktif.',steps:['Pantau project PH aktif dan alert task overdue','Notifikasi PR dari Bastya dan Jamal','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📁',name:'Projects',url:'/projects',desc:'Buat dan kelola project PH.',steps:[
         'Buat project baru: isi nama, klien, tanggal, divisi PH',
         'Tab <strong>Tim</strong>: tambah Bastya dan/atau Jamal ke project, assign peran',
@@ -475,7 +475,7 @@ const PEOPLE = [
       {category:'Kompetensi Individu',items:['Kecepatan Respons & Komunikasi','Ketepatan Waktu','Kualitas Kerja','Tanggung Jawab & Inisiatif']},
       {category:'Kepemimpinan',items:['Ketepatan Keputusan','Arahan & Delegasi','Pengembangan Tim PH']},
       {category:'Spesifik Direktur',items:['Approval PR tepat waktu','Kesehatan pipeline project PH','Utilisasi tim PH']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -494,7 +494,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi ringkasan kegiatan Event hari ini','Catat PR dan agenda esok','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan semua project Event aktif.',steps:['Pantau project Event aktif dan notifikasi PR','Alert task overdue dan checklist project','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan semua project Event aktif.',steps:['Pantau project Event aktif dan notifikasi PR','Alert task overdue dan checklist project','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📁',name:'Projects',url:'/projects',desc:'Review dan pantau project Event.',steps:[
         'Review quotation yang sudah dicek Project Manager Event — berikan final approval',
         'Tab <strong>MoM & Timeline</strong>: pantau Minutes of Meeting, milestone, dan rundown setiap project Event',
@@ -520,7 +520,7 @@ const PEOPLE = [
       {category:'Kompetensi Individu',items:['Kecepatan Respons & Komunikasi','Ketepatan Waktu','Kualitas Kerja','Tanggung Jawab & Inisiatif']},
       {category:'Kepemimpinan',items:['Ketepatan Keputusan','Arahan & Delegasi','Pengembangan Tim Event']},
       {category:'Spesifik Direktur',items:['Approval PR tepat waktu','Kesehatan pipeline Event','Utilisasi tim Event']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -539,7 +539,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi ringkasan output kreatif hari ini','Catat brief dan deadline yang pending','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan project yang melibatkan tim Creative.',steps:['Pantau project yang melibatkan Creative dan notifikasi PR','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan project yang melibatkan tim Creative.',steps:['Pantau project yang melibatkan Creative dan notifikasi PR','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📁',name:'Projects',url:'/projects',desc:'Lihat project tempat tim Creative dilibatkan.',steps:[
         'Lihat brief, task, dan deadline Creative di setiap project',
         'Tab <strong>MoM & Timeline</strong>: pantau catatan meeting dan milestone project yang melibatkan Creative',
@@ -562,7 +562,7 @@ const PEOPLE = [
       {category:'Kompetensi Individu',items:['Kecepatan Respons & Komunikasi','Ketepatan Waktu','Kualitas Output Kreatif','Tanggung Jawab & Inisiatif']},
       {category:'Kepemimpinan',items:['Ketepatan Keputusan Kreatif','Arahan & Delegasi','Pengembangan Tim Creative']},
       {category:'Spesifik Direktur',items:['Approval PR tepat waktu','Utilisasi tim Creative']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -581,7 +581,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update progress project','Catat to-do list untuk besok','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan project yang kamu kelola.',steps:['Pantau project Event yang kamu pegang','Notifikasi status PR yang kamu ajukan','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan project yang kamu kelola.',steps:['Pantau project Event yang kamu pegang','Notifikasi status PR yang kamu ajukan','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📁',name:'Projects',url:'/projects',desc:'Kelola project Event secara menyeluruh.',steps:[
         'Lihat semua project Event yang kamu pegang',
         'Tab <strong>Quotation</strong>: buat quotation → isi RAB → submit ke Direktur Event untuk final approval → mark WON setelah deal',
@@ -621,7 +621,7 @@ const PEOPLE = [
       {category:'Kompetensi Individu',items:['Kecepatan Respons & Komunikasi','Ketepatan Waktu Delivery','Kualitas Output PM','Tanggung Jawab & Inisiatif']},
       {category:'Kerja Tim',items:['Kolaborasi Tim','Koordinasi Lintas Divisi']},
       {category:'Spesifik PM',items:['Kualitas quotation yang dibuat','Ketepatan anggaran vs realisasi','Kelengkapan MoM dan dokumentasi project']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -640,7 +640,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update progress project','Catat to-do list untuk besok','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan project yang kamu kelola.',steps:['Pantau project Event aktif dan notifikasi PR','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan project yang kamu kelola.',steps:['Pantau project Event aktif dan notifikasi PR','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📁',name:'Projects',url:'/projects',desc:'Kelola project Event secara menyeluruh.',steps:[
         'Pantau project yang kamu manage: tim, task, vendor',
         'Tab <strong>Task</strong>: buat dan assign task ke anggota tim dengan deadline',
@@ -666,7 +666,7 @@ const PEOPLE = [
       {category:'Kompetensi Individu',items:['Kecepatan Respons & Komunikasi','Ketepatan Waktu','Kualitas Output PM','Tanggung Jawab & Inisiatif']},
       {category:'Kerja Tim',items:['Kolaborasi Tim','Koordinasi dengan PM Event dan tim Event']},
       {category:'Spesifik PM',items:['Kelengkapan MoM dan dokumentasi project','Ketepatan anggaran vs realisasi']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -685,7 +685,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update progress project PH','Catat to-do list untuk besok','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan project PH yang kamu kelola.',steps:['Pantau project PH aktif dan notifikasi PR','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan project PH yang kamu kelola.',steps:['Pantau project PH aktif dan notifikasi PR','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📁',name:'Projects',url:'/projects',desc:'Kelola project PH secara menyeluruh.',steps:[
         'Pantau project PH: tim, task, timeline, vendor',
         'Tab <strong>Task</strong>: buat dan assign task ke Jamal dengan deadline jelas',
@@ -712,7 +712,7 @@ const PEOPLE = [
       {category:'Kompetensi Individu',items:['Kecepatan Respons & Komunikasi','Ketepatan Waktu','Kualitas Output PH','Tanggung Jawab & Inisiatif']},
       {category:'Kerja Tim',items:['Kolaborasi Tim PH','Koordinasi dengan Direktur PH']},
       {category:'Spesifik PM',items:['Kelengkapan MoM dan dokumentasi project','Ketepatan anggaran vs realisasi']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -731,7 +731,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update pembayaran yang sudah diproses','Catat yang masih pending','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan finance harian.',steps:['Cek notifikasi PR yang sudah disetujui dan perlu dieksekusi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan finance harian.',steps:['Cek notifikasi PR yang sudah disetujui dan perlu dieksekusi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'💰',name:'Finance',url:'/finance',desc:'Proses pembayaran dan tandai lunas.',steps:[
         'Tab <strong>Antrian Pembayaran</strong>: lihat PR yang sudah disetujui Direktur Finance',
         'Klik PR → periksa detail: nama vendor, nominal, nomor rekening tujuan',
@@ -769,7 +769,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Kecepatan Eksekusi Pembayaran','Ketelitian Verifikasi','Kerapian Dokumentasi','Tanggung Jawab']},
       {category:'Kerja Tim',items:['Kolaborasi dengan tim Finance','Responsif terhadap pengaju PR']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -788,7 +788,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update kegiatan finance dan HRD hari ini','Catat yang pending','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan harian.',steps:['Cek notifikasi dan PR yang perlu dieksekusi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan harian.',steps:['Cek notifikasi dan PR yang perlu dieksekusi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'💰',name:'Finance',url:'/finance',desc:'Proses pembayaran dan tandai lunas.',steps:[
         'Tab <strong>Antrian Pembayaran</strong>: lihat PR yang sudah disetujui Direktur Finance',
         'Klik PR → periksa detail vendor dan nominal',
@@ -832,7 +832,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Ketepatan Waktu','Ketelitian','Kualitas Kerja','Tanggung Jawab']},
       {category:'Kerja Tim',items:['Kolaborasi Finance & HRD','Responsif terhadap kebutuhan tim']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -851,7 +851,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi ringkasan kegiatan GA hari ini','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan harianmu.',steps:['Cek notifikasi dan task hari ini','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan harianmu.',steps:['Cek notifikasi dan task hari ini','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task setelah selesai']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Finance']},
     ],
@@ -859,7 +859,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Ketepatan Waktu','Kualitas Kerja GA','Tanggung Jawab','Responsivitas']},
       {category:'Kerja Tim',items:['Dukungan ke seluruh tim','Kolaborasi dengan tim FINANCE_HRGA']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -878,7 +878,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi ringkasan kegiatan GA hari ini','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan harian.',steps:['Cek notifikasi dan task','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan harian.',steps:['Cek notifikasi dan task','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task setelah selesai']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Finance']},
     ],
@@ -886,7 +886,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Ketepatan Waktu','Kualitas Kerja','Tanggung Jawab','Inisiatif']},
       {category:'Kerja Tim',items:['Dukungan operasional ke seluruh tim']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -907,7 +907,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update progress output kreatif hari ini','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task dan kegiatan harianmu.',steps:['Cek task dan brief yang masuk','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task dan kegiatan harianmu.',steps:['Cek task dan brief yang masuk','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress output']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment dan peer review.',steps:[`Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)`,`Tab <strong>Nilai Tim</strong>: kamu bisa menilai sesama anggota tim Creative (peer review)`,`Kamu dinilai oleh ${c.penilai}`]},
     ],
@@ -915,7 +915,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Kualitas Output Kreatif','Ketepatan Waktu Delivery','Tanggung Jawab','Responsivitas terhadap Revisi']},
       {category:'Kerja Tim',items:['Kolaborasi dengan PM dan Direktur','Peer review sesama Creative']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   })),
 
@@ -934,7 +934,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update progress produksi','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
@@ -942,7 +942,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Ketepatan Waktu Eksekusi','Kualitas Kerja Lapangan','Tanggung Jawab','Inisiatif']},
       {category:'Kerja Tim',items:['Kolaborasi Tim Produksi','Koordinasi dengan PM']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -961,7 +961,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update progress produksi','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
@@ -969,7 +969,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Ketepatan Waktu','Kualitas Kerja','Tanggung Jawab','Inisiatif']},
       {category:'Kerja Tim',items:['Kolaborasi Tim Produksi','Koordinasi dengan PM']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -988,7 +988,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update progress produksi video','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur PH']},
     ],
@@ -996,7 +996,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Kualitas Output Video','Ketepatan Waktu Delivery','Tanggung Jawab','Inisiatif']},
       {category:'Kerja Tim',items:['Kolaborasi dengan Tim PH','Koordinasi dengan Bastya']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -1015,7 +1015,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update progress kegiatan PO','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
@@ -1023,7 +1023,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Ketepatan Waktu','Kualitas Koordinasi','Tanggung Jawab','Inisiatif']},
       {category:'Kerja Tim',items:['Kolaborasi dengan PM','Koordinasi Vendor & Logistik']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -1042,7 +1042,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update progress kegiatan','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
@@ -1050,7 +1050,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Ketepatan Waktu','Kualitas Koordinasi','Tanggung Jawab','Inisiatif']},
       {category:'Kerja Tim',items:['Kolaborasi dengan PM','Dukungan Operasional Event']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -1069,7 +1069,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update output konten hari ini','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan brief konten','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan brief konten','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress konten']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
@@ -1077,7 +1077,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Kualitas Output Konten','Ketepatan Waktu','Kreativitas','Tanggung Jawab']},
       {category:'Kerja Tim',items:['Kolaborasi dengan PM','Responsivitas terhadap Brief']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 
@@ -1096,7 +1096,7 @@ const PEOPLE = [
       evening:['Buka Dashboard → Laporan Sore','Isi update kegiatan magang hari ini','Submit laporan']
     },
     menus:[
-      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task dan kegiatan harian.',steps:['Cek task yang diberikan','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–20:00 WIB']},
+      {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task dan kegiatan harian.',steps:['Cek task yang diberikan','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
@@ -1104,7 +1104,7 @@ const PEOPLE = [
     kpiIndicators:[
       {category:'Kompetensi Individu',items:['Ketepatan Waktu','Kualitas Kerja','Semangat Belajar','Tanggung Jawab']},
       {category:'Kerja Tim',items:['Kolaborasi dengan Tim Event','Responsivitas terhadap Tugas']},
-      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–20:00 WIB']},
+      {category:'Disiplin Harian (Otomatis)',items:['Check-in pagi paling lambat 08:05 WIB','Laporan progress sore 17:00–21:00 WIB']},
     ],
   },
 ]
