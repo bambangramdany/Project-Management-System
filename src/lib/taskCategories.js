@@ -108,6 +108,16 @@ export function requiresCategory(user) {
   return taxonomyKeyFor(user) !== null
 }
 
+/** Frekuensi tugas personal yang wajib/bisa diberi kategori: sekali jalan & harian. */
+export function timingTakesCategory(timing) {
+  return !timing || timing === 'daily'
+}
+
+/** Apakah tugas personal ini memakai kategori? (bukan tugas invoice otomatis, bukan rutin mingguan dst.) */
+export function personalTakesCategory(item) {
+  return !isInvoiceTask(item) && timingTakesCategory(item?.timing)
+}
+
 /** Apakah kombinasi group/detail ada di salah satu daftar resmi? */
 export function isValidCategory(group, detail, other) {
   if (!group || !detail) return false

@@ -984,6 +984,7 @@ export default function ProjectDetailPage() {
                         <p className={`text-sm ${pt.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-800'}`}>{pt.title}</p>
                         <div className="flex flex-wrap gap-2 mt-0.5">
                           <span className="text-xs text-violet-500">{pt.user?.name}</span>
+                          {categoryLabel(pt) && <span className="text-[10px] bg-violet-50 text-violet-700 border border-violet-100 px-1.5 py-0.5 rounded-full">{categoryLabel(pt)}</span>}
                           {pt.timing && <span className="text-[10px] bg-orange-50 text-orange-500 border border-orange-100 px-1.5 py-0.5 rounded-full">{{'daily':'Harian','weekly':'Mingguan','monthly':'Bulanan'}[pt.timing] || pt.timing}</span>}
                           {pt.dueDate && <span className={`text-xs ${overdue ? 'text-red-500 font-medium' : 'text-gray-400'}`}>{overdue ? '⚠ Terlambat · ' : ''}{fmtD(pt.dueDate)}</span>}
                         </div>
