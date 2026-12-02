@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
@@ -127,8 +128,8 @@ export async function GET(req) {
     const uniqueUpdateDays = new Set(userUpdates.map(u => new Date(u.date).toISOString().slice(0, 10))).size
     const updateRate = workDays > 0 ? Math.round((uniqueUpdateDays / workDays) * 100) : 0
 
-    // On-time updates (before 20:00 WIB = 13:00 UTC)
-    const onTimeCount = userUpdates.filter(u => new Date(u.date).getUTCHours() < 13).length
+    // On-time updates (before 21:00 WIB = 14:00 UTC)
+    const onTimeCount = userUpdates.filter(u => new Date(u.date).getUTCHours() < EVENING_DEADLINE_HOUR_UTC).length
     const onTimeRate  = userUpdates.length > 0 ? Math.round((onTimeCount / userUpdates.length) * 100) : null
 
     // KPI scores

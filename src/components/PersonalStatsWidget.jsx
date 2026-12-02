@@ -105,7 +105,7 @@ export default function PersonalStatsWidget() {
                 <div className="flex items-center justify-between px-3 py-2.5 bg-gray-50 rounded-xl">
                   <div>
                     <p className="text-xs font-semibold text-gray-700">Update tepat waktu</p>
-                    <p className="text-[10px] text-gray-400">Sebelum pukul 20:00 WIB</p>
+                    <p className="text-[10px] text-gray-400">Sebelum pukul 21:00 WIB</p>
                   </div>
                   <p className="text-lg font-black text-gray-900">{stats.onTimeCount} <span className="text-xs text-gray-400">kali</span></p>
                 </div>

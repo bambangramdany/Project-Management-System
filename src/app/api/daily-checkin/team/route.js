@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { summarizeCheckins } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 // GET: ringkasan check-in seluruh tim untuk periode tertentu
@@ -50,22 +51,7 @@ export async function GET(req) {
   const totalDays = workDays.length || 1
 
   const summary = Object.values(byUser).map(({ user, records }) => {
-    function hourWIB(dt) {
-      if (!dt) return null
-      const wib = new Date(dt.getTime() + 7 * 60 * 60 * 1000)
-      return wib.getUTCHours() + wib.getUTCMinutes() / 60
-    }
-
-    const morningOnTime = records.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h <= 9.5 }).length
-    const morningLate   = records.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h > 9.5 }).length
-    const morningMissed = workDays.filter(wd => !records.find(r => r.date === wd && r.morningAckAt)).length
-
-    const eveningOnTime = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h >= 17 && h <= 20 }).length
-    const eveningLate   = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h > 20 }).length
-    const eveningMissed = workDays.filter(wd => !records.find(r => r.date === wd && r.eveningAt)).length
-
-    const morningScore = Math.round((morningOnTime * 100 + morningLate * 50) / totalDays)
-    const eveningScore = Math.round((eveningOnTime * 100 + eveningLate * 50) / totalDays)
+    const { morning: m, evening: e } = summarizeCheckins(workDays, records)
 
     return {
       userId: user.id,
@@ -74,8 +60,8 @@ export async function GET(req) {
       role: user.role,
       period,
       workDays: totalDays,
-      morning: { onTime: morningOnTime, late: morningLate, missed: morningMissed, score: morningScore },
-      evening: { onTime: eveningOnTime, late: eveningLate, missed: eveningMissed, score: eveningScore },
+      morning: { onTime: m.onTime, late: m.late, excused: m.excused, missed: m.missed, score: m.score },
+      evening: { onTime: e.onTime, late: e.late, excused: e.excused, missed: e.missed, score: e.score },
     }
   })
 

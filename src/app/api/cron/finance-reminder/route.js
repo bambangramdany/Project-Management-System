@@ -1,3 +1,4 @@
+export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'

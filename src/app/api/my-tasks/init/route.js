@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -19,7 +20,7 @@ function hourWIB() {
 function shapeCheckIn(record, date) {
   const currentHour = hourWIB()
   const morningLate = record?.morningAckAt
-    ? (() => { const wib = new Date(record.morningAckAt.getTime() + 7*3600000); return (wib.getUTCHours() + wib.getUTCMinutes()/60) > 9.5 })()
+    ? (() => { const wib = new Date(record.morningAckAt.getTime() + 7*3600000); return (wib.getUTCHours() + wib.getUTCMinutes()/60) > MORNING_DEADLINE_HOUR_WIB })()
     : false
   return {
     ...(record || {}),
@@ -27,7 +28,7 @@ function shapeCheckIn(record, date) {
     currentHour,
     morningLate,
     showEveningForm: !record?.eveningAt,
-    eveningOverdue: currentHour >= 20 && !record?.eveningAt,
+    eveningOverdue: currentHour >= EVENING_DEADLINE_HOUR_WIB && !record?.eveningAt,
   }
 }
 

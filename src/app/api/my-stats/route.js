@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 // Finance meeting relevance: same logic as finance-meeting API
@@ -76,10 +77,10 @@ export async function GET() {
     if (streak > 60) break
   }
 
-  // On-time updates: submitted before 20:00 WIB (13:00 UTC)
+  // On-time updates: submitted before 21:00 WIB (14:00 UTC)
   const onTimeCount = updates.filter(u => {
     const h = new Date(u.date).getUTCHours()
-    return h < 13
+    return h < EVENING_DEADLINE_HOUR_UTC
   }).length
 
   // Today check-in

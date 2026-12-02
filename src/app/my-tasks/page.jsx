@@ -8,6 +8,7 @@ import { MySharingSessionCard, AllSharingSessionsTable } from '@/components/Shar
 import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import BackButton from '@/components/BackButton'
+import { MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -394,8 +395,8 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
   const morningLate = checkIn?.morningLate
 
   const now = hourWIBNow()
-  const isOnTime    = now >= 4 && now <= 8         // 04:00–08:00 WIB tepat waktu
-  const isAfterCutoff = now > 8                    // lewat jam 08:00, dianggap terlambat
+  const isOnTime    = now >= 4 && now <= MORNING_DEADLINE_HOUR_WIB   // 04:00–08:05 WIB tepat waktu
+  const isAfterCutoff = now > MORNING_DEADLINE_HOUR_WIB              // lewat jam 08:05, dianggap terlambat
   const isWeekend   = [0, 6].includes(new Date().getDay())
 
   async function submitExcuse(type) {
@@ -456,7 +457,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
           }`}>
             <div>
               <p className="font-bold text-white text-sm">
-                {isOnTime ? '☀️ Morning Briefing 08:00 WIB' : '⚠️ Check-in pagi (terlambat)'}
+                {isOnTime ? '☀️ Morning Briefing — check-in paling lambat 08:05 WIB' : '⚠️ Check-in pagi (terlambat)'}
               </p>
               <p className="text-xs text-white/75 mt-0.5">
                 {isOnTime ? 'Klik untuk konfirmasi kehadiran briefing & cek tugas hari ini'
@@ -565,7 +566,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
           <div className="space-y-2">
             <div className={`rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 ${
               checkIn?.eveningReasonStatus === 'APPROVED' ? 'bg-green-50 border border-green-200'
-              : checkIn?.eveningAt && new Date(checkIn.eveningAt).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' }).split(':')[0] > 20 ? 'bg-amber-50 border border-amber-200'
+              : checkIn?.eveningAt && (() => { const w = new Date(new Date(checkIn.eveningAt).getTime() + 7 * 3600000); return w.getUTCHours() + w.getUTCMinutes() / 60 > 21 })() ? 'bg-amber-50 border border-amber-200'
               : 'bg-blue-50 border border-blue-200'
             }`}>
               <div className="flex items-center gap-2">
@@ -593,7 +594,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className={`font-bold text-sm ${isOverdue ? 'text-orange-700' : allTasksDone ? 'text-green-700' : 'text-blue-700'}`}>
-                  {isOverdue ? '⚠️ Terlambat — check-in harus dikirim sebelum 20:00'
+                  {isOverdue ? '⚠️ Terlambat — check-in harus dikirim sebelum 21:00'
                   : allTasksDone ? '✅ Semua task sudah diupdate — konfirmasi selesai kerja'
                   : 'Sudah selesai kerja hari ini?'}
                 </p>
@@ -760,7 +761,7 @@ function DisciplineLeaderboard({ currentUserId }) {
                 })}
               </div>
               <p className="text-[10px] text-gray-400 text-center py-2 border-t border-gray-50">
-                {data.workDays} hari kerja · Pagi ≤09:30 = 100 · Sore 17–20 = 100 · Terlambat = 50
+                {data.workDays} hari kerja · Pagi ≤08:05 = 100 · Sore 17–21 = 100 · Terlambat = 50
               </p>
             </>
           )}
@@ -1725,7 +1726,7 @@ export default function MyTasksPage() {
 
           {data.deadlinePassed && myPending.length > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 20:00 — {myPending.length} tugasmu belum di-update</p>
+              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 21:00 — {myPending.length} tugasmu belum di-update</p>
             </div>
           )}
 
@@ -1779,7 +1780,7 @@ export default function MyTasksPage() {
             </div>
             {data.deadlinePassed && (teamItems.length - teamDone) > 0 && (
               <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3 mb-3">
-                <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 20:00 — {teamItems.length - teamDone} anggota belum update</p>
+                <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 21:00 — {teamItems.length - teamDone} anggota belum update</p>
               </div>
             )}
             <div className="space-y-3">
@@ -1836,7 +1837,7 @@ export default function MyTasksPage() {
           </div>
           {data.deadlinePassed && (totalItems - totalDone) > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 20:00 — {totalItems - totalDone} anggota belum update</p>
+              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 21:00 — {totalItems - totalDone} anggota belum update</p>
             </div>
           )}
           {data.groups.map(group => (
@@ -1914,7 +1915,7 @@ export default function MyTasksPage() {
           {/* Overdue alert */}
           {data.deadlinePassed && myPending.length > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 20:00 — {myPending.length} tugasmu belum di-update</p>
+              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 21:00 — {myPending.length} tugasmu belum di-update</p>
             </div>
           )}
 
@@ -2024,7 +2025,7 @@ export default function MyTasksPage() {
                 ) : (
                   <>
                     <p className="text-2xl font-black">{pendingCount} <span className="text-lg font-bold text-violet-200">tugas perlu update</span></p>
-                    <p className="text-xs text-violet-300 mt-0.5">Update sebelum pukul 20:00 WIB</p>
+                    <p className="text-xs text-violet-300 mt-0.5">Update sebelum pukul 21:00 WIB</p>
                   </>
                 )}
               </div>
@@ -2061,7 +2062,7 @@ export default function MyTasksPage() {
         {/* ── Deadline alert ── */}
         {data.deadlinePassed && pendingCount > 0 && (
           <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-            <p className="text-sm font-bold text-red-700">Sudah lewat jam 20:00</p>
+            <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00</p>
             <p className="text-xs text-red-500 mt-0.5">{pendingCount} tugas belum di-update — segera isi sebelum dicatat sebagai tidak hadir</p>
           </div>
         )}

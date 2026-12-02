@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -39,7 +40,7 @@ function startOfTodayUTC() {
 
 function isPastDeadlineWIB() {
   const now = new Date()
-  return now.getUTCHours() >= 13
+  return now.getUTCHours() >= EVENING_DEADLINE_HOUR_UTC
 }
 
 function shapeItem(item, kind, today, userId) {

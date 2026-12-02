@@ -17,6 +17,10 @@
  *   Anung (Director · FINANCE_HRGA)→ Owner
  *   Bima (FINANCE_STAFF · FINANCE) → Director Finance + Owner
  *   Owner                          → (tidak ada superior)
+ *
+ * Tambahan: Director Finance & HRGA (Anung, Direktur HRD) SELALU ikut
+ * dinotifikasi untuk semua anggota tim (kecuali dirinya sendiri), agar HRD
+ * memantau siapa yang belum check-in pagi / laporan sore di seluruh divisi.
  */
 
 /**
@@ -65,6 +69,9 @@ export function getSuperiorIds(user, allUsers) {
     // Fallback: hanya Owner
     superiors = [...owner]
   }
+
+  // Direktur HRD (Director FINANCE_HRGA) memantau seluruh tim
+  superiors = [...superiors, ...dirFinance]
 
   // Hapus diri sendiri dan duplikat
   const ids = [...new Set(superiors.map(u => u.id).filter(id => id !== user.id))]

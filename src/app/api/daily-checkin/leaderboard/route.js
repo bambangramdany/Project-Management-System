@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { summarizeCheckins } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -53,20 +54,10 @@ export async function GET(req) {
     byUser[r.userId].records.push(r)
   }
 
-  function hourWIB(dt) {
-    if (!dt) return null
-    const wib = new Date(dt.getTime() + 7 * 60 * 60 * 1000)
-    return wib.getUTCHours() + wib.getUTCMinutes() / 60
-  }
-
   const rows = Object.values(byUser).map(({ user, records: recs }) => {
-    const morningOnTime = recs.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h <= 9.5 }).length
-    const morningLate   = recs.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h > 9.5 }).length
-    const eveningOnTime = recs.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h >= 17 && h <= 20 }).length
-    const eveningLate   = recs.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h > 20 }).length
-
-    const morningScore = Math.round((morningOnTime * 100 + morningLate * 50) / totalDays)
-    const eveningScore = Math.round((eveningOnTime * 100 + eveningLate * 50) / totalDays)
+    const sum = summarizeCheckins(workDays, recs)
+    const morningScore = sum.morning.score
+    const eveningScore = sum.evening.score
     const avgScore = Math.round((morningScore + eveningScore) / 2)
 
     return {
