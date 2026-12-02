@@ -75,7 +75,7 @@ function TotalScoreBadge({ score }) {
   )
 }
 
-function UserRow({ user, expanded, onToggle }) {
+function UserRow({ user, expanded, onToggle, canSeeHistory }) {
   const kpiDim = user.kpiAvg !== null ? (user.kpiAvg / 5) * 100 : null
   const attDim = user.attitudeScore !== null ? (user.attitudeScore / 5) * 100 : null
   const skDim  = user.skillScore    !== null ? (user.skillScore    / 5) * 100 : null
@@ -156,6 +156,12 @@ function UserRow({ user, expanded, onToggle }) {
                 </div>
               )}
             </div>
+            {canSeeHistory && (
+              <Link href={`/reports/riwayat-kerja?userId=${user.id}`} onClick={e => e.stopPropagation()}
+                className="inline-block mt-3 text-xs font-semibold text-violet-600 hover:text-violet-800">
+                Lihat riwayat kerja per tugas →
+              </Link>
+            )}
           </td>
         </tr>
       )}
@@ -195,6 +201,14 @@ export default function ReportsPage() {
   function toggleSort(col) {
     if (sortCol === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
     else { setSortCol(col); setSortDir('desc') }
+  }
+
+  // Sama dengan aturan di /api/work-history: Owner & Direktur HRD semua, Direktur divisi sendiri
+  const canSeeHistory = u => {
+    const v = session?.user
+    if (!v || v.id === u.id) return false
+    if (v.role === 'OWNER' || (v.role === 'DIRECTOR' && v.divisi === 'FINANCE_HRGA')) return true
+    return v.role === 'DIRECTOR' && v.divisi === u.divisi
   }
 
   const users = data?.users || []
@@ -248,6 +262,9 @@ export default function ReportsPage() {
             <p className="text-sm text-gray-500 mt-0.5">{monthLabel} · {filtered.length} anggota</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            {['OWNER', 'DIRECTOR'].includes(session?.user?.role) && (
+              <Link href="/reports/riwayat-kerja" className="btn-secondary text-sm">Riwayat Kerja</Link>
+            )}
             <input type="month" value={month} onChange={e => setMonth(e.target.value)}
               className="input text-sm" />
             <select value={divisi} onChange={e => setDivisi(e.target.value)} className="select text-sm">
@@ -340,7 +357,7 @@ export default function ReportsPage() {
                   </thead>
                   <tbody>
                     {divUsers.map(user => (
-                      <UserRow key={user.id} user={user}
+                      <UserRow key={user.id} user={user} canSeeHistory={canSeeHistory(user)}
                         expanded={!!expanded[user.id]}
                         onToggle={() => setExpanded(p => ({ ...p, [user.id]: !p[user.id] }))} />
                     ))}
