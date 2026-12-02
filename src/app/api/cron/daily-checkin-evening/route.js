@@ -32,7 +32,8 @@ export async function GET(req) {
 
   // Cari siapa yang sudah kirim evening report hari ini
   const submitted = await prisma.dailyCheckIn.findMany({
-    where: { date: todayDate, eveningAt: { not: null } },
+    // Sudah lapor, ATAU punya keterangan izin/cuti yang sudah disetujui
+    where: { date: todayDate, OR: [{ eveningAt: { not: null } }, { eveningReasonStatus: 'APPROVED' }] },
     select: { userId: true },
   })
   const submittedSet = new Set(submitted.map(c => c.userId))

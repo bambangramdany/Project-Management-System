@@ -5,7 +5,7 @@ import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
 import { NextResponse } from 'next/server'
 
-// Cron: setiap hari 08:10 WIB (01:10 UTC) — Senin s/d Jumat, setelah batas check-in 08:05 WIB
+// Cron: setiap hari 08:00 WIB (01:00 UTC) — Senin s/d Jumat (batas check-in 08:05 WIB)
 // Notifikasi superior jika anggota tim belum morning check-in
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
@@ -33,7 +33,8 @@ export async function GET(req) {
 
   // Cari siapa yang sudah check-in pagi ini
   const checkedIn = await prisma.dailyCheckIn.findMany({
-    where: { date: todayDate, morningAckAt: { not: null } },
+    // Sudah check-in, ATAU punya keterangan izin/cuti yang sudah disetujui
+    where: { date: todayDate, OR: [{ morningAckAt: { not: null } }, { morningReasonStatus: 'APPROVED' }] },
     select: { userId: true },
   })
   const checkedInSet = new Set(checkedIn.map(c => c.userId))

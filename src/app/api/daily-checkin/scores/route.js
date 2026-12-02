@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { summarizeCheckins, morningStatus, eveningStatus } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 
 // Konversi skor 0-100 ke skala 1-5 (konsisten dengan KPI)
@@ -58,44 +58,34 @@ export async function GET(req) {
     where: { userId, date: { gte: startDate, lt: endDate } },
   })
 
-  function hourWIB(dt) {
-    if (!dt) return null
-    const wib = new Date(new Date(dt).getTime() + 7 * 60 * 60 * 1000)
-    return wib.getUTCHours() + wib.getUTCMinutes() / 60
-  }
-
-  const morningOnTime = records.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h <= MORNING_DEADLINE_HOUR_WIB }).length
-  const morningLate   = records.filter(r => { const h = hourWIB(r.morningAckAt); return h !== null && h > MORNING_DEADLINE_HOUR_WIB }).length
-  const morningMissed = workDays.filter(wd => !records.find(r => r.date === wd && r.morningAckAt)).length
-
-  const eveningOnTime = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h >= EVENING_START_HOUR_WIB && h <= EVENING_DEADLINE_HOUR_WIB }).length
-  const eveningLate   = records.filter(r => { const h = hourWIB(r.eveningAt); return h !== null && h > EVENING_DEADLINE_HOUR_WIB }).length
-  const eveningMissed = workDays.filter(wd => !records.find(r => r.date === wd && r.eveningAt)).length
-
-  const morningPct = Math.round((morningOnTime * 100 + morningLate * 50) / totalDays)
-  const eveningPct = Math.round((eveningOnTime * 100 + eveningLate * 50) / totalDays)
+  const sum = summarizeCheckins(workDays, records)
+  const byDate = Object.fromEntries(records.map(r => [r.date, r]))
+  const mo = sum.morning, ev = sum.evening
+  const morningPct = mo.score
+  const eveningPct = ev.score
 
   return NextResponse.json({
     userId, period, workDays: totalDays,
     morning: {
-      onTime: morningOnTime, late: morningLate, missed: morningMissed,
+      onTime: mo.onTime, late: mo.late, excused: mo.excused, missed: mo.missed,
       pct: morningPct,
       kpiScore: toKpiScale(morningPct),   // 1–5
     },
     evening: {
-      onTime: eveningOnTime, late: eveningLate, missed: eveningMissed,
+      onTime: ev.onTime, late: ev.late, excused: ev.excused, missed: ev.missed,
       pct: eveningPct,
       kpiScore: toKpiScale(eveningPct),   // 1–5
     },
     // Data harian untuk grafik mini
     daily: workDays.map(wd => {
-      const rec = records.find(r => r.date === wd)
+      const rec = byDate[wd]
+      const ms = morningStatus(rec), es = eveningStatus(rec)
       return {
         date: wd,
         morningDone: !!rec?.morningAckAt,
-        morningOnTime: rec?.morningAckAt ? hourWIB(rec.morningAckAt) <= MORNING_DEADLINE_HOUR_WIB : false,
+        morningOnTime: ms === 'onTime' || ms === 'excused',
         eveningDone: !!rec?.eveningAt,
-        eveningOnTime: rec?.eveningAt ? (hourWIB(rec.eveningAt) >= EVENING_START_HOUR_WIB && hourWIB(rec.eveningAt) <= EVENING_DEADLINE_HOUR_WIB) : false,
+        eveningOnTime: es === 'onTime' || es === 'excused',
         eveningNote: rec?.eveningNote || null,
       }
     }),
