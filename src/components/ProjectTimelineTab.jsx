@@ -19,7 +19,8 @@ const isPast  = d => new Date(d) < new Date()
 function projectKeyDates(project) {
   const entries = []
   if (project.briefDate)        entries.push({ id: '__brief',     title: 'Client Brief',       date: project.briefDate,        color: 'blue',   fixed: true })
-  if (project.submitDate)       entries.push({ id: '__submit',    title: 'Submit Proposal',    date: project.submitDate,       color: 'violet', fixed: true })
+  if (project.submitDate)       entries.push({ id: '__submit',    title: project.submitDate2 ? 'Submit Proposal (Round 1)' : 'Submit Proposal', date: project.submitDate, color: 'violet', fixed: true })
+  if (project.submitDate2)      entries.push({ id: '__submit2',   title: 'Submit Proposal (Round 2)', date: project.submitDate2, color: 'violet', fixed: true })
   if (project.quotationDeadline)entries.push({ id: '__quotation', title: 'Kirim Quotation',    date: project.quotationDeadline,color: 'orange', fixed: true })
   if (project.startDate)        entries.push({ id: '__start',     title: 'Event Mulai',        date: project.startDate,        color: 'green',  fixed: true })
   if (project.endDate)          entries.push({ id: '__end',       title: 'Event Selesai',      date: project.endDate,          color: 'green',  fixed: true })

@@ -69,13 +69,13 @@ export async function PATCH(req, { params }) {
 
   const data = {}
   const allowed = ['name','status','pitchStatus','pitchResult','wonLossReason','vendorWinner','category',
-    'budgetTier','eventComplexity','recommendation','picId','clientId','briefDate','submitDate',
+    'budgetTier','eventComplexity','recommendation','picId','clientId','briefDate','submitDate','submitDate2',
     'pitchDuration','startDate','endDate','projectDuration','projectValue','estimasiBudget','notes','evaluationNote','division',
     'quotationNumber','invoiceNumber']
 
   for (const key of allowed) {
     if (key in fields) {
-      if (['briefDate','submitDate','startDate','endDate'].includes(key)) {
+      if (['briefDate','submitDate','submitDate2','startDate','endDate'].includes(key)) {
         data[key] = fields[key] ? new Date(fields[key]) : null
       } else {
         data[key] = fields[key]

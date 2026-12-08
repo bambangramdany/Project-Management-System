@@ -701,7 +701,8 @@ model Project {
   division        Divisi          @default(EVENT)
   picId           String?
   briefDate       DateTime?
-  submitDate      DateTime?
+  submitDate      DateTime?   // submit proposal penawaran (round 1)
+  submitDate2     DateTime?   // submit proposal round 2 (jika ada second round)
   pitchDuration   Int?
   startDate       DateTime?
   endDate         DateTime?
