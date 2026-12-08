@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
 import { NextResponse } from 'next/server'
+import { sendCreativeMorningDigest } from '@/lib/creativeNotify'
 
 // Cron: setiap hari 08:00 WIB (01:00 UTC) — Senin s/d Jumat (batas check-in 08:05 WIB)
 // Notifikasi superior jika anggota tim belum morning check-in
@@ -73,7 +74,12 @@ export async function GET(req) {
     notified++
   }
 
+  // Ringkasan pagi tim Creative untuk Koordinator Creative (satu pesan WA)
+  let creativeDigest = null
+  try { creativeDigest = await sendCreativeMorningDigest(todayDate) } catch (e) { console.error('[creative-digest]', e) }
+
   return NextResponse.json({
+    creativeDigest,
     date: todayDate,
     totalUsers: users.length,
     checkedIn: checkedInSet.size,

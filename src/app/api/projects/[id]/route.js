@@ -5,7 +5,8 @@ import { canEditProject, canDeleteProject, canQuickEditProjects } from '@/lib/rb
 import { logAudit } from '@/lib/audit'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
-import { isLimitedProjectViewer, sanitizeProjectFor } from '@/lib/projectAccess'
+import { isLimitedProjectViewer, sanitizeProjectFor, isCreativeCoordinator } from '@/lib/projectAccess'
+import { notifyCreativeProject } from '@/lib/creativeNotify'
 import { checkProjectRead } from '@/lib/projectAccessServer'
 
 const STATUS_LABELS = {
@@ -29,7 +30,7 @@ export async function GET(req, { params }) {
       members: { include: { user: { select: { id: true, name: true, role: true, jobTitle: true, divisi: true } } } },
       tasks: {
         include: {
-          assignee: { select: { id: true, name: true } },
+          assignee: { select: { id: true, name: true, divisi: true } },
           dependencies: { include: { requiredTask: { select: { id: true, title: true, status: true } } } },
           _count: { select: { comments: true } },
         },
@@ -62,7 +63,16 @@ export async function PATCH(req, { params }) {
   // allowed for designated team leads even without general edit rights.
   const isQuickEditOnly = memberIds === undefined && Object.keys(fields).length > 0 && Object.keys(fields).every(k => ['division', 'status', 'startDate', 'picId'].includes(k))
   if (!isEvaluationOnly && !canEditProject(session.user, existingProject)) {
-    if (!(isQuickEditOnly && canQuickEditProjects(session.user))) {
+    const quickOk = isQuickEditOnly && canQuickEditProjects(session.user)
+    // Koordinator Creative: boleh menambah/mengeluarkan anggota Creative saja
+    let creativeMembersOk = false
+    if (!quickOk && isCreativeCoordinator(session.user) && Array.isArray(memberIds) && Object.keys(fields).length === 0) {
+      const current = (await prisma.projectMember.findMany({ where: { projectId: params.id }, select: { userId: true } })).map(m => m.userId)
+      const changed = [...memberIds.filter(id => !current.includes(id)), ...current.filter(id => !memberIds.includes(id))]
+      const changedUsers = changed.length ? await prisma.user.findMany({ where: { id: { in: changed } }, select: { divisi: true } }) : []
+      creativeMembersOk = changed.length > 0 && changedUsers.length === changed.length && changedUsers.every(u => u.divisi === 'CREATIVE')
+    }
+    if (!quickOk && !creativeMembersOk) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
   }
@@ -155,6 +165,11 @@ export async function PATCH(req, { params }) {
       summary: `${session.user.name} mengubah status project ${project.name} dari ${existingProject.status} ke ${data.status}`,
       meta: { from: existingProject.status, to: data.status },
     })
+
+    // Project masuk Preparation (menang) → Koordinator Creative bagi tugas desain
+    if (data.status === 'PREPARATION') {
+      await notifyCreativeProject(project, { reason: 'preparation', actorId: session.user.id }).catch(() => {})
+    }
 
     // Broadcast ke seluruh anggota tim untuk status krusial
     if (BROADCAST_STATUSES.has(data.status)) {

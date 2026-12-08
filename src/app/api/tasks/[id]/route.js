@@ -4,7 +4,20 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { parseCategoryInput } from '@/lib/taskCategories'
-import { isLimitedProjectViewer } from '@/lib/projectAccess'
+import { isLimitedProjectViewer, isCreativeCoordinator } from '@/lib/projectAccess'
+import { canEditProject } from '@/lib/rbac'
+import { notifyCreativeTaskAssigned } from '@/lib/creativeNotify'
+
+// Direktur di project divisi lain hanya boleh mengurus task anggota Creative (Koordinator Creative)
+async function directorTaskGuard(user, task, newAssigneeId) {
+  if (user.role !== 'DIRECTOR') return null
+  if (canEditProject(user, task.project)) return null
+  const ids = [task.assigneeId, newAssigneeId].filter(Boolean)
+  const users = ids.length ? await prisma.user.findMany({ where: { id: { in: ids } }, select: { divisi: true } }) : []
+  const allCreative = ids.length > 0 && users.length === ids.length && users.every(u => u.divisi === 'CREATIVE')
+  if (isCreativeCoordinator(user) && allCreative) return null
+  return 'Di project divisi lain, Direktur Creative hanya bisa mengurus task anggota Creative'
+}
 
 export async function PATCH(req, { params }) {
   const session = await getServerSession(authOptions)
@@ -14,8 +27,13 @@ export async function PATCH(req, { params }) {
   const body = await req.json()
   const { status } = body
 
-  const existing = await prisma.task.findUnique({ where: { id: params.id }, select: { assigneeId: true, projectId: true, title: true, status: true } })
+  const existing = await prisma.task.findUnique({ where: { id: params.id }, select: { assigneeId: true, projectId: true, title: true, status: true, project: { select: { id: true, code: true, name: true, division: true, picId: true } } } })
   if (!existing) return NextResponse.json({ error: 'Task tidak ditemukan' }, { status: 404 })
+  // (mengisi kategori tugas milik sendiri selalu boleh)
+  const ownCategoryOnly = existing.assigneeId === session.user.id &&
+    Object.keys(body).every(k => ['categoryGroup', 'categoryDetail', 'categoryOther'].includes(k))
+  const guardError = ownCategoryOnly ? null : await directorTaskGuard(session.user, existing, body.assigneeId)
+  if (guardError) return NextResponse.json({ error: guardError }, { status: 403 })
 
   // Akses terbatas: hanya boleh mengisi/mengubah kategori tugas miliknya sendiri
   // (dari Tugas Saya); progress di-update lewat /api/my-tasks/progress.
@@ -62,6 +80,12 @@ export async function PATCH(req, { params }) {
     },
     include: { assignee: { select: { id: true, name: true } } },
   })
+
+  // Info ke Koordinator Creative jika task dipindah ke anggota Creative oleh PM
+  if (assigneeChanged && body.assigneeId) {
+    const newAssignee = await prisma.user.findUnique({ where: { id: body.assigneeId }, select: { id: true, name: true, divisi: true } })
+    await notifyCreativeTaskAssigned({ taskTitle: task.title, assignee: newAssignee, actor: session.user, project: existing.project }).catch(() => {})
+  }
 
   // Notify newly assigned person
   if (body.assigneeId !== undefined && body.assigneeId && body.assigneeId !== existing?.assigneeId && body.assigneeId !== session.user.id) {
@@ -123,6 +147,10 @@ export async function DELETE(req, { params }) {
   if (isLimitedProjectViewer(session.user)) return NextResponse.json({ error: 'Akses lihat saja' }, { status: 403 })
 
   try {
+    const task = await prisma.task.findUnique({ where: { id: params.id }, select: { assigneeId: true, project: { select: { division: true, picId: true } } } })
+    if (!task) return NextResponse.json({ error: 'Task tidak ditemukan' }, { status: 404 })
+    const guardError = await directorTaskGuard(session.user, task, null)
+    if (guardError) return NextResponse.json({ error: guardError }, { status: 403 })
     await prisma.task.delete({ where: { id: params.id } })
     return NextResponse.json({ ok: true })
   } catch (e) {

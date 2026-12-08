@@ -66,3 +66,12 @@ export function involvementWhere(userId) {
     ],
   }
 }
+
+/**
+ * Koordinator Creative (Direktur Creative): boleh membagi task ke anggota Creative
+ * dan mengatur anggota Creative di tab Tim pada semua project (termasuk Event & PH),
+ * tanpa hak edit lain di project divisi lain.
+ */
+export function isCreativeCoordinator(user) {
+  return !!user && user.role === 'DIRECTOR' && user.divisi === 'CREATIVE'
+}
