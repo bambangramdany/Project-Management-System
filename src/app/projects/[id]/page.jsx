@@ -13,6 +13,7 @@ import VendorShortlistTab from '@/components/VendorShortlistTab'
 import ProjectProfitabilityTab from '@/components/ProjectProfitabilityTab'
 import Link from 'next/link'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
+import TeamMultiPicker from '@/components/TeamMultiPicker'
 import { taxonomyKeyFor, categoryLabel } from '@/lib/taskCategories'
 
 export default function ProjectDetailPage() {
@@ -54,8 +55,6 @@ export default function ProjectDetailPage() {
   const [editingPic, setEditingPic] = useState(false)
   const [confirmDeleteTaskId, setConfirmDeleteTaskId] = useState(null)
   const [linkedPersonalTasks, setLinkedPersonalTasks] = useState([])
-  const addingMemberRef = useRef(false)
-  const [addingMember, setAddingMember] = useState(false)
   const [confirmRemoveMemberId, setConfirmRemoveMemberId] = useState(null)
   const [confirmStatusChange, setConfirmStatusChange] = useState(null) // 'FAILED' | 'CANCELED' | null
   const [editingDates, setEditingDates] = useState(false)
@@ -324,29 +323,19 @@ export default function ProjectDetailPage() {
     setMentionBox(null)
   }
 
-  async function addMember(userId) {
-    if (!userId) return
-    if (addingMemberRef.current) return
+  // Tambah banyak anggota sekaligus (satu kali simpan)
+  async function addMembers(userIds) {
     const currentIds = (project.members || []).map(m => m.user.id)
-    if (currentIds.includes(userId)) return
-    addingMemberRef.current = true
-    setAddingMember(true)
-    const userObj = team.find(u => u.id === userId)
-    // Optimistic update — tambah langsung ke state tanpa tunggu server
-    if (userObj) {
-      setProject(p => ({ ...p, members: [...(p.members || []), { user: userObj }] }))
-    }
-    try {
-      const res = await fetch(`/api/projects/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ memberIds: [...currentIds, userId] }),
-      })
-      if (!res.ok) fetchProject() // rollback jika gagal
-    } finally {
-      addingMemberRef.current = false
-      setAddingMember(false)
-    }
+    const newIds = userIds.filter(uid => uid && !currentIds.includes(uid))
+    if (!newIds.length) return
+    const newUsers = newIds.map(uid => team.find(u => u.id === uid)).filter(Boolean)
+    setProject(p => ({ ...p, members: [...(p.members || []), ...newUsers.map(user => ({ user }))] }))
+    const res = await fetch(`/api/projects/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ memberIds: [...currentIds, ...newIds] }),
+    })
+    if (!res.ok) { fetchProject(); alert('Gagal menambahkan anggota') }
   }
 
   async function removeMember(userId) {
@@ -1126,17 +1115,11 @@ export default function ProjectDetailPage() {
             )}
 
             {isManager && (
-              <div className="card p-3">
-                <label className="label">+ Tambah anggota (semua divisi)</label>
-                <select className="select" value="" onChange={e => addMember(e.target.value)} disabled={addingMember}>
-                  <option value="">{addingMember ? 'Menambahkan...' : 'Pilih anggota...'}</option>
-                  {team
-                    .filter(u => u.id !== project.pic?.id && !project.members?.some(m => m.user.id === u.id))
-                    .map(u => (
-                      <option key={u.id} value={u.id}>{u.name} — {u.jobTitle || u.role} ({u.divisi})</option>
-                    ))}
-                </select>
-              </div>
+              <TeamMultiPicker
+                team={team}
+                excludeIds={[project.pic?.id, ...(project.members || []).map(m => m.user.id)].filter(Boolean)}
+                onAdd={addMembers}
+              />
             )}
           </div>
         )}
