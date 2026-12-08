@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 import { parseCategoryInput, requiresCategory, isInvoiceTask, timingTakesCategory, INVOICE_DELAY_REASONS } from '@/lib/taskCategories'
+import { notifyCreativeBlocked } from '@/lib/creativeNotify'
 
 function startOfTodayUTC() {
   const now = new Date()
@@ -69,6 +70,13 @@ export async function POST(req) {
 
   const today = startOfTodayUTC()
   const late = isPastDeadlineWIB()
+  // Status terakhir sebelum update ini (untuk notifikasi sekali per perubahan status)
+  const prev = await prisma.progressUpdate.findFirst({
+    where: { userId: session.user.id, ...(taskId ? { taskId } : { personalTaskId }) },
+    orderBy: { date: 'desc' },
+    select: { status: true },
+  })
+
   const savedReason = invoice && isBlocker ? reason : null
   const data = { status, note: note || null, reason: savedReason, late, userId: session.user.id, date: today }
 
@@ -90,6 +98,14 @@ export async function POST(req) {
   if (Object.keys(itemData).length) {
     if (taskId) await prisma.task.update({ where: { id: taskId }, data: itemData })
     if (personalTaskId) await prisma.personalTask.update({ where: { id: personalTaskId }, data: itemData })
+  }
+
+  // Anggota Creative tersendat → Koordinator Creative (WA)
+  if (isBlocker && prev?.status !== status && session.user.divisi === 'CREATIVE') {
+    const project = taskId
+      ? await prisma.project.findUnique({ where: { id: item.projectId }, select: { id: true, code: true, name: true } })
+      : (item.projectId ? await prisma.project.findUnique({ where: { id: item.projectId }, select: { id: true, code: true, name: true } }) : null)
+    await notifyCreativeBlocked({ user: session.user, status, note, itemTitle: item.title, project }).catch(() => {})
   }
 
   return NextResponse.json(update)

@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { isLimitedProjectViewer } from '@/lib/projectAccess'
+import { notifyCreativeTaskAssigned } from '@/lib/creativeNotify'
 
 export async function POST(req, { params }) {
   const session = await getServerSession(authOptions)
@@ -26,6 +27,14 @@ export async function POST(req, { params }) {
       priority: 'MEDIUM',
     },
   })
+
+  if (task.assigneeId) {
+    const [assignee, project] = await Promise.all([
+      prisma.user.findUnique({ where: { id: task.assigneeId }, select: { id: true, name: true, divisi: true } }),
+      prisma.project.findUnique({ where: { id: params.id }, select: { id: true, code: true, name: true } }),
+    ])
+    await notifyCreativeTaskAssigned({ taskTitle: task.title, assignee, actor: session.user, project }).catch(() => {})
+  }
 
   await prisma.meetingActionItem.update({
     where: { id: params.itemId },

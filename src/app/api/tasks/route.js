@@ -4,7 +4,9 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { parseCategoryInput, requiresCategory } from '@/lib/taskCategories'
-import { isLimitedProjectViewer } from '@/lib/projectAccess'
+import { isLimitedProjectViewer, isCreativeCoordinator } from '@/lib/projectAccess'
+import { canEditProject } from '@/lib/rbac'
+import { notifyCreativeTaskAssigned } from '@/lib/creativeNotify'
 
 export async function POST(req) {
   const session = await getServerSession(authOptions)
@@ -20,8 +22,20 @@ export async function POST(req) {
 
     const cat = parseCategoryInput(body)
     if (cat.error) return NextResponse.json({ error: cat.error }, { status: 400 })
+    const assignee = body.assigneeId
+      ? await prisma.user.findUnique({ where: { id: body.assigneeId }, select: { id: true, name: true, role: true, divisi: true } })
+      : null
+
+    // Direktur di project divisi lain: hanya Koordinator Creative, dan hanya untuk anggota Creative
+    const project = await prisma.project.findUnique({ where: { id: body.projectId }, select: { id: true, code: true, name: true, division: true, picId: true } })
+    if (!project) return NextResponse.json({ error: 'Project tidak ditemukan' }, { status: 404 })
+    if (session.user.role === 'DIRECTOR' && !canEditProject(session.user, project)) {
+      if (!isCreativeCoordinator(session.user) || assignee?.divisi !== 'CREATIVE') {
+        return NextResponse.json({ error: 'Di project divisi lain, Direktur Creative hanya bisa memberi task ke anggota Creative' }, { status: 403 })
+      }
+    }
+
     if (body.assigneeId && !cat.data) {
-      const assignee = await prisma.user.findUnique({ where: { id: body.assigneeId }, select: { role: true, divisi: true } })
       if (requiresCategory(assignee)) {
         return NextResponse.json({ error: 'Kategori tugas wajib diisi untuk anggota tim ini', needCategory: true }, { status: 400 })
       }
@@ -57,6 +71,9 @@ export async function POST(req) {
         skipDuplicates: true,
       })
     }
+
+    // Info ke Koordinator Creative jika PM memberi task langsung ke anggota Creative
+    await notifyCreativeTaskAssigned({ taskTitle: task.title, assignee, actor: session.user, project }).catch(() => {})
 
     // Notify assignee of new task
     if (task.assigneeId && task.assigneeId !== session.user.id) {

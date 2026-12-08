@@ -5,6 +5,7 @@ import { canViewAllProjects } from '@/lib/rbac'
 import { computeProjectHealth } from '@/lib/health'
 import { NextResponse } from 'next/server'
 import { isLimitedProjectViewer, seesAllProjects, sanitizeProjectFor, involvementWhere } from '@/lib/projectAccess'
+import { notifyCreativeProject } from '@/lib/creativeNotify'
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -111,6 +112,8 @@ export async function POST(req) {
     include: { client: true, pic: true },
   })
 
+  // Project Event/PH baru → Koordinator Creative tahu ada kebutuhan desain
+  await notifyCreativeProject(project, { reason: 'new', actorId: session.user.id }).catch(() => {})
 
   return NextResponse.json(project, { status: 201 })
 }

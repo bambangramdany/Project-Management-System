@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/prisma'
 import { sendWhatsapp } from '@/lib/whatsapp'
 
-export async function notifyUser({ userId, type, title, message, link }) {
+// whatsapp=false: hanya notifikasi di aplikasi (untuk info yang tidak mendesak)
+export async function notifyUser({ userId, type, title, message, link, whatsapp = true }) {
   if (!userId) return null
   try {
     const [notification, user] = await Promise.all([
@@ -11,7 +12,7 @@ export async function notifyUser({ userId, type, title, message, link }) {
       prisma.user.findUnique({ where: { id: userId }, select: { phone: true } }),
     ])
 
-    if (user?.phone) {
+    if (whatsapp && user?.phone) {
       const waMessage = [title, message].filter(Boolean).join('\n') +
         (link ? `\n\nKlik link aplikasi Watermark PM di bawah ini:\nhttps://team.watermark.co.id${link}` : '')
       // Ditunggu (bukan fire-and-forget): di Vercel, proses bisa dibekukan setelah

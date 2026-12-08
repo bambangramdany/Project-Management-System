@@ -14,7 +14,7 @@ import ProjectProfitabilityTab from '@/components/ProjectProfitabilityTab'
 import Link from 'next/link'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import TeamMultiPicker from '@/components/TeamMultiPicker'
-import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance } from '@/lib/projectAccess'
+import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance, isCreativeCoordinator } from '@/lib/projectAccess'
 import { taxonomyKeyFor, categoryLabel } from '@/lib/taskCategories'
 
 export default function ProjectDetailPage() {
@@ -102,6 +102,10 @@ export default function ProjectDetailPage() {
   const limited = isLimitedProjectViewer(session?.user)
   const isManager = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER'].includes(session?.user.role)
     || (session?.user.role === 'DIRECTOR' && project?.division === session?.user.divisi)
+  // Koordinator Creative (Direktur Creative) di project divisi lain: bagi task & atur anggota Creative saja
+  const creativeCoord = !isManager && isCreativeCoordinator(session?.user)
+  const canTouchTask = task => isManager || (creativeCoord && task.assignee?.divisi === 'CREATIVE')
+  const creativeOnly = users => users.filter(u => u?.divisi === 'CREATIVE')
 
   async function saveTitle() {
     const value = titleValue.trim()
@@ -878,14 +882,14 @@ export default function ProjectDetailPage() {
               <div key={task.id} className={`card px-4 py-3 ${task.status === 'BLOCKED' ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3 hover:shadow-sm transition-all duration-200">
                 <button
-                  onClick={() => { if (!limited) toggleTask(task.id, task.status) }}
+                  onClick={() => { if (!limited && canTouchTask(task)) toggleTask(task.id, task.status) }}
                   className={`mt-0.5 w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center transition-all active:scale-90 ${
                     task.status === 'DONE' ? 'bg-green-500 border-green-500' :
                     task.status === 'IN_PROGRESS' ? 'border-brand-500' :
                     task.status === 'BLOCKED' ? 'border-gray-300 cursor-not-allowed' :
                     'border-gray-300 hover:border-brand-400'
                   }`}
-                  disabled={task.status === 'BLOCKED' || limited}
+                  disabled={task.status === 'BLOCKED' || limited || !canTouchTask(task)}
                 >
                   {task.status === 'DONE' && <span className="text-white text-xs">✓</span>}
                   {task.status === 'IN_PROGRESS' && <span className="w-2 h-2 bg-brand-500 rounded-full" />}
@@ -915,7 +919,7 @@ export default function ProjectDetailPage() {
                     task.priority === 'HIGH' ? 'bg-brand-100 text-brand-600' :
                     'bg-gray-100 text-gray-500'
                   }`}>{task.priority}</span>
-                  {isManager && (
+                  {canTouchTask(task) && (
                     confirmDeleteTaskId === task.id ? (
                       <span className="inline-flex items-center gap-1">
                         <button onClick={() => deleteTask(task.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
@@ -1009,7 +1013,7 @@ export default function ProjectDetailPage() {
               </div>
             )}
 
-            {isManager && !showTaskForm && (
+            {(isManager || creativeCoord) && !showTaskForm && (
               <button onClick={() => setShowTaskForm(true)} className="w-full card px-4 py-3 text-sm text-gray-400 hover:text-brand-500 text-left hover:bg-brand-50 transition-colors">
                 + Tambah task...
               </button>
@@ -1026,10 +1030,13 @@ export default function ProjectDetailPage() {
                     <label className="label">Assignee</label>
                     <select className="select" value={taskForm.assigneeId} onChange={e => setTaskForm(f => ({...f, assigneeId: e.target.value, categoryGroup: '', categoryDetail: '', categoryOther: ''}))}>
                       <option value="">Pilih anggota</option>
-                      {[project.pic, ...(project.members?.map(m => m.user) || [])].filter(Boolean).map(u => (
+                      {(creativeCoord ? creativeOnly : x => x)([project.pic, ...(project.members?.map(m => m.user) || [])].filter(Boolean)).map(u => (
                         <option key={u.id} value={u.id}>{u.name}</option>
                       ))}
                     </select>
+                    {creativeCoord && (
+                      <p className="text-[11px] text-gray-500 mt-1">Sebagai Koordinator Creative, kamu bisa memberi task ke anggota Creative di tab Tim. Belum ada? Tambahkan dulu di tab Tim.</p>
+                    )}
                   </div>
                   <div>
                     <label className="label">Prioritas</label>
@@ -1123,7 +1130,7 @@ export default function ProjectDetailPage() {
                   <p className="text-sm font-medium text-gray-900">{user.name}</p>
                   <p className="text-xs text-gray-500">{user.jobTitle || user.role} · {user.divisi}</p>
                 </div>
-                {isManager && (
+                {(isManager || (creativeCoord && user.divisi === 'CREATIVE')) && (
                   confirmRemoveMemberId === user.id ? (
                     <span className="inline-flex items-center gap-1 shrink-0">
                       <button onClick={() => { removeMember(user.id); setConfirmRemoveMemberId(null) }} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Ya</button>
@@ -1140,9 +1147,9 @@ export default function ProjectDetailPage() {
               <p className="text-sm text-gray-400 text-center py-8">Belum ada anggota tim</p>
             )}
 
-            {isManager && (
+            {(isManager || creativeCoord) && (
               <TeamMultiPicker
-                team={team}
+                team={creativeCoord ? creativeOnly(team) : team}
                 excludeIds={[project.pic?.id, ...(project.members || []).map(m => m.user.id)].filter(Boolean)}
                 onAdd={addMembers}
               />
