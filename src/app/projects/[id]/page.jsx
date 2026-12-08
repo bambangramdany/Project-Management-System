@@ -13,6 +13,8 @@ import VendorShortlistTab from '@/components/VendorShortlistTab'
 import ProjectProfitabilityTab from '@/components/ProjectProfitabilityTab'
 import Link from 'next/link'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
+import TeamMultiPicker from '@/components/TeamMultiPicker'
+import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance } from '@/lib/projectAccess'
 import { taxonomyKeyFor, categoryLabel } from '@/lib/taskCategories'
 
 export default function ProjectDetailPage() {
@@ -54,8 +56,6 @@ export default function ProjectDetailPage() {
   const [editingPic, setEditingPic] = useState(false)
   const [confirmDeleteTaskId, setConfirmDeleteTaskId] = useState(null)
   const [linkedPersonalTasks, setLinkedPersonalTasks] = useState([])
-  const addingMemberRef = useRef(false)
-  const [addingMember, setAddingMember] = useState(false)
   const [confirmRemoveMemberId, setConfirmRemoveMemberId] = useState(null)
   const [confirmStatusChange, setConfirmStatusChange] = useState(null) // 'FAILED' | 'CANCELED' | null
   const [editingDates, setEditingDates] = useState(false)
@@ -97,6 +97,8 @@ export default function ProjectDetailPage() {
     }
   }, [status, id])
 
+  // Akses terbatas (Creative, PO, Produksi, Finance Staff, dll.): lihat saja — lib/projectAccess
+  const limited = isLimitedProjectViewer(session?.user)
   const isManager = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER'].includes(session?.user.role)
     || (session?.user.role === 'DIRECTOR' && project?.division === session?.user.divisi)
 
@@ -324,29 +326,19 @@ export default function ProjectDetailPage() {
     setMentionBox(null)
   }
 
-  async function addMember(userId) {
-    if (!userId) return
-    if (addingMemberRef.current) return
+  // Tambah banyak anggota sekaligus (satu kali simpan)
+  async function addMembers(userIds) {
     const currentIds = (project.members || []).map(m => m.user.id)
-    if (currentIds.includes(userId)) return
-    addingMemberRef.current = true
-    setAddingMember(true)
-    const userObj = team.find(u => u.id === userId)
-    // Optimistic update — tambah langsung ke state tanpa tunggu server
-    if (userObj) {
-      setProject(p => ({ ...p, members: [...(p.members || []), { user: userObj }] }))
-    }
-    try {
-      const res = await fetch(`/api/projects/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ memberIds: [...currentIds, userId] }),
-      })
-      if (!res.ok) fetchProject() // rollback jika gagal
-    } finally {
-      addingMemberRef.current = false
-      setAddingMember(false)
-    }
+    const newIds = userIds.filter(uid => uid && !currentIds.includes(uid))
+    if (!newIds.length) return
+    const newUsers = newIds.map(uid => team.find(u => u.id === uid)).filter(Boolean)
+    setProject(p => ({ ...p, members: [...(p.members || []), ...newUsers.map(user => ({ user }))] }))
+    const res = await fetch(`/api/projects/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ memberIds: [...currentIds, ...newIds] }),
+    })
+    if (!res.ok) { fetchProject(); alert('Gagal menambahkan anggota') }
   }
 
   async function removeMember(userId) {
@@ -844,7 +836,7 @@ export default function ProjectDetailPage() {
 
         {/* Tabs */}
         <div className="flex gap-1 border-b border-gray-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
-          {['team', 'tasks', 'timeline', 'vendors', 'ringkasan', 'finance', ...(canScoreProject(session?.user, project) ? ['bonus'] : [])].map(tab => (
+          {[...visibleProjectTabs(session?.user), ...(!limited && canScoreProject(session?.user, project) ? ['bonus'] : [])].map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -864,14 +856,14 @@ export default function ProjectDetailPage() {
               <div key={task.id} className={`card px-4 py-3 ${task.status === 'BLOCKED' ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3 hover:shadow-sm transition-all duration-200">
                 <button
-                  onClick={() => toggleTask(task.id, task.status)}
+                  onClick={() => { if (!limited) toggleTask(task.id, task.status) }}
                   className={`mt-0.5 w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center transition-all active:scale-90 ${
                     task.status === 'DONE' ? 'bg-green-500 border-green-500' :
                     task.status === 'IN_PROGRESS' ? 'border-brand-500' :
                     task.status === 'BLOCKED' ? 'border-gray-300 cursor-not-allowed' :
                     'border-gray-300 hover:border-brand-400'
                   }`}
-                  disabled={task.status === 'BLOCKED'}
+                  disabled={task.status === 'BLOCKED' || limited}
                 >
                   {task.status === 'DONE' && <span className="text-white text-xs">✓</span>}
                   {task.status === 'IN_PROGRESS' && <span className="w-2 h-2 bg-brand-500 rounded-full" />}
@@ -1062,13 +1054,14 @@ export default function ProjectDetailPage() {
           <div className="space-y-4">
             <CatatNilaiFinalCard
               project={project}
-              canEdit={isManager || ['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role)}
+              canEdit={isManager || ['OWNER','FINANCE','DIRECTOR'].includes(session?.user?.role)}
+              canView={canSeeProjectFinance(session?.user)}
               fetchProject={fetchProject}
             />
             <QuotationInvoiceInfoSection
               project={project}
               isManager={isManager}
-              canFinance={['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role)}
+              canFinance={['OWNER','FINANCE','DIRECTOR'].includes(session?.user?.role)}
               fetchProject={fetchProject}
             />
             <QuotationProjectTab
@@ -1126,17 +1119,11 @@ export default function ProjectDetailPage() {
             )}
 
             {isManager && (
-              <div className="card p-3">
-                <label className="label">+ Tambah anggota (semua divisi)</label>
-                <select className="select" value="" onChange={e => addMember(e.target.value)} disabled={addingMember}>
-                  <option value="">{addingMember ? 'Menambahkan...' : 'Pilih anggota...'}</option>
-                  {team
-                    .filter(u => u.id !== project.pic?.id && !project.members?.some(m => m.user.id === u.id))
-                    .map(u => (
-                      <option key={u.id} value={u.id}>{u.name} — {u.jobTitle || u.role} ({u.divisi})</option>
-                    ))}
-                </select>
-              </div>
+              <TeamMultiPicker
+                team={team}
+                excludeIds={[project.pic?.id, ...(project.members || []).map(m => m.user.id)].filter(Boolean)}
+                onAdd={addMembers}
+              />
             )}
           </div>
         )}
@@ -1190,7 +1177,7 @@ export default function ProjectDetailPage() {
         )}
 
         {activeTab === 'vendors' && (
-          <VendorShortlistTab project={project} />
+          <VendorShortlistTab project={project} readOnly={limited} />
         )}
 
 
@@ -1630,7 +1617,7 @@ function InfoRow({ label, value }) {
 // ── Catat Nilai Final — quick entry untuk PM saat project WON ───────────────
 // Muncul sebagai prompt di atas QuotationInvoiceInfoSection selama projectValue
 // belum diisi. Setelah diisi, hilang dan nilai langsung masuk ke dashboard.
-function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
+function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }) {
   const WON_STATUSES = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
   const isWon = WON_STATUSES.includes(project.status)
   const sudahAda = project.projectValue != null
@@ -1641,6 +1628,8 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
   const [nomorQuotation, setNomorQuotation] = useState('')
   const [catatan, setCatatan] = useState('')
   const [saving, setSaving] = useState(false)
+  const [linkInput, setLinkInput] = useState('')
+  const [savingLink, setSavingLink] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -1700,6 +1689,17 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
     e.target.value = ''
   }
 
+  async function simpanLink() {
+    if (!linkInput.trim()) return
+    setSavingLink(true)
+    const res = await fetch(`/api/projects/${project.id}/quotation-file`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: linkInput }),
+    })
+    setSavingLink(false)
+    if (res.ok) { setLinkInput(''); fetchProject() }
+    else { const d = await res.json().catch(() => ({})); alert(d.error || 'Gagal menyimpan link') }
+  }
+
   async function hapusFile() {
     setDeleting(true)
     const res = await fetch(`/api/projects/${project.id}/quotation-file`, { method: 'DELETE' })
@@ -1709,7 +1709,22 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
     else alert('Gagal menghapus file')
   }
 
-  if (!canEdit) return null
+  if (!canEdit) {
+    // Lihat saja (mis. Finance Staff): nilai final + file/link quotation, tanpa tombol ubah
+    if (!canView || !sudahAda) return null
+    return (
+      <div className="card p-4 border-t-4 border-emerald-400 space-y-2">
+        <p className="text-sm font-semibold text-emerald-800">Nilai Final Project</p>
+        <p className="text-lg font-bold text-gray-900">Rp {Number(project.projectValue).toLocaleString('id-ID')}</p>
+        {project.estimasiBudget != null && <p className="text-xs text-gray-600">Estimasi budget belanja: Rp {Number(project.estimasiBudget).toLocaleString('id-ID')}</p>}
+        {project.quotationFileUrl && (
+          <a href={project.quotationFileUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-brand font-medium hover:underline">
+            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download file quotation' : '🔗 Buka link quotation'}
+          </a>
+        )}
+      </div>
+    )
+  }
 
   const formModal = (title) => (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -1776,7 +1791,7 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
           <span className="text-xs text-gray-700 truncate flex-1">{project.quotationFileName || 'File Quotation'}</span>
           <a href={project.quotationFileUrl} target="_blank" rel="noopener noreferrer"
             className="text-xs text-brand font-medium hover:underline shrink-0">
-            ↓ Download
+            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download' : '🔗 Buka link'}
           </a>
           {confirmDelete ? (
             <span className="inline-flex items-center gap-1 shrink-0">
@@ -1801,6 +1816,18 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
           </span>
           <input type="file" accept=".pdf,.xls,.xlsx" className="hidden" onChange={uploadFile} disabled={uploading} />
         </label>
+      )}
+      {!project.quotationFileUrl && (
+        <div className="mt-2">
+          <p className="text-[11px] text-gray-500 mb-1">File lebih dari 1 MB? Tempel link Google Drive (pastikan akses link dibuka untuk tim):</p>
+          <div className="flex gap-2">
+            <input className="input text-xs flex-1 min-w-0" type="url" inputMode="url" placeholder="https://drive.google.com/…"
+              value={linkInput} onChange={e => setLinkInput(e.target.value)} />
+            <button type="button" onClick={simpanLink} disabled={savingLink || !linkInput.trim()} className="btn-primary text-xs shrink-0">
+              {savingLink ? 'Menyimpan…' : 'Simpan link'}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )

@@ -7,6 +7,7 @@ import clsx from 'clsx'
 import { PitchResultBadge } from '@/components/StatusBadge'
 import { STATUS_PIPELINE, EO_STATUS_PIPELINE, PH_STATUS_PIPELINE, STATUS_DISPLAY_GROUPS, STATUS_LABEL, STATUS_GROUP_COLOR, CATEGORY_LABEL, DIVISION_LABEL, EO_CATEGORIES, PH_CATEGORIES } from '@/lib/constants'
 import { canViewAllProjects, canQuickEditProjects, canDeleteProject } from '@/lib/rbac'
+import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { HEALTH_LABEL, HEALTH_DOT } from '@/lib/health'
 import Link from 'next/link'
 import BackButton from '@/components/BackButton'
@@ -87,8 +88,10 @@ function ProjectsContent() {
     }
   }, [status, session])
 
-  const isManager = canViewAllProjects(session?.user.role)
-  const canQuickEdit = canQuickEditProjects(session?.user)
+  // Finance Staff boleh melihat semua project, tapi akses terbatas = tanpa buat/import/edit
+  const limited = isLimitedProjectViewer(session?.user)
+  const isManager = canViewAllProjects(session?.user.role) && !limited
+  const canQuickEdit = canQuickEditProjects(session?.user) && !limited
   const canDelete = canDeleteProject(session?.user?.role)
 
   async function deleteProject(id) {

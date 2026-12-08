@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { parseCategoryInput } from '@/lib/taskCategories'
+import { isLimitedProjectViewer } from '@/lib/projectAccess'
 
 export async function PATCH(req, { params }) {
   const session = await getServerSession(authOptions)
@@ -15,6 +16,15 @@ export async function PATCH(req, { params }) {
 
   const existing = await prisma.task.findUnique({ where: { id: params.id }, select: { assigneeId: true, projectId: true, title: true, status: true } })
   if (!existing) return NextResponse.json({ error: 'Task tidak ditemukan' }, { status: 404 })
+
+  // Akses terbatas: hanya boleh mengisi/mengubah kategori tugas miliknya sendiri
+  // (dari Tugas Saya); progress di-update lewat /api/my-tasks/progress.
+  if (isLimitedProjectViewer(session.user)) {
+    const onlyCategory = Object.keys(body).every(k => ['categoryGroup', 'categoryDetail', 'categoryOther'].includes(k))
+    if (!onlyCategory || existing.assigneeId !== session.user.id) {
+      return NextResponse.json({ error: 'Akses lihat saja' }, { status: 403 })
+    }
+  }
 
   const hasCategoryInput = 'categoryGroup' in body || 'categoryDetail' in body
   const cat = hasCategoryInput ? parseCategoryInput(body) : { data: null }
@@ -110,6 +120,7 @@ export async function PATCH(req, { params }) {
 export async function DELETE(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (isLimitedProjectViewer(session.user)) return NextResponse.json({ error: 'Akses lihat saja' }, { status: 403 })
 
   try {
     await prisma.task.delete({ where: { id: params.id } })

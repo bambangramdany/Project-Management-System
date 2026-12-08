@@ -2,12 +2,14 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { isLimitedProjectViewer } from '@/lib/projectAccess'
 
 // Project-scoped activity feed: combines audit log entries for the project
 // itself and for any payment requests belonging to it.
 export async function GET(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (isLimitedProjectViewer(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const project = await prisma.project.findUnique({ where: { id: params.id }, select: { id: true } })
   if (!project) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })

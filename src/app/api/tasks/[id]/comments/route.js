@@ -3,10 +3,19 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { checkProjectRead } from '@/lib/projectAccessServer'
+
+async function taskReadAccess(user, taskId) {
+  const t = await prisma.task.findUnique({ where: { id: taskId }, select: { projectId: true } })
+  if (!t) return { ok: false, status: 404, error: 'Task tidak ditemukan' }
+  return checkProjectRead(user, t.projectId)
+}
 
 export async function GET(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const access = await taskReadAccess(session.user, params.id)
+  if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
 
   const comments = await prisma.taskComment.findMany({
     where: { taskId: params.id },
@@ -19,6 +28,9 @@ export async function GET(req, { params }) {
 export async function POST(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  const access = await taskReadAccess(session.user, params.id)
+  if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
 
   const { content } = await req.json()
   if (!content?.trim()) return NextResponse.json({ error: 'Komentar tidak boleh kosong' }, { status: 400 })

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 /**
- * Migrasi database untuk fitur Kategori Tugas (Tahap 2 Riwayat Kerja).
+ * Migrasi database tambahan (kolom baru nullable): Kategori Tugas & tanggal submit round 2.
  * Dilindungi CRON_SECRET.
  *
  * Hanya MENAMBAH kolom baru yang boleh kosong (nullable) — tidak mengubah atau
@@ -24,6 +24,8 @@ const COLUMNS = [
   ['PersonalTask', 'categoryOther', 'TEXT'],
   ['PersonalTask', 'completedAt', 'TIMESTAMP(3)'],
   ['ProgressUpdate', 'reason', 'TEXT'],
+  // Tanggal submit proposal round 2 (second round pitching)
+  ['Project', 'submitDate2', 'TIMESTAMP(3)'],
 ]
 
 function authorized(req) {
@@ -34,7 +36,7 @@ function authorized(req) {
 async function status() {
   const rows = await prisma.$queryRaw`
     SELECT table_name, column_name FROM information_schema.columns
-    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate')`
+    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project')`
   const have = new Set(rows.map(r => `${r.table_name}.${r.column_name}`))
   return COLUMNS.map(([t, c, type]) => ({ column: `${t}.${c}`, type, exists: have.has(`${t}.${c}`) }))
 }

@@ -5,6 +5,8 @@ import { canEditProject, canDeleteProject, canQuickEditProjects } from '@/lib/rb
 import { logAudit } from '@/lib/audit'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { isLimitedProjectViewer, sanitizeProjectFor } from '@/lib/projectAccess'
+import { checkProjectRead } from '@/lib/projectAccessServer'
 
 const STATUS_LABELS = {
   PITCHING: 'Pitching', PREPARATION: 'Persiapan', EVENT_DAY: 'Hari-H',
@@ -16,6 +18,8 @@ const BROADCAST_STATUSES = new Set(['EVENT_DAY', 'DONE', 'FAILED', 'CANCELED'])
 export async function GET(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const access = await checkProjectRead(session.user, params.id)
+  if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
 
   const project = await prisma.project.findUnique({
     where: { id: params.id },
@@ -37,7 +41,7 @@ export async function GET(req, { params }) {
   })
 
   if (!project) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return NextResponse.json(project)
+  return NextResponse.json(sanitizeProjectFor(session.user, project))
 }
 
 export async function PATCH(req, { params }) {
@@ -52,10 +56,11 @@ export async function PATCH(req, { params }) {
 
   // Evaluation notes on closed projects can be added by any authenticated team
   // member (for shared post-mortem learning), even without general edit rights.
-  const isEvaluationOnly = Object.keys(fields).every(k => k === 'evaluationNote')
+  // (memberIds tidak termasuk: mengubah anggota tim butuh hak edit project)
+  const isEvaluationOnly = memberIds === undefined && Object.keys(fields).length > 0 && Object.keys(fields).every(k => k === 'evaluationNote')
   // Quick-edit on the projects list (divisi/status/tanggal pelaksanaan) is
   // allowed for designated team leads even without general edit rights.
-  const isQuickEditOnly = Object.keys(fields).every(k => ['division', 'status', 'startDate', 'picId'].includes(k))
+  const isQuickEditOnly = memberIds === undefined && Object.keys(fields).length > 0 && Object.keys(fields).every(k => ['division', 'status', 'startDate', 'picId'].includes(k))
   if (!isEvaluationOnly && !canEditProject(session.user, existingProject)) {
     if (!(isQuickEditOnly && canQuickEditProjects(session.user))) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })

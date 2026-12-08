@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
+import { checkProjectEdit } from '@/lib/projectAccessServer'
 
 const BUCKET = 'quotations'
 
@@ -17,6 +18,8 @@ function getSupabase() {
 export async function POST(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const editAccess = await checkProjectEdit(session.user, params.id)
+  if (!editAccess.ok) return NextResponse.json({ error: editAccess.error }, { status: editAccess.status })
 
   const project = await prisma.project.findUnique({ where: { id: params.id } })
   if (!project) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
@@ -60,6 +63,8 @@ export async function POST(req, { params }) {
 export async function DELETE(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const editAccess = await checkProjectEdit(session.user, params.id)
+  if (!editAccess.ok) return NextResponse.json({ error: editAccess.error }, { status: editAccess.status })
 
   const project = await prisma.project.findUnique({ where: { id: params.id } })
   if (!project) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
