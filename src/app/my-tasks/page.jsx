@@ -1523,24 +1523,10 @@ function DivisionGroup({ group, onSave }) {
             </div>
           </div>
 
-          {/* Tugas rutin per anggota (personal tasks dengan timing) */}
-          {memberNames.length > 0 && (
-            <div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">Tugas Rutin Anggota</p>
-              <div className="space-y-2">
-                {memberNames
-                  .filter(name => !search || name.toLowerCase().includes(search.toLowerCase()))
-                  .map(name => (
-                    <MemberPersonalTaskTabs key={name} name={name} tasks={memberMap[name]} />
-                  ))}
-              </div>
-            </div>
-          )}
-
           {/* Task project */}
           {projectItems.length > 0 && (
             <div>
-              {memberNames.length > 0 && <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2 mt-1">Task Project</p>}
+              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">Task Project</p>
               <div className="space-y-2">
                 {projectGroups.length === 0
                   ? <p className="text-sm text-gray-400 text-center py-4">{search || statusFilter !== 'all' ? 'Tidak ada yang cocok.' : ''}</p>
@@ -1548,6 +1534,20 @@ function DivisionGroup({ group, onSave }) {
                       <ProjectSubGroup key={key} projectKey={key} items={seen[key]} onSave={onSave} />
                     ))
                 }
+              </div>
+            </div>
+          )}
+
+          {/* Tugas rutin per anggota (personal tasks dengan timing) */}
+          {memberNames.length > 0 && (
+            <div>
+              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2 mt-1">Tugas Individu Anggota</p>
+              <div className="space-y-2">
+                {memberNames
+                  .filter(name => !search || name.toLowerCase().includes(search.toLowerCase()))
+                  .map(name => (
+                    <MemberPersonalTaskTabs key={name} name={name} tasks={memberMap[name]} />
+                  ))}
               </div>
             </div>
           )}
@@ -1887,9 +1887,6 @@ function MyTasksPageBody() {
             )
           })()}
 
-          {/* Personal task OWNER */}
-          <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
-
           {/* Task project yang di-assign ke OWNER */}
           {myProjectTasks.length > 0 && (
             <CollapsibleSection title="Task Project Saya" count={myProjectTasks.length} defaultOpen={false} accent="bg-violet-500 hover:bg-violet-600">
@@ -1898,6 +1895,9 @@ function MyTasksPageBody() {
               </div>
             </CollapsibleSection>
           )}
+
+          {/* Personal task OWNER */}
+          <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
 
           {/* Monitoring tim — read-only, selalu tampil */}
           <div>
@@ -2077,9 +2077,6 @@ function MyTasksPageBody() {
             )
           })()}
 
-          {/* Personal tasks — team_lead */}
-          <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
-
           {/* My tasks */}
           {myProjectTasks.length > 0 && (
             <CollapsibleSection title="Task Project Saya" count={myProjectTasks.length} defaultOpen={false} accent="bg-violet-500 hover:bg-violet-600">
@@ -2092,6 +2089,9 @@ function MyTasksPageBody() {
               </FilterSort>
             </CollapsibleSection>
           )}
+
+          {/* Personal tasks — team_lead */}
+          <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
 
           {/* Team sections */}
           {data.groups.length > 0 && (
@@ -2226,9 +2226,6 @@ function MyTasksPageBody() {
             onUpdate={() => fetch('/api/sharing-sessions').then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setSharingSessions(d))} />
         )}
 
-        {/* ── Personal tasks — personal mode ── */}
-        <PersonalTaskTabs tasks={personalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
-
         {/* ── Task Project dengan Filter/Sort ── */}
         {projectTasks.length > 0 && (
           <FilterSort items={projectTasks}>
@@ -2268,6 +2265,9 @@ function MyTasksPageBody() {
             }}
           </FilterSort>
         )}
+
+        {/* ── Personal tasks — personal mode ── */}
+        <PersonalTaskTabs tasks={personalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
 
         {/* ── Sharing sessions ── */}
         {sharingSessions.filter(s => s.status === 'UPCOMING').length > 0 && (
