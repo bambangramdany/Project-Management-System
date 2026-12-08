@@ -59,7 +59,8 @@ export default function ProjectDetailPage() {
   const [confirmRemoveMemberId, setConfirmRemoveMemberId] = useState(null)
   const [confirmStatusChange, setConfirmStatusChange] = useState(null) // 'FAILED' | 'CANCELED' | null
   const [editingDates, setEditingDates] = useState(false)
-  const [datesForm, setDatesForm] = useState({ briefDate: '', startDate: '', endDate: '' })
+  const [datesForm, setDatesForm] = useState({ briefDate: '', submitDate: '', submitDate2: '', startDate: '', endDate: '' })
+  const [showRound2, setShowRound2] = useState(false)
   const [projectDates, setProjectDates] = useState([])
   const [showAddDate, setShowAddDate] = useState(false)
   const [newDateForm, setNewDateForm] = useState({ label: '', startDate: '', endDate: '', location: '', notes: '' })
@@ -500,6 +501,9 @@ export default function ProjectDetailPage() {
                   <span>Client: <strong>{project.client?.name || '—'}</strong></span>
                   <span>PIC: <strong>{project.pic?.name || '—'}</strong></span>
                   <span>Brief: <strong>{project.briefDate ? new Date(project.briefDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</strong></span>
+                  <span>Submit proposal: <strong>{project.submitDate ? new Date(project.submitDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</strong>
+                    {project.submitDate2 && <> · Round 2: <strong>{new Date(project.submitDate2).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</strong></>}
+                  </span>
                   <span>
                     Event: <strong>{project.startDate ? new Date(project.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</strong>
                     {project.endDate && <> s/d <strong>{new Date(project.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></>}
@@ -512,9 +516,12 @@ export default function ProjectDetailPage() {
                         setPicValue(project.pic?.id || '')
                         setDatesForm({
                           briefDate: project.briefDate ? project.briefDate.slice(0, 10) : '',
+                          submitDate: project.submitDate ? project.submitDate.slice(0, 10) : '',
+                          submitDate2: project.submitDate2 ? project.submitDate2.slice(0, 10) : '',
                           startDate: project.startDate ? project.startDate.slice(0, 10) : '',
                           endDate: project.endDate ? project.endDate.slice(0, 10) : '',
                         })
+                        setShowRound2(!!project.submitDate2)
                         setEditingClient(true)
                         setEditingPic(true)
                         setEditingDates(true)
@@ -549,6 +556,20 @@ export default function ProjectDetailPage() {
                       <input type="date" className="input" value={datesForm.briefDate} onChange={e => setDatesForm(f => ({ ...f, briefDate: e.target.value }))} />
                     </div>
                     <div>
+                      <label className="label">Tgl Submit Proposal {showRound2 ? '(Round 1)' : ''}</label>
+                      <input type="date" className="input" value={datesForm.submitDate} onChange={e => setDatesForm(f => ({ ...f, submitDate: e.target.value }))} />
+                      {!showRound2 && (
+                        <button type="button" onClick={() => setShowRound2(true)} className="text-[11px] text-violet-700 underline mt-1">+ Ada second round</button>
+                      )}
+                    </div>
+                    {showRound2 && (
+                      <div>
+                        <label className="label">Tgl Submit Proposal (Round 2)</label>
+                        <input type="date" className="input" value={datesForm.submitDate2} onChange={e => setDatesForm(f => ({ ...f, submitDate2: e.target.value }))} />
+                        <button type="button" onClick={() => { setShowRound2(false); setDatesForm(f => ({ ...f, submitDate2: '' })) }} className="text-[11px] text-gray-500 underline mt-1">hapus round 2</button>
+                      </div>
+                    )}
+                    <div>
                       <label className="label">Tgl Event / Mulai</label>
                       <input type="date" className="input" value={datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value }))} />
                     </div>
@@ -564,8 +585,9 @@ export default function ProjectDetailPage() {
                         const tasks = []
                         if (clientValue !== (project.client?.id || '')) tasks.push(fetch(`/api/projects/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clientId: clientValue || null }) }))
                         if (picValue !== (project.pic?.id || '')) tasks.push(fetch(`/api/projects/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ picId: picValue || null }) }))
-                        const dateChanged = datesForm.briefDate !== (project.briefDate?.slice(0,10)||'') || datesForm.startDate !== (project.startDate?.slice(0,10)||'') || datesForm.endDate !== (project.endDate?.slice(0,10)||'')
-                        if (dateChanged) tasks.push(fetch(`/api/projects/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ briefDate: datesForm.briefDate||null, startDate: datesForm.startDate||null, endDate: datesForm.endDate||null }) }))
+                        const dateKeys = ['briefDate', 'submitDate', 'submitDate2', 'startDate', 'endDate']
+                        const dateChanged = dateKeys.some(k => datesForm[k] !== (project[k]?.slice(0, 10) || ''))
+                        if (dateChanged) tasks.push(fetch(`/api/projects/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(dateKeys.map(k => [k, datesForm[k] || null]))) }))
                         await Promise.all(tasks)
                         setEditingClient(false); setEditingPic(false); setEditingDates(false)
                         setSaving(false)
@@ -1140,7 +1162,8 @@ export default function ProjectDetailPage() {
                 <InfoRow label="Budget Tier" value={project.budgetTier} />
                 <InfoRow label="Kompleksitas" value={project.eventComplexity} />
                 <InfoRow label="Tanggal Brief" value={project.briefDate ? new Date(project.briefDate).toLocaleDateString('id-ID') : null} />
-                <InfoRow label="Tanggal Submit" value={project.submitDate ? new Date(project.submitDate).toLocaleDateString('id-ID') : null} />
+                <InfoRow label={project.submitDate2 ? 'Submit Proposal (Round 1)' : 'Tanggal Submit Proposal'} value={project.submitDate ? new Date(project.submitDate).toLocaleDateString('id-ID') : null} />
+                {project.submitDate2 && <InfoRow label="Submit Proposal (Round 2)" value={new Date(project.submitDate2).toLocaleDateString('id-ID')} />}
                 <InfoRow label="Durasi Pitch" value={project.pitchDuration ? `${project.pitchDuration} hari` : null} />
                 <InfoRow label="Tanggal Event" value={project.startDate ? new Date(project.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : null} />
                 <InfoRow label="Tanggal Selesai" value={project.endDate ? new Date(project.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : null} />
