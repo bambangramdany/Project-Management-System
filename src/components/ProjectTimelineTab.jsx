@@ -45,6 +45,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
   const [momForm, setMomForm] = useState(EMPTY_MOM)
   const [savingMom, setSavingMom] = useState(false)
   const [expandedNote, setExpandedNote] = useState(null)
+  const [editingNote, setEditingNote] = useState(null) // MoM lama yang sedang diedit
 
   const canWriteMom = session && ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'PROJECT_OFFICER'].includes(session.user?.role)
 
@@ -71,17 +72,45 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
     const validItems = momForm.actionItems.filter(a => a.description.trim())
     setSavingMom(true)
     try {
-      const res = await fetch(`/api/projects/${project.id}/meeting-notes`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...momForm, actionItems: validItems }),
-      })
+      const res = editingNote
+        ? await fetch(`/api/projects/${project.id}/meeting-notes/${editingNote.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ date: momForm.date, type: momForm.type, title: momForm.title, notes: momForm.notes, attendees: momForm.attendees, newActionItems: validItems }),
+          })
+        : await fetch(`/api/projects/${project.id}/meeting-notes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...momForm, actionItems: validItems }),
+          })
       if (res.ok) {
-        setShowMomForm(false)
-        setMomForm(EMPTY_MOM)
+        closeMomForm()
         loadMom()
+      } else {
+        const err = await res.json().catch(() => ({}))
+        alert(err.error || 'Gagal menyimpan MoM')
       }
     } finally { setSavingMom(false) }
+  }
+
+  function closeMomForm() {
+    setShowMomForm(false)
+    setEditingNote(null)
+    setMomForm(EMPTY_MOM)
+  }
+
+  function startEditMom(note) {
+    setEditingNote(note)
+    setMomForm({
+      date: note.date ? String(note.date).slice(0, 10) : '',
+      type: note.type || 'CLIENT',
+      title: note.title || '',
+      notes: note.notes || '',
+      attendees: taggedOf(note),
+      actionItems: [],
+    })
+    setShowMomForm(true)
+    setTimeout(() => document.getElementById('mom-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
   }
 
   async function deleteMom(noteId) {
@@ -352,9 +381,10 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
           )}
         </div>
 
-        {/* MoM Form */}
+        {/* MoM Form (tambah baru / edit MoM lama) */}
         {showMomForm && (
-          <div className="border-t border-gray-100 p-4 space-y-3 bg-gray-50">
+          <div id="mom-form" className="border-t border-gray-100 p-4 space-y-3 bg-gray-50">
+            {editingNote && <p className="text-sm font-semibold text-violet-700">Edit MoM: {editingNote.title}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="label">Tanggal Meeting</label>
@@ -405,8 +435,18 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
 
             {/* Action Items */}
             <div>
+              {editingNote?.actionItems?.length > 0 && (
+                <div className="mb-2">
+                  <p className="label">Action item yang sudah ada (tidak berubah)</p>
+                  <ul className="space-y-0.5">
+                    {editingNote.actionItems.map(a => (
+                      <li key={a.id} className="text-xs text-gray-600">• {a.description}{a.assignee ? ` — ${a.assignee.name}` : ''}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <div className="flex items-center justify-between mb-2">
-                <label className="label mb-0">Action Items</label>
+                <label className="label mb-0">{editingNote ? 'Action item baru' : 'Action Items'}</label>
                 <button onClick={() => setMomForm(f => ({ ...f, actionItems: [...f.actionItems, { ...EMPTY_ACTION }] }))} className="text-xs text-brand-600 hover:underline">+ Tambah</button>
               </div>
               {momForm.actionItems.map((item, idx) => (
@@ -433,8 +473,8 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
             </div>
 
             <div className="flex gap-2">
-              <button onClick={saveMom} disabled={savingMom} className="btn-primary text-sm">{savingMom ? 'Menyimpan...' : 'Simpan MoM'}</button>
-              <button onClick={() => { setShowMomForm(false); setMomForm(EMPTY_MOM) }} className="text-sm text-gray-400 hover:underline">Batal</button>
+              <button onClick={saveMom} disabled={savingMom} className="btn-primary text-sm">{savingMom ? 'Menyimpan...' : editingNote ? 'Simpan Perubahan' : 'Simpan MoM'}</button>
+              <button onClick={closeMomForm} className="text-sm text-gray-400 hover:underline">Batal</button>
             </div>
           </div>
         )}
@@ -502,7 +542,10 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                   </div>
                 )}
                 {canWriteMom && (
-                  <button onClick={() => deleteMom(note.id)} className="text-xs text-red-400 hover:underline">Hapus catatan ini</button>
+                  <div className="flex gap-4">
+                    <button onClick={() => startEditMom(note)} className="text-xs text-violet-600 hover:underline">Edit / tambah tag</button>
+                    <button onClick={() => deleteMom(note.id)} className="text-xs text-red-400 hover:underline">Hapus catatan ini</button>
+                  </div>
                 )}
               </div>
             )}
