@@ -22,7 +22,7 @@ const NAV_ITEMS = [
   { href: '/my-tasks',  label: 'Tugas Saya' },
 
   // ── Direksi + PM/Produser + Tim Ops ──
-  { href: '/projects',  label: 'Projects', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'MEMBER', 'PRODUCTION'] },
+  { href: '/projects',  label: 'Projects' }, // semua jabatan; isi tersaring di server (lib/projectAccess)
 
   // ── Direksi + PM/Produser + Finance ──
   { href: '/workload',  label: 'Workload Tim', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },

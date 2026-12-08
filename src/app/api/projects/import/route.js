@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { canViewAllProjects } from '@/lib/rbac'
+import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
 import * as XLSX from 'xlsx'
@@ -60,7 +61,7 @@ function matchEnum(value, allowed, fallback = null) {
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!canViewAllProjects(session.user.role)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  if (!canViewAllProjects(session.user.role) || isLimitedProjectViewer(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const formData = await req.formData()
   const file = formData.get('file')

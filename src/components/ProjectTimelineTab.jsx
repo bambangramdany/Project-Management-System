@@ -1,4 +1,5 @@
 'use client'
+import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { useState, useEffect, useMemo } from 'react'
 
 const COLOR_OPTIONS = [
@@ -45,6 +46,8 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
   const [expandedNote, setExpandedNote] = useState(null)
 
   const canWriteMom = session && ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'PROJECT_OFFICER'].includes(session.user?.role)
+  // Milestone & konversi action item → task: hanya akses penuh (lib/projectAccess)
+  const canManage = !!session && !isLimitedProjectViewer(session.user)
 
   async function loadMom() {
     const res = await fetch(`/api/projects/${project.id}/meeting-notes`)
@@ -201,10 +204,12 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
       {/* Add button */}
       <div className="flex justify-between items-center">
         <p className="text-sm font-semibold text-gray-700">Timeline Project</p>
-        <button onClick={() => { setShowAdd(true); setEditItem(null); setForm({ title: '', startDate: '', date: '', color: 'violet', note: '', memberIds: [] }) }}
-          className="btn-primary text-xs px-3 py-1.5">
-          + Tambah Milestone
-        </button>
+        {canManage && (
+          <button onClick={() => { setShowAdd(true); setEditItem(null); setForm({ title: '', startDate: '', date: '', color: 'violet', note: '', memberIds: [] }) }}
+            className="btn-primary text-xs px-3 py-1.5">
+            + Tambah Milestone
+          </button>
+        )}
       </div>
 
       {/* Add/Edit form */}
@@ -308,7 +313,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                           )}
                           {item.note && <p className="text-xs text-gray-400 mt-0.5 truncate">{item.note}</p>}
                         </div>
-                        {!item.fixed && (
+                        {!item.fixed && canManage && (
                           <div className="flex gap-1 shrink-0">
                             <button onClick={() => toggleDone(item)}
                               className={`text-[11px] px-2 py-0.5 rounded-lg border transition-colors ${item.done ? 'border-gray-200 text-gray-400 hover:border-red-200 hover:text-red-500' : 'border-green-200 text-green-600 hover:bg-green-50'}`}>
@@ -448,7 +453,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                           <span className={`flex-1 ${item.task?.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-700'}`}>{item.description}</span>
                           {item.assignee && <span className="text-xs text-gray-400 shrink-0">{item.assignee.name}</span>}
                           {item.dueDate && <span className="text-xs text-gray-400 shrink-0">{fmtDate(item.dueDate)}</span>}
-                          {!item.taskId && canWriteMom && (
+                          {!item.taskId && canManage && (
                             <button onClick={() => convertToTask(note.id, item.id)} className="text-[10px] text-brand-600 hover:underline shrink-0 whitespace-nowrap">→ Buat Task</button>
                           )}
                           {item.taskId && <span className="text-[10px] text-green-600 shrink-0">✓ Task dibuat</span>}

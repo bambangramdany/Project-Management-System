@@ -2,12 +2,15 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { checkProjectRead, checkProjectEdit } from '@/lib/projectAccessServer'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const access = await checkProjectRead(session.user, params.id)
+  if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
 
   const milestones = await prisma.projectMilestone.findMany({
     where: { projectId: params.id },
@@ -20,6 +23,8 @@ export async function GET(req, { params }) {
 export async function POST(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const editAccess = await checkProjectEdit(session.user, params.id)
+  if (!editAccess.ok) return NextResponse.json({ error: editAccess.error }, { status: editAccess.status })
 
   const body = await req.json()
   if (!body.title?.trim()) return NextResponse.json({ error: 'Judul wajib diisi' }, { status: 400 })
@@ -45,6 +50,8 @@ export async function POST(req, { params }) {
 export async function PATCH(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const editAccess = await checkProjectEdit(session.user, params.id)
+  if (!editAccess.ok) return NextResponse.json({ error: editAccess.error }, { status: editAccess.status })
 
   const body = await req.json()
   const { milestoneId, ...data } = body
@@ -74,6 +81,8 @@ export async function PATCH(req, { params }) {
 export async function DELETE(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const editAccess = await checkProjectEdit(session.user, params.id)
+  if (!editAccess.ok) return NextResponse.json({ error: editAccess.error }, { status: editAccess.status })
 
   const { searchParams } = new URL(req.url)
   const milestoneId = searchParams.get('milestoneId')

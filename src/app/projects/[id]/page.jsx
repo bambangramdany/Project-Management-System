@@ -14,6 +14,7 @@ import ProjectProfitabilityTab from '@/components/ProjectProfitabilityTab'
 import Link from 'next/link'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import TeamMultiPicker from '@/components/TeamMultiPicker'
+import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance } from '@/lib/projectAccess'
 import { taxonomyKeyFor, categoryLabel } from '@/lib/taskCategories'
 
 export default function ProjectDetailPage() {
@@ -96,6 +97,8 @@ export default function ProjectDetailPage() {
     }
   }, [status, id])
 
+  // Akses terbatas (Creative, PO, Produksi, Finance Staff, dll.): lihat saja — lib/projectAccess
+  const limited = isLimitedProjectViewer(session?.user)
   const isManager = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER'].includes(session?.user.role)
     || (session?.user.role === 'DIRECTOR' && project?.division === session?.user.divisi)
 
@@ -833,7 +836,7 @@ export default function ProjectDetailPage() {
 
         {/* Tabs */}
         <div className="flex gap-1 border-b border-gray-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
-          {['team', 'tasks', 'timeline', 'vendors', 'ringkasan', 'finance', ...(canScoreProject(session?.user, project) ? ['bonus'] : [])].map(tab => (
+          {[...visibleProjectTabs(session?.user), ...(!limited && canScoreProject(session?.user, project) ? ['bonus'] : [])].map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -853,14 +856,14 @@ export default function ProjectDetailPage() {
               <div key={task.id} className={`card px-4 py-3 ${task.status === 'BLOCKED' ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3 hover:shadow-sm transition-all duration-200">
                 <button
-                  onClick={() => toggleTask(task.id, task.status)}
+                  onClick={() => { if (!limited) toggleTask(task.id, task.status) }}
                   className={`mt-0.5 w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center transition-all active:scale-90 ${
                     task.status === 'DONE' ? 'bg-green-500 border-green-500' :
                     task.status === 'IN_PROGRESS' ? 'border-brand-500' :
                     task.status === 'BLOCKED' ? 'border-gray-300 cursor-not-allowed' :
                     'border-gray-300 hover:border-brand-400'
                   }`}
-                  disabled={task.status === 'BLOCKED'}
+                  disabled={task.status === 'BLOCKED' || limited}
                 >
                   {task.status === 'DONE' && <span className="text-white text-xs">✓</span>}
                   {task.status === 'IN_PROGRESS' && <span className="w-2 h-2 bg-brand-500 rounded-full" />}
@@ -1051,13 +1054,14 @@ export default function ProjectDetailPage() {
           <div className="space-y-4">
             <CatatNilaiFinalCard
               project={project}
-              canEdit={isManager || ['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role)}
+              canEdit={isManager || ['OWNER','FINANCE','DIRECTOR'].includes(session?.user?.role)}
+              canView={canSeeProjectFinance(session?.user)}
               fetchProject={fetchProject}
             />
             <QuotationInvoiceInfoSection
               project={project}
               isManager={isManager}
-              canFinance={['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role)}
+              canFinance={['OWNER','FINANCE','DIRECTOR'].includes(session?.user?.role)}
               fetchProject={fetchProject}
             />
             <QuotationProjectTab
@@ -1173,7 +1177,7 @@ export default function ProjectDetailPage() {
         )}
 
         {activeTab === 'vendors' && (
-          <VendorShortlistTab project={project} />
+          <VendorShortlistTab project={project} readOnly={limited} />
         )}
 
 
@@ -1613,7 +1617,7 @@ function InfoRow({ label, value }) {
 // ── Catat Nilai Final — quick entry untuk PM saat project WON ───────────────
 // Muncul sebagai prompt di atas QuotationInvoiceInfoSection selama projectValue
 // belum diisi. Setelah diisi, hilang dan nilai langsung masuk ke dashboard.
-function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
+function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }) {
   const WON_STATUSES = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
   const isWon = WON_STATUSES.includes(project.status)
   const sudahAda = project.projectValue != null
@@ -1705,7 +1709,22 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
     else alert('Gagal menghapus file')
   }
 
-  if (!canEdit) return null
+  if (!canEdit) {
+    // Lihat saja (mis. Finance Staff): nilai final + file/link quotation, tanpa tombol ubah
+    if (!canView || !sudahAda) return null
+    return (
+      <div className="card p-4 border-t-4 border-emerald-400 space-y-2">
+        <p className="text-sm font-semibold text-emerald-800">Nilai Final Project</p>
+        <p className="text-lg font-bold text-gray-900">Rp {Number(project.projectValue).toLocaleString('id-ID')}</p>
+        {project.estimasiBudget != null && <p className="text-xs text-gray-600">Estimasi budget belanja: Rp {Number(project.estimasiBudget).toLocaleString('id-ID')}</p>}
+        {project.quotationFileUrl && (
+          <a href={project.quotationFileUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-brand font-medium hover:underline">
+            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download file quotation' : '🔗 Buka link quotation'}
+          </a>
+        )}
+      </div>
+    )
+  }
 
   const formModal = (title) => (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">

@@ -17,6 +17,7 @@ export const PROJECT_LIST_EDITOR_EMAILS = [
 // Can the user use the quick-edit (divisi/status/tanggal) on the projects list?
 export function canQuickEditProjects(user) {
   if (!user) return false
+  if (user.role === 'FINANCE_STAFF') return false // lihat semua project, tapi akses terbatas (lib/projectAccess)
   if (canViewAllProjects(user.role)) return true
   return PROJECT_LIST_EDITOR_EMAILS.includes(user.email)
 }

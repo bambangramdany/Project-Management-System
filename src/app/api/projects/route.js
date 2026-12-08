@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { canViewAllProjects } from '@/lib/rbac'
 import { computeProjectHealth } from '@/lib/health'
 import { NextResponse } from 'next/server'
+import { isLimitedProjectViewer, seesAllProjects, sanitizeProjectFor, involvementWhere } from '@/lib/projectAccess'
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -29,11 +30,8 @@ export async function GET(req) {
     { client: { name: { contains: search, mode: 'insensitive' } } },
   ]} : null
 
-  // Non-managers only see their own projects
-  const visibilityClause = !canViewAllProjects(session.user.role) ? { OR: [
-    { picId: session.user.id },
-    { members: { some: { userId: session.user.id } } },
-  ]} : null
+  // Akses terbatas: hanya project tempat ia terlibat (lihat lib/projectAccess.js)
+  const visibilityClause = !seesAllProjects(session.user) ? involvementWhere(session.user.id) : null
 
   // Combine search + visibility with AND so neither overwrites the other
   if (searchClause && visibilityClause) {
@@ -63,7 +61,7 @@ export async function GET(req) {
     orderBy: { updatedAt: 'desc' },
   })
 
-  if (light) return NextResponse.json(projects)
+  if (light) return NextResponse.json(projects.map(p => sanitizeProjectFor(session.user, p)))
 
   const withHealth = projects.map(p => {
     const { tasks, budgetItems, ...rest } = p
@@ -71,7 +69,7 @@ export async function GET(req) {
     if (listMode) {
       rest.members = (rest.members || []).map(m => ({ user: { id: m.userId } }))
     }
-    return { ...rest, health: computeProjectHealth({ ...p, budgetItems: budgetItems ?? [] }) }
+    return sanitizeProjectFor(session.user, { ...rest, health: computeProjectHealth({ ...p, budgetItems: budgetItems ?? [] }) })
   })
 
   return NextResponse.json(withHealth)
@@ -80,7 +78,7 @@ export async function GET(req) {
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!canViewAllProjects(session.user.role)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  if (!canViewAllProjects(session.user.role) || isLimitedProjectViewer(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json()
 

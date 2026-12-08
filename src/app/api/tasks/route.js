@@ -4,10 +4,12 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { parseCategoryInput, requiresCategory } from '@/lib/taskCategories'
+import { isLimitedProjectViewer } from '@/lib/projectAccess'
 
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (isLimitedProjectViewer(session.user)) return NextResponse.json({ error: 'Akses lihat saja' }, { status: 403 })
 
   try {
     const body = await req.json()

@@ -133,18 +133,21 @@ function VendorPickerPopup({ budgetItem, projectId, onClose, onLinked }) {
   )
 }
 
-export default function VendorShortlistTab({ project }) {
+// readOnly: akses terbatas (lib/projectAccess) — data dari /vendor-list, tanpa tombol pilih vendor
+export default function VendorShortlistTab({ project, readOnly = false }) {
   const [items, setItems] = useState([])
+  const [showPrices, setShowPrices] = useState(!readOnly)
   const [loading, setLoading] = useState(true)
   const [pickerFor, setPickerFor] = useState(null)
 
   async function load() {
     setLoading(true)
     try {
-      const res = await fetch(`/api/projects/${project.id}/budget`)
+      const res = await fetch(`/api/projects/${project.id}/${readOnly ? 'vendor-list' : 'budget'}`)
       if (res.ok) {
         const data = await res.json()
         setItems(Array.isArray(data.items) ? data.items : [])
+        if (readOnly) setShowPrices(!!data.showPrices)
       }
     } finally { setLoading(false) }
   }
@@ -183,14 +186,14 @@ export default function VendorShortlistTab({ project }) {
         </div>
       </div>
 
-      <p className="text-xs text-gray-500">Klik <strong>Pilih Vendor</strong> pada setiap budget item untuk menghubungkan dengan vendor dari AVL (Approved Vendor List). Vendor yang sudah di-assign akan otomatis ter-link saat membuat pengajuan pembayaran.</p>
+      {!readOnly && <p className="text-xs text-gray-500">Klik <strong>Pilih Vendor</strong> pada setiap budget item untuk menghubungkan dengan vendor dari AVL (Approved Vendor List). Vendor yang sudah di-assign akan otomatis ter-link saat membuat pengajuan pembayaran.</p>}
 
       {loading ? (
         <div className="text-center py-10 text-gray-400">Memuat data…</div>
       ) : items.length === 0 ? (
         <div className="card p-8 text-center text-gray-400">
-          <p>Belum ada budget item. Buat budget terlebih dahulu di halaman Finance.</p>
-          <Link href="/finance" className="text-violet-600 text-sm hover:underline mt-2 inline-block">→ Buka Finance</Link>
+          <p>{readOnly ? 'Belum ada vendor untuk project ini.' : 'Belum ada budget item. Buat budget terlebih dahulu di halaman Finance.'}</p>
+          {!readOnly && <Link href="/finance" className="text-violet-600 text-sm hover:underline mt-2 inline-block">→ Buka Finance</Link>}
         </div>
       ) : (
         <div className="card overflow-hidden">
@@ -199,9 +202,9 @@ export default function VendorShortlistTab({ project }) {
               <tr className="border-b border-gray-200 bg-gray-50">
                 <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Budget Item</th>
                 <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Kategori</th>
-                <th className="px-3 py-2.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Nilai</th>
+                {showPrices && <th className="px-3 py-2.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Nilai</th>}
                 <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Vendor AVL</th>
-                <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide w-24"></th>
+                {!readOnly && <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide w-24"></th>}
               </tr>
             </thead>
             <tbody>
@@ -216,9 +219,11 @@ export default function VendorShortlistTab({ project }) {
                     <td className="px-3 py-2.5 text-gray-500 text-xs">
                       {EXPENSE_CATEGORY_LABEL[b.category] || b.category}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap">
-                      {formatRp(b.quotedAmount)}
-                    </td>
+                    {showPrices && (
+                      <td className="px-3 py-2.5 text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap">
+                        {formatRp(b.quotedAmount)}
+                      </td>
+                    )}
                     <td className="px-3 py-2.5">
                       {b.vendorId ? (
                         <div>
@@ -234,6 +239,7 @@ export default function VendorShortlistTab({ project }) {
                         <span className="text-xs text-gray-400 italic">Belum dipilih</span>
                       )}
                     </td>
+                    {!readOnly && (
                     <td className="px-3 py-2.5 text-right">
                       <button
                         onClick={() => setPickerFor(b)}
@@ -242,6 +248,7 @@ export default function VendorShortlistTab({ project }) {
                         {b.vendorId ? 'Ganti' : 'Pilih Vendor'}
                       </button>
                     </td>
+                    )}
                   </tr>
                 )
               })}
