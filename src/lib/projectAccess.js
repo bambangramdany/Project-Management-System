@@ -55,7 +55,7 @@ export function sanitizeProjectFor(user, project) {
   return out
 }
 
-/** Klausa Prisma "project tempat user terlibat". */
+/** Klausa Prisma "project tempat user terlibat" (termasuk di-tag di MoM). */
 export function involvementWhere(userId) {
   return {
     OR: [
@@ -63,6 +63,8 @@ export function involvementWhere(userId) {
       { members: { some: { userId } } },
       { tasks: { some: { assigneeId: userId } } },
       { personalTasks: { some: { userId } } },
+      // di-tag di MoM (MeetingNote.attendees = JSON array user ID)
+      { meetingNotes: { some: { attendees: { contains: userId } } } },
     ],
   }
 }

@@ -40,13 +40,19 @@ export async function POST(req, { params }) {
 
   if (!date || !type || !title) return NextResponse.json({ error: 'Tanggal, tipe, dan judul wajib diisi' }, { status: 400 })
 
+  // "Tag orang" disimpan di kolom attendees (JSON array user ID) — hanya user aktif yang valid
+  const requestedTags = Array.isArray(attendees) ? [...new Set(attendees.filter(id => typeof id === 'string'))] : []
+  const taggedIds = requestedTags.length
+    ? (await prisma.user.findMany({ where: { id: { in: requestedTags }, employeeStatus: 'ACTIVE' }, select: { id: true } })).map(u => u.id)
+    : []
+
   const note = await prisma.meetingNote.create({
     data: {
       projectId: params.id,
       date: new Date(date),
       type,
       title,
-      attendees: attendees ? JSON.stringify(attendees) : null,
+      attendees: taggedIds.length ? JSON.stringify(taggedIds) : null,
       notes: notes || null,
       createdById: session.user.id,
       actionItems: actionItems?.length ? {
@@ -83,6 +89,19 @@ export async function POST(req, { params }) {
     message: `${session.user.name} menugaskan: "${item.description}"${item.dueDate ? ` · Deadline: ${new Date(item.dueDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''} · Project: ${project?.name ?? ''}`,
     link: `/projects/${params.id}`,
   })))
+
+  // Orang yang di-tag (tanpa action item) → notifikasi app + WA, berisi ringkasan MoM
+  const alreadyNotified = new Set(assignedItems.map(i => i.assigneeId))
+  const excerpt = (note.notes || '').trim().slice(0, 300)
+  await Promise.all(taggedIds
+    .filter(uid => uid !== session.user.id && !alreadyNotified.has(uid))
+    .map(userId => notifyUser({
+      userId,
+      type: 'MOM_TAGGED',
+      title: `${session.user.name} men-tag kamu di MoM "${note.title}"`,
+      message: `Project: ${project?.name ?? ''}${excerpt ? `\n\n${excerpt}${(note.notes || '').trim().length > 300 ? '…' : ''}` : ''}`,
+      link: `/projects/${params.id}`,
+    })))
 
   return NextResponse.json(note)
 }

@@ -47,6 +47,12 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
   const [expandedNote, setExpandedNote] = useState(null)
 
   const canWriteMom = session && ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'PROJECT_OFFICER'].includes(session.user?.role)
+
+  // Tag orang di MoM (disimpan di kolom attendees: JSON array user ID)
+  const projectPeople = [project.pic, ...(project.members || []).map(m => m.user)].filter(Boolean)
+  const nameById = Object.fromEntries([...(team || []), ...projectPeople].map(u => [u.id, u.name]))
+  const taggedOf = note => { try { return JSON.parse(note.attendees || '[]') } catch { return [] } }
+  const toggleTag = id => setMomForm(f => ({ ...f, attendees: f.attendees.includes(id) ? f.attendees.filter(x => x !== id) : [...f.attendees, id] }))
   // Milestone & konversi action item → task: hanya akses penuh (lib/projectAccess)
   const canManage = !!session && !isLimitedProjectViewer(session.user)
 
@@ -371,6 +377,32 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
               <textarea className="input min-h-[80px] resize-none" placeholder="Tulis poin-poin pembahasan..." value={momForm.notes} onChange={e => setMomForm(f => ({ ...f, notes: e.target.value }))} />
             </div>
 
+            {/* Tag orang — tanpa harus membuat action item */}
+            <div>
+              <label className="label">Tag orang <span className="font-normal text-gray-500">(opsional — mereka dapat notifikasi & ringkasan MoM, tanpa perlu action item)</span></label>
+              <div className="flex flex-wrap gap-1.5">
+                {projectPeople.map(u => {
+                  const on = momForm.attendees.includes(u.id)
+                  return (
+                    <button key={u.id} type="button" onClick={() => toggleTag(u.id)} aria-pressed={on}
+                      className={`text-xs px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-violet-300'}`}>
+                      {on ? '✓ ' : '@'}{u.name}
+                    </button>
+                  )
+                })}
+                {momForm.attendees.filter(id => !projectPeople.some(u => u.id === id)).map(id => (
+                  <button key={id} type="button" onClick={() => toggleTag(id)}
+                    className="text-xs px-2.5 py-1.5 rounded-full border bg-violet-600 border-violet-600 text-white">✓ {nameById[id] || 'Anggota'} ✕</button>
+                ))}
+                <select className="select text-xs w-auto" value="" onChange={e => { if (e.target.value) toggleTag(e.target.value) }}>
+                  <option value="">+ Tag orang lain…</option>
+                  {(team || []).filter(u => !projectPeople.some(p => p.id === u.id) && !momForm.attendees.includes(u.id)).map(u => (
+                    <option key={u.id} value={u.id}>{u.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             {/* Action Items */}
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -428,6 +460,9 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                   {note.actionItems?.length > 0 && (
                     <span className="text-[10px] text-gray-400">{note.actionItems.length} action item</span>
                   )}
+                  {taggedOf(note).length > 0 && (
+                    <span className="text-[10px] text-violet-600">@ {taggedOf(note).length} orang di-tag</span>
+                  )}
                 </div>
                 <p className="text-xs text-gray-400 mt-0.5">
                   {fmtDate(note.date)} · oleh {note.createdBy?.name}
@@ -438,6 +473,9 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
 
             {expandedNote === note.id && (
               <div className="px-4 pb-4 space-y-3">
+                {taggedOf(note).length > 0 && (
+                  <p className="text-xs text-gray-600"><span className="font-medium text-gray-500">Di-tag:</span> {taggedOf(note).map(id => `@${nameById[id] || 'Anggota'}`).join(', ')}</p>
+                )}
                 {note.notes && (
                   <div className="bg-gray-50 rounded-lg p-3">
                     <p className="text-xs text-gray-500 mb-1 font-medium">Catatan Diskusi</p>
