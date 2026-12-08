@@ -674,6 +674,17 @@ export default function FinancePage() {
     e.target.value = ''
   }
 
+  async function saveQuotationLink() {
+    const url = window.prompt('Tempel link Google Drive dokumen quotation (pastikan akses link dibuka untuk tim):')
+    if (!url || !url.trim()) return
+    const res = await fetch(`/api/projects/${budgetProjectId}/quotation-file`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (res.ok) { setQuotationFileUrl(data.quotationFileUrl); setQuotationFileName(data.quotationFileName) }
+    else alert(data.error || 'Gagal menyimpan link')
+  }
+
   async function removeQuotationFile() {
     const res = await fetch(`/api/projects/${budgetProjectId}/quotation`, { method: 'DELETE' })
     setConfirmDeleteQuotation(false)
@@ -1760,6 +1771,9 @@ export default function FinancePage() {
                         {uploadingQuotation ? 'Mengunggah...' : quotationFileUrl ? 'Ganti File' : 'Unggah File'}
                         <input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={handleQuotationFileUpload} disabled={uploadingQuotation} />
                       </label>
+                      <button type="button" onClick={saveQuotationLink} className="btn-secondary text-xs" title="Untuk file besar: simpan link Google Drive">
+                        🔗 {quotationFileUrl ? 'Ganti dgn link' : 'Pakai link Drive'}
+                      </button>
                       {quotationFileUrl && (
                         confirmDeleteQuotation ? (
                           <span className="inline-flex items-center gap-1">

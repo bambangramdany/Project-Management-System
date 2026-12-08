@@ -12,6 +12,22 @@ const ALLOWED_TYPES = [
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 ]
 
+// File yang diupload ke Supabase Storage (bukan link luar seperti Google Drive)
+function storagePath(url) {
+  if (!url || !url.includes('/storage/v1/')) return null
+  return url.split(`${BUCKET}/`)[1] || null
+}
+
+/** Validasi link dokumen luar (Google Drive, OneDrive, dsb.). */
+function parseDocLink(raw) {
+  let u
+  try { u = new URL(String(raw || '').trim()) } catch { return { error: 'Link tidak valid. Salin link lengkap yang diawali https://' } }
+  if (u.protocol !== 'https:') return { error: 'Link harus diawali https://' }
+  const host = u.hostname.toLowerCase()
+  const isGoogle = host === 'drive.google.com' || host === 'docs.google.com'
+  return { url: u.toString(), name: isGoogle ? 'Link Google Drive' : `Link ${host}` }
+}
+
 function getSupabase() {
   const url = process.env.SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -48,11 +64,9 @@ export async function POST(req, { params }) {
   const path = `quotation-files/${params.id}/${Date.now()}-${safeName}`
   const buffer = Buffer.from(await file.arrayBuffer())
 
-  // Hapus file lama dari storage jika ada
-  if (project.quotationFileUrl) {
-    const oldPath = project.quotationFileUrl.split(`${BUCKET}/`)[1]
-    if (oldPath) await supabase.storage.from(BUCKET).remove([oldPath])
-  }
+  // Hapus file lama dari storage jika ada (link luar tidak disentuh)
+  const oldPath = storagePath(project.quotationFileUrl)
+  if (oldPath) await supabase.storage.from(BUCKET).remove([oldPath])
 
   const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, buffer, {
     contentType: file.type,
@@ -81,10 +95,8 @@ export async function DELETE(req, { params }) {
   if (!project) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
 
   const supabase = getSupabase()
-  if (supabase && project.quotationFileUrl) {
-    const oldPath = project.quotationFileUrl.split(`${BUCKET}/`)[1]
-    if (oldPath) await supabase.storage.from(BUCKET).remove([oldPath])
-  }
+  const oldPath = storagePath(project.quotationFileUrl)
+  if (supabase && oldPath) await supabase.storage.from(BUCKET).remove([oldPath])
 
   await prisma.project.update({
     where: { id: params.id },
@@ -92,4 +104,31 @@ export async function DELETE(req, { params }) {
   })
 
   return NextResponse.json({ ok: true })
+}
+
+// Simpan link dokumen quotation (mis. Google Drive) sebagai pengganti upload,
+// untuk file yang melebihi batas ukuran upload.
+export async function PUT(req, { params }) {
+  const session = await getServerSession(authOptions)
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!ALLOWED_ROLES.includes(session.user.role))
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+
+  const project = await prisma.project.findUnique({ where: { id: params.id } })
+  if (!project) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
+
+  const body = await req.json().catch(() => ({}))
+  const link = parseDocLink(body.url)
+  if (link.error) return NextResponse.json({ error: link.error }, { status: 400 })
+
+  // Ganti file upload lama (jika ada) dengan link
+  const supabase = getSupabase()
+  const oldPath = storagePath(project.quotationFileUrl)
+  if (supabase && oldPath) await supabase.storage.from(BUCKET).remove([oldPath])
+
+  await prisma.project.update({
+    where: { id: params.id },
+    data: { quotationFileUrl: link.url, quotationFileName: link.name },
+  })
+  return NextResponse.json({ quotationFileUrl: link.url, quotationFileName: link.name })
 }

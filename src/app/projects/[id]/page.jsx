@@ -1624,6 +1624,8 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
   const [nomorQuotation, setNomorQuotation] = useState('')
   const [catatan, setCatatan] = useState('')
   const [saving, setSaving] = useState(false)
+  const [linkInput, setLinkInput] = useState('')
+  const [savingLink, setSavingLink] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -1681,6 +1683,17 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
       alert(d.error || 'Gagal upload file')
     }
     e.target.value = ''
+  }
+
+  async function simpanLink() {
+    if (!linkInput.trim()) return
+    setSavingLink(true)
+    const res = await fetch(`/api/projects/${project.id}/quotation-file`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: linkInput }),
+    })
+    setSavingLink(false)
+    if (res.ok) { setLinkInput(''); fetchProject() }
+    else { const d = await res.json().catch(() => ({})); alert(d.error || 'Gagal menyimpan link') }
   }
 
   async function hapusFile() {
@@ -1759,7 +1772,7 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
           <span className="text-xs text-gray-700 truncate flex-1">{project.quotationFileName || 'File Quotation'}</span>
           <a href={project.quotationFileUrl} target="_blank" rel="noopener noreferrer"
             className="text-xs text-brand font-medium hover:underline shrink-0">
-            ↓ Download
+            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download' : '🔗 Buka link'}
           </a>
           {confirmDelete ? (
             <span className="inline-flex items-center gap-1 shrink-0">
@@ -1784,6 +1797,18 @@ function CatatNilaiFinalCard({ project, canEdit, fetchProject }) {
           </span>
           <input type="file" accept=".pdf,.xls,.xlsx" className="hidden" onChange={uploadFile} disabled={uploading} />
         </label>
+      )}
+      {!project.quotationFileUrl && (
+        <div className="mt-2">
+          <p className="text-[11px] text-gray-500 mb-1">File lebih dari 1 MB? Tempel link Google Drive (pastikan akses link dibuka untuk tim):</p>
+          <div className="flex gap-2">
+            <input className="input text-xs flex-1 min-w-0" type="url" inputMode="url" placeholder="https://drive.google.com/…"
+              value={linkInput} onChange={e => setLinkInput(e.target.value)} />
+            <button type="button" onClick={simpanLink} disabled={savingLink || !linkInput.trim()} className="btn-primary text-xs shrink-0">
+              {savingLink ? 'Menyimpan…' : 'Simpan link'}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )
