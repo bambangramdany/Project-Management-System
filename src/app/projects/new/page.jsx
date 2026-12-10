@@ -46,11 +46,18 @@ export default function NewProjectPage() {
       : form.category
     if (!finalCategory) { alert('Kategori tidak boleh kosong'); return }
     setLoading(true)
-    const res = await fetch('/api/projects', {
+    const send = allowDuplicate => fetch('/api/projects', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, category: finalCategory }),
+      body: JSON.stringify({ ...form, category: finalCategory, allowDuplicate }),
     })
+    let res = await send(false)
+    if (res.status === 409) {
+      const { duplicate } = await res.json().catch(() => ({}))
+      const ok = window.confirm(`Project dengan nama yang sama sudah ada: ${duplicate?.code || ''} "${duplicate?.name || form.name}" (status ${duplicate?.status || '-'}).\n\nBiasanya cukup buka project yang sudah ada. Tetap buat project baru?`)
+      if (!ok) { setLoading(false); if (duplicate?.id) router.push(`/projects/${duplicate.id}`); return }
+      res = await send(true)
+    }
     if (res.ok) {
       const project = await res.json()
       // Pass ?new=1 so project detail page shows the "Next Steps" banner

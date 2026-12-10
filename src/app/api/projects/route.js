@@ -6,6 +6,7 @@ import { computeProjectHealth } from '@/lib/health'
 import { NextResponse } from 'next/server'
 import { isLimitedProjectViewer, seesAllProjects, sanitizeProjectFor, involvementWhere } from '@/lib/projectAccess'
 import { notifyCreativeProject } from '@/lib/creativeNotify'
+import { logAudit } from '@/lib/audit'
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -83,14 +84,29 @@ export async function POST(req) {
 
   const body = await req.json()
 
-  // Auto-generate code
-  const count = await prisma.project.count()
-  const code = `P-${String(count + 1).padStart(3, '0')}`
+  // Cegah project ganda: nama sama di divisi yang sama → minta konfirmasi dulu
+  const division = body.division || 'EVENT'
+  const nameNorm = String(body.name || '').replace(/\s+/g, ' ').trim()
+  if (!nameNorm) return NextResponse.json({ error: 'Nama project wajib diisi' }, { status: 400 })
+  if (!body.allowDuplicate) {
+    const dup = await prisma.project.findFirst({
+      where: { division, name: { equals: nameNorm, mode: 'insensitive' } },
+      select: { id: true, code: true, name: true, status: true },
+    })
+    if (dup) {
+      return NextResponse.json({ error: 'Nama project sudah ada', duplicate: dup }, { status: 409 })
+    }
+  }
+
+  // Auto-generate code (lewati kode yang sudah dipakai, mis. setelah ada project dihapus)
+  let n = await prisma.project.count()
+  let code
+  do { n++; code = `P-${String(n).padStart(3, '0')}` } while (await prisma.project.findUnique({ where: { code }, select: { id: true } }))
 
   const project = await prisma.project.create({
     data: {
       code,
-      name: body.name,
+      name: nameNorm,
       clientId: body.clientId || null,
       category: body.category,
       budgetTier: body.budgetTier || null,
@@ -111,6 +127,11 @@ export async function POST(req) {
     },
     include: { client: true, pic: true },
   })
+
+  await logAudit({
+    userId: session.user.id, action: 'PROJECT_CREATE', entity: 'Project', entityId: project.id,
+    summary: `${session.user.name} membuat project ${project.code} ${project.name}${body.allowDuplicate ? ' (nama sama sudah ada, dikonfirmasi)' : ''}`,
+  }).catch(() => {})
 
   // Project Event/PH baru → Koordinator Creative tahu ada kebutuhan desain
   await notifyCreativeProject(project, { reason: 'new', actorId: session.user.id }).catch(() => {})
