@@ -82,6 +82,13 @@ export async function POST(req) {
   const errors = []
   let codeCounter = await prisma.project.count()
 
+  // Cegah data ganda: lewati baris yang nama project-nya sudah ada di divisi yang sama
+  // (termasuk baris sebelumnya di file yang sama), atau kodenya sudah dipakai.
+  const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim()
+  const existing = await prisma.project.findMany({ select: { code: true, name: true, division: true } })
+  const seenName = new Map(existing.map(p => [`${p.division}|${norm(p.name)}`, p.code]))
+  const seenCode = new Set(existing.map(p => p.code))
+
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]
     const name = pick(row, ['nama project', 'nama', 'name', 'project'])
@@ -128,8 +135,23 @@ export async function POST(req) {
       clientId = client.id
     }
 
+    const dupKey = `${division}|${norm(name)}`
+    if (seenName.has(dupKey)) {
+      skipped++
+      errors.push(`Baris ${i + 2}: "${String(name).trim()}" sudah ada (${seenName.get(dupKey)}), dilewati agar tidak ganda`)
+      continue
+    }
+    if (codeRaw && seenCode.has(String(codeRaw).trim())) {
+      skipped++
+      errors.push(`Baris ${i + 2}: kode ${String(codeRaw).trim()} sudah dipakai, dilewati`)
+      continue
+    }
+
     codeCounter++
-    const code = codeRaw && String(codeRaw).trim() ? String(codeRaw).trim() : `P-${String(codeCounter).padStart(3, '0')}`
+    let code = codeRaw && String(codeRaw).trim() ? String(codeRaw).trim() : `P-${String(codeCounter).padStart(3, '0')}`
+    while (seenCode.has(code)) { codeCounter++; code = `P-${String(codeCounter).padStart(3, '0')}` }
+    seenCode.add(code)
+    seenName.set(dupKey, code)
 
     await prisma.project.create({
       data: {
