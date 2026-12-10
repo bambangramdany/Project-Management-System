@@ -6,6 +6,7 @@ import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
 import * as XLSX from 'xlsx'
+import { nameKey } from '@/lib/projectName'
 
 const STATUS_VALUES = ['HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY', 'REPORTING', 'INVOICING', 'DONE', 'FAILED', 'CANCELED']
 const CATEGORY_VALUES = [
@@ -84,7 +85,7 @@ export async function POST(req) {
 
   // Cegah data ganda: lewati baris yang nama project-nya sudah ada di divisi yang sama
   // (termasuk baris sebelumnya di file yang sama), atau kodenya sudah dipakai.
-  const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim()
+  const norm = nameKey // nama dibandingkan per kata (tanda baca & urutan diabaikan)
   const existing = await prisma.project.findMany({ select: { code: true, name: true, division: true } })
   const seenName = new Map(existing.map(p => [`${p.division}|${norm(p.name)}`, p.code]))
   const seenCode = new Set(existing.map(p => p.code))

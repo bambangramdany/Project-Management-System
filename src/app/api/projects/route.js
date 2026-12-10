@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server'
 import { isLimitedProjectViewer, seesAllProjects, sanitizeProjectFor, involvementWhere } from '@/lib/projectAccess'
 import { notifyCreativeProject } from '@/lib/creativeNotify'
 import { logAudit } from '@/lib/audit'
+import { looksDuplicate } from '@/lib/projectName'
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -89,10 +90,13 @@ export async function POST(req) {
   const nameNorm = String(body.name || '').replace(/\s+/g, ' ').trim()
   if (!nameNorm) return NextResponse.json({ error: 'Nama project wajib diisi' }, { status: 400 })
   if (!body.allowDuplicate) {
-    const dup = await prisma.project.findFirst({
-      where: { division, name: { equals: nameNorm, mode: 'insensitive' } },
+    // nama sama atau sangat mirip (mis. "SKK MIGAS | Motion Graphics" vs "SKK MIGAS - Graphic Motion")
+    const sameDivision = await prisma.project.findMany({
+      where: { division },
       select: { id: true, code: true, name: true, status: true },
+      orderBy: { createdAt: 'desc' },
     })
+    const dup = sameDivision.find(p => looksDuplicate(p.name, nameNorm))
     if (dup) {
       return NextResponse.json({ error: 'Nama project sudah ada', duplicate: dup }, { status: 409 })
     }
