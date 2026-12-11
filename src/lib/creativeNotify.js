@@ -9,7 +9,7 @@
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { isCreativeCoordinator } from '@/lib/projectAccess'
-import { loadOpenItems } from '@/lib/teamDigest'
+import { loadOpenItems, groupByName, formatTeamSummary, waBold, EXCLUDED_ROLES, HIDDEN_EMAILS } from '@/lib/teamDigest'
 
 const STATUS_LABEL = { DELAYED: 'Terlambat', HOLD: 'Hold', PROBLEM: 'Bermasalah' }
 const DIV_LABEL = { EVENT: 'Event', PH: 'PH', CREATIVE: 'Creative', FINANCE_HRGA: 'Finance' }
@@ -69,44 +69,35 @@ export async function notifyCreativeBlocked({ user, status, note, itemTitle, pro
 }
 
 /** 4. Ringkasan pagi tim Creative untuk koordinator. */
+// Pembagian kerja Creative per nama (jabatan di sistem belum mencerminkan 2D/3D/Motion)
+export const CREATIVE_GROUPS = [
+  { label: '2D', names: ['Kukuh'] },
+  { label: '3D', names: [['Kresensia', 'Kres'], 'Saffira'] },
+  { label: 'Motion', names: ['Noval'] },
+]
+
+export function buildCreativeDigest({ members, items, todayWIB }) {
+  const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
+  const groups = groupByName(members, CREATIVE_GROUPS)
+  const title = 'Ringkasan pagi tim Creative'
+  return {
+    type: 'CREATIVE_DIGEST', title, waTitle: waBold(title), link: '/workload',
+    message: formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel: 'Tugas aktif per orang:', idleLabel: 'Belum ada tugas aktif' }),
+  }
+}
+
 export async function sendCreativeMorningDigest(todayWIB) {
   const coordinators = await creativeCoordinatorIds()
   if (!coordinators.length) return { sent: 0 }
 
   const members = await prisma.user.findMany({
-    where: { divisi: 'CREATIVE', employeeStatus: 'ACTIVE', role: { not: 'DIRECTOR' } },
-    select: { id: true, name: true },
+    where: { divisi: 'CREATIVE', employeeStatus: 'ACTIVE', role: { notIn: EXCLUDED_ROLES }, email: { notIn: HIDDEN_EMAILS } },
+    select: { id: true, name: true, role: true },
     orderBy: { name: 'asc' },
   })
   if (!members.length) return { sent: 0 }
-  const ids = members.map(m => m.id)
-  const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
-
-  const items = await loadOpenItems(ids) // judul sudah memuat nama project
-  const ymd = d => (d ? new Date(new Date(d).getTime() + 7 * 3600000).toISOString().slice(0, 10) : null)
-  const line = i => `• ${nameOf[i.who]}: ${i.title}`
-  const dueToday = items.filter(i => ymd(i.due) === todayWIB)
-  const overdue = items.filter(i => i.due && ymd(i.due) < todayWIB)
-  const blocked = items.filter(i => i.last && STATUS_LABEL[i.last.status])
-  const busy = new Set(items.map(i => i.who))
-  const idle = members.filter(m => !busy.has(m.id)).map(m => m.name)
-  const perPerson = members.map(m => `${m.name} ${items.filter(i => i.who === m.id).length}`).join(' · ')
-
-  const cap = (arr, f) => arr.slice(0, 8).map(f).join('\n') + (arr.length > 8 ? `\n…dan ${arr.length - 8} lagi` : '')
-  const sections = [
-    `Tugas aktif per orang: ${perPerson}`,
-    overdue.length ? `⚠️ Lewat deadline (${overdue.length}):\n${cap(overdue, line)}` : null,
-    dueToday.length ? `📅 Deadline hari ini (${dueToday.length}):\n${cap(dueToday, line)}` : null,
-    blocked.length ? `⛔ Tertahan (${blocked.length}):\n${cap(blocked, i => `${line(i)} — ${STATUS_LABEL[i.last.status]}${i.last.note ? `: ${i.last.note}` : ''}`)}` : null,
-    idle.length ? `💤 Belum ada tugas aktif: ${idle.join(', ')}` : null,
-  ].filter(Boolean)
-
-  await Promise.all(coordinators.map(userId => notifyUser({
-    userId,
-    type: 'CREATIVE_DIGEST',
-    title: 'Ringkasan pagi tim Creative',
-    message: sections.join('\n\n'),
-    link: '/workload',
-  })))
-  return { sent: coordinators.length, overdue: overdue.length, dueToday: dueToday.length, blocked: blocked.length, idle: idle.length }
+  const items = await loadOpenItems(members.map(m => m.id)) // judul sudah memuat nama project
+  const msg = buildCreativeDigest({ members, items, todayWIB })
+  await Promise.all(coordinators.map(userId => notifyUser({ userId, ...msg })))
+  return { sent: coordinators.length, items: items.length }
 }

@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 import { NextResponse } from 'next/server'
-import { sendEventTeamDigests } from '@/lib/teamDigest'
+import { sendEventTeamDigests, sendDivisionDigest } from '@/lib/teamDigest'
 import { sendCreativeMorningDigest } from '@/lib/creativeNotify'
 
 /**
@@ -9,6 +9,8 @@ import { sendCreativeMorningDigest } from '@/lib/creativeNotify'
  * rekap check-in pagi. Dilindungi CRON_SECRET.
  *   POST ?which=event     → David (tim Event) + Wulan & Irham (kapasitas PO/Production)
  *   POST ?which=creative  → Fakhril (tim Creative)
+ *   POST ?which=finance   → Anung (tim Finance & HRGA)
+ *   POST ?which=ph        → Gunadarma (tim PH)
  */
 export async function POST(req) {
   const secret = process.env.CRON_SECRET
@@ -19,5 +21,6 @@ export async function POST(req) {
   const todayWIB = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
   if (which === 'event') return NextResponse.json({ which, todayWIB, result: await sendEventTeamDigests(todayWIB) })
   if (which === 'creative') return NextResponse.json({ which, todayWIB, result: await sendCreativeMorningDigest(todayWIB) })
-  return NextResponse.json({ error: 'which harus event atau creative' }, { status: 400 })
+  if (which === 'finance' || which === 'ph') return NextResponse.json({ which, todayWIB, result: await sendDivisionDigest(which, todayWIB) })
+  return NextResponse.json({ error: 'which harus event, creative, finance, atau ph' }, { status: 400 })
 }
