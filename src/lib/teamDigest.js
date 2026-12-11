@@ -7,6 +7,8 @@
  *     beserta nama project, diurutkan dari yang paling longgar.
  *   - Leader informal tim (Putra untuk PO, Doddi untuk Production): kapasitas & daftar
  *     pekerjaan anggota timnya hari itu.
+ *   - PM & leader juga melihat "Beban kamu hari ini" + saran: delegasikan bila bebannya
+ *     jauh di atas rata-rata tim, atau bantu ambil alih bila ada anggota yang jauh lebih padat.
  *
  * "Pekerjaan aktif" = task project yang belum selesai + tugas pribadi sekali jalan /
  * harian berkategori.
@@ -155,6 +157,29 @@ function freestLine(people, items, todayWIB) {
   return `✅ Paling longgar saat ini: ${all.filter(x => x.s.active === min).map(x => x.p.name).join(', ')} (${min} pekerjaan aktif)`
 }
 
+/**
+ * "Beban kamu hari ini" + saran delegasi / bantu ambil alih.
+ * Ambang (agar saran tidak muncul untuk beda tipis): delegasi bila bebanku ≥ rata-rata tim + 2
+ * dan ada yang ≥ 2 lebih ringan; bantu bila ada anggota ≥ 2 lebih padat dariku (min. 3 aktif).
+ */
+export function formatPersonalSection({ me, team, items, todayWIB }) {
+  const mine = personStats(items, me.id, todayWIB)
+  const others = team.filter(p => p.id !== me.id).map(p => ({ p, s: personStats(items, p.id, todayWIB) }))
+  const block = personBlock(me, items, todayWIB, 8).replace(/^• [^:]+:/, '👤 Beban kamu hari ini:')
+  if (!others.length) return block
+  const avg = others.reduce((n, x) => n + x.s.active, 0) / others.length
+  const freest = [...others].sort((a, b) => a.s.active - b.s.active)[0]
+  const busiest = [...others].sort((a, b) => b.s.active - a.s.active || b.s.overdue - a.s.overdue)[0]
+  let tip = null
+  if (mine.active >= avg + 2 && freest.s.active <= mine.active - 2) {
+    tip = `💡 Bebanmu (${mine.active}) di atas rata-rata tim (${avg.toFixed(1)}). Pertimbangkan mendelegasikan sebagian ke ${freest.p.name} (${freest.s.active} aktif).`
+  } else if (busiest.s.active >= mine.active + 2 && busiest.s.active >= 3) {
+    const extra = [busiest.s.overdue && `${busiest.s.overdue} telat`, busiest.s.blocked && `${busiest.s.blocked} tertahan`].filter(Boolean).join(', ')
+    tip = `💡 ${busiest.p.name} sedang padat (${busiest.s.active} aktif${extra ? `, ${extra}` : ''}). Kamu bisa membantu ambil alih sementara, lalu kembalikan setelah bebannya turun.`
+  }
+  return [block, tip].filter(Boolean).join('\n')
+}
+
 /** Pesan untuk PM: kapasitas tim pelaksana + nama project, dari yang paling longgar. */
 export function formatCapacityDigest({ groups, items, todayWIB }) {
   const sections = groups.map(g => {
@@ -168,11 +193,13 @@ export function formatCapacityDigest({ groups, items, todayWIB }) {
 }
 
 /** Pesan untuk leader tim informal: seluruh pekerjaan anggota timnya hari itu. */
-export function formatLeaderDigest({ team, people, items, todayWIB }) {
+export function formatLeaderDigest({ team, leader, people, items, todayWIB }) {
   const total = people.reduce((n, p) => n + personStats(items, p.id, todayWIB).active, 0)
+  const others = people.filter(p => p.id !== leader.id)
   return [
+    formatPersonalSection({ me: leader, team: people, items, todayWIB }),
     `Tim ${team.title}: ${total} pekerjaan aktif`,
-    people.map(p => personBlock(p, items, todayWIB, 8)).join('\n\n'),
+    others.map(p => personBlock(p, items, todayWIB, 8)).join('\n\n'),
     freestLine(people, items, todayWIB),
   ].filter(Boolean).join('\n\n')
 }
@@ -201,8 +228,12 @@ export async function sendEventTeamDigests(todayWIB) {
   let pmSent = 0
   if (capGroups.length) {
     const capMessage = formatCapacityDigest({ groups: capGroups, items, todayWIB })
+    const executors = capGroups.flatMap(g => g.people)
     await Promise.all(pms.map(pm => notifyUser({
-      userId: pm.id, type: 'TEAM_CAPACITY', title: 'Kapasitas tim PO & Production hari ini', message: capMessage, link: '/workload',
+      userId: pm.id, type: 'TEAM_CAPACITY', title: 'Kapasitas tim PO & Production hari ini',
+      // bagian pribadi: beban PM sendiri dibanding tim pelaksana (calon delegasi)
+      message: `${formatPersonalSection({ me: pm, team: [pm, ...executors], items, todayWIB })}\n\n${capMessage}`,
+      link: '/workload',
     })))
     pmSent = pms.length
   }
@@ -214,7 +245,7 @@ export async function sendEventTeamDigests(todayWIB) {
     if (!leader || !people.length) continue
     await notifyUser({
       userId: leader.id, type: 'TEAM_CAPACITY', title: `Kapasitas tim ${team.title} hari ini`,
-      message: formatLeaderDigest({ team, people, items, todayWIB }), link: '/my-tasks',
+      message: formatLeaderDigest({ team, leader, people, items, todayWIB }), link: '/my-tasks',
     })
     leaders++
   }
