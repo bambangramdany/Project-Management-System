@@ -208,7 +208,7 @@ export function formatPersonalSection({ me, team, items, todayWIB }) {
 
 /** Kapasitas tim pelaksana untuk PM. */
 export function formatCapacityDigest({ groups, items, todayWIB }) {
-  const sections = groups.map(g => `*${g.label}*\n${g.people.map(p => personBlock(p, items, todayWIB, 4)).join('\n')}`)
+  const sections = groups.map(g => `*${g.label}*\n${g.people.map(p => personBlock(p, items, todayWIB, 4)).join('\n\n')}`)
   return [...sections, freestLine(groups.flatMap(g => g.people), items, todayWIB)].filter(Boolean).join('\n\n')
 }
 
@@ -218,7 +218,7 @@ export function formatLeaderDigest({ team, leader, people, items, todayWIB }) {
   const others = people.filter(p => p.id !== leader.id)
   return [
     formatPersonalSection({ me: leader, team: people, items, todayWIB }),
-    `*Tim ${team.title}: ${total} pekerjaan aktif*\n${others.map(p => personBlock(p, items, todayWIB, 8)).join('\n')}`,
+    `*Tim ${team.title}: ${total} pekerjaan aktif*\n${others.map(p => personBlock(p, items, todayWIB, 8)).join('\n\n')}`,
     freestLine(people, items, todayWIB),
   ].filter(Boolean).join('\n\n')
 }
