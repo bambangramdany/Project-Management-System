@@ -5,7 +5,7 @@ import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
 import { NextResponse } from 'next/server'
 import { sendCreativeMorningDigest } from '@/lib/creativeNotify'
-import { sendEventTeamDigests, sendFinanceTeamDigest } from '@/lib/teamDigest'
+import { sendEventTeamDigests, sendDivisionDigest } from '@/lib/teamDigest'
 
 // Cron: setiap hari 08:00 WIB (01:00 UTC) — Senin s/d Jumat (batas check-in 08:05 WIB)
 // Notifikasi superior jika anggota tim belum morning check-in
@@ -82,13 +82,16 @@ export async function GET(req) {
   let eventDigest = null
   try { eventDigest = await sendEventTeamDigests(todayDate) } catch (e) { console.error('[event-digest]', e) }
 
-  let financeDigest = null
-  try { financeDigest = await sendFinanceTeamDigest(todayDate) } catch (e) { console.error('[finance-digest]', e) }
+  // Ringkasan tim Finance & HRGA (Anung) dan tim PH (Gunadarma)
+  let financeDigest = null, phDigest = null
+  try { financeDigest = await sendDivisionDigest('finance', todayDate) } catch (e) { console.error('[finance-digest]', e) }
+  try { phDigest = await sendDivisionDigest('ph', todayDate) } catch (e) { console.error('[ph-digest]', e) }
 
   return NextResponse.json({
     creativeDigest,
     eventDigest,
     financeDigest,
+    phDigest,
     date: todayDate,
     totalUsers: users.length,
     checkedIn: checkedInSet.size,

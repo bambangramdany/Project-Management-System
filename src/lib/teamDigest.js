@@ -6,7 +6,7 @@
  *   - PM Event (Wulan, Irham): "Beban kamu hari ini" + kapasitas PO, Production, Magang.
  *   - Leader tim informal (Putra: PO, Doddi: Production): beban sendiri + pekerjaan timnya.
  *   - Koordinator Creative (Fakhril): per kelompok 2D → 3D → Motion (lihat creativeNotify).
- *   - Direktur Finance & HRGA (Anung): Antoni, Bima, Henri.
+ *   - Direktur Finance & HRGA (Anung) dan Direktur PH (Gunadarma): lihat DIVISION_DIGESTS.
  *
  * Semua daftar diurutkan mengikuti urutan kelompok, lalu urutan orang di kelompok,
  * lalu pekerjaan paling mendesak. "Pekerjaan aktif" = task project belum selesai +
@@ -274,29 +274,42 @@ export async function sendEventTeamDigests(todayWIB) {
   return { director: n('director'), pm: n('pm'), leaders: n('leader'), items: items.length }
 }
 
-/** Tim Finance & HRGA untuk Anung. Sutrisna (Office Boy) tidak wajib mengisi tugas. */
-export const FINANCE_GROUPS = [{ label: 'Finance & HRGA', names: ['Antoni', 'Bima', 'Henri'] }]
-export const FINANCE_SKIP = ['Sutrisna']
+/**
+ * Ringkasan per divisi untuk Direktur divisinya (pembagian per nama, urutan sesuai daftar).
+ *   - FINANCE_HRGA → Anung: Antoni, Bima, Henri. Sutrisna (Office Boy) tidak wajib mengisi tugas.
+ *   - PH → Gunadarma: Bastya, lalu Jamal.
+ */
+export const DIVISION_DIGESTS = {
+  finance: {
+    divisi: 'FINANCE_HRGA', title: 'Ringkasan pagi tim Finance & HRGA',
+    groups: [{ label: 'Finance & HRGA', names: ['Antoni', 'Bima', 'Henri'] }], skip: ['Sutrisna'],
+  },
+  ph: {
+    divisi: 'PH', title: 'Ringkasan pagi tim PH',
+    groups: [{ label: 'PM', names: ['Bastya'] }, { label: 'Producer', names: ['Jamal'] }], skip: [],
+  },
+}
 
-export function buildFinanceDigest({ members, items, todayWIB }) {
+export function buildDivisionDigest(key, { members, items, todayWIB }) {
+  const cfg = DIVISION_DIGESTS[key]
   const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
-  const groups = groupByName(members, FINANCE_GROUPS, { skip: FINANCE_SKIP })
-  const title = 'Ringkasan pagi tim Finance & HRGA'
+  const groups = groupByName(members, cfg.groups, { skip: cfg.skip })
   return {
-    type: 'TEAM_DIGEST', title, waTitle: waBold(title), link: '/workload',
+    type: 'TEAM_DIGEST', title: cfg.title, waTitle: waBold(cfg.title), link: '/workload',
     message: formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel: 'Tugas aktif per orang:', idleLabel: 'Belum ada tugas aktif' }),
   }
 }
 
-export async function sendFinanceTeamDigest(todayWIB) {
+export async function sendDivisionDigest(key, todayWIB) {
+  const cfg = DIVISION_DIGESTS[key]
   const [directors, all] = await Promise.all([
-    activeUsers({ role: 'DIRECTOR', divisi: 'FINANCE_HRGA' }),
-    activeUsers({ divisi: 'FINANCE_HRGA', role: { notIn: EXCLUDED_ROLES } }),
+    activeUsers({ role: 'DIRECTOR', divisi: cfg.divisi }),
+    activeUsers({ divisi: cfg.divisi, role: { notIn: EXCLUDED_ROLES } }),
   ])
-  const members = all.filter(m => !FINANCE_SKIP.some(n => same(n, m.name)))
+  const members = all.filter(m => !cfg.skip.some(n => same(n, m.name)))
   if (!directors.length || !members.length) return { sent: 0 }
   const items = await loadOpenItems(members.map(m => m.id))
-  const msg = buildFinanceDigest({ members, items, todayWIB })
+  const msg = buildDivisionDigest(key, { members, items, todayWIB })
   await Promise.all(directors.map(d => notifyUser({ userId: d.id, ...msg })))
   return { sent: directors.length, items: items.length }
 }
