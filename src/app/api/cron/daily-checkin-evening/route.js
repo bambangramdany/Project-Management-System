@@ -2,13 +2,13 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
-import { getSuperiorIds } from '@/lib/checkinNotify'
 import { NextResponse } from 'next/server'
 import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 
 // Cron: setiap hari 20:00 WIB (13:00 UTC) — Senin s/d Jumat
-// Pengingat 1 jam sebelum batas laporan sore (21:00 WIB, lihat lib/checkinTime.js)
-// Notifikasi superior jika anggota tim belum kirim evening progress report
+// Pengingat 1 jam sebelum batas laporan sore (21:00 WIB, lihat lib/checkinTime.js),
+// hanya ke staf yang belum lapor. Rekap untuk atasan dikirim pukul 21:00 bersama
+// laporan malam tim (lihat /api/cron/team-evening-report).
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
   const auth = req.headers.get('authorization')
@@ -16,8 +16,7 @@ export async function GET(req) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const nowUTC = new Date()
-  const nowWIB = new Date(nowUTC.getTime() + 7 * 60 * 60 * 1000)
+  const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000)
   const dayOfWeek = nowWIB.getUTCDay()
   const todayDate = nowWIB.toISOString().slice(0, 10)
 
@@ -27,28 +26,19 @@ export async function GET(req) {
 
   const users = await prisma.user.findMany({
     where: { employeeStatus: 'ACTIVE', NOT: { role: 'OWNER' } },
-    select: { id: true, name: true, role: true, divisi: true },
+    select: { id: true },
   })
 
-  // Cari siapa yang sudah kirim evening report hari ini
+  // Sudah lapor, ATAU punya keterangan izin/cuti yang sudah disetujui
   const submitted = await prisma.dailyCheckIn.findMany({
-    // Sudah lapor, ATAU punya keterangan izin/cuti yang sudah disetujui
     where: { date: todayDate, OR: [{ eveningAt: { not: null } }, { eveningReasonStatus: 'APPROVED' }] },
     select: { userId: true },
   })
   const submittedSet = new Set(submitted.map(c => c.userId))
 
-  const allUsers = await prisma.user.findMany({
-    where: { employeeStatus: 'ACTIVE' },
-    select: { id: true, name: true, role: true, divisi: true },
-  })
-
-  const notifMap = {} // superiorId → [userName]
-
+  let reminded = 0
   for (const user of users) {
     if (submittedSet.has(user.id)) continue
-
-    // Kirim reminder langsung ke user yang belum laporan
     await notifyUser({
       userId: user.id,
       type: 'CHECKIN_EVENING_REMINDER',
@@ -56,25 +46,7 @@ export async function GET(req) {
       message: `Kamu belum mengirim laporan progress sore hari ini. Segera buka Tugas Saya dan kirim laporanmu — laporan setelah pukul ${EVENING_DEADLINE_HOUR_WIB}:00 WIB dinyatakan terlambat.`,
       link: '/my-tasks',
     })
-
-    const superiorIds = getSuperiorIds(user, allUsers)
-    for (const supId of superiorIds) {
-      if (!notifMap[supId]) notifMap[supId] = []
-      notifMap[supId].push(user.name)
-    }
-  }
-
-  let notified = 0
-  for (const [supId, names] of Object.entries(notifMap)) {
-    const uniqueNames = [...new Set(names)]
-    await notifyUser({
-      userId: supId,
-      type: 'CHECKIN_EVENING_MISSING',
-      title: `${uniqueNames.length} orang belum laporan progress`,
-      message: `Belum submit laporan progress sore per pukul ${nowWIB.toISOString().slice(11, 16)} WIB (batas ${EVENING_DEADLINE_HOUR_WIB}:00 WIB):\n${uniqueNames.map(n => `• ${n}`).join('\n')}`,
-      link: '/my-tasks',
-    })
-    notified++
+    reminded++
   }
 
   return NextResponse.json({
@@ -82,6 +54,6 @@ export async function GET(req) {
     totalUsers: users.length,
     submitted: submittedSet.size,
     missing: users.length - submittedSet.size,
-    notified,
+    reminded,
   })
 }
