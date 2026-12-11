@@ -9,7 +9,7 @@
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { isCreativeCoordinator } from '@/lib/projectAccess'
-import { loadOpenItems, groupByRole, formatTeamSummary, waBold, EXCLUDED_ROLES, HIDDEN_EMAILS } from '@/lib/teamDigest'
+import { loadOpenItems, groupByName, formatTeamSummary, waBold, EXCLUDED_ROLES, HIDDEN_EMAILS } from '@/lib/teamDigest'
 
 const STATUS_LABEL = { DELAYED: 'Terlambat', HOLD: 'Hold', PROBLEM: 'Bermasalah' }
 const DIV_LABEL = { EVENT: 'Event', PH: 'PH', CREATIVE: 'Creative', FINANCE_HRGA: 'Finance' }
@@ -69,18 +69,16 @@ export async function notifyCreativeBlocked({ user, status, note, itemTitle, pro
 }
 
 /** 4. Ringkasan pagi tim Creative untuk koordinator. */
-// Urutan kelompok & orang di ringkasan Creative (2D → 3D → Motion)
+// Pembagian kerja Creative per nama (jabatan di sistem belum mencerminkan 2D/3D/Motion)
 export const CREATIVE_GROUPS = [
-  { label: '2D', roles: ['CREATIVE_LEAD', 'GRAPHIC_DESIGNER'] },
-  { label: '3D', roles: ['STAGE_DESIGNER'] },
-  { label: 'Motion', roles: ['MOTION_GRAPHICS', 'CONTENT_CREATOR', 'EDITOR'] },
-  { label: 'Lainnya', roles: null },
+  { label: '2D', names: ['Kukuh'] },
+  { label: '3D', names: [['Kresensia', 'Kres'], 'Saffira'] },
+  { label: 'Motion', names: ['Noval'] },
 ]
-export const CREATIVE_ORDER = ['Kukuh', 'Kres', 'Saffira', 'Noval']
 
 export function buildCreativeDigest({ members, items, todayWIB }) {
   const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
-  const groups = groupByRole(members, CREATIVE_GROUPS, { order: CREATIVE_ORDER })
+  const groups = groupByName(members, CREATIVE_GROUPS)
   const title = 'Ringkasan pagi tim Creative'
   return {
     type: 'CREATIVE_DIGEST', title, waTitle: waBold(title), link: '/workload',

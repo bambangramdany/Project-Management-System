@@ -6,6 +6,7 @@
  *   - PM Event (Wulan, Irham): "Beban kamu hari ini" + kapasitas PO, Production, Magang.
  *   - Leader tim informal (Putra: PO, Doddi: Production): beban sendiri + pekerjaan timnya.
  *   - Koordinator Creative (Fakhril): per kelompok 2D → 3D → Motion (lihat creativeNotify).
+ *   - Direktur Finance & HRGA (Anung): Antoni, Bima, Henri.
  *
  * Semua daftar diurutkan mengikuti urutan kelompok, lalu urutan orang di kelompok,
  * lalu pekerjaan paling mendesak. "Pekerjaan aktif" = task project belum selesai +
@@ -91,6 +92,23 @@ export function groupByRole(members, defs, { order = [], only } = {}) {
         .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)),
     }))
     .filter(g => g.people.length)
+}
+
+/**
+ * Kelompokkan per NAMA (untuk tim yang jabatannya di sistem tidak mencerminkan
+ * pembagian kerja). `names`: urutan tampil; tiap entri boleh berupa daftar alias.
+ * Yang tidak tercantum masuk "Lainnya" (mis. karyawan baru), kecuali ada di `skip`.
+ */
+export function groupByName(members, defs, { skip = [] } = {}) {
+  const matches = (alias, m) => [].concat(alias).some(n => same(n, m.name))
+  const used = new Set()
+  const groups = defs.map(d => ({
+    label: d.label,
+    people: d.names.map(a => members.find(m => !used.has(m.id) && matches(a, m))).filter(Boolean).map(m => (used.add(m.id), m)),
+  }))
+  const rest = members.filter(m => !used.has(m.id) && !skip.some(n => same(n, m.name)))
+    .sort((a, b) => a.name.localeCompare(b.name))
+  return [...groups, { label: 'Lainnya', people: rest }].filter(g => g.people.length)
 }
 
 const byUrgency = (a, b) => (ymdWIB(a.due) || '9999').localeCompare(ymdWIB(b.due) || '9999')
@@ -254,4 +272,31 @@ export async function sendEventTeamDigests(todayWIB) {
   await Promise.all(messages.map(({ kind, ...m }) => notifyUser(m)))
   const n = k => messages.filter(m => m.kind === k).length
   return { director: n('director'), pm: n('pm'), leaders: n('leader'), items: items.length }
+}
+
+/** Tim Finance & HRGA untuk Anung. Sutrisna (Office Boy) tidak wajib mengisi tugas. */
+export const FINANCE_GROUPS = [{ label: 'Finance & HRGA', names: ['Antoni', 'Bima', 'Henri'] }]
+export const FINANCE_SKIP = ['Sutrisna']
+
+export function buildFinanceDigest({ members, items, todayWIB }) {
+  const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
+  const groups = groupByName(members, FINANCE_GROUPS, { skip: FINANCE_SKIP })
+  const title = 'Ringkasan pagi tim Finance & HRGA'
+  return {
+    type: 'TEAM_DIGEST', title, waTitle: waBold(title), link: '/workload',
+    message: formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel: 'Tugas aktif per orang:', idleLabel: 'Belum ada tugas aktif' }),
+  }
+}
+
+export async function sendFinanceTeamDigest(todayWIB) {
+  const [directors, all] = await Promise.all([
+    activeUsers({ role: 'DIRECTOR', divisi: 'FINANCE_HRGA' }),
+    activeUsers({ divisi: 'FINANCE_HRGA', role: { notIn: EXCLUDED_ROLES } }),
+  ])
+  const members = all.filter(m => !FINANCE_SKIP.some(n => same(n, m.name)))
+  if (!directors.length || !members.length) return { sent: 0 }
+  const items = await loadOpenItems(members.map(m => m.id))
+  const msg = buildFinanceDigest({ members, items, todayWIB })
+  await Promise.all(directors.map(d => notifyUser({ userId: d.id, ...msg })))
+  return { sent: directors.length, items: items.length }
 }
