@@ -4,7 +4,7 @@
   ],
   "crons": [
     {
-      "path": "/api/cron/daily-checkin-morning",
+      "path": "/api/cron/morning",
       "schedule": "0 1 * * 1-5"
     },
     {
@@ -14,14 +14,6 @@
     {
       "path": "/api/cron/team-evening-report",
       "schedule": "0 14 * * 1-5"
-    },
-    {
-      "path": "/api/cron/invoice-queue-tasks",
-      "schedule": "0 1 * * 1-5"
-    },
-    {
-      "path": "/api/cron/finance-reminder",
-      "schedule": "0 1 * * 1-5"
     }
   ]
 }
