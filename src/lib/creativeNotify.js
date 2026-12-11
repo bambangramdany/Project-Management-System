@@ -9,7 +9,7 @@
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { isCreativeCoordinator } from '@/lib/projectAccess'
-import { loadOpenItems } from '@/lib/teamDigest'
+import { loadOpenItems, EXCLUDED_ROLES, HIDDEN_EMAILS } from '@/lib/teamDigest'
 
 const STATUS_LABEL = { DELAYED: 'Terlambat', HOLD: 'Hold', PROBLEM: 'Bermasalah' }
 const DIV_LABEL = { EVENT: 'Event', PH: 'PH', CREATIVE: 'Creative', FINANCE_HRGA: 'Finance' }
@@ -74,7 +74,7 @@ export async function sendCreativeMorningDigest(todayWIB) {
   if (!coordinators.length) return { sent: 0 }
 
   const members = await prisma.user.findMany({
-    where: { divisi: 'CREATIVE', employeeStatus: 'ACTIVE', role: { not: 'DIRECTOR' } },
+    where: { divisi: 'CREATIVE', employeeStatus: 'ACTIVE', role: { notIn: EXCLUDED_ROLES }, email: { notIn: HIDDEN_EMAILS } },
     select: { id: true, name: true },
     orderBy: { name: 'asc' },
   })

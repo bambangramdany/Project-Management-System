@@ -18,6 +18,10 @@ import { notifyUser } from '@/lib/notify'
 
 export const BLOCKED_LABEL = { DELAYED: 'Terlambat', HOLD: 'Hold', PROBLEM: 'Bermasalah' }
 
+// Bukan anggota tim pelaksana: Owner & akun sistem tidak ikut dihitung di laporan mana pun
+export const EXCLUDED_ROLES = ['OWNER', 'DIRECTOR']
+export const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
+
 /**
  * Tim informal Event (ditetapkan manajemen, tidak selalu sama dengan jabatan di sistem —
  * mis. Eca tercatat Magang tetapi bagian tim PO). Nama dicocokkan dengan nama user
@@ -205,7 +209,7 @@ export function formatLeaderDigest({ team, leader, people, items, todayWIB }) {
 }
 
 async function activeUsers(where) {
-  return prisma.user.findMany({ where: { employeeStatus: 'ACTIVE', ...where }, select: { id: true, name: true, role: true }, orderBy: { name: 'asc' } })
+  return prisma.user.findMany({ where: { employeeStatus: 'ACTIVE', email: { notIn: HIDDEN_EMAILS }, ...where }, select: { id: true, name: true, role: true }, orderBy: { name: 'asc' } })
 }
 
 /** Direktur Event (David) + PM Event (Wulan, Irham) + leader tim informal (Putra, Doddi). */
@@ -213,7 +217,7 @@ export async function sendEventTeamDigests(todayWIB) {
   const [directors, pms, members] = await Promise.all([
     activeUsers({ role: 'DIRECTOR', divisi: 'EVENT' }),
     activeUsers({ role: 'PROJECT_MANAGER', divisi: 'EVENT' }),
-    activeUsers({ divisi: 'EVENT', role: { not: 'DIRECTOR' } }),
+    activeUsers({ divisi: 'EVENT', role: { notIn: EXCLUDED_ROLES } }),
   ])
   if (!members.length) return { director: 0, pm: 0, leaders: 0 }
   const items = await loadOpenItems(members.map(m => m.id))
