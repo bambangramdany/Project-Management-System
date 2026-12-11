@@ -5,6 +5,7 @@ import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
 import { NextResponse } from 'next/server'
 import { sendCreativeMorningDigest } from '@/lib/creativeNotify'
+import { sendEventTeamDigests } from '@/lib/teamDigest'
 
 // Cron: setiap hari 08:00 WIB (01:00 UTC) — Senin s/d Jumat (batas check-in 08:05 WIB)
 // Notifikasi superior jika anggota tim belum morning check-in
@@ -77,9 +78,13 @@ export async function GET(req) {
   // Ringkasan pagi tim Creative untuk Koordinator Creative (satu pesan WA)
   let creativeDigest = null
   try { creativeDigest = await sendCreativeMorningDigest(todayDate) } catch (e) { console.error('[creative-digest]', e) }
+  // Ringkasan tim Event untuk Direktur Event + kapasitas PO/Production untuk PM Event
+  let eventDigest = null
+  try { eventDigest = await sendEventTeamDigests(todayDate) } catch (e) { console.error('[event-digest]', e) }
 
   return NextResponse.json({
     creativeDigest,
+    eventDigest,
     date: todayDate,
     totalUsers: users.length,
     checkedIn: checkedInSet.size,
