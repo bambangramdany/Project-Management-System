@@ -9,6 +9,7 @@
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { isCreativeCoordinator } from '@/lib/projectAccess'
+import { loadOpenItems } from '@/lib/teamDigest'
 
 const STATUS_LABEL = { DELAYED: 'Terlambat', HOLD: 'Hold', PROBLEM: 'Bermasalah' }
 const DIV_LABEL = { EVENT: 'Event', PH: 'PH', CREATIVE: 'Creative', FINANCE_HRGA: 'Finance' }
@@ -81,22 +82,7 @@ export async function sendCreativeMorningDigest(todayWIB) {
   const ids = members.map(m => m.id)
   const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
 
-  const latest = { orderBy: { date: 'desc' }, take: 1, select: { status: true, note: true } }
-  const [tasks, personal] = await Promise.all([
-    prisma.task.findMany({
-      where: { assigneeId: { in: ids }, status: { not: 'DONE' } },
-      select: { title: true, dueDate: true, assigneeId: true, project: { select: { code: true } }, progressUpdates: latest },
-    }),
-    prisma.personalTask.findMany({
-      // tugas pribadi sekali jalan / harian yang berkategori (pekerjaan nyata)
-      where: { userId: { in: ids }, status: { not: 'DONE' }, OR: [{ timing: null }, { timing: 'daily', categoryGroup: { not: null } }] },
-      select: { title: true, dueDate: true, userId: true, progressUpdates: latest },
-    }),
-  ])
-  const items = [
-    ...tasks.map(t => ({ who: t.assigneeId, title: t.project?.code ? `${t.title} (${t.project.code})` : t.title, due: t.dueDate, last: t.progressUpdates[0] })),
-    ...personal.map(t => ({ who: t.userId, title: t.title, due: t.dueDate, last: t.progressUpdates[0] })),
-  ]
+  const items = await loadOpenItems(ids) // judul sudah memuat nama project
   const ymd = d => (d ? new Date(new Date(d).getTime() + 7 * 3600000).toISOString().slice(0, 10) : null)
   const line = i => `• ${nameOf[i.who]}: ${i.title}`
   const dueToday = items.filter(i => ymd(i.due) === todayWIB)
