@@ -4,10 +4,12 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { loadDayItems, formatPersonalReminder } from '@/lib/eveningReport'
+import { waBold } from '@/lib/teamDigest'
 
 // Cron: setiap hari 20:00 WIB (13:00 UTC) — Senin s/d Jumat
 // Pengingat 1 jam sebelum batas laporan sore (21:00 WIB, lihat lib/checkinTime.js),
-// hanya ke staf yang belum lapor. Rekap untuk atasan dikirim pukul 21:00 bersama
+// hanya ke staf yang belum lapor, berisi rincian pekerjaannya hari ini. Rekap untuk atasan dikirim pukul 21:00 bersama
 // laporan malam tim (lihat /api/cron/team-evening-report).
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
@@ -36,14 +38,19 @@ export async function GET(req) {
   })
   const submittedSet = new Set(submitted.map(c => c.userId))
 
+  // Rincian pekerjaan hari ini untuk tiap staf yang belum lapor (satu query untuk semua)
+  const pending = users.filter(u => !submittedSet.has(u.id))
+  let items = []
+  try { items = await loadDayItems(pending.map(u => u.id), todayDate) } catch (e) { console.error('[evening-reminder items]', e) }
+
   let reminded = 0
-  for (const user of users) {
-    if (submittedSet.has(user.id)) continue
+  for (const user of pending) {
     await notifyUser({
       userId: user.id,
       type: 'CHECKIN_EVENING_REMINDER',
       title: 'Pengingat: laporan progress sore belum dikirim',
-      message: `Kamu belum mengirim laporan progress sore hari ini. Segera buka Tugas Saya dan kirim laporanmu — laporan setelah pukul ${EVENING_DEADLINE_HOUR_WIB}:00 WIB dinyatakan terlambat.`,
+      waTitle: waBold('Pengingat laporan sore'),
+      message: formatPersonalReminder({ items: items.filter(i => i.who === user.id), todayWIB: todayDate, deadlineHour: EVENING_DEADLINE_HOUR_WIB }),
       link: '/my-tasks',
     })
     reminded++

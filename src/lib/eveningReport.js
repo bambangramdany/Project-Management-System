@@ -90,6 +90,32 @@ export function formatEveningReport({ groups, items, todayWIB, nameOf }) {
   ].filter(Boolean).join('\n\n')
 }
 
+/**
+ * Pengingat pribadi pukul 20:00 untuk staf yang belum laporan sore: rincian pekerjaannya
+ * hari ini + permintaan update sebelum batas, karena ringkasannya dibagikan ke atasan.
+ */
+export function formatPersonalReminder({ items, todayWIB, deadlineHour }) {
+  const mine = [...items].sort(byDue)
+  const done = mine.filter(i => i.done)
+  const blocked = mine.filter(isBlocked)
+  const updated = mine.filter(isUpdated)
+  const stale = mine.filter(isStale)
+  const dueTag = i => {
+    const d = ymdWIB(i.due)
+    if (!d) return ''
+    return d < todayWIB ? ` — telat, deadline ${fmtShort(d)}` : d === todayWIB ? ' — deadline hari ini' : ` — deadline ${fmtShort(d)}`
+  }
+  const intro = `Kamu belum mengirim laporan progress sore hari ini. Mohon update progress pekerjaanmu dan kirim laporan *sebelum pukul ${deadlineHour}:00 WIB*, karena ringkasan pekerjaanmu akan dibagikan ke atasanmu.`
+  if (!mine.length) return intro
+  const parts = [
+    done.length && `✅ *Selesai (${done.length}):*\n${capList(done, i => `• ${i.title}`, 8)}`,
+    blocked.length && `⛔ *Tertahan / tertunda (${blocked.length}):*\n${capList(blocked, i => `• ${i.title} — ${BLOCKED_LABEL[i.upd.status]}${i.upd.note ? `: ${i.upd.note}` : ''}`, 8)}`,
+    updated.length && `📝 *Sudah diupdate, on track (${updated.length}):*\n${capList(updated, i => `• ${i.title}`, 5)}`,
+    stale.length && `⏳ *Belum diupdate (${stale.length}):*\n${capList(stale, i => `• ${i.title}${dueTag(i)}`, 8)}`,
+  ].filter(Boolean)
+  return [intro, `👤 *Pekerjaan kamu hari ini: ${mine.length}*`, ...parts].join('\n\n')
+}
+
 function message(title, recipients, groups, items, todayWIB) {
   const nameOf = Object.fromEntries(groups.flatMap(g => g.people).map(m => [m.id, m.name]))
   const body = formatEveningReport({ groups, items, todayWIB, nameOf })
