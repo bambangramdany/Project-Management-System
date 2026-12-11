@@ -225,7 +225,7 @@ export function formatLeaderDigest({ team, leader, people, items, todayWIB }) {
 
 export const waBold = title => `*${String(title).toUpperCase()}*`
 
-async function activeUsers(where) {
+export async function activeUsers(where) {
   return prisma.user.findMany({ where: { employeeStatus: 'ACTIVE', email: { notIn: HIDDEN_EMAILS }, ...where }, select: { id: true, name: true, role: true }, orderBy: { name: 'asc' } })
 }
 
@@ -260,7 +260,8 @@ export function buildEventMessages({ directors, pms, members, items, todayWIB })
 }
 
 /** Direktur Event + PM Event + leader tim informal. */
-export async function sendEventTeamDigests(todayWIB) {
+/** `decorate`: opsional, menyisipkan rekap check-in ke pesan penerima (lihat checkinRecap). */
+export async function sendEventTeamDigests(todayWIB, { decorate = m => m } = {}) {
   const [directors, pms, members] = await Promise.all([
     activeUsers({ role: 'DIRECTOR', divisi: 'EVENT' }),
     activeUsers({ role: 'PROJECT_MANAGER', divisi: 'EVENT' }),
@@ -269,7 +270,7 @@ export async function sendEventTeamDigests(todayWIB) {
   if (!members.length) return { director: 0, pm: 0, leaders: 0 }
   const items = await loadOpenItems(members.map(m => m.id))
   const messages = buildEventMessages({ directors, pms, members, items, todayWIB })
-  await Promise.all(messages.map(({ kind, ...m }) => notifyUser(m)))
+  await Promise.all(messages.map(({ kind, ...m }) => notifyUser(decorate(m))))
   const n = k => messages.filter(m => m.kind === k).length
   return { director: n('director'), pm: n('pm'), leaders: n('leader'), items: items.length }
 }
@@ -318,7 +319,7 @@ export function buildPeerMessages(key, { members, items, todayWIB }) {
   }))
 }
 
-export async function sendDivisionDigest(key, todayWIB) {
+export async function sendDivisionDigest(key, todayWIB, { decorate = m => m } = {}) {
   const cfg = DIVISION_DIGESTS[key]
   const [directors, all] = await Promise.all([
     activeUsers({ role: 'DIRECTOR', divisi: cfg.divisi }),
@@ -330,7 +331,7 @@ export async function sendDivisionDigest(key, todayWIB) {
   const msg = buildDivisionDigest(key, { members, items, todayWIB })
   const peerMsgs = buildPeerMessages(key, { members, items, todayWIB })
   await Promise.all([
-    ...directors.map(d => notifyUser({ userId: d.id, ...msg })),
+    ...directors.map(d => notifyUser(decorate({ userId: d.id, ...msg }))),
     ...peerMsgs.map(m => notifyUser(m)),
   ])
   return { sent: directors.length, peers: peerMsgs.length, items: items.length }

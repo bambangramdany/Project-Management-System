@@ -86,7 +86,7 @@ export function buildCreativeDigest({ members, items, todayWIB }) {
   }
 }
 
-export async function sendCreativeMorningDigest(todayWIB) {
+export async function sendCreativeMorningDigest(todayWIB, { decorate = m => m } = {}) {
   const coordinators = await creativeCoordinatorIds()
   if (!coordinators.length) return { sent: 0 }
 
@@ -98,6 +98,6 @@ export async function sendCreativeMorningDigest(todayWIB) {
   if (!members.length) return { sent: 0 }
   const items = await loadOpenItems(members.map(m => m.id)) // judul sudah memuat nama project
   const msg = buildCreativeDigest({ members, items, todayWIB })
-  await Promise.all(coordinators.map(userId => notifyUser({ userId, ...msg })))
+  await Promise.all(coordinators.map(userId => notifyUser(decorate({ userId, ...msg }))))
   return { sent: coordinators.length, items: items.length }
 }
