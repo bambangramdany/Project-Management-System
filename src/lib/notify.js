@@ -2,7 +2,8 @@ import { prisma } from '@/lib/prisma'
 import { sendWhatsapp } from '@/lib/whatsapp'
 
 // whatsapp=false: hanya notifikasi di aplikasi (untuk info yang tidak mendesak)
-export async function notifyUser({ userId, type, title, message, link, whatsapp = true }) {
+// waTitle: judul khusus untuk WA (mis. huruf tebal *JUDUL*); judul di aplikasi tetap `title`
+export async function notifyUser({ userId, type, title, message, link, whatsapp = true, waTitle }) {
   if (!userId) return null
   try {
     const [notification, user] = await Promise.all([
@@ -13,7 +14,7 @@ export async function notifyUser({ userId, type, title, message, link, whatsapp 
     ])
 
     if (whatsapp && user?.phone) {
-      const waMessage = [title, message].filter(Boolean).join('\n') +
+      const waMessage = (waTitle ? [waTitle, message].filter(Boolean).join('\n\n') : [title, message].filter(Boolean).join('\n')) +
         (link ? `\n\nKlik link aplikasi Watermark PM di bawah ini:\nhttps://team.watermark.co.id${link}` : '')
       // Ditunggu (bukan fire-and-forget): di Vercel, proses bisa dibekukan setelah
       // response dikirim sehingga pesan WA yang belum selesai terkirim akan hilang.
