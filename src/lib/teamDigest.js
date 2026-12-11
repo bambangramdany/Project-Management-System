@@ -277,7 +277,7 @@ export async function sendEventTeamDigests(todayWIB) {
 /**
  * Ringkasan per divisi untuk Direktur divisinya (pembagian per nama, urutan sesuai daftar).
  *   - FINANCE_HRGA → Anung: Antoni, Bima, Henri. Sutrisna (Office Boy) tidak wajib mengisi tugas.
- *   - PH → Gunadarma: Bastya, lalu Jamal.
+ *   - PH → Gunadarma: Bastya, lalu Jamal. Bastya & Jamal juga saling menerima beban kerja satu sama lain.
  */
 export const DIVISION_DIGESTS = {
   finance: {
@@ -287,6 +287,8 @@ export const DIVISION_DIGESTS = {
   ph: {
     divisi: 'PH', title: 'Ringkasan pagi tim PH',
     groups: [{ label: 'PM', names: ['Bastya'] }, { label: 'Producer', names: ['Jamal'] }], skip: [],
+    // Bastya & Jamal saling menerima beban kerja satu sama lain agar bisa saling back up
+    peers: { title: 'Beban kerja tim PH hari ini' },
   },
 }
 
@@ -300,6 +302,22 @@ export function buildDivisionDigest(key, { members, items, todayWIB }) {
   }
 }
 
+/** Pesan antar-rekan: beban sendiri + beban rekan setim (urutan sesuai daftar nama). */
+export function buildPeerMessages(key, { members, items, todayWIB }) {
+  const cfg = DIVISION_DIGESTS[key]
+  if (!cfg.peers) return []
+  const people = groupByName(members, cfg.groups, { skip: cfg.skip }).flatMap(g => g.people)
+  if (people.length < 2) return []
+  const title = cfg.peers.title
+  return people.map(me => ({
+    userId: me.id, type: 'TEAM_CAPACITY', title, waTitle: waBold(title), link: '/my-tasks',
+    message: [
+      formatPersonalSection({ me, team: people, items, todayWIB }),
+      `*Beban rekan kamu:*\n${people.filter(p => p.id !== me.id).map(p => personBlock(p, items, todayWIB, 8)).join('\n\n')}`,
+    ].join('\n\n'),
+  }))
+}
+
 export async function sendDivisionDigest(key, todayWIB) {
   const cfg = DIVISION_DIGESTS[key]
   const [directors, all] = await Promise.all([
@@ -310,6 +328,10 @@ export async function sendDivisionDigest(key, todayWIB) {
   if (!directors.length || !members.length) return { sent: 0 }
   const items = await loadOpenItems(members.map(m => m.id))
   const msg = buildDivisionDigest(key, { members, items, todayWIB })
-  await Promise.all(directors.map(d => notifyUser({ userId: d.id, ...msg })))
-  return { sent: directors.length, items: items.length }
+  const peerMsgs = buildPeerMessages(key, { members, items, todayWIB })
+  await Promise.all([
+    ...directors.map(d => notifyUser({ userId: d.id, ...msg })),
+    ...peerMsgs.map(m => notifyUser(m)),
+  ])
+  return { sent: directors.length, peers: peerMsgs.length, items: items.length }
 }
