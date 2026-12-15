@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { NextResponse } from 'next/server'
 import { sendEveningReports } from '@/lib/eveningReport'
+import { startWaPacing } from '@/lib/notify'
 import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinRecap'
 
 // Cron: setiap hari 21:00 WIB (14:00 UTC) — Senin s/d Jumat, setelah batas laporan sore.
@@ -21,9 +22,12 @@ export async function GET(req) {
 
   const { map, total, missing } = await missingBySuperior('evening', todayDate)
   const recap = createRecapMerger('evening', map, hhmmWIB())
-  let reports = null
-  try { reports = await sendEveningReports(todayDate, { decorate: recap.decorate }) } catch (e) { console.error('[evening-report]', e) }
-  const checkinRecap = await recap.sendLeftovers()
+  let reports = null, checkinRecap = null
+  const stopPacing = startWaPacing() // WA satu per satu, tidak serentak
+  try {
+    try { reports = await sendEveningReports(todayDate, { decorate: recap.decorate }) } catch (e) { console.error('[evening-report]', e) }
+    checkinRecap = await recap.sendLeftovers()
+  } finally { stopPacing() }
 
   return NextResponse.json({ date: todayDate, totalUsers: total, missing, checkinRecap, reports })
 }

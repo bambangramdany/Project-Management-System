@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { sendCreativeMorningDigest } from '@/lib/creativeNotify'
 import { sendEventTeamDigests, sendDivisionDigest } from '@/lib/teamDigest'
 import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinRecap'
+import { startWaPacing } from '@/lib/notify'
 import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
 
 // Cron: setiap hari 08:11 WIB (01:11 UTC, lewat /api/cron/morning) — Senin s/d Jumat.
@@ -40,13 +41,16 @@ export async function GET(req) {
   const opts = { decorate: recap.decorate }
 
   const run = async (label, fn) => { try { return await fn() } catch (e) { console.error(`[${label}]`, e); return null } }
-  const creativeDigest = await run('creative-digest', () => sendCreativeMorningDigest(todayDate, opts))
-  const eventDigest = await run('event-digest', () => sendEventTeamDigests(todayDate, opts))
-  const financeDigest = await run('finance-digest', () => sendDivisionDigest('finance', todayDate, opts))
-  const phDigest = await run('ph-digest', () => sendDivisionDigest('ph', todayDate, opts))
-
-  // Atasan yang tidak menerima ringkasan tim (atau ringkasannya gagal) → rekap terpisah
-  const checkinRecap = await recap.sendLeftovers()
+  const stopPacing = startWaPacing() // WA satu per satu, tidak serentak
+  let creativeDigest, eventDigest, financeDigest, phDigest, checkinRecap
+  try {
+    creativeDigest = await run('creative-digest', () => sendCreativeMorningDigest(todayDate, opts))
+    eventDigest = await run('event-digest', () => sendEventTeamDigests(todayDate, opts))
+    financeDigest = await run('finance-digest', () => sendDivisionDigest('finance', todayDate, opts))
+    phDigest = await run('ph-digest', () => sendDivisionDigest('ph', todayDate, opts))
+    // Atasan yang tidak menerima ringkasan tim (atau ringkasannya gagal) → rekap terpisah
+    checkinRecap = await recap.sendLeftovers()
+  } finally { stopPacing() }
 
   return NextResponse.json({
     date: todayDate,

@@ -135,10 +135,27 @@ function itemTags(i, todayWIB) {
 const capList = (arr, f, n = 10) => arr.slice(0, n).map(f).join('\n') + (arr.length > n ? `\n…dan ${arr.length - n} lagi` : '')
 
 /**
+ * Daftar dikelompokkan per orang (nama ditulis sekali, bernomor), urutan mengikuti `arr`:
+ *   1. Doddi
+ *   • Survey Venue (Midea)
+ *
+ *   2. Reghy
+ *   • ...
+ * `f(item)` = teks pekerjaan tanpa nama. Maks. `n` pekerjaan per orang.
+ */
+export function listByPerson(arr, nameOf, f, n = 8) {
+  const order = [...new Set(arr.map(i => i.who))]
+  return order.map((who, k) => {
+    const mine = arr.filter(i => i.who === who)
+    return `${k + 1}. ${nameOf[who]}\n${capList(mine, i => `• ${f(i)}`, n)}`
+  }).join('\n\n')
+}
+
+/**
  * Ringkasan untuk Direktur / Koordinator: angka per orang per kelompok + daftar perhatian.
  * Dipakai untuk tim Event (David) dan tim Creative (Fakhril).
  */
-export function formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel = 'Pekerjaan aktif per orang:', idleLabel = 'Belum ada pekerjaan aktif', idleNote = null, zeroNote = null, selfId = null }) {
+export function formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel = 'Pekerjaan aktif per orang:', idleLabel = 'Belum ada pekerjaan aktif', idleNote = null, zeroNote = null, selfId = null, byPerson = false }) {
   const people = groups.flatMap(g => g.people)
   const perGroup = groups.map(g => `*${g.label}*\n` + g.people.map(p => {
     const s = personStats(items, p.id, todayWIB)
@@ -147,6 +164,10 @@ export function formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel 
   }).join('\n')).join('\n\n')
   const all = orderedItems(items, people)
   const line = i => `• ${nameOf[i.who]}: ${i.title}`
+  // byPerson: nama ditulis sekali per orang (pesan per tim Event)
+  const list = (arr, suffix = () => '') => byPerson
+    ? listByPerson(arr, nameOf, i => `${i.title}${suffix(i)}`)
+    : capList(arr, i => `${line(i)}${suffix(i)}`)
   const overdue = all.filter(i => i.due && ymdWIB(i.due) < todayWIB)
   const dueToday = all.filter(i => ymdWIB(i.due) === todayWIB)
   const blocked = all.filter(i => i.last && BLOCKED_LABEL[i.last.status])
@@ -155,9 +176,9 @@ export function formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel 
   const idle = people.filter(p => !busy.has(p.id) && p.id !== selfId).map(p => `- ${p.name}`)
   return [
     `${countLabel}\n${perGroup}`,
-    overdue.length ? `⚠️ *Lewat deadline (${overdue.length}):*\n${capList(overdue, line)}` : null,
-    dueToday.length ? `📅 *Deadline hari ini (${dueToday.length}):*\n${capList(dueToday, line)}` : null,
-    blocked.length ? `⛔ *Tertahan (${blocked.length}):*\n${capList(blocked, i => `${line(i)} — ${BLOCKED_LABEL[i.last.status]}${i.last.note ? `: ${i.last.note}` : ''}`)}` : null,
+    overdue.length ? `⚠️ *Lewat deadline (${overdue.length}):*\n${list(overdue)}` : null,
+    dueToday.length ? `📅 *Deadline hari ini (${dueToday.length}):*\n${list(dueToday)}` : null,
+    blocked.length ? `⛔ *Tertahan (${blocked.length}):*\n${list(blocked, i => ` — ${BLOCKED_LABEL[i.last.status]}${i.last.note ? `: ${i.last.note}` : ''}`)}` : null,
     idle.length ? `💤 *${idleLabel}:*\n${idle.join('\n')}${idleNote ? `\n${idleNote}` : ''}` : null,
   ].filter(Boolean).join('\n\n')
 }
@@ -357,26 +378,21 @@ export function buildEventMorningSplit({ groups, items, todayWIB, nameOf, topSec
   }
   const sections = groups.map(g => {
     const t = `Ringkasan pagi Event — ${g.label}`
-    const body = formatTeamSummary({ groups: [g], items, todayWIB, nameOf, zeroNote: ZERO_NOTE, idleNote: IDLE_CHECK_NOTE, selfId })
+    const body = formatTeamSummary({ groups: [g], items, todayWIB, nameOf, zeroNote: ZERO_NOTE, idleNote: IDLE_CHECK_NOTE, selfId, byPerson: true })
       .replace(/^Pekerjaan aktif per orang:\n\*[^*\n]+\*\n/, 'Pekerjaan aktif per orang:\n')
     return { title: t, waTitle: waBold(t), link: '/workload', message: body }
   })
   return [overview, ...sections]
 }
 
-const sleep = ms => new Promise(r => setTimeout(r, ms))
-
 /**
- * Kirim beberapa pesan berurutan per penerima (urutan WA terjaga), antar-penerima paralel.
- * `decorate` dipanggil per pesan; penggabung rekap hanya menyisipkan sekali (pesan pertama).
+ * Kirim beberapa pesan berurutan per penerima (urutan WA terjaga). Jeda antar-pesan diatur
+ * antrean WA cron (startWaPacing di notify); `decorate` hanya menyisipkan rekap sekali.
  */
-export async function sendInOrder(messages, { decorate = m => m, gapMs = 1000 } = {}) {
+export async function sendInOrder(messages, { decorate = m => m } = {}) {
   const byUser = new Map()
   for (const m of messages) { if (!byUser.has(m.userId)) byUser.set(m.userId, []); byUser.get(m.userId).push(m) }
   await Promise.all([...byUser.values()].map(async list => {
-    for (let i = 0; i < list.length; i++) {
-      if (i) await sleep(gapMs)
-      await notifyUser(decorate(list[i]))
-    }
+    for (const m of list) await notifyUser(decorate(m))
   }))
 }
