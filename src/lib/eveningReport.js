@@ -1,7 +1,7 @@
 /**
  * Laporan malam tim (cron 21:00 WIB, setelah batas laporan sore) untuk penerima
- * ringkasan pagi versi tim: Direktur Event, Koordinator Creative, Direktur Finance & HRGA,
- * Direktur PH. Daftar pekerjaan = daftar ringkasan pagi (aktif + yang selesai hari ini),
+ * ringkasan pagi versi tim: Direktur & PM Event (dipecah per tim), Koordinator Creative,
+ * Direktur Finance & HRGA, Direktur PH. Daftar pekerjaan = daftar ringkasan pagi (aktif + yang selesai hari ini),
  * disertai update progress hari ini.
  *
  * Agar tetap ringkas: satu baris angka per orang; rincian hanya untuk yang selesai,
@@ -9,10 +9,9 @@
  * (on track) cukup dihitung.
  */
 import { prisma } from '@/lib/prisma'
-import { notifyUser } from '@/lib/notify'
 import {
   BLOCKED_LABEL, EVENT_GROUPS, DIVISION_DIGESTS, EXCLUDED_ROLES, HIDDEN_EMAILS,
-  activeUsers, groupByRole, groupByName, waBold, ymdWIB,
+  ZERO_NOTE, IDLE_CHECK_NOTE, activeUsers, groupByRole, groupByName, waBold, ymdWIB, sendInOrder,
 } from '@/lib/teamDigest'
 import { CREATIVE_GROUPS, creativeCoordinatorIds } from '@/lib/creativeNotify'
 
@@ -68,13 +67,15 @@ export function eveningStats(items, userId) {
 const byDue = (a, b) => (ymdWIB(a.due) || '9999').localeCompare(ymdWIB(b.due) || '9999')
 const capList = (arr, f, n = 10) => arr.slice(0, n).map(f).join('\n') + (arr.length > n ? `\n…dan ${arr.length - n} lagi` : '')
 
-export function formatEveningReport({ groups, items, todayWIB, nameOf }) {
+export function formatEveningReport({ groups, items, todayWIB, nameOf, zeroNote = null, idleNote = null, selfId = null }) {
   const people = groups.flatMap(g => g.people)
   const perGroup = groups.map(g => `*${g.label}*\n` + g.people.map(p => {
     const s = eveningStats(items, p.id)
     const parts = [s.done && `${s.done} selesai`, s.updated && `${s.updated} diupdate`, s.blocked && `${s.blocked} tertahan`, s.stale && `${s.stale} belum diupdate`].filter(Boolean)
-    return `- ${p.name} ${s.total}${parts.length ? `: ${parts.join(', ')}` : ''}`
+    return `- ${p.name} ${s.total}${parts.length ? `: ${parts.join(', ')}` : !s.total && zeroNote ? ` (${zeroNote})` : ''}`
   }).join('\n')).join('\n\n')
+  // Bagian "tidak ada pekerjaan" hanya bila diminta (pesan per tim); penerima tidak mengecek dirinya
+  const idle = idleNote ? people.filter(p => p.id !== selfId && !eveningStats(items, p.id).total).map(p => `- ${p.name}`) : []
 
   // Urutan mengikuti kelompok → orang → deadline terdekat
   const all = people.flatMap(p => items.filter(i => i.who === p.id).sort(byDue))
@@ -87,6 +88,7 @@ export function formatEveningReport({ groups, items, todayWIB, nameOf }) {
     done.length ? `✅ *Selesai hari ini (${done.length}):*\n${capList(done, line)}` : null,
     blocked.length ? `⛔ *Tertahan (${blocked.length}):*\n${capList(blocked, i => `${line(i)} — ${BLOCKED_LABEL[i.upd.status]}${i.upd.note ? `: ${i.upd.note}` : ''}`)}` : null,
     dueStale.length ? `⚠️ *Deadline lewat/hari ini, belum diupdate (${dueStale.length}):*\n${capList(dueStale, i => `${line(i)} — ${ymdWIB(i.due) === todayWIB ? 'hari ini' : fmtShort(ymdWIB(i.due))}`)}` : null,
+    idle.length ? `💤 *Tidak ada pekerjaan hari ini:*\n${idle.join('\n')}\n${idleNote}` : null,
   ].filter(Boolean).join('\n\n')
 }
 
@@ -127,11 +129,13 @@ export async function buildEveningMessages(todayWIB) {
   const out = []
   const teams = [
     async () => {
-      const [dirs, members] = await Promise.all([
+      const [dirs, pms, members] = await Promise.all([
         activeUsers({ role: 'DIRECTOR', divisi: 'EVENT' }),
+        activeUsers({ role: 'PROJECT_MANAGER', divisi: 'EVENT' }),
         activeUsers({ divisi: 'EVENT', role: { notIn: EXCLUDED_ROLES } }),
       ])
-      return { title: 'Laporan malam tim Event', recipients: dirs.map(d => d.id), groups: groupByRole(members, EVENT_GROUPS) }
+      // Direktur Event + PM Event: dipecah per tim (pesan pembuka + satu pesan per tim)
+      return { title: 'Laporan malam tim Event', recipients: [...dirs, ...pms].map(d => d.id), groups: groupByRole(members, EVENT_GROUPS), split: true }
     },
     async () => {
       const [coords, members] = await Promise.all([
@@ -157,19 +161,25 @@ export async function buildEveningMessages(todayWIB) {
     const people = t.groups.flatMap(g => g.people)
     if (!t.recipients.length || !people.length) continue
     const items = await loadDayItems(people.map(p => p.id), todayWIB)
-    out.push(...message(t.title, t.recipients, t.groups, items, todayWIB))
+    if (t.split) {
+      const nameOf = Object.fromEntries(people.map(m => [m.id, m.name]))
+      for (const userId of t.recipients) {
+        buildEventEveningSplit({ groups: t.groups, items, todayWIB, nameOf, selfId: userId })
+          .forEach(m => out.push({ userId, type: 'TEAM_EVENING_REPORT', ...m }))
+      }
+    } else out.push(...message(t.title, t.recipients, t.groups, items, todayWIB))
   }
   return out
 }
 
 export async function sendEveningReports(todayWIB, { decorate = m => m } = {}) {
   const messages = await buildEveningMessages(todayWIB)
-  await Promise.all(messages.map(m => notifyUser(decorate(m))))
-  return { sent: messages.length }
+  await sendInOrder(messages, { decorate })
+  return { recipients: new Set(messages.map(m => m.userId)).size, sent: messages.length }
 }
 
-/** Laporan malam Direktur Event dipecah per tim (lihat buildEventMorningSplit). */
-export function buildEventEveningSplit({ groups, items, todayWIB, nameOf, topSection = null }) {
+/** Laporan malam tim Event dipecah per tim (David, Wulan, Irham; lihat buildEventMorningSplit). */
+export function buildEventEveningSplit({ groups, items, todayWIB, nameOf, topSection = null, selfId = null }) {
   const stats = g => g.people.reduce((a, p) => {
     const s = eveningStats(items, p.id)
     return { total: a.total + s.total, done: a.done + s.done, updated: a.updated + s.updated, blocked: a.blocked + s.blocked, stale: a.stale + s.stale }
@@ -177,18 +187,17 @@ export function buildEventEveningSplit({ groups, items, todayWIB, nameOf, topSec
   const lines = groups.map(g => {
     const s = stats(g)
     const parts = [s.done && `${s.done} selesai`, s.updated && `${s.updated} diupdate`, s.blocked && `${s.blocked} tertahan`, s.stale && `${s.stale} belum diupdate`].filter(Boolean)
-    return `- ${g.label}: ${s.total}${parts.length ? ` (${parts.join(', ')})` : ''}`
+    return `- ${g.label}: ${s.total}${parts.length ? ` (${parts.join(', ')})` : ` (${ZERO_NOTE})`}`
   })
-  const withWork = groups.filter(g => stats(g).total > 0)
   const title = 'Laporan malam tim Event'
   const overview = {
     title, waTitle: waBold(title), link: '/workload',
     message: [topSection, `Update hari ini per tim:\n${lines.join('\n')}`,
-      withWork.length ? `Rincian ${withWork.map(g => g.label).join(', ')} menyusul di pesan berikutnya.` : null].filter(Boolean).join('\n\n'),
+      `Rincian ${groups.map(g => g.label).join(', ')} menyusul di pesan berikutnya.`].filter(Boolean).join('\n\n'),
   }
-  const sections = withWork.map(g => {
+  const sections = groups.map(g => {
     const t = `Laporan malam Event — ${g.label}`
-    const body = formatEveningReport({ groups: [g], items, todayWIB, nameOf })
+    const body = formatEveningReport({ groups: [g], items, todayWIB, nameOf, zeroNote: ZERO_NOTE, idleNote: IDLE_CHECK_NOTE, selfId })
       .replace(/^Update hari ini per orang:\n\*[^*\n]+\*\n/, 'Update hari ini per orang:\n')
     return { title: t, waTitle: waBold(t), link: '/workload', message: body }
   })
