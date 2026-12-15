@@ -165,7 +165,7 @@ export async function GET() {
         today: today.toISOString(),
         projectOptions: memberProjects.map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null })),
       },
-      { headers: { 'Cache-Control': 'private, max-age=20, stale-while-revalidate=60' } }
+      { headers: { 'Cache-Control': 'private, no-store' } }
     )
   }
 
@@ -262,7 +262,7 @@ export async function GET() {
         today: today.toISOString(),
         projectOptions: memberProjects.map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null })),
       },
-      { headers: { 'Cache-Control': 'private, max-age=20, stale-while-revalidate=60' } }
+      { headers: { 'Cache-Control': 'private, no-store' } }
     )
   }
 
@@ -310,7 +310,7 @@ export async function GET() {
       today: today.toISOString(),
       projectOptions: memberProjects.map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null })),
     },
-    { headers: { 'Cache-Control': 'private, max-age=20, stale-while-revalidate=60' } }
+    { headers: { 'Cache-Control': 'private, no-store' } }
   )
   } catch (e) {
     console.error('[my-tasks] GET error:', e)

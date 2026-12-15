@@ -123,7 +123,7 @@ export async function GET() {
       todayEvents,
       hasFinanceMeeting: hasFinanceMeeting(session.user),
     },
-    { headers: { 'Cache-Control': 'private, max-age=20, stale-while-revalidate=40' } }
+    { headers: { 'Cache-Control': 'private, no-store' } }
   )
   } catch (e) {
     console.error('[my-tasks/init] GET error:', e)
