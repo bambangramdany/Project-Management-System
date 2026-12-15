@@ -167,3 +167,30 @@ export async function sendEveningReports(todayWIB, { decorate = m => m } = {}) {
   await Promise.all(messages.map(m => notifyUser(decorate(m))))
   return { sent: messages.length }
 }
+
+/** Laporan malam Direktur Event dipecah per tim (lihat buildEventMorningSplit). */
+export function buildEventEveningSplit({ groups, items, todayWIB, nameOf, topSection = null }) {
+  const stats = g => g.people.reduce((a, p) => {
+    const s = eveningStats(items, p.id)
+    return { total: a.total + s.total, done: a.done + s.done, updated: a.updated + s.updated, blocked: a.blocked + s.blocked, stale: a.stale + s.stale }
+  }, { total: 0, done: 0, updated: 0, blocked: 0, stale: 0 })
+  const lines = groups.map(g => {
+    const s = stats(g)
+    const parts = [s.done && `${s.done} selesai`, s.updated && `${s.updated} diupdate`, s.blocked && `${s.blocked} tertahan`, s.stale && `${s.stale} belum diupdate`].filter(Boolean)
+    return `- ${g.label}: ${s.total}${parts.length ? ` (${parts.join(', ')})` : ''}`
+  })
+  const withWork = groups.filter(g => stats(g).total > 0)
+  const title = 'Laporan malam tim Event'
+  const overview = {
+    title, waTitle: waBold(title), link: '/workload',
+    message: [topSection, `Update hari ini per tim:\n${lines.join('\n')}`,
+      withWork.length ? `Rincian ${withWork.map(g => g.label).join(', ')} menyusul di pesan berikutnya.` : null].filter(Boolean).join('\n\n'),
+  }
+  const sections = withWork.map(g => {
+    const t = `Laporan malam Event — ${g.label}`
+    const body = formatEveningReport({ groups: [g], items, todayWIB, nameOf })
+      .replace(/^Update hari ini per orang:\n\*[^*\n]+\*\n/, 'Update hari ini per orang:\n')
+    return { title: t, waTitle: waBold(t), link: '/workload', message: body }
+  })
+  return [overview, ...sections]
+}

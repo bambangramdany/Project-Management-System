@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
+import { hourWIBOf, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 
 export const dynamic = 'force-dynamic'
 
@@ -138,13 +139,8 @@ export async function GET(req) {
     })
     if (checkIns.length > 0) {
       const withMorning = checkIns.filter(c => c.morningAckAt != null)
-      const onTime = withMorning.filter(c => {
-        const ack = new Date(c.morningAckAt)
-        // 08:00 WIB = 01:00 UTC
-        const cutoff = new Date(c.morningAckAt)
-        cutoff.setUTCHours(1, 0, 0, 0)
-        return ack <= cutoff
-      }).length
+      // Tepat waktu = sampai batas check-in pagi (sama dengan skor check-in harian)
+      const onTime = withMorning.filter(c => hourWIBOf(c.morningAckAt) <= MORNING_DEADLINE_HOUR_WIB).length
       const pct = (onTime / checkIns.length) * 100
       attendanceScore = attendancePctToScore(pct)
     }
