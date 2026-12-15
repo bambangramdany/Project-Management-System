@@ -385,19 +385,14 @@ export function buildEventMorningSplit({ groups, items, todayWIB, nameOf, topSec
   return [overview, ...sections]
 }
 
-const sleep = ms => new Promise(r => setTimeout(r, ms))
-
 /**
- * Kirim beberapa pesan berurutan per penerima (urutan WA terjaga), antar-penerima paralel.
- * `decorate` dipanggil per pesan; penggabung rekap hanya menyisipkan sekali (pesan pertama).
+ * Kirim beberapa pesan berurutan per penerima (urutan WA terjaga). Jeda antar-pesan diatur
+ * antrean WA cron (startWaPacing di notify); `decorate` hanya menyisipkan rekap sekali.
  */
-export async function sendInOrder(messages, { decorate = m => m, gapMs = 1000 } = {}) {
+export async function sendInOrder(messages, { decorate = m => m } = {}) {
   const byUser = new Map()
   for (const m of messages) { if (!byUser.has(m.userId)) byUser.set(m.userId, []); byUser.get(m.userId).push(m) }
   await Promise.all([...byUser.values()].map(async list => {
-    for (let i = 0; i < list.length; i++) {
-      if (i) await sleep(gapMs)
-      await notifyUser(decorate(list[i]))
-    }
+    for (const m of list) await notifyUser(decorate(m))
   }))
 }

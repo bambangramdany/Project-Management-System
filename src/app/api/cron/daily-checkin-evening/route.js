@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { prisma } from '@/lib/prisma'
-import { notifyUser } from '@/lib/notify'
+import { notifyUser, startWaPacing } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { loadDayItems, formatPersonalReminder } from '@/lib/eveningReport'
@@ -44,17 +44,20 @@ export async function GET(req) {
   try { items = await loadDayItems(pending.map(u => u.id), todayDate) } catch (e) { console.error('[evening-reminder items]', e) }
 
   let reminded = 0
-  for (const user of pending) {
-    await notifyUser({
-      userId: user.id,
-      type: 'CHECKIN_EVENING_REMINDER',
-      title: 'Pengingat: laporan progress sore belum dikirim',
-      waTitle: waBold('Pengingat laporan sore'),
-      message: formatPersonalReminder({ items: items.filter(i => i.who === user.id), todayWIB: todayDate, deadlineHour: EVENING_DEADLINE_HOUR_WIB }),
-      link: '/my-tasks',
-    })
-    reminded++
-  }
+  const stopPacing = startWaPacing() // WA satu per satu, tidak serentak
+  try {
+    for (const user of pending) {
+      await notifyUser({
+        userId: user.id,
+        type: 'CHECKIN_EVENING_REMINDER',
+        title: 'Pengingat: laporan progress sore belum dikirim',
+        waTitle: waBold('Pengingat laporan sore'),
+        message: formatPersonalReminder({ items: items.filter(i => i.who === user.id), todayWIB: todayDate, deadlineHour: EVENING_DEADLINE_HOUR_WIB }),
+        link: '/my-tasks',
+      })
+      reminded++
+    }
+  } finally { stopPacing() }
 
   return NextResponse.json({
     date: todayDate,
