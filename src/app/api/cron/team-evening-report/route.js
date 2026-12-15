@@ -6,7 +6,7 @@ import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinReca
 
 // Cron: setiap hari 21:00 WIB (14:00 UTC) — Senin s/d Jumat, setelah batas laporan sore.
 // Laporan malam tim + rekap final "belum laporan sore" untuk atasan. Atasan yang menerima
-// laporan malam mendapat rekap di bagian atasnya (satu pesan); atasan lain (Owner, PM Event) terpisah.
+// laporan malam mendapat rekap di bagian atasnya (satu pesan); atasan lain (mis. Owner) terpisah.
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {

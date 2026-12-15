@@ -7,7 +7,7 @@ import { sendCreativeMorningDigest } from '@/lib/creativeNotify'
 /**
  * Kirim ringkasan tim sekarang (untuk uji coba / kirim ulang), TANPA menjalankan
  * rekap check-in pagi. Dilindungi CRON_SECRET.
- *   POST ?which=event     → David (tim Event) + Wulan & Irham (kapasitas PO/Production)
+ *   POST ?which=event     → David, Wulan & Irham (dipecah per tim) + Putra & Doddi
  *   POST ?which=creative  → Fakhril (tim Creative)
  *   POST ?which=finance   → Anung (tim Finance & HRGA)
  *   POST ?which=ph        → Gunadarma (tim PH)

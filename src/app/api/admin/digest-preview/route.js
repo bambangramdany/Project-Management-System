@@ -1,16 +1,17 @@
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 import { NextResponse } from 'next/server'
-import { activeUsers, loadOpenItems, groupByRole, EVENT_GROUPS, EXCLUDED_ROLES, buildEventMorningSplit } from '@/lib/teamDigest'
-import { loadDayItems, buildEventEveningSplit } from '@/lib/eveningReport'
-import { missingBySuperior, formatMissingSection, hhmmWIB } from '@/lib/checkinRecap'
+import { activeUsers, loadOpenItems, EXCLUDED_ROLES, buildEventMessages } from '@/lib/teamDigest'
+import { buildEveningMessages } from '@/lib/eveningReport'
+import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinRecap'
 
 /**
- * PRATINJAU (tidak mengirim apa pun): teks WA ringkasan pagi & laporan malam Direktur Event
- * yang dipecah per tim, disusun dari data asli saat ini. Dilindungi CRON_SECRET.
- *   GET /api/admin/digest-preview            → pagi + malam
- *   GET /api/admin/digest-preview?which=pagi | malam
- *   &format=text → teks siap baca (default JSON)
+ * PRATINJAU (tidak mengirim apa pun): teks WA ringkasan pagi & laporan malam tim Event
+ * persis seperti yang akan dikirim, disusun dari data asli saat ini. Dilindungi CRON_SECRET.
+ *   GET /api/admin/digest-preview                 → untuk Direktur Event (David), pagi + malam
+ *   GET /api/admin/digest-preview?untuk=Wulan     → penerima lain (nama depan, mis. Irham, Putra)
+ *   &which=pagi | malam · &format=text → teks siap baca (default JSON)
+ * Catatan: bagian "belum check-in / laporan" dihitung per jam pratinjau dibuat.
  */
 export async function GET(req) {
   const secret = process.env.CRON_SECRET
@@ -19,39 +20,36 @@ export async function GET(req) {
   }
   const url = new URL(req.url)
   const which = url.searchParams.get('which') || 'semua'
+  const untuk = (url.searchParams.get('untuk') || '').trim().toLowerCase()
   const todayWIB = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
   const hhmm = hhmmWIB()
 
-  const [directors, members] = await Promise.all([
+  const [directors, pms, members] = await Promise.all([
     activeUsers({ role: 'DIRECTOR', divisi: 'EVENT' }),
+    activeUsers({ role: 'PROJECT_MANAGER', divisi: 'EVENT' }),
     activeUsers({ divisi: 'EVENT', role: { notIn: EXCLUDED_ROLES } }),
   ])
-  const director = directors[0] || null
-  const groups = groupByRole(members, EVENT_GROUPS)
-  const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
-  const ids = members.map(m => m.id)
-  const out = { todayWIB, generatedAt: `${hhmm} WIB`, recipient: director?.name || null, pagi: null, malam: null }
+  const everyone = [...directors, ...pms, ...members]
+  const recipient = untuk
+    ? everyone.find(u => u.name.toLowerCase() === untuk) || everyone.find(u => u.name.toLowerCase().split(/\s+/).includes(untuk))
+    : directors[0]
+  if (!recipient) return NextResponse.json({ error: `Penerima "${untuk}" tidak ditemukan di tim Event` }, { status: 404 })
+  const out = { todayWIB, generatedAt: `${hhmm} WIB`, recipient: recipient.name, pagi: null, malam: null }
+  const mine = (msgs, merger) => msgs.filter(m => m.userId === recipient.id).map(({ kind, ...m }) => merger.decorate(m))
 
   if (which !== 'malam') {
+    const items = await loadOpenItems(members.map(m => m.id))
     const { map } = await missingBySuperior('morning', todayWIB)
-    const missing = director ? map.get(director.id) : null
-    out.pagi = buildEventMorningSplit({
-      groups, items: await loadOpenItems(ids), todayWIB, nameOf,
-      topSection: missing?.length ? formatMissingSection('morning', missing, hhmm) : null,
-    })
+    out.pagi = mine(buildEventMessages({ directors, pms, members, items, todayWIB }), createRecapMerger('morning', map, hhmm))
   }
   if (which !== 'pagi') {
     const { map } = await missingBySuperior('evening', todayWIB)
-    const missing = director ? map.get(director.id) : null
-    out.malam = buildEventEveningSplit({
-      groups, items: await loadDayItems(ids, todayWIB), todayWIB, nameOf,
-      topSection: missing?.length ? formatMissingSection('evening', missing, hhmm) : null,
-    })
+    out.malam = mine(await buildEveningMessages(todayWIB), createRecapMerger('evening', map, hhmm))
   }
 
   if (url.searchParams.get('format') === 'text') {
     const render = m => `${m.waTitle}\n\n${m.message}\n\nKlik link aplikasi Watermark PM di bawah ini:\nhttps://team.watermark.co.id${m.link}`
-    const block = (label, msgs) => msgs ? `==== ${label} (${msgs.length} pesan) ====\n\n${msgs.map(render).join('\n\n──────────\n\n')}` : ''
+    const block = (label, msgs) => msgs ? `==== ${label} (${msgs.length} pesan) ====\n\n${msgs.length ? msgs.map(render).join('\n\n──────────\n\n') : '(tidak ada pesan)'}` : ''
     const text = [`Pratinjau untuk ${out.recipient} · data ${todayWIB} ${out.generatedAt} · TIDAK dikirim`, block('PAGI', out.pagi), block('MALAM', out.malam)].filter(Boolean).join('\n\n')
     return new NextResponse(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } })
   }
