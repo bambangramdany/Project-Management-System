@@ -4,11 +4,11 @@ import { NextResponse } from 'next/server'
 import { sendCreativeMorningDigest } from '@/lib/creativeNotify'
 import { sendEventTeamDigests, sendDivisionDigest } from '@/lib/teamDigest'
 import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinRecap'
-import { MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
 
-// Cron: setiap hari 08:06 WIB (01:06 UTC, lewat /api/cron/morning) — Senin s/d Jumat.
-// Batas check-in 08:05 WIB: rekap "belum check-in" hanya dibuat SETELAH batas itu,
-// agar yang check-in tepat waktu (mis. 08:00–08:05) tidak terdaftar belum check-in.
+// Cron: setiap hari 08:11 WIB (01:11 UTC, lewat /api/cron/morning) — Senin s/d Jumat.
+// Batas check-in 08:10 WIB (08:10:59 masih tepat waktu): rekap "belum check-in" hanya
+// dibuat SETELAH batas itu, agar yang check-in tepat waktu tidak terdaftar belum check-in.
 // Isi: ringkasan pagi tim + rekap "belum check-in" untuk atasan. Atasan yang menerima ringkasan
 // tim mendapat rekap di bagian atas ringkasannya (satu pesan); atasan lain (Owner) terpisah.
 export async function GET(req) {
@@ -31,7 +31,7 @@ export async function GET(req) {
   // Bila cron terpicu sebelum batas (jadwal Vercel bisa meleset), lewati rekap check-in:
   // ringkasan tetap terkirim, tetapi tanpa daftar "belum check-in" yang belum tentu benar.
   const hourWIB = nowWIB.getUTCHours() + nowWIB.getUTCMinutes() / 60
-  // Check-in 08:05:xx masih tepat waktu (lihat morningStatus), jadi rekap mulai 08:06
+  // Check-in 08:10:xx masih tepat waktu (lihat morningStatus), jadi rekap mulai 08:11
   const afterDeadline = hourWIB > MORNING_DEADLINE_HOUR_WIB
   const { map, total, missing } = afterDeadline
     ? await missingBySuperior('morning', todayDate)
@@ -52,7 +52,7 @@ export async function GET(req) {
     date: todayDate,
     totalUsers: total,
     missing,
-    checkinRecap: afterDeadline ? checkinRecap : 'dilewati: sebelum batas 08:05 WIB',
+    checkinRecap: afterDeadline ? checkinRecap : `dilewati: sebelum batas ${MORNING_DEADLINE_LABEL} WIB`,
     creativeDigest,
     eventDigest,
     financeDigest,

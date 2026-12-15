@@ -6,8 +6,10 @@ export const EVENING_DEADLINE_HOUR_WIB = 21
 // Sama dengan di atas, dalam jam UTC (WIB = UTC+7) — untuk perbandingan getUTCHours().
 export const EVENING_DEADLINE_HOUR_UTC = EVENING_DEADLINE_HOUR_WIB - 7
 
-// Batas check-in pagi: paling lambat 08:05 WIB (desimal). Setelahnya = terlambat.
-export const MORNING_DEADLINE_HOUR_WIB = 8 + 5 / 60
+// Batas check-in pagi: paling lambat 08:10 WIB (desimal, resolusi menit — 08:10:59 masih
+// tepat waktu). Setelahnya = terlambat. Label teks: MORNING_DEADLINE_LABEL.
+export const MORNING_DEADLINE_HOUR_WIB = 8 + 10 / 60
+export const MORNING_DEADLINE_LABEL = '08:10'
 
 // ── Penilaian harian check-in ────────────────────────────────────────────────
 // Aturan:

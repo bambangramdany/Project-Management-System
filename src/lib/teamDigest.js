@@ -336,3 +336,33 @@ export async function sendDivisionDigest(key, todayWIB, { decorate = m => m } = 
   ])
   return { sent: directors.length, peers: peerMsgs.length, items: items.length }
 }
+
+/**
+ * Ringkasan pagi Direktur Event dipecah per tim: 1 pesan ringkasan (check-in + angka per tim)
+ * lalu 1 pesan per tim yang punya pekerjaan aktif. `topSection`: bagian check-in (opsional).
+ */
+export function buildEventMorningSplit({ groups, items, todayWIB, nameOf, topSection = null }) {
+  const stats = g => g.people.reduce((a, p) => {
+    const s = personStats(items, p.id, todayWIB)
+    return { active: a.active + s.active, overdue: a.overdue + s.overdue, blocked: a.blocked + s.blocked }
+  }, { active: 0, overdue: 0, blocked: 0 })
+  const lines = groups.map(g => {
+    const s = stats(g)
+    const f = [s.overdue && `${s.overdue} telat`, s.blocked && `${s.blocked} tertahan`].filter(Boolean).join(', ')
+    return `- ${g.label}: ${s.active} aktif${f ? ` (${f})` : ''}`
+  })
+  const withWork = groups.filter(g => stats(g).active > 0)
+  const title = 'Ringkasan pagi tim Event'
+  const overview = {
+    title, waTitle: waBold(title), link: '/workload',
+    message: [topSection, `Pekerjaan aktif per tim:\n${lines.join('\n')}`,
+      withWork.length ? `Rincian ${withWork.map(g => g.label).join(', ')} menyusul di pesan berikutnya.` : null].filter(Boolean).join('\n\n'),
+  }
+  const sections = withWork.map(g => {
+    const t = `Ringkasan pagi Event — ${g.label}`
+    const body = formatTeamSummary({ groups: [g], items, todayWIB, nameOf })
+      .replace(/^Pekerjaan aktif per orang:\n\*[^*\n]+\*\n/, 'Pekerjaan aktif per orang:\n')
+    return { title: t, waTitle: waBold(t), link: '/workload', message: body }
+  })
+  return [overview, ...sections]
+}

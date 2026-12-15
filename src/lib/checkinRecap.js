@@ -8,7 +8,7 @@
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
-import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
 
 const DIV_LABEL = { EVENT: 'Event', CREATIVE: 'Creative', PH: 'PH', FINANCE_HRGA: 'Finance & HRGA', MARKETING: 'Marketing' }
 const DIV_ORDER = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA', 'MARKETING']
@@ -19,7 +19,7 @@ const KINDS = {
     emoji: '🕗', label: 'Belum check-in',
     type: 'CHECKIN_MORNING_MISSING',
     title: n => `${n} orang belum check-in pagi`,
-    intro: hhmm => `Belum check-in pagi (batas 08:05 WIB) per pukul ${hhmm} WIB hari ini:`,
+    intro: hhmm => `Belum check-in pagi (batas ${MORNING_DEADLINE_LABEL} WIB) per pukul ${hhmm} WIB hari ini:`,
   },
   evening: {
     done: { OR: [{ eveningAt: { not: null } }, { eveningReasonStatus: 'APPROVED' }] },

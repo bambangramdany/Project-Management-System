@@ -6,7 +6,7 @@ import { GET as invoiceQueueTasks } from '../invoice-queue-tasks/route'
 import { GET as financeReminder } from '../finance-reminder/route'
 
 /**
- * Cron gabungan pagi: 08:06 WIB (01:06 UTC), Senin–Jumat — setelah batas check-in 08:05.
+ * Cron gabungan pagi: 08:11 WIB (01:11 UTC), Senin–Jumat — setelah batas check-in 08:10.
  * Paket Vercel Hobby membatasi jumlah cron, jadi tugas pagi yang jadwalnya sama
  * dijalankan dari satu cron ini secara paralel (dalam satu proses). Setiap route
  * tetap bisa dipanggil sendiri-sendiri dan memeriksa CRON_SECRET-nya masing-masing.

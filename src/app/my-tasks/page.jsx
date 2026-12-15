@@ -8,7 +8,7 @@ import { MySharingSessionCard, AllSharingSessionsTable } from '@/components/Shar
 import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import BackButton from '@/components/BackButton'
-import { MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 
@@ -490,8 +490,8 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
   const morningLate = checkIn?.morningLate
 
   const now = hourWIBNow()
-  const isOnTime    = now >= 4 && now <= MORNING_DEADLINE_HOUR_WIB   // 04:00–08:05 WIB tepat waktu
-  const isAfterCutoff = now > MORNING_DEADLINE_HOUR_WIB              // lewat jam 08:05, dianggap terlambat
+  const isOnTime    = now >= 4 && now <= MORNING_DEADLINE_HOUR_WIB   // 04:00–08:10 WIB tepat waktu
+  const isAfterCutoff = now > MORNING_DEADLINE_HOUR_WIB              // lewat jam 08:10, dianggap terlambat
   const isWeekend   = [0, 6].includes(new Date().getDay())
 
   async function submitExcuse(type) {
@@ -524,7 +524,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
         : null
       const onTime = checkIn?.morningAckAt
         ? (new Date(checkIn.morningAckAt).getTime() + 7 * 3600 * 1000)
-          && (() => { const w = new Date(new Date(checkIn.morningAckAt).getTime() + 7*3600000); return w.getUTCHours() + w.getUTCMinutes()/60 <= 8 + 5/60 })()
+          && (() => { const w = new Date(new Date(checkIn.morningAckAt).getTime() + 7*3600000); return w.getUTCHours() + w.getUTCMinutes()/60 <= MORNING_DEADLINE_HOUR_WIB })()
         : false
       briefingStatus = { ok: true, late: !onTime, time: ackTime }
     } else if (briefingLog.status === 'IZIN_PROJECT') {
@@ -552,7 +552,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
           }`}>
             <div>
               <p className="font-bold text-white text-sm">
-                {isOnTime ? '☀️ Morning Briefing — check-in paling lambat 08:05 WIB' : '⚠️ Check-in pagi (terlambat)'}
+                {isOnTime ? `☀️ Morning Briefing — check-in paling lambat ${MORNING_DEADLINE_LABEL} WIB` : '⚠️ Check-in pagi (terlambat)'}
               </p>
               <p className="text-xs text-white/75 mt-0.5">
                 {isOnTime ? 'Klik untuk konfirmasi kehadiran briefing & cek tugas hari ini'
@@ -856,7 +856,7 @@ function DisciplineLeaderboard({ currentUserId }) {
                 })}
               </div>
               <p className="text-[10px] text-gray-400 text-center py-2 border-t border-gray-50">
-                {data.workDays} hari kerja · Pagi ≤08:05 = 100 · Sore 17–21 = 100 · Terlambat = 50
+                {data.workDays} hari kerja · Pagi ≤{MORNING_DEADLINE_LABEL} = 100 · Sore 17–21 = 100 · Terlambat = 50
               </p>
             </>
           )}
@@ -1762,7 +1762,7 @@ function MyTasksPageBody() {
 
   async function handleMorningAck() {
     const now = hourWIBNow()
-    const isLate = now > 8 + 5/60
+    const isLate = now > MORNING_DEADLINE_HOUR_WIB
     const todayStr = new Date(Date.now() + 7*3600000).toISOString().slice(0,10)
     // Check-in pagi (existing)
     await fetch('/api/daily-checkin', { method: 'POST' })

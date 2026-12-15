@@ -5,7 +5,7 @@
   "crons": [
     {
       "path": "/api/cron/morning",
-      "schedule": "6 1 * * 1-5"
+      "schedule": "11 1 * * 1-5"
     },
     {
       "path": "/api/cron/daily-checkin-evening",
