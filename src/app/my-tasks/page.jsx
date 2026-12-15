@@ -1676,6 +1676,31 @@ function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
   )
 }
 
+// Tandai satu tugas sudah diupdate hari ini di data lokal (di semua daftar tempat ia muncul)
+function markItemUpdated(data, target, latestUpdate, extra = {}) {
+  if (!data) return data
+  const patch = it => (it && it.id === target.id && it.kind === target.kind)
+    ? {
+        ...it,
+        hasTodayUpdate: true,
+        latestUpdate,
+        ...(latestUpdate.status === 'DONE' ? { status: 'DONE' } : {}),
+        ...(extra.categoryGroup ? { categoryGroup: extra.categoryGroup, categoryDetail: extra.categoryDetail || null, categoryOther: extra.categoryOther || null } : {}),
+      }
+    : it
+  const walk = v => {
+    if (Array.isArray(v)) return v.map(x => walk(x))
+    if (v && typeof v === 'object') {
+      if ('id' in v && 'kind' in v) return patch(v)
+      const out = {}
+      for (const k of Object.keys(v)) out[k] = walk(v[k])
+      return out
+    }
+    return v
+  }
+  return walk(data)
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function MyTasksPage() {
@@ -1702,12 +1727,13 @@ function MyTasksPageBody() {
     if (status === 'unauthenticated') router.push('/login')
   }, [status, router])
 
+  // Muat ulang data tanpa cache browser (data berubah tiap kali tugas diupdate) dan tanpa
+  // mengganti halaman dengan skeleton: skeleton hanya saat pertama dibuka, sehingga posisi
+  // gulir & isian kartu lain tidak hilang setiap kali satu tugas disimpan.
   const load = useCallback(() => {
-    setLoading(true)
-    fetch('/api/my-tasks').then(r => r.ok ? r.json() : null).then(d => {
+    fetch('/api/my-tasks', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
       if (d) setData(d)
-      setLoading(false)
-    })
+    }).catch(() => {}).finally(() => setLoading(false))
   }, [])
 
   // Kategori: muat ulang setelah ubah kategori, dan hitung "sering dipakai" dari tugas sendiri
@@ -1718,8 +1744,13 @@ function MyTasksPageBody() {
 
   useEffect(() => {
     if (status !== 'authenticated') return
-    fetch('/api/my-tasks/init', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
-      if (!d) return
+    fetch('/api/my-tasks/init', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+      if (!d) {
+        // Init gagal (mis. koneksi putus): tetap ambil status check-in agar kartu
+        // check-in pagi & "Sudah selesai kerja hari ini?" tetap muncul
+        fetch('/api/daily-checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(ci => { if (ci) setCheckIn(ci) }).catch(() => {})
+        return
+      }
       setCheckIn(d.checkIn)
       if (d.briefingLog !== undefined) setBriefingLog(d.briefingLog)
       if (d.hasFinanceMeeting) setHasFinanceMeeting(true)
@@ -1741,7 +1772,7 @@ function MyTasksPageBody() {
       body: JSON.stringify({ date: todayStr, status: 'HADIR', note: isLate ? 'Telat' : null }),
     })
     const [ci, br] = await Promise.all([
-      fetch('/api/daily-checkin').then(r => r.ok ? r.json() : null),
+      fetch('/api/daily-checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null),
       fetch(`/api/programs/briefing?date=${todayStr}`).then(r => r.ok ? r.json() : null),
     ])
     if (ci) setCheckIn(ci)
@@ -1764,7 +1795,13 @@ function MyTasksPageBody() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     })
-    if (res.ok) { load(); return true }
+    if (res.ok) {
+      // Tampilkan hasil langsung (tanpa menunggu muat ulang), lalu sinkronkan dengan server
+      const saved = await res.json().catch(() => null)
+      setData(prev => markItemUpdated(prev, item, { status: statusVal, note: note || null, reason: saved?.reason ?? extra.reason ?? null, date: saved?.date, savedAt: saved?.updatedAt || new Date().toISOString() }, extra))
+      load()
+      return true
+    }
     const err = await res.json().catch(() => ({})); alert(err.error || 'Gagal menyimpan')
     return false
   }
