@@ -484,6 +484,24 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+// Log hasil kirim WhatsApp (respons Fonnte) — untuk menelusuri pesan yang tidak sampai.
+// Tabel dibuat lewat POST /api/admin/migrate-task-categories.
+model WaLog {
+  id             String   @id @default(cuid())
+  userId         String?
+  notificationId String?
+  type           String?
+  title          String?
+  target         String?
+  ok             Boolean
+  attempt        Int      @default(1)
+  response       String?  // respons mentah Fonnte (dipotong)
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
 model KpiAssessment {
   id          String   @id @default(cuid())
   userId      String

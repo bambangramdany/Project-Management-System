@@ -11,7 +11,7 @@
 import { prisma } from '@/lib/prisma'
 import {
   BLOCKED_LABEL, EVENT_GROUPS, DIVISION_DIGESTS, EXCLUDED_ROLES, HIDDEN_EMAILS,
-  ZERO_NOTE, IDLE_CHECK_NOTE, activeUsers, groupByRole, groupByName, waBold, ymdWIB, sendInOrder,
+  ZERO_NOTE, IDLE_CHECK_NOTE, listByPerson, activeUsers, groupByRole, groupByName, waBold, ymdWIB, sendInOrder,
 } from '@/lib/teamDigest'
 import { CREATIVE_GROUPS, creativeCoordinatorIds } from '@/lib/creativeNotify'
 
@@ -67,7 +67,7 @@ export function eveningStats(items, userId) {
 const byDue = (a, b) => (ymdWIB(a.due) || '9999').localeCompare(ymdWIB(b.due) || '9999')
 const capList = (arr, f, n = 10) => arr.slice(0, n).map(f).join('\n') + (arr.length > n ? `\n…dan ${arr.length - n} lagi` : '')
 
-export function formatEveningReport({ groups, items, todayWIB, nameOf, zeroNote = null, idleNote = null, selfId = null }) {
+export function formatEveningReport({ groups, items, todayWIB, nameOf, zeroNote = null, idleNote = null, selfId = null, byPerson = false }) {
   const people = groups.flatMap(g => g.people)
   const perGroup = groups.map(g => `*${g.label}*\n` + g.people.map(p => {
     const s = eveningStats(items, p.id)
@@ -80,14 +80,18 @@ export function formatEveningReport({ groups, items, todayWIB, nameOf, zeroNote 
   // Urutan mengikuti kelompok → orang → deadline terdekat
   const all = people.flatMap(p => items.filter(i => i.who === p.id).sort(byDue))
   const line = i => `• ${nameOf[i.who]}: ${i.title}`
+  // byPerson: nama ditulis sekali per orang (pesan per tim Event)
+  const list = (arr, suffix = () => '') => byPerson
+    ? listByPerson(arr, nameOf, i => `${i.title}${suffix(i)}`)
+    : capList(arr, i => `${line(i)}${suffix(i)}`)
   const done = all.filter(i => i.done)
   const blocked = all.filter(isBlocked)
   const dueStale = all.filter(i => isStale(i) && i.due && ymdWIB(i.due) <= todayWIB)
   return [
     `Update hari ini per orang:\n${perGroup}`,
-    done.length ? `✅ *Selesai hari ini (${done.length}):*\n${capList(done, line)}` : null,
-    blocked.length ? `⛔ *Tertahan (${blocked.length}):*\n${capList(blocked, i => `${line(i)} — ${BLOCKED_LABEL[i.upd.status]}${i.upd.note ? `: ${i.upd.note}` : ''}`)}` : null,
-    dueStale.length ? `⚠️ *Deadline lewat/hari ini, belum diupdate (${dueStale.length}):*\n${capList(dueStale, i => `${line(i)} — ${ymdWIB(i.due) === todayWIB ? 'hari ini' : fmtShort(ymdWIB(i.due))}`)}` : null,
+    done.length ? `✅ *Selesai hari ini (${done.length}):*\n${list(done)}` : null,
+    blocked.length ? `⛔ *Tertahan (${blocked.length}):*\n${list(blocked, i => ` — ${BLOCKED_LABEL[i.upd.status]}${i.upd.note ? `: ${i.upd.note}` : ''}`)}` : null,
+    dueStale.length ? `⚠️ *Deadline lewat/hari ini, belum diupdate (${dueStale.length}):*\n${list(dueStale, i => ` — ${ymdWIB(i.due) === todayWIB ? 'hari ini' : fmtShort(ymdWIB(i.due))}`)}` : null,
     idle.length ? `💤 *Tidak ada pekerjaan hari ini:*\n${idle.join('\n')}\n${idleNote}` : null,
   ].filter(Boolean).join('\n\n')
 }
@@ -197,7 +201,7 @@ export function buildEventEveningSplit({ groups, items, todayWIB, nameOf, topSec
   }
   const sections = groups.map(g => {
     const t = `Laporan malam Event — ${g.label}`
-    const body = formatEveningReport({ groups: [g], items, todayWIB, nameOf, zeroNote: ZERO_NOTE, idleNote: IDLE_CHECK_NOTE, selfId })
+    const body = formatEveningReport({ groups: [g], items, todayWIB, nameOf, zeroNote: ZERO_NOTE, idleNote: IDLE_CHECK_NOTE, selfId, byPerson: true })
       .replace(/^Update hari ini per orang:\n\*[^*\n]+\*\n/, 'Update hari ini per orang:\n')
     return { title: t, waTitle: waBold(t), link: '/workload', message: body }
   })

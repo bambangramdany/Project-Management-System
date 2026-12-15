@@ -3,10 +3,11 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 /**
- * Migrasi database tambahan (kolom baru nullable): Kategori Tugas & tanggal submit round 2.
+ * Migrasi database tambahan (kolom baru nullable + tabel baru): Kategori Tugas, tanggal submit
+ * round 2, dan tabel log kirim WhatsApp (WaLog).
  * Dilindungi CRON_SECRET.
  *
- * Hanya MENAMBAH kolom baru yang boleh kosong (nullable) — tidak mengubah atau
+ * Hanya MENAMBAH kolom nullable / tabel baru — tidak mengubah atau
  * menghapus data. Aman dijalankan berulang kali (IF NOT EXISTS), dan aman untuk
  * kode lama karena kode lama tidak membaca kolom ini.
  *
@@ -28,6 +29,17 @@ const COLUMNS = [
   ['Project', 'submitDate2', 'TIMESTAMP(3)'],
 ]
 
+// Tabel baru (tidak dibaca kode lama). Log kirim WhatsApp untuk diagnosa.
+const TABLES = [
+  ['WaLog', `CREATE TABLE IF NOT EXISTS "WaLog" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "userId" TEXT, "notificationId" TEXT, "type" TEXT, "title" TEXT, "target" TEXT,
+    "ok" BOOLEAN NOT NULL, "attempt" INTEGER NOT NULL DEFAULT 1, "response" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
+   'CREATE INDEX IF NOT EXISTS "WaLog_createdAt_idx" ON "WaLog"("createdAt")',
+   'CREATE INDEX IF NOT EXISTS "WaLog_userId_idx" ON "WaLog"("userId")'],
+]
+
 function authorized(req) {
   const secret = process.env.CRON_SECRET
   return !!secret && req.headers.get('authorization') === `Bearer ${secret}`
@@ -36,9 +48,13 @@ function authorized(req) {
 async function status() {
   const rows = await prisma.$queryRaw`
     SELECT table_name, column_name FROM information_schema.columns
-    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project')`
+    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog')`
   const have = new Set(rows.map(r => `${r.table_name}.${r.column_name}`))
-  return COLUMNS.map(([t, c, type]) => ({ column: `${t}.${c}`, type, exists: have.has(`${t}.${c}`) }))
+  const haveTable = new Set(rows.map(r => r.table_name))
+  return [
+    ...COLUMNS.map(([t, c, type]) => ({ column: `${t}.${c}`, type, exists: have.has(`${t}.${c}`) })),
+    ...TABLES.map(([t]) => ({ table: t, exists: haveTable.has(t) })),
+  ]
 }
 
 export async function GET(req) {
@@ -54,6 +70,10 @@ export async function POST(req) {
     // Nama tabel/kolom/tipe berasal dari daftar konstan di atas, bukan dari input.
     await prisma.$executeRawUnsafe(`ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "${column}" ${type}`)
     applied.push(`${table}.${column}`)
+  }
+  for (const [table, ...sqls] of TABLES) {
+    for (const sql of sqls) await prisma.$executeRawUnsafe(sql) // SQL konstan di atas
+    applied.push(table)
   }
   const cols = await status()
   return NextResponse.json({ ready: cols.every(c => c.exists), applied, columns: cols })
