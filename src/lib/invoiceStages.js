@@ -179,7 +179,7 @@ function loadEndedProjects(today, days) {
       },
       select: {
         id: true, code: true, name: true, division: true, picId: true, startDate: true, endDate: true,
-        client: { select: { name: true } }, pic: { select: { name: true } },
+        client: { select: { id: true, name: true } }, pic: { select: { name: true } },
         projectDates: { select: { startDate: true, endDate: true } },
       },
     })
@@ -339,7 +339,7 @@ export async function loadInvoiceTracking(today = todayWIB()) {
   const pending = pendingRaw
     .sort((a, b) => a.end.localeCompare(b.end))
     .map(p => ({
-      id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null,
+      id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null, clientId: p.client?.id || null,
       pic: p.pic?.name || null, end: p.end, daysSinceEnd: Math.round((asDate(today) - asDate(p.end)) / 86400000),
       projectValue: valueOf[p.id] ?? null,
       quotations: quots.filter(q => q.projectId === p.id).map(({ projectId, ...q }) => q),

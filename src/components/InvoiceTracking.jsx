@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import ClientPicker from '@/components/ClientPicker'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 // Tanggal disimpan sebagai tengah malam UTC / timestamp → tampilkan sebagai tanggal WIB
@@ -289,9 +290,10 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   const quots = p.quotations || []
   // draft = buka form Buat Invoice di quotation (DRAFT, atur Detail/Bulky); quotation = langsung terbit; manual = piutang saja
   const [mode, setMode] = useState(quots.length ? 'draft' : 'manual')
+  const [client, setClient] = useState(p.clientId ? { id: p.clientId, name: p.client } : null)
+  const clientHint = p.clientId ? null : 'Project ini belum punya klien — klien yang dipilih juga dipasang ke project.'
   const [form, setForm] = useState({
     quotationId: quots[0]?.id || '',
-    clientName: p.client || quots[0]?.clientName || '',
     invoiceNumber: '',
     amount: p.projectValue ? String(Math.round(p.projectValue)) : '',
     issueDate: todayYmd(),
@@ -314,12 +316,12 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
       })
     } else {
       const amount = parseFloat(String(form.amount).replace(/[^\d.]/g, ''))
-      if (!form.clientName.trim()) { setBusy(false); setErr('Nama klien wajib diisi'); return }
+      if (!client) { setBusy(false); setErr('Pilih klien dari daftar'); return }
       if (!Number.isFinite(amount) || amount <= 0) { setBusy(false); setErr('Nilai invoice wajib diisi'); return }
       res = await fetch('/api/receivables', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          projectId: p.id, clientName: form.clientName.trim(), invoiceNumber: form.invoiceNumber.trim() || null,
+          projectId: p.id, clientId: client.id, invoiceNumber: form.invoiceNumber.trim() || null,
           amount, issueDate: form.issueDate, dueDate: form.dueDate || null,
         }),
       })
@@ -361,10 +363,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
           </div>
         ) : (
           <>
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">Nama klien *</label>
-              <input className="input w-full" value={form.clientName} onChange={set('clientName')} />
-            </div>
+            <ClientPicker value={client} onChange={setClient} hint={clientHint} />
             <div>
               <label className="block text-xs text-gray-500 mb-1">No. invoice</label>
               <input className="input w-full" value={form.invoiceNumber} onChange={set('invoiceNumber')} placeholder="opsional" />
@@ -411,8 +410,9 @@ const moneyValue = (v) => Number(String(v || '').replace(/\D/g, '')) || 0
  */
 function SkipModal({ project: p, onClose, onSaved }) {
   const [mode, setMode] = useState('data')
+  const [client, setClient] = useState(p.clientId ? { id: p.clientId, name: p.client } : null)
+  const clientHint = p.clientId ? null : 'Project ini belum punya klien — klien yang dipilih juga dipasang ke project.'
   const [form, setForm] = useState({
-    clientName: p.client || '',
     invoiceNumber: '',
     amount: p.projectValue ? moneyInput(Math.round(p.projectValue)) : '',
     issueDate: '',
@@ -441,7 +441,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
         body: JSON.stringify({ action: 'skip', projectId: p.id, note }),
       })
     } else {
-      if (!form.clientName.trim()) return setErr('Nama klien wajib diisi')
+      if (!client) return setErr('Pilih klien dari daftar')
       if (!moneyValue(form.amount)) return setErr('Nilai invoice wajib diisi')
       if (!form.issueDate) return setErr('Tanggal terbit wajib diisi')
       if (form.isPaid && !form.paidAt) return setErr('Tanggal dibayar wajib diisi')
@@ -449,7 +449,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
       if (file && file.size > 4 * 1024 * 1024) return setErr('Lampiran maksimal 4 MB')
       const data = {
         action: 'external', projectId: p.id,
-        clientName: form.clientName.trim(), invoiceNumber: form.invoiceNumber.trim(),
+        clientId: client.id, invoiceNumber: form.invoiceNumber.trim(),
         amount: moneyValue(form.amount), issueDate: form.issueDate,
         dueDate: form.isPaid ? '' : form.dueDate,
         isPaid: form.isPaid,
@@ -514,8 +514,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label className="block text-xs text-gray-500 mb-1">Nama klien *</label>
-              <input className="input w-full" value={form.clientName} onChange={set('clientName')} maxLength={200} />
+              <ClientPicker value={client} onChange={setClient} hint={clientHint} />
             </div>
             <div>
               <label className="block text-xs text-gray-500 mb-1">No. invoice</label>
