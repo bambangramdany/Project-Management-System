@@ -10,10 +10,11 @@
  */
 import { prisma } from '@/lib/prisma'
 import {
-  BLOCKED_LABEL, EVENT_GROUPS, DIVISION_DIGESTS, EXCLUDED_ROLES, HIDDEN_EMAILS,
+  BLOCKED_LABEL, EVENT_GROUPS, EVENT_TEAMS, DIVISION_DIGESTS, EXCLUDED_ROLES, HIDDEN_EMAILS,
   ZERO_NOTE, IDLE_CHECK_NOTE, listByPerson, activeUsers, groupByRole, groupByName, waBold, ymdWIB, sendInOrder,
 } from '@/lib/teamDigest'
 import { CREATIVE_GROUPS, creativeCoordinatorIds } from '@/lib/creativeNotify'
+import { formatMissingSection, hhmmWIB } from '@/lib/checkinRecap'
 
 const fmtShort = ymd => new Date(ymd + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase()
@@ -173,7 +174,42 @@ export async function buildEveningMessages(todayWIB) {
       }
     } else out.push(...message(t.title, t.recipients, t.groups, items, todayWIB))
   }
+  out.push(...await buildLeaderEveningMessages(todayWIB))
   return out
+}
+
+/**
+ * Leader tim informal Event (Putra → Project Officer, Doddi → Production; lihat EVENT_TEAMS):
+ * laporan malam timnya sendiri, didahului daftar anggota yang belum laporan sore.
+ */
+export async function buildLeaderEveningMessages(todayWIB) {
+  const members = await activeUsers({ divisi: 'EVENT', role: { notIn: EXCLUDED_ROLES } })
+  const teams = EVENT_TEAMS.map(team => ({
+    team,
+    leader: members.find(m => same(m.name, team.leader)),
+    people: team.members.map(n => members.find(m => same(m.name, n))).filter(Boolean),
+  })).filter(t => t.leader && t.people.length)
+  if (!teams.length) return []
+  const ids = [...new Set(teams.flatMap(t => t.people.map(p => p.id)))]
+  const [items, reported] = await Promise.all([
+    loadDayItems(ids, todayWIB),
+    prisma.dailyCheckIn.findMany({
+      where: { date: todayWIB, userId: { in: ids }, OR: [{ eveningAt: { not: null } }, { eveningReasonStatus: 'APPROVED' }] },
+      select: { userId: true },
+    }),
+  ])
+  const done = new Set(reported.map(r => r.userId))
+  return teams.map(({ team, leader, people }) => {
+    const title = `Laporan malam tim ${team.title}`
+    const nameOf = Object.fromEntries(people.map(p => [p.id, p.name]))
+    const body = formatEveningReport({ groups: [{ label: team.title, people }], items, todayWIB, nameOf })
+      .replace(/^Update hari ini per orang:\n\*[^*\n]+\*\n/, 'Update hari ini per orang:\n')
+    const missing = people.filter(p => p.id !== leader.id && !done.has(p.id))
+    return {
+      userId: leader.id, type: 'TEAM_EVENING_REPORT', title, waTitle: waBold(title), link: '/workload',
+      message: [missing.length ? formatMissingSection('evening', missing, hhmmWIB()) : null, body].filter(Boolean).join('\n\n'),
+    }
+  })
 }
 
 export async function sendEveningReports(todayWIB, { decorate = m => m } = {}) {
