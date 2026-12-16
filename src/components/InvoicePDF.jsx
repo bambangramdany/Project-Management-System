@@ -32,7 +32,8 @@ const s = StyleSheet.create({
 
   // ── Letterhead ──
   letterhead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 6 },
-  logo: { width: 44, height: 44, objectFit: 'contain' },
+  // Logo wordmark lebar (±7:1) — ditampilkan besar di atas nama perusahaan agar menonjol
+  logo: { width: 190, height: 27, objectFit: 'contain', objectPosition: 'left', marginBottom: 8 },
   logoPlaceholder: {
     width: 44, height: 44, backgroundColor: COLOR.brand,
     borderRadius: 4, alignItems: 'center', justifyContent: 'center',
@@ -119,8 +120,8 @@ const s = StyleSheet.create({
   // ── Footer ──
   footer:     { position: 'absolute', bottom: 22, left: 40, right: 40, borderTopWidth: 0.5, borderTopColor: COLOR.border, paddingTop: 5, flexDirection: 'row', justifyContent: 'space-between' },
   footerText: { fontSize: 6.5, color: COLOR.muted },
-  notesBlock: { marginBottom: 10 },
-  notesTitle: { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: COLOR.muted, marginBottom: 2 },
+  notesBlock: { marginBottom: 10, padding: 9, borderWidth: 0.5, borderColor: COLOR.border, borderRadius: 4 },
+  notesTitle: { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: COLOR.muted, marginBottom: 3, letterSpacing: 0.4 },
   notesText:  { fontSize: 8, color: COLOR.text, lineHeight: 1.5 },
 })
 
@@ -129,11 +130,11 @@ export function Letterhead({ docTitle, docNumber, docSubtitle }) {
   return (
     <>
       <View style={s.letterhead}>
-        {hasLogo()
-          ? <Image src={COMPANY.logoPath} style={s.logo} />
-          : <View style={s.logoPlaceholder}><Text style={s.logoPlaceholderText}>W</Text></View>
-        }
         <View style={s.companyBlock}>
+          {hasLogo()
+            ? <Image src={COMPANY.logoPath} style={s.logo} />
+            : <View style={[s.logoPlaceholder, { marginBottom: 8 }]}><Text style={s.logoPlaceholderText}>W</Text></View>
+          }
           <Text style={s.companyLegal}>{COMPANY.legalName}</Text>
           <Text style={s.companyBrand}>{COMPANY.brand}</Text>
           <Text style={s.companyAddr}>{COMPANY.address}{'\n'}{COMPANY.city}</Text>
@@ -369,14 +370,6 @@ export function InvoicePDF({ invoice, financeDirector }) {
 
         <TotalsBlock invoice={invoice} />
 
-        {/* Notes */}
-        {invoice.notes && (
-          <View style={s.notesBlock}>
-            <Text style={s.notesTitle}>Catatan:</Text>
-            <Text style={s.notesText}>{invoice.notes}</Text>
-          </View>
-        )}
-
         <View style={s.dividerThin} />
 
         {/* Terms & Conditions */}
@@ -403,6 +396,14 @@ export function InvoicePDF({ invoice, financeDirector }) {
               </View>
             )}
           </View>
+
+          {/* Keterangan tambahan (opsional) — diisi di halaman detail invoice */}
+          {invoice.notes && (
+            <View style={s.notesBlock}>
+              <Text style={s.notesTitle}>KETERANGAN</Text>
+              <Text style={s.notesText}>{invoice.notes}</Text>
+            </View>
+          )}
 
           {/* Signature — hanya Direktur Keuangan, dengan ruang materai */}
           <View style={[s.sigRow, { justifyContent: 'flex-end', marginTop: 24 }]}>
