@@ -80,7 +80,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
   }
 
   const unskip = async (p) => {
-    if (!confirm(`Kembalikan "${p.name}" ke daftar belum ada invoice?${(p.amount != null || p.fileUrl) ? '\n\nData arsip invoice (nominal, tanggal, lampiran) untuk project ini akan dihapus.' : ''}`)) return
+    if (!confirm(`Kembalikan "${p.name}" ke daftar belum ada invoice?`)) return
     const res = await fetch('/api/invoice-tracking', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'unskip', projectId: p.id }),
@@ -111,7 +111,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
             <p><strong>Cara mengisi:</strong></p>
             <p>1. Klik kotak tanggal di tabel di bawah ini (Terbit, Dikirim, Diterima klien, Asumsi bayar), pilih tanggal — tersimpan otomatis. Di HP, geser tabel ke kanan.</p>
             <p>2. Project yang belum ada invoicenya: klik <strong>Catat invoice</strong> dulu, lalu project akan masuk ke tabel.</p>
-            <p>3. Project lama yang sudah ditagih/dibayar di luar aplikasi: klik <strong>Sudah ditagih di luar aplikasi</strong> — no. invoice, nilai, tanggal terbit, status lunas &amp; lampiran bisa dicatat sebagai arsip (tidak masuk piutang/kas).</p>
+            <p>3. Project lama yang sudah ditagih/dibayar di luar aplikasi: klik <strong>Sudah ditagih di luar aplikasi</strong> — isi nilai &amp; tanggal invoicenya agar masuk piutang. Yang sudah lunas tidak dicatat ulang ke Kas Masuk, kecuali dicentang.</p>
           </div>
         )}
       </div>
@@ -152,6 +152,9 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                       <p className="font-medium text-gray-800">{r.project?.name || r.financeProjectName || '–'}</p>
                       <p className="text-gray-500">{r.clientName}</p>
                       {r.invoiceNumber && <p className="font-mono text-[10px] text-gray-400">{r.invoiceNumber}</p>}
+                      {r.fileUrl && (
+                        <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-indigo-600 hover:underline">📎 {r.fileName || 'Lampiran'}</a>
+                      )}
                     </td>
                     <td className="py-2 pr-3 whitespace-nowrap text-gray-700">{fmt(r.amount)}</td>
                     {COLS.map(c => {
@@ -176,6 +179,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                         {overdue ? 'Lewat asumsi bayar' : r.stageLabel}
                       </span>
                       {r.stage === 6 && r.paidAt && <p className="text-[10px] text-gray-400 mt-0.5">{fmtYmd(ymd(r.paidAt))}</p>}
+                      {r.stage === 6 && r.paidWithoutKas && <p className="text-[10px] text-gray-400">kas dicatat terpisah</p>}
                     </td>
                   </tr>
                 )
@@ -230,34 +234,21 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
         {skipped.length > 0 && (
           <div className="mt-3 pt-3 border-t border-gray-100">
             <button onClick={() => setShowSkipped(v => !v)} className="text-xs text-gray-500 hover:text-gray-700">
-              {showSkipped ? '▾' : '▸'} Sudah ditagih di luar aplikasi — arsip ({skipped.length})
+              {showSkipped ? '▾' : '▸'} Ditandai sudah ditagih di luar aplikasi ({skipped.length})
             </button>
             {showSkipped && (
               <ul className="mt-2 space-y-1.5">
                 {skipped.map(p => (
-                  <li key={p.id} className="flex items-start justify-between gap-3 text-xs border-b border-gray-50 pb-1.5">
+                  <li key={p.id} className="flex items-start justify-between gap-3 text-xs">
                     <div className="min-w-0">
                       <p className="text-gray-700">{p.name} <span className="text-gray-400">({[p.code, p.client].filter(Boolean).join(' · ')})</span></p>
-                      {(p.invoiceNumber || p.amount != null || p.issueDate || p.isPaid) && (
-                        <p className="text-gray-600">
-                          {[p.invoiceNumber, p.amount != null && fmt(p.amount), p.issueDate && `terbit ${fmtYmd(ymd(p.issueDate))}`].filter(Boolean).join(' · ')}
-                          {' · '}
-                          {p.isPaid
-                            ? <span className="text-emerald-700 font-medium">Lunas{p.paidAt ? ` ${fmtYmd(ymd(p.paidAt))}` : ''}{p.paidAmount != null && p.paidAmount !== p.amount ? ` (${fmt(p.paidAmount)})` : ''}</span>
-                            : <span className="text-amber-700 font-medium">Belum lunas</span>}
-                        </p>
-                      )}
                       <p className="text-gray-400">
                         {[p.by && `oleh ${p.by}`, p.at && fmtYmd(ymd(p.at))].filter(Boolean).join(' · ')}
                         {p.note && ` — ${p.note}`}
-                        {p.fileUrl && <> · <a href={p.fileUrl} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">📎 {p.fileName || 'lampiran'}</a></>}
                       </p>
                     </div>
                     {canEdit && (
-                      <span className="flex gap-3 shrink-0">
-                        <button onClick={() => setSkipFor(p)} className="text-indigo-600 hover:underline">Edit</button>
-                        <button onClick={() => unskip(p)} className="text-gray-500 hover:underline">Kembalikan</button>
-                      </span>
+                      <button onClick={() => unskip(p)} className="text-indigo-600 hover:underline shrink-0">Kembalikan</button>
                     )}
                   </li>
                 ))}
@@ -273,7 +264,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
       )}
       {skipFor && (
         <SkipModal project={skipFor} onClose={() => setSkipFor(null)}
-          onSaved={() => { setSkipFor(null); setShowSkipped(true); changed('Arsip invoice tersimpan ✓ — lihat di bagian "Sudah ditagih di luar aplikasi"') }} />
+          onSaved={(m) => { setSkipFor(null); changed(m) }} />
       )}
     </div>
   )
@@ -406,115 +397,205 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   )
 }
 
-/** Sudah ditagih di luar aplikasi — data invoice disimpan sebagai ARSIP (tanpa piutang/kas). Juga untuk edit. */
+const moneyInput = (v) => {
+  const digits = String(v || '').replace(/\D/g, '')
+  return digits ? Number(digits).toLocaleString('id-ID') : ''
+}
+const moneyValue = (v) => Number(String(v || '').replace(/\D/g, '')) || 0
+
+/**
+ * Project yang sudah ditagih di luar aplikasi.
+ *  - "Catat data invoice": dibuat sebagai PIUTANG (belum lunas → tampil di tabel; lunas → piutang lunas).
+ *    Kas Masuk hanya dibuat bila dicentang — default tidak, karena pembayarannya biasanya sudah tercatat di kas.
+ *  - "Tandai saja": tanpa data, tanpa piutang/kas.
+ */
 function SkipModal({ project: p, onClose, onSaved }) {
-  const editing = 'isPaid' in p   // dibuka dari daftar arsip (bukan dari daftar belum ada invoice)
-  const [f, setF] = useState({
-    invoiceNumber: p.invoiceNumber || '',
-    amount: p.amount != null ? String(Math.round(p.amount)) : '',
-    issueDate: ymd(p.issueDate),
-    isPaid: !!p.isPaid,
-    paidAt: ymd(p.paidAt),
-    paidAmount: p.paidAmount != null ? String(Math.round(p.paidAmount)) : '',
-    note: p.note || '',
+  const [mode, setMode] = useState('data')
+  const [form, setForm] = useState({
+    clientName: p.client || '',
+    invoiceNumber: '',
+    amount: p.projectValue ? moneyInput(Math.round(p.projectValue)) : '',
+    issueDate: '',
+    dueDate: '',
+    isPaid: false,
+    paidAt: '',
+    paidAmount: '',
+    pphAmount: '',
+    recordKas: false,
+    notes: '',
   })
   const [file, setFile] = useState(null)
-  const [removeFile, setRemoveFile] = useState(false)
+  const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const set = (k) => (e) => setF(x => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
-  const digits = (v) => v.replace(/[^\d]/g, '')
-  const money = (k) => (e) => setF(x => ({ ...x, [k]: digits(e.target.value) }))
-  const show = (v) => (v ? Number(v).toLocaleString('id-ID') : '')
+  const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
+  const setMoney = (k) => (e) => setForm(f => ({ ...f, [k]: moneyInput(e.target.value) }))
 
   const submit = async () => {
     setErr('')
-    if (file && file.size > 4 * 1024 * 1024) return setErr('Lampiran maksimal 4 MB')
-    if (f.isPaid && f.paidAt && f.issueDate && f.paidAt < f.issueDate) return setErr('Tanggal bayar lebih awal dari tanggal terbit — cek lagi.')
-    setBusy(true)
-    const payload = {
-      action: 'skip', projectId: p.id, note: f.note, invoiceNumber: f.invoiceNumber,
-      amount: f.amount || null, issueDate: f.issueDate || null, isPaid: f.isPaid,
-      paidAt: f.isPaid ? (f.paidAt || null) : null, paidAmount: f.isPaid ? (f.paidAmount || null) : null,
-      removeFile,
+    let res
+    if (mode === 'skip') {
+      setBusy(true)
+      res = await fetch('/api/invoice-tracking', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'skip', projectId: p.id, note }),
+      })
+    } else {
+      if (!form.clientName.trim()) return setErr('Nama klien wajib diisi')
+      if (!moneyValue(form.amount)) return setErr('Nilai invoice wajib diisi')
+      if (!form.issueDate) return setErr('Tanggal terbit wajib diisi')
+      if (form.isPaid && !form.paidAt) return setErr('Tanggal dibayar wajib diisi')
+      if (form.isPaid && form.paidAt < form.issueDate) return setErr('Tanggal dibayar tidak boleh sebelum tanggal terbit')
+      if (file && file.size > 4 * 1024 * 1024) return setErr('Lampiran maksimal 4 MB')
+      const data = {
+        action: 'external', projectId: p.id,
+        clientName: form.clientName.trim(), invoiceNumber: form.invoiceNumber.trim(),
+        amount: moneyValue(form.amount), issueDate: form.issueDate,
+        dueDate: form.isPaid ? '' : form.dueDate,
+        isPaid: form.isPaid,
+        paidAt: form.isPaid ? form.paidAt : '',
+        paidAmount: form.isPaid ? moneyValue(form.paidAmount) : 0,
+        pphAmount: form.isPaid ? moneyValue(form.pphAmount) : 0,
+        recordKas: form.isPaid && form.recordKas,
+        notes: form.notes,
+      }
+      setBusy(true)
+      if (file) {
+        const fd = new FormData()
+        fd.append('data', JSON.stringify(data))
+        fd.append('file', file)
+        res = await fetch('/api/invoice-tracking', { method: 'POST', body: fd })
+      } else {
+        res = await fetch('/api/invoice-tracking', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+        })
+      }
     }
-    const fd = new FormData()
-    fd.append('data', JSON.stringify(payload))
-    if (file) fd.append('file', file)
-    const res = await fetch('/api/invoice-tracking', { method: 'POST', body: fd })
     setBusy(false)
-    if (res.ok) onSaved()
-    else { const d = await res.json().catch(() => ({})); setErr(d.error || 'Gagal menyimpan') }
+    if (res.ok) {
+      onSaved(mode === 'skip'
+        ? 'Project ditandai sudah ditagih di luar aplikasi ✓'
+        : form.isPaid
+          ? `Invoice tercatat sebagai piutang LUNAS ✓ — lihat di Finance → Piutang${form.recordKas ? ' (Kas Masuk dibuat)' : ''}`
+          : 'Invoice tercatat sebagai piutang ✓ — sekarang tampil di tabel di atas')
+    } else {
+      const d = await res.json().catch(() => ({})); setErr(d.error || 'Gagal menyimpan')
+    }
   }
+
+  const paidNet = moneyValue(form.paidAmount) || Math.max(0, moneyValue(form.amount) - moneyValue(form.pphAmount))
   return (
-    <Modal title={editing ? 'Edit arsip invoice' : 'Sudah ditagih di luar aplikasi'} subtitle={`${p.name}${p.client ? ' — ' + p.client : ''}`} onClose={onClose}>
-      <p className="text-xs text-gray-500">
-        Data invoice disimpan sebagai <strong>arsip</strong> (semua isian opsional). Project keluar dari daftar &quot;belum ada invoice&quot;
-        dan to-do invoicing-nya ditutup. <strong>Tidak membuat piutang maupun kas</strong> — aman untuk pembayaran yang sudah tercatat di buku kas.
-      </p>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="block text-xs text-gray-500 mb-1">No. invoice</label>
-          <input className="input w-full" value={f.invoiceNumber} onChange={set('invoiceNumber')} maxLength={100} placeholder="mis. WTM/PH/INV/2026/045" />
-        </div>
-        <div>
-          <label className="block text-xs text-gray-500 mb-1">Nilai invoice (Rp)</label>
-          <input className="input w-full" inputMode="numeric" value={show(f.amount)} onChange={money('amount')} placeholder="mis. 150.000.000" />
-        </div>
-        <div>
-          <label className="block text-xs text-gray-500 mb-1">Tanggal terbit</label>
-          <input type="date" className="input w-full" value={f.issueDate} onChange={set('issueDate')} />
-        </div>
-        <div>
-          <label className="block text-xs text-gray-500 mb-1">Status pembayaran</label>
-          <div className="flex rounded-lg border border-gray-200 overflow-hidden text-sm h-[38px]">
-            {[[false, 'Belum lunas'], [true, 'Sudah lunas']].map(([v, l]) => (
-              <button key={l} type="button" onClick={() => setF(x => ({ ...x, isPaid: v }))}
-                className={`flex-1 ${f.isPaid === v ? (v ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white') : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{l}</button>
-            ))}
-          </div>
-        </div>
-        {f.isPaid && <>
-          <div>
-            <label className="block text-xs text-gray-500 mb-1">Tanggal dibayar</label>
-            <input type="date" className="input w-full" value={f.paidAt} onChange={set('paidAt')} />
-          </div>
-          <div>
-            <label className="block text-xs text-gray-500 mb-1">Nominal diterima (Rp)</label>
-            <input className="input w-full" inputMode="numeric" value={show(f.paidAmount)} onChange={money('paidAmount')} placeholder={f.amount ? `${show(f.amount)} (= nilai invoice)` : 'setelah potong PPh'} />
-          </div>
-        </>}
+    <Modal title="Sudah ditagih di luar aplikasi" subtitle={`${p.name}${p.client ? ' — ' + p.client : ''}`} onClose={onClose}>
+      <div className="grid grid-cols-2 gap-2">
+        {[['data', 'Catat data invoice', 'masuk piutang'], ['skip', 'Tandai saja', 'tanpa data']].map(([k, l, d]) => (
+          <button key={k} type="button" onClick={() => setMode(k)}
+            className={`text-left rounded-lg border px-3 py-2 ${mode === k ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:bg-gray-50'}`}>
+            <p className={`text-sm font-medium ${mode === k ? 'text-indigo-700' : 'text-gray-700'}`}>{l}</p>
+            <p className="text-[11px] text-gray-500">{d}</p>
+          </button>
+        ))}
       </div>
-      {!f.isPaid && (
-        <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
-          Belum lunas dan ingin dipantau sebagai piutang (pengingat & laporan piutang)? Pakai <strong>+ Catat invoice → Catat piutang saja</strong>.
-          Arsip ini tidak muncul di laporan piutang.
-        </p>
-      )}
-      <div>
-        <label className="block text-xs text-gray-500 mb-1">Lampiran (PDF invoice / bukti transfer — PDF, JPG, PNG, maks 4 MB)</label>
-        {p.fileUrl && !removeFile && !file ? (
-          <p className="text-xs">
-            <a href={p.fileUrl} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline">📎 {p.fileName || 'lampiran'}</a>
-            <button type="button" onClick={() => setRemoveFile(true)} className="ml-3 text-gray-400 hover:text-red-500">Hapus</button>
-            <label className="ml-3 text-indigo-600 hover:underline cursor-pointer">Ganti
-              <input type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={e => setFile(e.target.files?.[0] || null)} />
-            </label>
+
+      {mode === 'skip' ? (
+        <>
+          <p className="text-xs text-gray-500">
+            Project keluar dari daftar &quot;belum ada invoice&quot; dan to-do invoicing-nya ditutup.
+            Tidak ada piutang atau kas yang dibuat. Bisa dikembalikan lagi kapan saja.
           </p>
-        ) : (
-          <input type="file" accept="application/pdf,image/jpeg,image/png" aria-label="Lampiran arsip invoice" onChange={e => setFile(e.target.files?.[0] || null)}
-            className="text-sm file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:text-sm" />
-        )}
-      </div>
-      <div>
-        <label className="block text-xs text-gray-500 mb-1">Catatan</label>
-        <input className="input w-full" value={f.note} onChange={set('note')} placeholder="mis. ditagih lewat portal vendor klien" maxLength={500} />
-      </div>
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Catatan (opsional)</label>
+            <input className="input w-full" value={note} onChange={e => setNote(e.target.value)} placeholder="mis. ditagih lewat kontrak induk" maxLength={500} />
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-xs text-gray-500">
+            Invoice dicatat sebagai <strong>piutang</strong>: ikut di Tracking Invoice, laporan piutang, dan Laba Rugi (per tanggal terbit).
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-2">
+              <label className="block text-xs text-gray-500 mb-1">Nama klien *</label>
+              <input className="input w-full" value={form.clientName} onChange={set('clientName')} maxLength={200} />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">No. invoice</label>
+              <input className="input w-full" value={form.invoiceNumber} onChange={set('invoiceNumber')} placeholder="INV/2026/045" maxLength={100} />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">Nilai invoice (Rp) *</label>
+              <input className="input w-full" inputMode="numeric" value={form.amount} onChange={setMoney('amount')} placeholder="0" />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">Tanggal terbit *</label>
+              <input type="date" className="input w-full" value={form.issueDate} onChange={set('issueDate')} />
+            </div>
+            {!form.isPaid && (
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Jatuh tempo</label>
+                <input type="date" className="input w-full" value={form.dueDate} onChange={set('dueDate')} />
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Status pembayaran</label>
+            <div className="flex gap-2">
+              {[[false, 'Belum lunas'], [true, 'Sudah lunas']].map(([v, l]) => (
+                <button key={l} type="button" onClick={() => setForm(f => ({ ...f, isPaid: v }))}
+                  className={`text-xs px-3 py-1.5 rounded-full font-medium ${form.isPaid === v ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {form.isPaid && (
+            <div className="rounded-lg border border-green-100 bg-green-50/50 p-3 space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Tanggal dibayar *</label>
+                  <input type="date" className="input w-full" value={form.paidAt} onChange={set('paidAt')} />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Nominal diterima</label>
+                  <input className="input w-full" inputMode="numeric" value={form.paidAmount} onChange={setMoney('paidAmount')} placeholder={moneyInput(paidNet) || 'nilai − PPh'} />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">PPh dipotong klien</label>
+                  <input className="input w-full" inputMode="numeric" value={form.pphAmount} onChange={setMoney('pphAmount')} placeholder="0" />
+                </div>
+              </div>
+              <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                <input type="checkbox" className="mt-0.5" checked={form.recordKas} onChange={e => setForm(f => ({ ...f, recordKas: e.target.checked }))} />
+                <span>
+                  <strong>Catat juga ke Kas Masuk</strong> (pembayaran ini belum tercatat di buku kas)
+                  <span className="block text-gray-500 mt-0.5">
+                    {form.recordKas
+                      ? `Akan dibuat Kas Masuk ${fmt(paidNet)}${moneyValue(form.pphAmount) ? ` + Kas Keluar PPh ${fmt(moneyValue(form.pphAmount))}` : ''} pada tanggal dibayar.`
+                      : 'Biarkan kosong bila pembayarannya sudah dicatat di Kas Masuk — supaya tidak tercatat dua kali.'}
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Lampiran (PDF invoice / bukti transfer, opsional — maks 4 MB)</label>
+            <input type="file" accept="application/pdf,image/jpeg,image/png" className="text-xs w-full"
+              onChange={e => setFile(e.target.files?.[0] || null)} />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Catatan (opsional)</label>
+            <input className="input w-full" value={form.notes} onChange={set('notes')} maxLength={1000} placeholder="mis. ditagih via email, termin 2 dari 2" />
+          </div>
+        </>
+      )}
+
       {err && <p className="text-xs text-red-600">{err}</p>}
       <div className="flex gap-2 justify-end">
         <button onClick={onClose} className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button>
-        <button onClick={submit} disabled={busy} className="text-sm px-4 py-2 rounded-lg bg-gray-800 text-white font-medium hover:bg-gray-900 disabled:opacity-50">
-          {busy ? 'Menyimpan…' : editing ? 'Simpan' : 'Simpan arsip'}
+        <button onClick={submit} disabled={busy} className="text-sm px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50">
+          {busy ? 'Menyimpan…' : mode === 'skip' ? 'Tandai' : 'Simpan'}
         </button>
       </div>
     </Modal>

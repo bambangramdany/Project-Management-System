@@ -360,6 +360,9 @@ model Receivable {
   pphAmount          Float    @default(0)  // PPh yang dipotong klien → jadi Kas Keluar
   isDraft            Boolean  @default(false)  // true = otomatis dari project, belum dikonfirmasi finance
   notes              String?
+  fileUrl            String?  // lampiran (PDF invoice / bukti transfer) — invoice yang ditagih di luar aplikasi
+  fileName           String?
+  paidWithoutKas     Boolean  @default(false) // lunas tanpa membuat Kas Masuk (pembayaran sudah tercatat di kas)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -495,16 +498,6 @@ model InvoiceSkip {
   id            String   @id @default(cuid())
   projectId     String   @unique
   note          String?
-  // Arsip data invoice yang dibuat/ditagih di luar aplikasi — TIDAK masuk piutang/kas
-  invoiceNumber String?
-  amount        Float?    // nilai invoice
-  issueDate     DateTime? // tanggal invoice terbit
-  isPaid        Boolean   @default(false)
-  paidAt        DateTime? // tanggal dibayar klien
-  paidAmount    Float?    // nominal diterima (setelah PPh dsb.)
-  fileUrl       String?   // lampiran: PDF invoice / bukti transfer
-  fileName      String?
-  updatedAt     DateTime?
   skippedById   String?
   skippedByName String?
   createdAt     DateTime @default(now())

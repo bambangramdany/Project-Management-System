@@ -34,16 +34,10 @@ const COLUMNS = [
   ['Invoice', 'summaryLabel', 'TEXT'],
   // Multi-perusahaan: WATERMARK | AKB
   ['Quotation', 'company', "TEXT NOT NULL DEFAULT 'WATERMARK'"],
-  // Arsip invoice di luar aplikasi
-  ['InvoiceSkip', 'invoiceNumber', 'TEXT'],
-  ['InvoiceSkip', 'amount', 'DOUBLE PRECISION'],
-  ['InvoiceSkip', 'issueDate', 'TIMESTAMP(3)'],
-  ['InvoiceSkip', 'isPaid', 'BOOLEAN NOT NULL DEFAULT false'],
-  ['InvoiceSkip', 'paidAt', 'TIMESTAMP(3)'],
-  ['InvoiceSkip', 'paidAmount', 'DOUBLE PRECISION'],
-  ['InvoiceSkip', 'fileUrl', 'TEXT'],
-  ['InvoiceSkip', 'fileName', 'TEXT'],
-  ['InvoiceSkip', 'updatedAt', 'TIMESTAMP(3)'],
+  // Invoice yang ditagih di luar aplikasi: lampiran & lunas tanpa kas di aplikasi
+  ['Receivable', 'fileUrl', 'TEXT'],
+  ['Receivable', 'fileName', 'TEXT'],
+  ['Receivable', 'paidWithoutKas', 'BOOLEAN NOT NULL DEFAULT false'],
 ]
 
 // Tabel baru (tidak dibaca kode lama). Log kirim WhatsApp untuk diagnosa.
@@ -88,7 +82,7 @@ export async function GET(req) {
 export async function POST(req) {
   if (!authorized(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const applied = []
-  // Tabel dulu, baru kolom tambahan (kolom baru bisa untuk tabel di TABLES, mis. InvoiceSkip)
+  // Tabel dulu, baru kolom tambahan
   for (const [table, ...sqls] of TABLES) {
     for (const sql of sqls) await prisma.$executeRawUnsafe(sql) // SQL konstan di atas
     applied.push(table)

@@ -307,7 +307,7 @@ export async function loadInvoiceTracking(today = todayWIB()) {
       select: {
         id: true, projectId: true, clientName: true, financeProjectName: true, invoiceNumber: true, amount: true,
         status: true, createdAt: true, issueDate: true, sentAt: true, receivedAt: true, expectedPaymentDate: true,
-        dueDate: true, paidAt: true, invoiceId: true,
+        dueDate: true, paidAt: true, invoiceId: true, fileUrl: true, fileName: true, paidWithoutKas: true,
         project: { select: { code: true, name: true, division: true } },
       },
       orderBy: { createdAt: 'desc' },
@@ -348,7 +348,7 @@ export async function loadInvoiceTracking(today = todayWIB()) {
     const stage = receivableStage(r)
     return { ...r, stage, stageLabel: STAGE_LABEL[stage] }
   }).sort((a, b) => a.stage - b.stage || (a.createdAt < b.createdAt ? 1 : -1))
-  // Arsip "sudah ditagih di luar aplikasi": tampilkan SEMUA (bukan hanya project 90 hari terakhir)
+  // Daftar "sudah ditagih di luar aplikasi": tampilkan SEMUA (bukan hanya project 90 hari terakhir)
   const allSkips = await prisma.invoiceSkip.findMany({ orderBy: { createdAt: 'desc' }, take: 500 }).catch(() => skipRows)
   const known = new Set(projects.map(p => p.id))
   const extraIds = allSkips.map(r => r.projectId).filter(id => !known.has(id))
@@ -363,10 +363,7 @@ export async function loadInvoiceTracking(today = todayWIB()) {
   const skippedList = allSkips.filter(r => byId[r.projectId]).map(r => {
     const p = byId[r.projectId]
     return { id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null,
-      end: projectEndYmd(p), note: r.note, by: r.skippedByName, at: r.createdAt,
-      invoiceNumber: r.invoiceNumber ?? null, amount: r.amount ?? null, issueDate: r.issueDate ?? null,
-      isPaid: !!r.isPaid, paidAt: r.paidAt ?? null, paidAmount: r.paidAmount ?? null,
-      fileUrl: r.fileUrl ?? null, fileName: r.fileName ?? null }
-  }).sort((a, b) => (b.end || '').localeCompare(a.end || ''))
+      end: projectEndYmd(p), note: r.note, by: r.skippedByName, at: r.createdAt }
+  }).sort((a, b) => (a.end || '').localeCompare(b.end || ''))
   return { today, pending, skipped: skippedList, receivables: rows }
 }

@@ -2,7 +2,7 @@
  * GET /api/finance/pnl?from=YYYY-MM&to=YYYY-MM
  *
  * P&L (Profit & Loss) per periode:
- *   Revenue         = Receivables (invoice) yang dibuat di periode ini
+ *   Revenue         = Receivables (invoice) per tanggal terbit (issueDate; bila kosong: tanggal input)
  *   HPP             = Paid PaymentRequests (paidAt) + DirectExpenses (date/createdAt)
  *   Gross Profit    = Revenue − HPP
  *   Opex            = OpexEntry entries dalam periode
@@ -43,8 +43,14 @@ export async function GET(req) {
   // All data sources in parallel
   const [receivables, paidPRs, directExpenses, opexEntries] = await Promise.all([
     prisma.receivable.findMany({
-      where: { createdAt: { gte: startDate, lte: endDate } },
-      select: { amount: true, status: true, createdAt: true },
+      // Pendapatan diakui per tanggal terbit invoice; tanggal input dipakai hanya bila tanggal terbit kosong
+      where: {
+        OR: [
+          { issueDate: { gte: startDate, lte: endDate } },
+          { issueDate: null, createdAt: { gte: startDate, lte: endDate } },
+        ],
+      },
+      select: { amount: true, status: true, issueDate: true, createdAt: true },
     }),
     prisma.paymentRequest.findMany({
       where: { status: 'PAID', paidAt: { gte: startDate, lte: endDate } },
@@ -80,7 +86,7 @@ export async function GET(req) {
   }
 
   for (const r of receivables) {
-    const m = bucket(toPeriod(r.createdAt))
+    const m = bucket(toPeriod(r.issueDate || r.createdAt))
     m.revenue += r.amount
     if (r.status === 'PAID') m.revenueCollected += r.amount
   }
