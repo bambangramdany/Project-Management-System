@@ -81,7 +81,7 @@ function stageDue(n, { end, today, r }) {
  * Hitung semua perubahan (tanpa menulis ke database) — dipakai sinkronisasi & uji.
  * Hasil: { create: [...task], complete: [taskId], tag: [{id, description}], notifyProjects: [...] }
  */
-export function planInvoiceStages({ today, staff, projects, receivables, tasks }) {
+export function planInvoiceStages({ today, staff, projects, receivables, tasks, startStage1 = true }) {
   const windowStart = addDays(today, -WINDOW_DAYS)
   const notifyStart = addDays(today, -NOTIFY_DAYS)
   const plan = { create: [], complete: new Set(), tag: [], notifyProjects: [] }
@@ -113,7 +113,9 @@ export function planInvoiceStages({ today, staff, projects, receivables, tasks }
         legacy.forEach(t => plan.complete.add(t.id)) // antrean invoice lama untuk project ini ikut selesai
         continue
       }
-      if (mine.length) continue
+      // Tahap 1 baru hanya dibuat oleh cron pagi (bersamaan dengan notifikasi H+1), agar sinkronisasi
+      // setelah piutang disimpan tidak membuat project "sudah terlacak" tanpa notifikasi.
+      if (mine.length || !startStage1) continue
       newlyTracked = true
       if (legacy.length) {
         // To-do antrean invoice lama (otomatis dari quotation) dijadikan to-do tahap 1 — tidak dobel
@@ -258,7 +260,7 @@ export function formatProjectsDoneMessage(projects, financeNames) {
 export async function syncInvoiceStages({ notify = false, today = todayWIB() } = {}) {
   const state = await loadState(today)
   if (!state.staff.length) return { staff: 0 }
-  const plan = planInvoiceStages({ today, ...state })
+  const plan = planInvoiceStages({ today, ...state, startStage1: notify })
   const now = new Date()
   if (plan.complete.length) {
     await prisma.personalTask.updateMany({ where: { id: { in: plan.complete }, status: { not: 'DONE' } }, data: { status: 'DONE', completedAt: now } })
