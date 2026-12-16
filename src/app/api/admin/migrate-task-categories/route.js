@@ -42,6 +42,11 @@ const TABLES = [
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
    'CREATE INDEX IF NOT EXISTS "WaLog_createdAt_idx" ON "WaLog"("createdAt")',
    'CREATE INDEX IF NOT EXISTS "WaLog_userId_idx" ON "WaLog"("userId")'],
+  ['InvoiceSkip', `CREATE TABLE IF NOT EXISTS "InvoiceSkip" (
+    "id" TEXT NOT NULL PRIMARY KEY, "projectId" TEXT NOT NULL, "note" TEXT,
+    "skippedById" TEXT, "skippedByName" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
+   'CREATE UNIQUE INDEX IF NOT EXISTS "InvoiceSkip_projectId_key" ON "InvoiceSkip"("projectId")'],
 ]
 
 function authorized(req) {
@@ -52,7 +57,7 @@ function authorized(req) {
 async function status() {
   const rows = await prisma.$queryRaw`
     SELECT table_name, column_name FROM information_schema.columns
-    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable')`
+    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable', 'InvoiceSkip')`
   const have = new Set(rows.map(r => `${r.table_name}.${r.column_name}`))
   const haveTable = new Set(rows.map(r => r.table_name))
   return [
