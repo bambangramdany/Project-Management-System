@@ -4,18 +4,51 @@
 import path from 'path'
 
 // ── Company ───────────────────────────────────────────────────────────────────
-export const COMPANY = {
-  legalName:   'PT SINEMATIK ANAK BANGSA',
-  brand:       'Watermark Indonesia',
-  address:     'Jalan Batu Sulaeman Nomor 53 Kel. Kayu Putih, Kec. Pulogadung',
-  city:        'Jakarta Timur, 13210',
-  bank:        'Bank Central Asia (BCA)',
-  bankNumber:  '7061111011',
-  bankAccount: 'PT SINEMATIK ANAK BANGSA',
-  email:       'watermark.indonesia@gmail.com',
-  // Absolute path to logo PNG (place file at /public/logo.png)
-  logoPath:    path.join(process.cwd(), 'public', 'logo.png'),
+// Dokumen (quotation & invoice) bisa diterbitkan atas nama salah satu perusahaan grup.
+// Quotation.company menyimpan kodenya; invoice mengikuti quotation-nya.
+export const COMPANIES = {
+  WATERMARK: {
+    code:        'WATERMARK',
+    numberPrefix:'WTM',
+    shortName:   'Watermark',
+    legalName:   'PT SINEMATIK ANAK BANGSA',
+    brand:       'Watermark Indonesia',
+    address:     'Jalan Batu Sulaeman Nomor 53 Kel. Kayu Putih, Kec. Pulogadung',
+    city:        'Jakarta Timur, 13210',
+    bank:        'Bank Central Asia (BCA)',
+    bankNumber:  '7061111011',
+    bankAccount: 'PT SINEMATIK ANAK BANGSA',
+    email:       'watermark.indonesia@gmail.com',
+    // Absolute path to logo PNG (place file at /public/logo.png)
+    logoPath:    path.join(process.cwd(), 'public', 'logo.png'),
+    placeholder: 'W',
+  },
+  // Data dari kop & T&C quotation AKB (PDF "Natal 2027 – PT BKI"). Logo: taruh di /public/logo-akb.png.
+  AKB: {
+    code:        'AKB',
+    numberPrefix:'AKB',
+    shortName:   'AKB',
+    legalName:   'PT ALIANSI KREATIF BERINOVASI',
+    brand:       null,
+    address:     'Jln. Batu Sulaeman No. 53',
+    city:        'Pulomas, Jakarta Timur',
+    bank:        'Bank Central Asia (BCA)',
+    bankNumber:  '6310492203',
+    bankAccount: 'PT ALIANSI KREATIF BERINOVASI',
+    email:       'aliansikreatifberinovasi@gmail.com',
+    logoPath:    path.join(process.cwd(), 'public', 'logo-akb.png'),
+    placeholder: null,
+  },
 }
+
+export const COMPANY_CODES = Object.keys(COMPANIES)
+
+export function getCompany(code) {
+  return COMPANIES[code] || COMPANIES.WATERMARK
+}
+
+// Kompatibilitas: kode lama yang belum tahu soal multi-perusahaan
+export const COMPANY = COMPANIES.WATERMARK
 
 // ── Brand colours ─────────────────────────────────────────────────────────────
 export const COLOR = {

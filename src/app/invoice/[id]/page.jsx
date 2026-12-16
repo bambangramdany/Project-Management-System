@@ -181,6 +181,7 @@ export default function InvoiceDetailPage() {
                 <span className="font-mono text-sm text-gray-500">{inv.invoiceNumber}</span>
                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLOR[inv.status]}`}>{inv.status}</span>
                 {inv.isDP && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">DP</span>}
+                {q?.company === 'AKB' && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold" title="Diterbitkan atas nama PT Aliansi Kreatif Berinovasi">AKB</span>}
               </div>
               <h1 className="text-xl font-bold text-gray-900 mt-0.5">{inv.financeEventName || q?.eventName}</h1>
               <p className="text-sm text-gray-500">{inv.financeClientName || q?.clientName}</p>
@@ -348,7 +349,9 @@ export default function InvoiceDetailPage() {
               </label>
               <textarea className="input h-36 resize-y font-mono text-xs" value={form.termsConditions}
                 onChange={e => setForm(f=>({...f, termsConditions: e.target.value}))}
-                placeholder={'1. Cancellation within 14 days of events will be subject to 50% of total payment.\n2. Any additional cost outside those mentioned above should be settled maximum 7 days after event.\n3. Payment can be transferred to:\n   Bank Central Asia (BCA) a/n PT SINEMATIK ANAK BANGSA\n   No. Rekening: 7061111011\n   Please send the receipt to watermark.indonesia@gmail.com'} />
+                placeholder={'1. Cancellation within 14 days of events will be subject to 50% of total payment.\n2. Any additional cost outside those mentioned above should be settled maximum 7 days after event.\n3. Payment can be transferred to:\n' + (q?.company === 'AKB'
+                  ? '   Bank Central Asia (BCA) a/n PT ALIANSI KREATIF BERINOVASI\n   No. Rekening: 6310492203\n   Please send the receipt to aliansikreatifberinovasi@gmail.com'
+                  : '   Bank Central Asia (BCA) a/n PT SINEMATIK ANAK BANGSA\n   No. Rekening: 7061111011\n   Please send the receipt to watermark.indonesia@gmail.com')} />
             </div>
             <div className="flex gap-2">
               <button onClick={save} disabled={saving} className="btn-primary text-sm">

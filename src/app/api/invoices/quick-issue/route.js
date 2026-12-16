@@ -7,6 +7,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { getCompany } from '@/lib/pdfConstants'
 import { syncInvoiceStages } from '@/lib/invoiceStages'
 
 const ALLOWED = ['OWNER', 'FINANCE', 'FINANCE_STAFF', 'DIRECTOR']
@@ -18,9 +19,9 @@ function extractQuotSeq(quotationNumber) {
   return /^\d+$/.test(last) ? last.padStart(3, '0') : null
 }
 
-async function buildInvoiceNumber(division, quotationNumber) {
+async function buildInvoiceNumber(division, quotationNumber, company) {
   const year = new Date().getFullYear()
-  const prefix = division === 'PH' ? 'WTM/PH/INV' : 'WTM/EO/INV'
+  const prefix = `${getCompany(company).numberPrefix}/${division === 'PH' ? 'PH' : 'EO'}/INV`
   const quotSeq = extractQuotSeq(quotationNumber)
   const count = await prisma.invoice.count({
     where: { invoiceNumber: { startsWith: `${prefix}/${year}/` } },
@@ -69,7 +70,7 @@ export async function POST(req) {
   const totalAmount = subtotal + agencyFeeAmount + ppnAmount
 
   // Nomor invoice
-  const invoiceNumber = await buildInvoiceNumber(quotation.division || 'EVENT', quotation.quotationNumber)
+  const invoiceNumber = await buildInvoiceNumber(quotation.division || 'EVENT', quotation.quotationNumber, quotation.company)
 
   // Hitung term number
   const existingCount = await prisma.invoice.count({ where: { quotationId } })

@@ -4,7 +4,7 @@
 
 import React from 'react'
 import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer'
-import { COMPANY, COLOR } from '@/lib/pdfConstants'
+import { getCompany, COLOR } from '@/lib/pdfConstants'
 import { existsSync } from 'fs'
 
 // ── Shared helpers ─────────────────────────────────────────────────────────────
@@ -16,7 +16,7 @@ export const dateStr = (d) => {
   if (!d) return '—'
   return new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
 }
-const hasLogo = () => existsSync(COMPANY.logoPath)
+const hasLogo = (c) => !!c.logoPath && existsSync(c.logoPath)
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
@@ -126,17 +126,20 @@ const s = StyleSheet.create({
 })
 
 // ── Reusable Letterhead ───────────────────────────────────────────────────────
-export function Letterhead({ docTitle, docNumber, docSubtitle }) {
+export function Letterhead({ docTitle, docNumber, docSubtitle, company }) {
+  const COMPANY = company || getCompany()
   return (
     <>
       <View style={s.letterhead}>
         <View style={s.companyBlock}>
-          {hasLogo()
+          {hasLogo(COMPANY)
             ? <Image src={COMPANY.logoPath} style={s.logo} />
-            : <View style={[s.logoPlaceholder, { marginBottom: 8 }]}><Text style={s.logoPlaceholderText}>W</Text></View>
+            : COMPANY.placeholder
+              ? <View style={[s.logoPlaceholder, { marginBottom: 8 }]}><Text style={s.logoPlaceholderText}>{COMPANY.placeholder}</Text></View>
+              : null
           }
           <Text style={s.companyLegal}>{COMPANY.legalName}</Text>
-          <Text style={s.companyBrand}>{COMPANY.brand}</Text>
+          {COMPANY.brand ? <Text style={s.companyBrand}>{COMPANY.brand}</Text> : null}
           <Text style={s.companyAddr}>{COMPANY.address}{'\n'}{COMPANY.city}</Text>
         </View>
         <View style={s.docBadge}>
@@ -311,6 +314,7 @@ export function InvoicePDF({ invoice, financeDirector }) {
   const q        = invoice.quotation || {}
   const sections = q.sections || []
   const isDetail = invoice.mode === 'DETAIL'
+  const COMPANY  = getCompany(q.company)
 
   return (
     <Document title={invoice.invoiceNumber} author={COMPANY.legalName} creator="Watermark PM">
@@ -320,6 +324,7 @@ export function InvoicePDF({ invoice, financeDirector }) {
           docTitle="INVOICE"
           docNumber={invoice.invoiceNumber}
           docSubtitle={invoice.isDP ? 'TERMIN DOWN PAYMENT' : null}
+          company={COMPANY}
         />
 
         {/* Meta */}

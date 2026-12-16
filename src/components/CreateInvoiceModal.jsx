@@ -59,7 +59,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
   useEffect(() => {
     const div = quotation.division === 'PH' ? 'PH' : 'EO'
     const qn = encodeURIComponent(quotation.quotationNumber || '')
-    fetch(`/api/invoices?nextNumber=${div}&quotNumber=${qn}`)
+    fetch(`/api/invoices?nextNumber=${div}&quotNumber=${qn}&company=${quotation.company || 'WATERMARK'}`)
       .then(r => r.json())
       .then(d => { setInvoiceNumber(d.nextNumber || ''); setLoadingNum(false) })
       .catch(() => setLoadingNum(false))

@@ -431,6 +431,22 @@ export default function ProjectDetailPage() {
           </div>
         )}
 
+        {/* ── Finance: quotation dibuat PM di Excel → catat dari PDF-nya ── */}
+        {project && !(project.quotations || []).some(q => q.status === 'WON') &&
+         ['PREPARATION','EVENT_DAY','POST_PRODUCTION','REPORTING','INVOICING','DONE'].includes(project.status) &&
+         (['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-indigo-900 flex-1 min-w-0">
+              Project ini belum punya quotation <strong>WON</strong> di aplikasi, jadi invoice belum bisa dibuat dari sini.
+              Kalau PM sudah membuat quotation di Excel, catat dari PDF-nya.
+            </p>
+            <Link href={`/quotation/from-file?projectId=${id}`}
+              className="shrink-0 text-xs px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">
+              📄 Catat quotation dari PDF →
+            </Link>
+          </div>
+        )}
+
         {/* Project header */}
         <div className="card p-5 border-t-4 border-blue-400">
           <div className="flex flex-col sm:flex-row sm:items-start gap-4">

@@ -80,6 +80,9 @@ export default function QuotationListPage() {
               <Link href="/quotation/new" className="btn-primary text-sm">+ Buat Quotation</Link>
             </div>
           )}
+          {(['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
+            <Link href="/quotation/from-file" className="btn-secondary text-sm whitespace-nowrap">📄 Catat dari PDF PM</Link>
+          )}
         </div>
 
         {/* Search + Filter bar */}

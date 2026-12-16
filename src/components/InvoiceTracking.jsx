@@ -343,7 +343,8 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
       ) : (
         <p className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
           Project ini belum punya quotation berstatus WON, jadi form ini <strong>hanya mencatat piutang (tanpa dokumen/PDF invoice)</strong>.
-          Untuk membuat PDF invoice dari aplikasi, buat quotation-nya dan tandai WON terlebih dulu.
+          Untuk membuat PDF invoice dari aplikasi, catat dulu quotation dari PDF yang dibuat PM:{' '}
+          <a href={`/quotation/from-file?projectId=${p.id}`} className="font-semibold text-indigo-700 underline">📄 Catat quotation dari PDF →</a>
         </p>
       )}
       <div className="space-y-3">
