@@ -19,11 +19,13 @@ function canViewInvoiceTracking(user) {
   return !!user && (canEditInvoiceTracking(user) || user.role === 'DIRECTOR')
 }
 
-export async function GET() {
+export async function GET(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!canViewInvoiceTracking(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   const data = await loadInvoiceTracking()
+  // ?summary=1 → hanya ringkasan "belum ditagih" (kartu di halaman Piutang)
+  if (new URL(req.url).searchParams.get('summary') === '1') return NextResponse.json({ summary: data.summary })
   return NextResponse.json({ ...data, canEdit: canEditInvoiceTracking(session.user) })
 }
 

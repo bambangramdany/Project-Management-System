@@ -27,6 +27,16 @@ export async function GET(req) {
   const { searchParams } = new URL(req.url)
   const status = searchParams.get('status') // UNPAID | PAID | all
 
+  // ?summary=1 → hanya total (kartu ringkasan halaman Invoice) — hitungan sama dengan halaman Piutang
+  if (searchParams.get('summary') === '1') {
+    const rows = await prisma.receivable.findMany({ select: { status: true, amount: true } })
+    const unpaid = rows.filter(r => r.status === 'UNPAID'), paid = rows.filter(r => r.status === 'PAID')
+    return NextResponse.json({
+      totalUnpaid: unpaid.reduce((s, r) => s + r.amount, 0), unpaidCount: unpaid.length,
+      totalPaid: paid.reduce((s, r) => s + r.amount, 0), paidCount: paid.length,
+    })
+  }
+
   // Ambil receivables yang sudah ada (manual + confirmed draft)
   const where = {}
   if (status && status !== 'all') where.status = status
@@ -81,7 +91,8 @@ export async function GET(req) {
 
   const all = [...drafts, ...existing]
   const totalUnpaid = existing.filter(r => r.status === 'UNPAID').reduce((s, r) => s + r.amount, 0)
-  const totalPaid   = existing.filter(r => r.status === 'PAID').reduce((s, r) => s + (r.paidAmount ?? r.amount), 0)
+  // Nilai invoice (sama dengan financeData.getReceivables) → belum dibayar + sudah dibayar = total ditagih
+  const totalPaid   = existing.filter(r => r.status === 'PAID').reduce((s, r) => s + r.amount, 0)
 
   return NextResponse.json({ receivables: all, totalUnpaid, totalPaid })
   } catch (e) {

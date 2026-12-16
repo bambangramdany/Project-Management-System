@@ -192,9 +192,17 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
 
       {/* Project selesai, belum ada invoice */}
       <div className="px-5 py-3">
-        <p className="text-xs font-semibold text-gray-600 mb-2">
+        <p className="text-xs font-semibold text-gray-600">
           Project selesai — belum ada invoice ({data.pending.length})
         </p>
+        {data.summary && data.summary.pendingCount > 0 && (
+          <p className="text-xs text-gray-500 mt-0.5 mb-2">
+            Estimasi belum ditagih <strong className="text-gray-800">{fmt(data.summary.pendingValue)}</strong>
+            {data.summary.pendingNoValue > 0 && <> · <span className="text-amber-700">{data.summary.pendingNoValue} project belum ada nilainya (tidak ikut dihitung)</span></>}
+            {' '}· project selesai {data.summary.windowDays} hari terakhir
+          </p>
+        )}
+        {!(data.summary && data.summary.pendingCount > 0) && <div className="mb-2" />}
         {data.pending.length === 0 ? (
           <p className="text-xs text-gray-400">Tidak ada. Semua project yang selesai 90 hari terakhir sudah tercatat invoicenya.</p>
         ) : (

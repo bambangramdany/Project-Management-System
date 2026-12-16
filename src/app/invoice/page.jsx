@@ -44,6 +44,15 @@ export default function InvoiceListPage() {
 
   useEffect(() => { if (status === 'authenticated') load() }, [status, filter])
 
+  // Ringkasan dari data piutang (sama dengan halaman Piutang) + estimasi belum ditagih
+  const [sumRec, setSumRec] = useState(null)
+  const [sumPending, setSumPending] = useState(null)
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    fetch('/api/receivables?summary=1').then(r => (r.ok ? r.json() : null)).then(setSumRec).catch(() => {})
+    fetch('/api/invoice-tracking?summary=1').then(r => (r.ok ? r.json() : null)).then(d => setSumPending(d?.summary || null)).catch(() => {})
+  }, [status, trackKey])
+
   useEffect(() => {
     if (status !== 'authenticated') return
     const canSeeQueue = ['OWNER', 'FINANCE', 'FINANCE_STAFF', 'DIRECTOR'].includes(session?.user?.role)
@@ -96,7 +105,31 @@ export default function InvoiceListPage() {
           )}
         </div>
 
-        {/* Summary */}
+        {/* Summary — dari data piutang (sama dengan halaman Piutang) */}
+        {sumRec ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {sumPending && (
+            <div className="card p-4 border-t-4 border-indigo-400 col-span-2 sm:col-span-1">
+              <p className="text-xs text-gray-500">Belum ditagih (estimasi)</p>
+              <p className="text-xl font-bold text-indigo-700 mt-0.5">{fmt(sumPending.pendingValue)}</p>
+              <p className="text-[11px] text-gray-400">
+                {sumPending.pendingCount} project selesai, belum ada invoice
+                {sumPending.pendingNoValue > 0 && ` · ${sumPending.pendingNoValue} belum ada nilainya`}
+              </p>
+            </div>
+          )}
+          <div className="card p-4 border-t-4 border-amber-400">
+            <p className="text-xs text-gray-500">Piutang belum dibayar</p>
+            <p className="text-xl font-bold text-amber-700 mt-0.5">{fmt(sumRec.totalUnpaid)}</p>
+            <p className="text-[11px] text-gray-400">{sumRec.unpaidCount} invoice</p>
+          </div>
+          <div className="card p-4 border-t-4 border-green-400">
+            <p className="text-xs text-gray-500">Sudah dibayar</p>
+            <p className="text-xl font-bold text-green-700 mt-0.5">{fmt(sumRec.totalPaid)}</p>
+            <p className="text-[11px] text-gray-400">{sumRec.paidCount} invoice · nilai invoice</p>
+          </div>
+        </div>
+        ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="card p-4 border-t-4 border-brand">
             <p className="text-xs text-gray-500">Total Ditagihkan</p>
@@ -111,6 +144,7 @@ export default function InvoiceListPage() {
             <p className="text-xl font-bold text-amber-700 mt-0.5">{fmt(totalIssued - totalPaid)}</p>
           </div>
         </div>
+        )}
 
         {/* Tracking Invoice — dilihat direksi, diisi Finance */}
         {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && <InvoiceTracking refreshKey={trackKey} onChanged={() => { load(); setQueueKey(k => k + 1) }} />}
