@@ -75,6 +75,25 @@ export async function PATCH(req, { params }) {
     if (recs.length) await prisma.receivable.deleteMany({ where: { id: { in: recs.map(r => r.id) } } })
   }
 
+  // Tampilan PDF (mode Detail/Summary, teks baris Summary, item yang tampil) — hanya tampilan,
+  // nilai tagihan tidak berubah, jadi boleh diubah setelah invoice terbit.
+  if (body.action === 'update_display') {
+    if (invoice.status === 'CANCELLED') {
+      return NextResponse.json({ error: 'Invoice sudah dibatalkan' }, { status: 400 })
+    }
+    if (body.mode !== undefined) {
+      if (!['DETAIL', 'SUMMARY'].includes(body.mode)) return NextResponse.json({ error: 'Mode tidak valid' }, { status: 400 })
+      data.mode = body.mode
+    }
+    if (body.summaryLabel !== undefined) data.summaryLabel = (body.summaryLabel || '').toString().trim().slice(0, 200) || null
+    if (Array.isArray(body.items)) {
+      for (const it of body.items) {
+        if (!it?.id) continue
+        await prisma.invoiceItem.updateMany({ where: { id: it.id, invoiceId: params.id }, data: { showInDetail: !!it.showInDetail } })
+      }
+    }
+  }
+
   // PO number & Faktur Pajak — editable regardless of status (often received after invoice issued)
   if (body.action === 'update_refs') {
     if (body.poNumber         !== undefined) data.poNumber         = body.poNumber         || null

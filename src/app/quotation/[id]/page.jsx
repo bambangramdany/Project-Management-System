@@ -94,6 +94,14 @@ export default function QuotationDetailPage() {
   }
 
   useEffect(() => { if (id && status === 'authenticated') load() }, [id, status])
+  // Dari Tracking Invoice: /quotation/{id}?buatInvoice=1 → langsung buka form Buat Invoice
+  const [autoInvoice, setAutoInvoice] = useState(false)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('buatInvoice') === '1') setAutoInvoice(true)
+  }, [])
+  useEffect(() => {
+    if (autoInvoice && q?.status === 'WON') { setShowInvoiceModal(true); setAutoInvoice(false) }
+  }, [autoInvoice, q])
   useEffect(() => {
     if (status === 'authenticated') {
       fetch('/api/team').then(r => r.json()).then(d => setUsers(Array.isArray(d) ? d : (d.users || [])))
