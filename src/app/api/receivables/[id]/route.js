@@ -116,6 +116,16 @@ export async function PATCH(req, { params }) {
     include: { project: { select: { id: true, code: true, name: true, client: { select: { name: true } } } } },
   })
 
+  // Revisi tanggal terbit / jatuh tempo ikut ke invoice-nya agar PDF & halaman detail invoice sama.
+  // Tanggal terbit hanya disalin bila diisi (invoice ISSUED tidak dikosongkan tanggalnya).
+  if (receivable.invoiceId && (data.issueDate || data.dueDate !== undefined)) {
+    const invData = {}
+    if (data.issueDate) invData.issueDate = data.issueDate
+    if (data.dueDate !== undefined) invData.dueDate = data.dueDate
+    await prisma.invoice.updateMany({ where: { id: receivable.invoiceId, status: { not: 'CANCELLED' } }, data: invData })
+      .catch(e => console.error('[receivables] sinkron tanggal invoice gagal', e))
+  }
+
   // Tahap to-do invoicing berikutnya langsung muncul (lib/invoiceStages)
   await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e))
 
