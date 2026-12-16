@@ -209,7 +209,7 @@ function SummaryTable({ invoice }) {
       <View style={s.tableRow}>
         <Text style={[s.td, s.cSNo]}>1</Text>
         <View style={s.cSDesc}>
-          <Text style={s.tdBold}>Jasa {div}</Text>
+          <Text style={s.tdBold}>{invoice.summaryLabel || `Jasa ${div}`}</Text>
           <Text style={s.tdMuted}>{invoice.financeEventName || invoice.quotation?.eventName}</Text>
         </View>
         <Text style={[s.tdBold, s.cSAmt]}>{rp(invoice.subtotal)}</Text>

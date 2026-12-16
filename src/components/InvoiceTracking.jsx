@@ -283,7 +283,8 @@ function Modal({ title, subtitle, children, onClose }) {
 /** Catat invoice untuk project: dari quotation WON (nilai otomatis) atau manual (piutang). */
 function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   const quots = p.quotations || []
-  const [mode, setMode] = useState(quots.length ? 'quotation' : 'manual')
+  // draft = buka form Buat Invoice di quotation (DRAFT, atur Detail/Bulky); quotation = langsung terbit; manual = piutang saja
+  const [mode, setMode] = useState(quots.length ? 'draft' : 'manual')
   const [form, setForm] = useState({
     quotationId: quots[0]?.id || '',
     clientName: p.client || quots[0]?.clientName || '',
@@ -298,6 +299,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
 
   const submit = async () => {
     setErr('')
+    if (mode === 'draft') { window.location.href = `/quotation/${form.quotationId}?buatInvoice=1`; return }
     if (!form.issueDate) { setErr('Tanggal terbit wajib diisi'); return }
     let res
     setBusy(true)
@@ -325,22 +327,32 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
 
   return (
     <Modal title="Catat invoice" subtitle={`${p.name}${p.client ? ' — ' + p.client : ''}`} onClose={onClose}>
-      {quots.length > 0 && (
-        <div className="flex gap-2 text-xs">
-          {[['quotation', 'Dari quotation'], ['manual', 'Isi manual']].map(([k, l]) => (
-            <button key={k} onClick={() => setMode(k)}
-              className={`px-3 py-1 rounded-full font-medium ${mode === k ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>{l}</button>
+      {quots.length > 0 ? (
+        <div className="space-y-1.5">
+          {[
+            ['draft', 'Buat invoice (DRAFT)', 'Disarankan. Pilih tampilan Detail per item atau Bulky, cek dulu PDF-nya (Agency Fee & PPN ikut dari quotation), lalu klik Issue.'],
+            ['quotation', 'Langsung terbit', 'Invoice langsung berstatus Issued dengan nilai dari quotation. Tampilan PDF masih bisa diatur sesudahnya.'],
+            ['manual', 'Catat piutang saja', 'Tanpa dokumen/PDF invoice — untuk invoice yang dibuat di luar aplikasi.'],
+          ].map(([k, l, d]) => (
+            <label key={k} className={`flex gap-2 items-start p-2 rounded-lg border cursor-pointer ${mode === k ? 'border-indigo-400 bg-indigo-50/60' : 'border-gray-200'}`}>
+              <input type="radio" name="rec-mode" className="mt-0.5" checked={mode === k} onChange={() => setMode(k)} />
+              <span><span className="text-sm font-medium text-gray-800">{l}</span><span className="block text-[11px] text-gray-500">{d}</span></span>
+            </label>
           ))}
         </div>
+      ) : (
+        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+          Project ini belum punya quotation berstatus WON, jadi form ini <strong>hanya mencatat piutang (tanpa dokumen/PDF invoice)</strong>.
+          Untuk membuat PDF invoice dari aplikasi, buat quotation-nya dan tandai WON terlebih dulu.
+        </p>
       )}
       <div className="space-y-3">
-        {mode === 'quotation' ? (
+        {mode !== 'manual' ? (
           <div>
             <label className="block text-xs text-gray-500 mb-1">Quotation</label>
             <select className="input w-full" value={form.quotationId} onChange={set('quotationId')}>
               {quots.map(q => <option key={q.id} value={q.id}>{q.quotationNumber} — {q.eventName || q.clientName}</option>)}
             </select>
-            <p className="text-[11px] text-gray-400 mt-1">Invoice dibuat otomatis (status Issued) dengan nilai dari quotation, lalu tercatat sebagai piutang.</p>
           </div>
         ) : (
           <>
@@ -358,7 +370,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
             </div>
           </>
         )}
-        <div className="grid grid-cols-2 gap-3">
+        {mode !== 'draft' && <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs text-gray-500 mb-1">Tanggal terbit *</label>
             <input type="date" className="input w-full" value={form.issueDate} onChange={set('issueDate')} />
@@ -367,13 +379,13 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
             <label className="block text-xs text-gray-500 mb-1">Jatuh tempo</label>
             <input type="date" className="input w-full" value={form.dueDate} onChange={set('dueDate')} />
           </div>
-        </div>
+        </div>}
       </div>
       {err && <p className="text-xs text-red-600">{err}</p>}
       <div className="flex gap-2 justify-end">
         <button onClick={onClose} className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button>
         <button onClick={submit} disabled={busy} className="text-sm px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50">
-          {busy ? 'Menyimpan…' : 'Simpan'}
+          {busy ? 'Menyimpan…' : mode === 'draft' ? 'Lanjut ke form Buat Invoice →' : 'Simpan'}
         </button>
       </div>
     </Modal>

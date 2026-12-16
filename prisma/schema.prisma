@@ -1484,6 +1484,7 @@ model Invoice {
 
   // PDF output mode
   mode    InvoiceMode   @default(DETAIL)
+  summaryLabel String?  // teks baris tunggal mode SUMMARY (null = "Jasa Event Organizer"/"Jasa Production House")
   isDP         Boolean       @default(false)  // true if this is a DP termin invoice
   dpExcludePpn Boolean       @default(false)  // DP tanpa PPN (PPN dibayar di pelunasan)
 

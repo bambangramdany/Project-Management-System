@@ -28,6 +28,7 @@ export default function InvoiceDetailPage() {
   const [showPreview, setShowPreview] = useState(false)
   const [editingRef,  setEditingRef]  = useState(false)  // inline edit for PO & Faktur Pajak
   const [refForm,     setRefForm]     = useState({ poNumber: '', taxInvoiceNumber: '', notes: '' })
+  const [display,     setDisplay]     = useState(null)   // atur tampilan PDF: { mode, summaryLabel, items: {id: bool} }
 
   useEffect(() => { if (status === 'unauthenticated') router.push('/login') }, [status])
 
@@ -123,6 +124,31 @@ export default function InvoiceDetailPage() {
     else { const d = await res.json().catch(()=>({})); alert(d.error || 'Gagal membatalkan invoice') }
   }
 
+  function startDisplay() {
+    setDisplay({
+      mode: inv.mode,
+      summaryLabel: inv.summaryLabel || '',
+      items: Object.fromEntries((inv.items || []).map(it => [it.id, it.showInDetail])),
+    })
+  }
+
+  async function saveDisplay() {
+    setSaving(true)
+    const res = await fetch(`/api/invoices/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'update_display',
+        mode: display.mode,
+        summaryLabel: display.summaryLabel,
+        items: Object.entries(display.items).map(([iid, v]) => ({ id: iid, showInDetail: v })),
+      }),
+    })
+    setSaving(false)
+    if (res.ok) { setDisplay(null); load() }
+    else { const d = await res.json().catch(()=>({})); alert(d.error || 'Gagal menyimpan tampilan PDF') }
+  }
+
   function toggleItemDetail(itemId, val) {
     setForm(f => ({ ...f, items: f.items.map(it => it.id === itemId ? { ...it, showInDetail: val } : it) }))
   }
@@ -182,7 +208,7 @@ export default function InvoiceDetailPage() {
 
             {isDraft && canEdit && (
               <>
-                <button onClick={() => setEditing(e => !e)} className="btn-secondary text-sm">
+                <button onClick={() => { setDisplay(null); setEditing(e => !e) }} className="btn-secondary text-sm">
                   {editing ? '✕ Batal' : '✏ Edit'}
                 </button>
                 <button onClick={issueInvoice} disabled={saving} className="btn-primary text-sm">
@@ -215,8 +241,22 @@ export default function InvoiceDetailPage() {
                     }`}>{m}</button>
                 ))}
               </div>
+            ) : display ? (
+              <div className="flex rounded-lg overflow-hidden border border-gray-200">
+                {[['SUMMARY', 'Bulky (1 baris)'], ['DETAIL', 'Detail per item']].map(([m, l]) => (
+                  <button key={m} onClick={() => setDisplay(d => ({ ...d, mode: m }))}
+                    className={`px-3 py-1.5 text-sm font-medium transition-colors ${
+                      display.mode === m ? 'bg-brand text-white' : 'bg-white text-gray-600 hover:bg-gray-50'
+                    }`}>{l}</button>
+                ))}
+              </div>
             ) : (
-              <span className="text-sm font-semibold text-brand">{inv.mode}</span>
+              <>
+                <span className="text-sm font-semibold text-brand">{inv.mode === 'SUMMARY' ? 'Bulky (1 baris)' : 'Detail per item'}</span>
+                {canEdit && !editing && inv.status !== 'CANCELLED' && (
+                  <button onClick={startDisplay} className="text-xs text-brand hover:underline">✏ Atur tampilan PDF</button>
+                )}
+              </>
             )}
           </div>
           <div className="flex items-center gap-6">
@@ -319,6 +359,32 @@ export default function InvoiceDetailPage() {
           </div>
         )}
 
+        {/* Atur tampilan PDF (setelah invoice terbit) — hanya tampilan, nilai tagihan tetap */}
+        {display && (
+          <div className="card p-4 space-y-3 border border-brand/30">
+            <p className="text-sm font-semibold text-gray-800">Atur tampilan PDF</p>
+            <p className="text-xs text-gray-500">
+              Hanya mengubah tampilan PDF — nilai tagihan, Agency Fee, dan PPN tidak berubah.
+              Agency Fee dan PPN selalu tampil di bagian total bila nilainya ada.
+            </p>
+            {display.mode === 'SUMMARY' ? (
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Teks baris di PDF</label>
+                <input className="input w-full" maxLength={200} value={display.summaryLabel}
+                  onChange={e => setDisplay(d => ({ ...d, summaryLabel: e.target.value }))}
+                  placeholder={q?.division === 'PH' ? 'Jasa Production House' : 'Jasa Event Organizer'} />
+                <p className="text-[11px] text-gray-400 mt-1">Kosongkan untuk teks bawaan. Nama event tetap tampil di bawahnya.</p>
+              </div>
+            ) : (
+              <p className="text-xs text-gray-500">Centang item yang ditampilkan di PDF pada kolom <strong>Tampil di PDF</strong> di tabel Rincian Item.</p>
+            )}
+            <div className="flex gap-2">
+              <button onClick={saveDisplay} disabled={saving} className="btn-primary text-sm">{saving ? 'Menyimpan…' : 'Simpan tampilan'}</button>
+              <button onClick={() => setDisplay(null)} className="btn-secondary text-sm">Batal</button>
+            </div>
+          </div>
+        )}
+
         {/* Invoice info summary */}
         {!editing && (
           <div className="card p-4 space-y-3">
@@ -417,13 +483,14 @@ export default function InvoiceDetailPage() {
                     <th className="px-2 py-2 text-center w-14 hidden md:table-cell">Days</th>
                     <th className="px-4 py-2 text-right w-32">Subtotal</th>
                     {isDraft && editing && <th className="px-3 py-2 text-center w-24">Detail PDF</th>}
+                    {display?.mode === 'DETAIL' && <th className="px-3 py-2 text-center w-24">Tampil di PDF</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {inv.items.map(item => {
-                    const showInDetail = itemDetail[item.id] !== undefined ? itemDetail[item.id] : item.showInDetail
+                    const showInDetail = display ? display.items[item.id] : itemDetail[item.id] !== undefined ? itemDetail[item.id] : item.showInDetail
                     return (
-                      <tr key={item.id} className={`border-b border-gray-50 ${!showInDetail && inv.mode === 'DETAIL' ? 'opacity-40' : ''}`}>
+                      <tr key={item.id} className={`border-b border-gray-50 ${!showInDetail && (display ? display.mode : inv.mode) === 'DETAIL' ? 'opacity-40' : ''}`}>
                         <td className="px-4 py-2.5 align-top">
                           <p className="font-medium text-gray-800">{item.description}</p>
                           {item.detailText && <p className="text-xs text-gray-400 whitespace-pre-line mt-0.5">{item.detailText}</p>}
@@ -441,6 +508,13 @@ export default function InvoiceDetailPage() {
                           <td className="px-3 py-2.5 text-center align-top">
                             <input type="checkbox" checked={showInDetail}
                               onChange={e => toggleItemDetail(item.id, e.target.checked)}
+                              className="w-4 h-4 cursor-pointer" />
+                          </td>
+                        )}
+                        {display?.mode === 'DETAIL' && (
+                          <td className="px-3 py-2.5 text-center align-top">
+                            <input type="checkbox" checked={!!showInDetail} aria-label={`Tampil di PDF: ${item.description}`}
+                              onChange={e => setDisplay(d => ({ ...d, items: { ...d.items, [item.id]: e.target.checked } }))}
                               className="w-4 h-4 cursor-pointer" />
                           </td>
                         )}
