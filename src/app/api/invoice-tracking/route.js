@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { logAudit } from '@/lib/audit'
 import { createPaymentKas } from '@/lib/receivableKas'
+import { resolveClientForReceivable } from '@/lib/clientResolve'
 
 export const dynamic = 'force-dynamic'
 
@@ -81,14 +82,12 @@ export async function POST(req) {
   if (!project) return bad('Project tidak ditemukan', 404)
 
   if (body.action === 'external') {
-    const clientName = (body.clientName || project.client?.name || '').toString().trim().slice(0, 200)
     const invoiceNumber = (body.invoiceNumber || '').toString().trim().slice(0, 100) || null
     const notes = (body.notes || '').toString().trim().slice(0, 1000) || null
     const amount = parseMoney(body.amount)
     const issueDate = parseDay(body.issueDate)
     const dueDate = parseDay(body.dueDate)
     const isPaid = !!body.isPaid
-    if (!clientName) return bad('Nama klien wajib diisi')
     if (amount === undefined || !amount) return bad('Nilai invoice wajib diisi (lebih dari 0)')
     if (!issueDate) return bad(issueDate === undefined ? 'Tanggal terbit tidak valid' : 'Tanggal terbit wajib diisi')
     if (dueDate === undefined) return bad('Tanggal jatuh tempo tidak valid')
@@ -113,7 +112,12 @@ export async function POST(req) {
       if (dup) return bad(`No. invoice ${invoiceNumber} sudah tercatat di piutang`, 409)
     }
 
-    // Lampiran diunggah dulu (sebelum menulis ke database)
+    // Nama klien dari master Klien; project tanpa klien ikut dipasangi klien ini
+    const rc = await resolveClientForReceivable({ clientId: body.clientId, projectId: project.id, user: session.user })
+    if (rc.error) return bad(rc.error, rc.status)
+    const clientName = rc.client.name
+
+    // Lampiran diunggah dulu (sebelum menulis ke piutang)
     let fileData = {}
     if (file) {
       const ext = FILE_TYPES[file.type]
@@ -154,7 +158,7 @@ export async function POST(req) {
           + (isPaid ? ` — lunas ${rp(paidAmount)}${recordKas ? ', dicatat ke Kas Masuk' : ', kas dicatat terpisah'}` : ' — belum lunas'),
       })
       await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e))
-      return NextResponse.json({ ok: true, receivable }, { status: 201 })
+      return NextResponse.json({ ok: true, receivable, linkedProject: rc.linkedProject }, { status: 201 })
     } catch (e) {
       console.error('POST /api/invoice-tracking external error:', e)
       // Bersihkan kas yang sudah terlanjur dibuat bila piutang gagal disimpan

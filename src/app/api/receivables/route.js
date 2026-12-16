@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
+import { resolveClientForReceivable } from '@/lib/clientResolve'
 import { syncInvoiceStages } from '@/lib/invoiceStages'
 
 function canManageReceivables(user) {
@@ -97,11 +98,18 @@ export async function POST(req) {
   const body = await req.json()
   const amount = parseFloat(body.amount)
 
-  if (!body.clientName || !body.clientName.trim()) {
-    return NextResponse.json({ error: 'Nama klien wajib diisi' }, { status: 400 })
-  }
   if (!Number.isFinite(amount) || amount <= 0) {
     return NextResponse.json({ error: 'Nominal invoice tidak valid' }, { status: 400 })
+  }
+  // Form piutang memilih klien dari master Klien (clientId) → nama resmi, tanpa salah ketik.
+  // Tanpa clientId (mis. konfirmasi draft dari project) tetap memakai clientName yang dikirim.
+  if (body.clientId) {
+    const rc = await resolveClientForReceivable({ clientId: body.clientId, projectId: body.projectId || null, user: session.user })
+    if (rc.error) return NextResponse.json({ error: rc.error }, { status: rc.status })
+    body.clientName = rc.client.name
+  }
+  if (!body.clientName || !String(body.clientName).trim()) {
+    return NextResponse.json({ error: 'Nama klien wajib diisi' }, { status: 400 })
   }
 
   try {

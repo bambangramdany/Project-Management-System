@@ -12,6 +12,7 @@ import {
 } from '@/lib/constants'
 import { isFinanceDirector } from '@/lib/rbac'
 import BackButton from '@/components/BackButton'
+import ClientPicker from '@/components/ClientPicker'
 
 const FINANCE_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINANCE']
 
@@ -121,7 +122,7 @@ export default function FinancePage() {
   const [receivableSearch, setReceivableSearch] = useState('')
   const [receivableFilter, setReceivableFilter] = useState('ALL') // ALL | UNPAID | PAID | OVERDUE
   const [showReceivableForm, setShowReceivableForm] = useState(false)
-  const EMPTY_REC_FORM = { projectId: '', clientName: '', financeProjectName: '', invoiceNumber: '', poNumber: '', taxInvoiceNumber: '', amount: '', issueDate: '', dueDate: '', notes: '' }
+  const EMPTY_REC_FORM = { projectId: '', clientId: '', clientName: '', financeProjectName: '', invoiceNumber: '', poNumber: '', taxInvoiceNumber: '', amount: '', issueDate: '', dueDate: '', notes: '' }
   const [receivableForm, setReceivableForm] = useState(EMPTY_REC_FORM)
   const [savingReceivable, setSavingReceivable] = useState(false)
   const [confirmDeleteReceivableId, setConfirmDeleteReceivableId] = useState(null)
@@ -181,6 +182,7 @@ export default function FinancePage() {
 
   async function submitReceivable(e) {
     e.preventDefault()
+    if (!receivableForm.clientId) { alert('Pilih klien dari daftar'); return }
     setSavingReceivable(true)
     const res = await fetch('/api/receivables', {
       method: 'POST',
@@ -1231,8 +1233,9 @@ export default function FinancePage() {
             {showReceivableForm && (role === 'OWNER' || role === 'FINANCE' || role === 'DIRECTOR' || isFinanceDirector(session.user)) && (
               <form onSubmit={submitReceivable} className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg bg-gray-50 border border-gray-100">
                 <div className="sm:col-span-2">
-                  <label className="label">Nama Klien (versi finance) *</label>
-                  <input className="input" value={receivableForm.clientName} onChange={e => setReceivableForm(f => ({ ...f, clientName: e.target.value }))} required placeholder="Nama klien seperti di invoice" />
+                  <ClientPicker label="Klien *"
+                    value={receivableForm.clientId ? { id: receivableForm.clientId, name: receivableForm.clientName } : null}
+                    onChange={c => setReceivableForm(f => ({ ...f, clientId: c.id, clientName: c.name }))} />
                 </div>
                 <div className="sm:col-span-2">
                   <label className="label">Nama Project (versi finance)</label>
