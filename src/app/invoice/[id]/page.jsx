@@ -27,7 +27,7 @@ export default function InvoiceDetailPage() {
   const [form,        setForm]        = useState(null)
   const [showPreview, setShowPreview] = useState(false)
   const [editingRef,  setEditingRef]  = useState(false)  // inline edit for PO & Faktur Pajak
-  const [refForm,     setRefForm]     = useState({ poNumber: '', taxInvoiceNumber: '' })
+  const [refForm,     setRefForm]     = useState({ poNumber: '', taxInvoiceNumber: '', notes: '' })
 
   useEffect(() => { if (status === 'unauthenticated') router.push('/login') }, [status])
 
@@ -297,7 +297,7 @@ export default function InvoiceDetailPage() {
               </div>
             </div>
             <div>
-              <label className="label">Catatan</label>
+              <label className="label">Keterangan tambahan <span className="text-gray-400 font-normal">(opsional, tampil di PDF di bawah Informasi Pembayaran)</span></label>
               <textarea className="input h-16 resize-none" value={form.notes}
                 onChange={e => setForm(f=>({...f, notes: e.target.value}))} />
             </div>
@@ -356,22 +356,37 @@ export default function InvoiceDetailPage() {
                 </>
               )}
             </div>
+            {/* Keterangan tambahan — tampil di PDF di bawah Informasi Pembayaran */}
+            {editingRef ? (
+              <div>
+                <p className="text-xs text-gray-400 mb-1">Keterangan tambahan <span className="text-gray-300">(opsional, tampil di PDF)</span></p>
+                <textarea className="input text-sm h-20 resize-y w-full" maxLength={2000}
+                  value={refForm.notes}
+                  onChange={e => setRefForm(f => ({ ...f, notes: e.target.value }))}
+                  placeholder="mis. Pembayaran termin 2 paling lambat 30 hari setelah BAST" />
+              </div>
+            ) : inv.notes ? (
+              <div>
+                <p className="text-xs text-gray-400">Keterangan tambahan</p>
+                <p className="text-sm whitespace-pre-line">{inv.notes}</p>
+              </div>
+            ) : null}
             {canEdit && (
               <div className="flex items-center gap-2 pt-1 border-t border-gray-100">
                 {editingRef ? (
                   <>
                     <button onClick={saveRef} disabled={saving}
                       className="text-xs px-3 py-1 bg-brand text-white rounded-lg hover:opacity-90 disabled:opacity-50">
-                      {saving ? 'Menyimpan...' : 'Simpan No. PO & Faktur'}
+                      {saving ? 'Menyimpan...' : 'Simpan'}
                     </button>
                     <button onClick={() => setEditingRef(false)} className="text-xs text-gray-400 hover:text-gray-600">Batal</button>
                   </>
                 ) : (
                   <button onClick={() => {
-                    setRefForm({ poNumber: inv.poNumber || '', taxInvoiceNumber: inv.taxInvoiceNumber || '' })
+                    setRefForm({ poNumber: inv.poNumber || '', taxInvoiceNumber: inv.taxInvoiceNumber || '', notes: inv.notes || '' })
                     setEditingRef(true)
                   }} className="text-xs text-brand hover:underline">
-                    ✏ Edit No. PO &amp; Faktur Pajak
+                    ✏ Edit No. PO, Faktur Pajak &amp; Keterangan
                   </button>
                 )}
                 {inv.picFinanceName && <span className="text-xs text-gray-400 ml-auto">PIC Finance: {inv.picFinanceName}{inv.picFinancePhone && ` · ${inv.picFinancePhone}`}</span>}
