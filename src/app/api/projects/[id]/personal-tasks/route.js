@@ -13,7 +13,8 @@ export async function GET(req, { params }) {
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
 
   const tasks = await prisma.personalTask.findMany({
-    where: { projectId: params.id, status: { not: 'DONE' } },
+    // Tugas terbuka + tahapan invoicing Finance yang sudah selesai (agar PIC melihat progres invoicing)
+    where: { projectId: params.id, OR: [{ status: { not: 'DONE' } }, { description: { contains: '[inv-queue:' } }] },
     include: { user: { select: { id: true, name: true } } },
     orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
   })

@@ -8,7 +8,9 @@ import { NextResponse } from 'next/server'
 // Satu notif rangkuman per orang per hari.
 // Jadwal: 08:00 WIB = 01:00 UTC (vercel.json)
 
-const ACTIVE_STATUSES = ['HOLD', 'PITCHING', 'WAITING_RESULT', 'PREPARATION', 'PROJECT_DAY', 'REPORTING', 'INVOICING']
+// Harus nilai enum ProjectStatus yang valid — nilai lama ('WAITING_RESULT', 'PROJECT_DAY') membuat
+// query ditolak Prisma sehingga pengingat ini tidak pernah terkirim.
+const ACTIVE_STATUSES = ['HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING']
 const GRACE_DAYS = 3
 const PM_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'OWNER', 'DIRECTOR']
 

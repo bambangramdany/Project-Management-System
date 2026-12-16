@@ -7,6 +7,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { syncInvoiceStages } from '@/lib/invoiceStages'
 
 const ALLOWED = ['OWNER', 'FINANCE', 'FINANCE_STAFF', 'DIRECTOR']
 
@@ -144,5 +145,6 @@ export async function POST(req) {
     data: { status: 'DONE' },
   })
 
+  await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e)) // tahap to-do invoicing
   return NextResponse.json({ ok: true, invoiceId: invoice.id, invoiceNumber }, { status: 201 })
 }
