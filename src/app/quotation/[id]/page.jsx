@@ -244,6 +244,7 @@ export default function QuotationDetailPage() {
                 <span className="font-mono text-sm text-gray-500">{q.quotationNumber}</span>
                 <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${st.color}`}>{st.label}</span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{q.division === 'PH' ? 'PH' : 'EO'}</span>
+                {q.company === 'AKB' && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold" title="Diterbitkan atas nama PT Aliansi Kreatif Berinovasi">AKB</span>}
               </div>
               <h1 className="text-xl font-bold text-gray-900 mt-0.5">{q.eventName}</h1>
               <p className="text-sm text-gray-600">{q.clientName}</p>

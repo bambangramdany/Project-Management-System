@@ -1302,6 +1302,7 @@ model Quotation {
   id              String          @id @default(cuid())
   quotationNumber String          // e.g. WTM/EO/QUOT/2026/073
   division        Divisi          @default(EVENT)
+  company         String          @default("WATERMARK") // perusahaan penerbit: WATERMARK | AKB (lihat pdfConstants COMPANIES)
   version         Int             @default(1)  // internal revision counter
   status          QuotationStatus @default(DRAFT)
 

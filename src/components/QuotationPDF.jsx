@@ -4,7 +4,7 @@
 
 import React from 'react'
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
-import { COMPANY, COLOR } from '@/lib/pdfConstants'
+import { getCompany, COLOR } from '@/lib/pdfConstants'
 import { Letterhead, rp, dateStr } from '@/components/InvoicePDF'
 
 // ── Styles ────────────────────────────────────────────────────────────────────
@@ -186,6 +186,7 @@ function calcInternalTotals(q) {
 // ── Main export ───────────────────────────────────────────────────────────────
 export function QuotationPDF({ quotation: q, isDraft = false }) {
   const totals = calcTotals(q)
+  const COMPANY = getCompany(q.company)
   const internal = isDraft ? calcInternalTotals(q) : null
   let globalNo = 1
   let globalNoInternal = 1
@@ -203,6 +204,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
           docTitle={isDraft ? 'QUOTATION — DRAFT INTERNAL' : 'QUOTATION'}
           docNumber={q.quotationNumber}
           docSubtitle={null}
+          company={COMPANY}
         />
 
         {/* Draft banner */}

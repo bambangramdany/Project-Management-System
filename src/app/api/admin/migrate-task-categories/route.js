@@ -32,6 +32,8 @@ const COLUMNS = [
   ['Receivable', 'receivedAt', 'TIMESTAMP(3)'],
   ['Receivable', 'expectedPaymentDate', 'TIMESTAMP(3)'],
   ['Invoice', 'summaryLabel', 'TEXT'],
+  // Multi-perusahaan: WATERMARK | AKB
+  ['Quotation', 'company', "TEXT NOT NULL DEFAULT 'WATERMARK'"],
 ]
 
 // Tabel baru (tidak dibaca kode lama). Log kirim WhatsApp untuk diagnosa.
@@ -58,7 +60,7 @@ function authorized(req) {
 async function status() {
   const rows = await prisma.$queryRaw`
     SELECT table_name, column_name FROM information_schema.columns
-    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable', 'InvoiceSkip', 'Invoice')`
+    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable', 'InvoiceSkip', 'Invoice', 'Quotation')`
   const have = new Set(rows.map(r => `${r.table_name}.${r.column_name}`))
   const haveTable = new Set(rows.map(r => r.table_name))
   return [
