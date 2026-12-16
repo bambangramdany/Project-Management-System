@@ -28,6 +28,8 @@ export default function InvoiceListPage() {
   const [markModal, setMarkModal] = useState(null) // { quotationId, eventName, clientName, totalAmount }
   const [markForm, setMarkForm]   = useState({ issueDate: new Date().toISOString().slice(0, 10), dueDate: '' })
   const [marking, setMarking]     = useState(false)
+  const [trackKey, setTrackKey]   = useState(0)   // muat ulang Tracking Invoice
+  const [queueKey, setQueueKey]   = useState(0)   // muat ulang Antrian Invoice
 
   useEffect(() => { if (status === 'unauthenticated') router.push('/login') }, [status])
 
@@ -50,7 +52,7 @@ export default function InvoiceListPage() {
       setQueue(d.quotations || [])
       setQueueLoading(false)
     })
-  }, [status, session])
+  }, [status, session, queueKey])
 
   const submitQuickIssue = async () => {
     if (!markModal) return
@@ -65,6 +67,7 @@ export default function InvoiceListPage() {
       setMarkModal(null)
       setQueue(q => q.filter(x => x.id !== markModal.quotationId))
       load()
+      setTrackKey(k => k + 1)
     }
   }
 
@@ -108,6 +111,9 @@ export default function InvoiceListPage() {
             <p className="text-xl font-bold text-amber-700 mt-0.5">{fmt(totalIssued - totalPaid)}</p>
           </div>
         </div>
+
+        {/* Tracking Invoice — dilihat direksi, diisi Finance */}
+        {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && <InvoiceTracking refreshKey={trackKey} onChanged={() => { load(); setQueueKey(k => k + 1) }} />}
 
         {/* Antrian Invoice */}
         {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && (
@@ -181,9 +187,6 @@ export default function InvoiceListPage() {
             </div>
           </div>
         )}
-
-        {/* Tracking Invoice — dilihat direksi, diisi Finance */}
-        {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && <InvoiceTracking />}
 
         {/* Filter */}
         <div className="flex gap-2 flex-wrap">

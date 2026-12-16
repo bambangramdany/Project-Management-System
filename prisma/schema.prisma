@@ -489,6 +489,17 @@ model Notification {
 
 // Log hasil kirim WhatsApp (respons Fonnte) — untuk menelusuri pesan yang tidak sampai.
 // Tabel dibuat lewat POST /api/admin/migrate-task-categories.
+// Project selesai yang ditandai "sudah ditagih di luar aplikasi" — keluar dari daftar Tracking Invoice
+// dan tahap invoicing. Tabel terpisah (tanpa relasi) agar baca-penuh Project tidak terpengaruh migrasi.
+model InvoiceSkip {
+  id            String   @id @default(cuid())
+  projectId     String   @unique
+  note          String?
+  skippedById   String?
+  skippedByName String?
+  createdAt     DateTime @default(now())
+}
+
 model WaLog {
   id             String   @id @default(cuid())
   userId         String?

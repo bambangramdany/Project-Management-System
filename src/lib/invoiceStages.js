@@ -81,7 +81,7 @@ function stageDue(n, { end, today, r }) {
  * Hitung semua perubahan (tanpa menulis ke database) — dipakai sinkronisasi & uji.
  * Hasil: { create: [...task], complete: [taskId], tag: [{id, description}], notifyProjects: [...] }
  */
-export function planInvoiceStages({ today, staff, projects, receivables, tasks, startStage1 = true }) {
+export function planInvoiceStages({ today, staff, projects, receivables, tasks, skipped = new Set(), startStage1 = true }) {
   const windowStart = addDays(today, -WINDOW_DAYS)
   const notifyStart = addDays(today, -NOTIFY_DAYS)
   const plan = { create: [], complete: new Set(), tag: [], notifyProjects: [] }
@@ -103,7 +103,7 @@ export function planInvoiceStages({ today, staff, projects, receivables, tasks, 
     if (!end || end >= today || end < windowStart) continue
     scoped.push(p.id)
     const marker = markerProject(p.id)
-    const invoiced = projectInvoiced(p.id, end, receivables)
+    const invoiced = skipped.has(p.id) || projectInvoiced(p.id, end, receivables)
     let newlyTracked = false
     for (const s of staff) {
       const mine = byMarker.get(`${s.id}|${marker}`) || []
@@ -185,6 +185,18 @@ function loadEndedProjects(today, days) {
     })
 }
 
+/** Project yang ditandai "sudah ditagih di luar aplikasi". Tabel belum ada (sebelum migrasi) → kosong. */
+async function loadSkips(projectIds) {
+  if (!projectIds.length) return new Set()
+  try {
+    const rows = await prisma.invoiceSkip.findMany({ where: { projectId: { in: projectIds } }, select: { projectId: true } })
+    return new Set(rows.map(r => r.projectId))
+  } catch (e) {
+    console.error('[invoice-stages] InvoiceSkip belum tersedia', e.message)
+    return new Set()
+  }
+}
+
 async function loadState(today) {
   const [staff, projects] = await Promise.all([
     prisma.user.findMany({ where: { role: 'FINANCE_STAFF', employeeStatus: 'ACTIVE' }, select: { id: true, name: true } }),
@@ -209,7 +221,8 @@ async function loadState(today) {
       },
     }),
   ])
-  return { staff, projects, receivables, tasks }
+  const skipped = await loadSkips(projectIds)
+  return { staff, projects, receivables, tasks, skipped }
 }
 
 async function notifyProjectsDone(projects, staff) {
@@ -305,17 +318,41 @@ export async function loadInvoiceTracking(today = todayWIB()) {
   const projRecs = ids.length
     ? await prisma.receivable.findMany({ where: { isDraft: false, projectId: { in: ids } }, select: { projectId: true, createdAt: true, issueDate: true } })
     : []
-  const pending = projects
+  const skipRows = ids.length
+    ? await prisma.invoiceSkip.findMany({ where: { projectId: { in: ids } } }).catch(() => [])
+    : []
+  const skipped = new Set(skipRows.map(r => r.projectId))
+  const pendingRaw = projects
     .map(p => ({ ...p, end: projectEndYmd(p) }))
-    .filter(p => p.end && p.end < today && p.end >= addDays(today, -TRACKING_DAYS) && !projectInvoiced(p.id, p.end, projRecs))
+    .filter(p => p.end && p.end < today && p.end >= addDays(today, -TRACKING_DAYS) && !skipped.has(p.id) && !projectInvoiced(p.id, p.end, projRecs))
+  // Quotation WON tanpa invoice terkirim → "Catat invoice" memakai alur Tandai Terkirim (nilai dari quotation)
+  const pendIds = pendingRaw.map(p => p.id)
+  const [quots, values] = pendIds.length ? await Promise.all([
+    prisma.quotation.findMany({
+      where: { projectId: { in: pendIds }, status: 'WON', invoices: { none: { status: { in: ['ISSUED', 'PAID'] } } } },
+      select: { id: true, projectId: true, quotationNumber: true, clientName: true, eventName: true },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.project.findMany({ where: { id: { in: pendIds } }, select: { id: true, projectValue: true } }),
+  ]) : [[], []]
+  const valueOf = Object.fromEntries(values.map(v => [v.id, v.projectValue]))
+  const pending = pendingRaw
     .sort((a, b) => a.end.localeCompare(b.end))
     .map(p => ({
       id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null,
       pic: p.pic?.name || null, end: p.end, daysSinceEnd: Math.round((asDate(today) - asDate(p.end)) / 86400000),
+      projectValue: valueOf[p.id] ?? null,
+      quotations: quots.filter(q => q.projectId === p.id).map(({ projectId, ...q }) => q),
     }))
   const rows = receivables.map(r => {
     const stage = receivableStage(r)
     return { ...r, stage, stageLabel: STAGE_LABEL[stage] }
   }).sort((a, b) => a.stage - b.stage || (a.createdAt < b.createdAt ? 1 : -1))
-  return { today, pending, receivables: rows }
+  const byId = Object.fromEntries(projects.map(p => [p.id, p]))
+  const skippedList = skipRows.filter(r => byId[r.projectId]).map(r => {
+    const p = byId[r.projectId]
+    return { id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null,
+      end: projectEndYmd(p), note: r.note, by: r.skippedByName, at: r.createdAt }
+  }).sort((a, b) => (a.end || '').localeCompare(b.end || ''))
+  return { today, pending, skipped: skippedList, receivables: rows }
 }
