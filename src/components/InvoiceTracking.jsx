@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 // Tanggal disimpan sebagai tengah malam UTC / timestamp → tampilkan sebagai tanggal WIB
@@ -33,6 +33,8 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
   const [error, setError] = useState('')
   const [tab, setTab] = useState('open')
   const [saving, setSaving] = useState({}) // `${id}:${key}` → true
+  const lastSaved = useRef({})             // `${id}:${key}` → nilai terakhir yang dikirim (cegah simpan ganda)
+  const timers = useRef({})                // `${id}:${key}` → timer simpan tertunda
   const [msg, setMsg] = useState('')
   const [showAllPending, setShowAllPending] = useState(false)
   const [showSkipped, setShowSkipped] = useState(false)
@@ -49,8 +51,22 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
 
   const changed = (text) => { setMsg(text); load(); onChanged?.() }
 
+  // Simpan langsung saat tanggal dipilih. Saat diketik di desktop, browser bisa mengirim tahun
+  // setengah jadi (mis. 0002) — tanggal seperti itu ditunggu sampai kotak ditinggalkan (onBlur).
+  const completeDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && +v.slice(0, 4) >= 2000 && +v.slice(0, 4) <= 2100
+  // Saat mengetik, tanggal bisa berubah beberapa kali (mis. hari 1 → 16) — tunggu sebentar sebelum menyimpan.
+  const saveSoon = (row, key, value) => {
+    const k = `${row.id}:${key}`
+    clearTimeout(timers.current[k])
+    timers.current[k] = setTimeout(() => save(row, key, value), 700)
+  }
   const save = async (row, key, value) => {
     const k = `${row.id}:${key}`
+    clearTimeout(timers.current[k])
+    const prev = k in lastSaved.current ? lastSaved.current[k] : ymd(row[key])
+    if (value === prev) return
+    if (value && !completeDate(value)) { setMsg('Tanggal tidak valid'); return }
+    lastSaved.current[k] = value
     setSaving(s => ({ ...s, [k]: true }))
     setMsg('')
     const res = await fetch(`/api/receivables/${row.id}`, {
@@ -59,8 +75,8 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
       body: JSON.stringify({ [key]: value || null }),
     })
     setSaving(s => { const n = { ...s }; delete n[k]; return n })
-    if (!res.ok) { setMsg('Gagal menyimpan tanggal'); return }
-    changed('Tersimpan ✓ — to-do Finance ikut diperbarui')
+    if (!res.ok) { delete lastSaved.current[k]; setMsg('Gagal menyimpan tanggal'); return }
+    changed(row.invoiceId && key === 'issueDate' ? 'Tersimpan ✓ — tanggal di invoice/PDF ikut diperbarui' : 'Tersimpan ✓ — to-do Finance ikut diperbarui')
   }
 
   const unskip = async (p) => {
@@ -146,7 +162,8 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                           {canEdit && r.stage < 6 ? (
                             <input type="date" defaultValue={v} disabled={busy}
                               aria-label={`${c.label} — ${r.project?.name || r.clientName}`}
-                              onBlur={e => { if (e.target.value !== v) save(r, c.key, e.target.value) }}
+                              onChange={e => { if (completeDate(e.target.value)) saveSoon(r, c.key, e.target.value) }}
+                              onBlur={e => save(r, c.key, e.target.value)}
                               className={`border rounded px-1.5 py-1 text-xs ${v ? 'border-gray-200 text-gray-800' : 'border-dashed border-indigo-300 bg-indigo-50/40 text-gray-400'} ${busy ? 'opacity-50' : ''}`} />
                           ) : (
                             <span className={v ? 'text-gray-800' : 'text-gray-300'}>{fmtYmd(v)}</span>
