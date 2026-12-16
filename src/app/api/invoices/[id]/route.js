@@ -55,12 +55,24 @@ export async function PATCH(req, { params }) {
   }
 
   if (body.action === 'cancel') {
-    data.status = 'CANCELLED'
-    // Batalkan receivable yang belum dibayar agar tidak muncul sebagai outstanding
-    await prisma.receivable.updateMany({
-      where: { invoiceId: params.id, status: { not: 'PAID' } },
-      data: { status: 'CANCELLED' },
+    if (invoice.status === 'CANCELLED') {
+      return NextResponse.json({ error: 'Invoice sudah dibatalkan' }, { status: 400 })
+    }
+    const recs = await prisma.receivable.findMany({
+      where: { invoiceId: params.id },
+      select: { id: true, status: true, kasTransactionInId: true, kasTransactionOutId: true },
     })
+    if (invoice.status === 'PAID' || recs.some(r => r.status === 'PAID')) {
+      return NextResponse.json({ error: 'Invoice yang sudah dibayar tidak bisa dibatalkan' }, { status: 400 })
+    }
+    data.status = 'CANCELLED'
+    // Piutang hanya punya status UNPAID/PAID (tidak ada CANCELLED) — piutang yang belum dibayar
+    // dihapus agar tidak terhitung outstanding. Invoice tetap tersimpan sebagai riwayat (CANCELLED).
+    for (const rec of recs) {
+      if (rec.kasTransactionInId) await prisma.cashTransaction.delete({ where: { id: rec.kasTransactionInId } }).catch(() => {})
+      if (rec.kasTransactionOutId) await prisma.cashTransaction.delete({ where: { id: rec.kasTransactionOutId } }).catch(() => {})
+    }
+    if (recs.length) await prisma.receivable.deleteMany({ where: { id: { in: recs.map(r => r.id) } } })
   }
 
   // PO number & Faktur Pajak — editable regardless of status (often received after invoice issued)
