@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 import { NextResponse } from 'next/server'
 import { GET as dailyCheckinMorning } from '../daily-checkin-morning/route'
-import { GET as invoiceQueueTasks } from '../invoice-queue-tasks/route'
+import { GET as invoiceStages } from '../invoice-stages/route'
 import { GET as financeReminder } from '../finance-reminder/route'
 
 /**
@@ -13,7 +13,7 @@ import { GET as financeReminder } from '../finance-reminder/route'
  */
 const JOBS = {
   dailyCheckinMorning,
-  invoiceQueueTasks,
+  invoiceStages, // tahapan invoicing Bima + notifikasi H+1 (menggantikan invoice-queue-tasks)
   financeReminder,
 }
 

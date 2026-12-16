@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
+import { syncInvoiceStages } from '@/lib/invoiceStages'
 
 function canManageReceivables(user) {
   return user.role === 'OWNER' || user.role === 'FINANCE' || user.role === 'FINANCE_STAFF' || isFinanceDirector(user)
@@ -32,6 +33,10 @@ export async function PATCH(req, { params }) {
   }
   if (body.dueDate !== undefined) data.dueDate = body.dueDate ? new Date(body.dueDate) : null
   if (body.issueDate !== undefined) data.issueDate = body.issueDate ? new Date(body.issueDate) : null
+  // Tracking invoice (Bima / Antoni / Anung)
+  for (const k of ['sentAt', 'receivedAt', 'expectedPaymentDate']) {
+    if (body[k] !== undefined) data[k] = body[k] ? new Date(body[k]) : null
+  }
   if (body.notes !== undefined) data.notes = body.notes || null
   // Confirm a draft → set isDraft false
   if (body.isDraft === false) data.isDraft = false
@@ -110,6 +115,9 @@ export async function PATCH(req, { params }) {
     data,
     include: { project: { select: { id: true, code: true, name: true, client: { select: { name: true } } } } },
   })
+
+  // Tahap to-do invoicing berikutnya langsung muncul (lib/invoiceStages)
+  await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e))
 
   return NextResponse.json(updated)
 }

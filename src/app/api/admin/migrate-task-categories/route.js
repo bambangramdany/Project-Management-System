@@ -27,6 +27,10 @@ const COLUMNS = [
   ['ProgressUpdate', 'reason', 'TEXT'],
   // Tanggal submit proposal round 2 (second round pitching)
   ['Project', 'submitDate2', 'TIMESTAMP(3)'],
+  // Tracking invoice: dikirim, diterima klien, asumsi tanggal bayar
+  ['Receivable', 'sentAt', 'TIMESTAMP(3)'],
+  ['Receivable', 'receivedAt', 'TIMESTAMP(3)'],
+  ['Receivable', 'expectedPaymentDate', 'TIMESTAMP(3)'],
 ]
 
 // Tabel baru (tidak dibaca kode lama). Log kirim WhatsApp untuk diagnosa.
@@ -48,7 +52,7 @@ function authorized(req) {
 async function status() {
   const rows = await prisma.$queryRaw`
     SELECT table_name, column_name FROM information_schema.columns
-    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog')`
+    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable')`
   const have = new Set(rows.map(r => `${r.table_name}.${r.column_name}`))
   const haveTable = new Set(rows.map(r => r.table_name))
   return [

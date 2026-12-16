@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
+import { syncInvoiceStages } from '@/lib/invoiceStages'
 
 function canManageReceivables(user) {
   return user.role === 'OWNER' || user.role === 'FINANCE' || user.role === 'FINANCE_STAFF' || isFinanceDirector(user)
@@ -115,6 +116,9 @@ export async function POST(req) {
       amount,
       issueDate: body.issueDate ? new Date(body.issueDate) : null,
       dueDate:   body.dueDate   ? new Date(body.dueDate)   : null,
+      sentAt:    body.sentAt    ? new Date(body.sentAt)    : null,
+      receivedAt: body.receivedAt ? new Date(body.receivedAt) : null,
+      expectedPaymentDate: body.expectedPaymentDate ? new Date(body.expectedPaymentDate) : null,
       notes:     body.notes     || null,
       isDraft:   false,
     },
@@ -126,6 +130,7 @@ export async function POST(req) {
     summary: `${session.user.name} menambahkan piutang dari ${receivable.clientName} sebesar Rp ${Math.round(amount).toLocaleString('id-ID')}`,
   })
 
+  await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e))
   return NextResponse.json(receivable, { status: 201 })
   } catch (e) {
     console.error('POST /api/receivables error:', e)

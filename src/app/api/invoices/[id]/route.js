@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { NextResponse } from 'next/server'
+import { syncInvoiceStages } from '@/lib/invoiceStages'
 
 function canManageInvoices(user) {
   return user.role === 'OWNER' || user.role === 'FINANCE' || user.role === 'FINANCE_STAFF' || isFinanceDirector(user)
@@ -128,6 +129,7 @@ export async function PATCH(req, { params }) {
     },
   })
 
+  await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e)) // tahap to-do invoicing
   return NextResponse.json(updated)
 }
 
@@ -158,5 +160,6 @@ export async function DELETE(req, { params }) {
 
   // Items cascade-delete via schema
   await prisma.invoice.delete({ where: { id: params.id } })
+  await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e)) // tahap to-do invoicing
   return NextResponse.json({ ok: true })
 }

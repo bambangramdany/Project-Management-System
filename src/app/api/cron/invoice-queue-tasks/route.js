@@ -1,5 +1,6 @@
 /**
- * Cron: setiap hari Senin–Jumat 08:00 WIB (01:00 UTC)
+ * TIDAK LAGI DIJADWALKAN — digantikan /api/cron/invoice-stages (tahapan invoicing, lib/invoiceStages).
+ * Dulu: cron Senin–Jumat 08:00 WIB.
  * Sync antrian invoice → PersonalTask untuk user FINANCE_STAFF.
  * Tiap quotation hanya dibuatkan 1 task (idempotent via [inv-queue:{quotationId}] di description).
  */

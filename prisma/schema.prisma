@@ -349,7 +349,10 @@ model Receivable {
   clientName         String           // Nama klien (versi finance — bisa beda dengan nama di sistem)
   financeProjectName String?          // Nama project versi klien/finance (untuk invoice)
   amount             Float            // Nilai invoice
-  issueDate          DateTime?
+  issueDate          DateTime?        // tanggal invoice diterbitkan
+  sentAt             DateTime?        // tanggal invoice dikirim ke klien
+  receivedAt         DateTime?        // tanggal invoice diterima klien
+  expectedPaymentDate DateTime?       // asumsi tanggal pembayaran (perkiraan Finance)
   dueDate            DateTime?
   status             ReceivableStatus @default(UNPAID)
   paidAt             DateTime?

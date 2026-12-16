@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import BackButton from '@/components/BackButton'
+import InvoiceTracking from '@/components/InvoiceTracking'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : '-'
@@ -180,6 +181,9 @@ export default function InvoiceListPage() {
             </div>
           </div>
         )}
+
+        {/* Tracking Invoice — dilihat direksi, diisi Finance */}
+        {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && <InvoiceTracking />}
 
         {/* Filter */}
         <div className="flex gap-2 flex-wrap">
