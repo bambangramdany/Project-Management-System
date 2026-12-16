@@ -344,6 +344,18 @@ export async function loadInvoiceTracking(today = todayWIB()) {
       projectValue: valueOf[p.id] ?? null,
       quotations: quots.filter(q => q.projectId === p.id).map(({ projectId, ...q }) => q),
     }))
+    .map(p => {
+      // Estimasi nilai yang belum ditagih = nilai project (quotation WON dari PDF ikut mengisi nilai project)
+      const estValue = p.projectValue > 0 ? p.projectValue : null
+      return { ...p, estValue }
+    })
+  // Ringkasan "belum ditagih" — dipakai halaman Invoice & Piutang (satu sumber hitungan)
+  const summary = {
+    pendingCount: pending.length,
+    pendingValue: pending.reduce((s, p) => s + (p.estValue || 0), 0),
+    pendingNoValue: pending.filter(p => !p.estValue).length,
+    windowDays: TRACKING_DAYS,
+  }
   const rows = receivables.map(r => {
     const stage = receivableStage(r)
     return { ...r, stage, stageLabel: STAGE_LABEL[stage] }
@@ -365,5 +377,5 @@ export async function loadInvoiceTracking(today = todayWIB()) {
     return { id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null,
       end: projectEndYmd(p), note: r.note, by: r.skippedByName, at: r.createdAt }
   }).sort((a, b) => (a.end || '').localeCompare(b.end || ''))
-  return { today, pending, skipped: skippedList, receivables: rows }
+  return { today, pending, skipped: skippedList, receivables: rows, summary }
 }

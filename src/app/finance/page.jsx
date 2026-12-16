@@ -119,6 +119,7 @@ export default function FinancePage() {
   const [marginReport, setMarginReport] = useState(null)
   const [profitability, setProfitability] = useState(null)
   const [receivables, setReceivables] = useState(null)
+  const [pendingSummary, setPendingSummary] = useState(null) // ringkasan "belum ditagih" (Tracking Invoice)
   const [receivableSearch, setReceivableSearch] = useState('')
   const [receivableFilter, setReceivableFilter] = useState('ALL') // ALL | UNPAID | PAID | OVERDUE
   const [showReceivableForm, setShowReceivableForm] = useState(false)
@@ -173,11 +174,13 @@ export default function FinancePage() {
         setProfitability(data.profitability)
         setReceivables(data.receivables)
       })
+      fetch('/api/invoice-tracking?summary=1').then(r => r.ok ? r.json() : null).then(d => setPendingSummary(d?.summary || null)).catch(() => {})
     }
   }, [status, session, fetchPayments])
 
   const fetchReceivables = useCallback(() => {
     fetch('/api/receivables').then(r => r.ok ? r.json() : null).then(setReceivables)
+    fetch('/api/invoice-tracking?summary=1').then(r => r.ok ? r.json() : null).then(d => setPendingSummary(d?.summary || null)).catch(() => {})
   }, [])
 
   async function submitReceivable(e) {
@@ -1183,6 +1186,20 @@ export default function FinancePage() {
               )}
             </div>
 
+            {pendingSummary && pendingSummary.pendingCount > 0 && (
+              <Link href="/invoice" className="block p-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-100">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs text-gray-500">Belum ditagih (estimasi) — project selesai {pendingSummary.windowDays} hari terakhir, belum ada invoice</p>
+                    <p className="text-lg font-bold text-indigo-700">{formatRupiah(pendingSummary.pendingValue)}</p>
+                    <p className="text-xs text-gray-400">
+                      {pendingSummary.pendingCount} project{pendingSummary.pendingNoValue > 0 && ` · ${pendingSummary.pendingNoValue} belum ada nilainya`} · belum termasuk piutang di bawah
+                    </p>
+                  </div>
+                  <span className="text-xs font-medium text-indigo-700 shrink-0">Buka Invoice →</span>
+                </div>
+              </Link>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-lg bg-orange-50">
                 <p className="text-xs text-gray-500">Belum Dibayar</p>
