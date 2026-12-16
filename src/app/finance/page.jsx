@@ -1289,6 +1289,7 @@ export default function FinancePage() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 font-semibold border border-cyan-200">Draft</span>}
                             {r.status === 'PAID' && !r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Lunas ✓</span>}
+                            {r.status === 'PAID' && r.paidWithoutKas && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600" title="Lunas dicatat tanpa membuat Kas Masuk — pembayarannya sudah tercatat di kas secara terpisah">kas dicatat terpisah</span>}
                             {overdue && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium animate-pulse">⚠ Lewat Tenggat</span>}
                             <p className="text-sm font-semibold text-gray-800">{r.clientName}</p>
                           </div>
@@ -1300,6 +1301,7 @@ export default function FinancePage() {
                             {r.invoiceNumber && <span className="text-[11px] text-gray-500">Invoice: <span className="font-medium">{r.invoiceNumber}</span></span>}
                             {r.poNumber && <span className="text-[11px] text-gray-500">PO: <span className="font-medium">{r.poNumber}</span></span>}
                             {r.taxInvoiceNumber && <span className="text-[11px] text-gray-500">Faktur Pajak: <span className="font-medium">{r.taxInvoiceNumber}</span></span>}
+                            {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-indigo-600 hover:underline">📎 {r.fileName || 'Lampiran'}</a>}
                           </div>
                           <p className="text-[11px] text-gray-400 mt-0.5">
                             {r.dueDate ? `Jatuh tempo ${new Date(r.dueDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}` : ''}

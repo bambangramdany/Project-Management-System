@@ -307,7 +307,7 @@ export async function loadInvoiceTracking(today = todayWIB()) {
       select: {
         id: true, projectId: true, clientName: true, financeProjectName: true, invoiceNumber: true, amount: true,
         status: true, createdAt: true, issueDate: true, sentAt: true, receivedAt: true, expectedPaymentDate: true,
-        dueDate: true, paidAt: true, invoiceId: true,
+        dueDate: true, paidAt: true, invoiceId: true, fileUrl: true, fileName: true, paidWithoutKas: true,
         project: { select: { code: true, name: true, division: true } },
       },
       orderBy: { createdAt: 'desc' },
@@ -348,8 +348,19 @@ export async function loadInvoiceTracking(today = todayWIB()) {
     const stage = receivableStage(r)
     return { ...r, stage, stageLabel: STAGE_LABEL[stage] }
   }).sort((a, b) => a.stage - b.stage || (a.createdAt < b.createdAt ? 1 : -1))
-  const byId = Object.fromEntries(projects.map(p => [p.id, p]))
-  const skippedList = skipRows.filter(r => byId[r.projectId]).map(r => {
+  // Daftar "sudah ditagih di luar aplikasi": tampilkan SEMUA (bukan hanya project 90 hari terakhir)
+  const allSkips = await prisma.invoiceSkip.findMany({ orderBy: { createdAt: 'desc' }, take: 500 }).catch(() => skipRows)
+  const known = new Set(projects.map(p => p.id))
+  const extraIds = allSkips.map(r => r.projectId).filter(id => !known.has(id))
+  const extraProjects = extraIds.length
+    ? await prisma.project.findMany({
+        where: { id: { in: extraIds } },
+        select: { id: true, code: true, name: true, division: true, startDate: true, endDate: true,
+          client: { select: { name: true } }, projectDates: { select: { startDate: true, endDate: true } } },
+      })
+    : []
+  const byId = Object.fromEntries([...projects, ...extraProjects].map(p => [p.id, p]))
+  const skippedList = allSkips.filter(r => byId[r.projectId]).map(r => {
     const p = byId[r.projectId]
     return { id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null,
       end: projectEndYmd(p), note: r.note, by: r.skippedByName, at: r.createdAt }

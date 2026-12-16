@@ -360,6 +360,9 @@ model Receivable {
   pphAmount          Float    @default(0)  // PPh yang dipotong klien → jadi Kas Keluar
   isDraft            Boolean  @default(false)  // true = otomatis dari project, belum dikonfirmasi finance
   notes              String?
+  fileUrl            String?  // lampiran (PDF invoice / bukti transfer) — invoice yang ditagih di luar aplikasi
+  fileName           String?
+  paidWithoutKas     Boolean  @default(false) // lunas tanpa membuat Kas Masuk (pembayaran sudah tercatat di kas)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 

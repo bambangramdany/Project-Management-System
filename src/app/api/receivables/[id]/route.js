@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
+import { createPaymentKas } from '@/lib/receivableKas'
 import { syncInvoiceStages } from '@/lib/invoiceStages'
 
 function canManageReceivables(user) {
@@ -53,31 +54,14 @@ export async function PATCH(req, { params }) {
     data.pphAmount   = pphAmount
     data.isDraft     = false
 
-    // ── Buat Kas Masuk (nominal diterima) ──
-    const kasIn = await prisma.cashTransaction.create({
-      data: {
-        type: 'IN',
-        amount: paidAmount,
-        description: `[Piutang Lunas] ${receivable.clientName}${receivable.invoiceNumber ? ' — ' + receivable.invoiceNumber : ''}`,
-        date: paidDate,
-        recordedById: session.user.id,
-      },
+    // ── Buat Kas Masuk (nominal diterima) + Kas Keluar PPh ──
+    const kas = await createPaymentKas({
+      clientName: receivable.clientName, invoiceNumber: receivable.invoiceNumber,
+      paidAmount, pphAmount, paidDate, userId: session.user.id,
     })
-    data.kasTransactionInId = kasIn.id
-
-    // ── Buat Kas Keluar untuk PPh jika ada ──
-    if (pphAmount > 0) {
-      const kasOut = await prisma.cashTransaction.create({
-        data: {
-          type: 'OUT',
-          amount: pphAmount,
-          description: `[PPh Potong] ${receivable.clientName}${receivable.invoiceNumber ? ' — ' + receivable.invoiceNumber : ''} (2% PPh)`,
-          date: paidDate,
-          recordedById: session.user.id,
-        },
-      })
-      data.kasTransactionOutId = kasOut.id
-    }
+    data.kasTransactionInId = kas.kasTransactionInId
+    if (kas.kasTransactionOutId) data.kasTransactionOutId = kas.kasTransactionOutId
+    data.paidWithoutKas = false
 
     await logAudit({
       userId: session.user.id, action: 'RECEIVABLE_PAID', entity: 'Receivable', entityId: receivable.id,
@@ -86,6 +70,7 @@ export async function PATCH(req, { params }) {
 
   } else if (body.action === 'mark_unpaid') {
     data.status     = 'UNPAID'
+    data.paidWithoutKas = false
     data.paidAt     = null
     data.paidAmount = null
     data.pphAmount  = 0

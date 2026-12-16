@@ -111,7 +111,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
             <p><strong>Cara mengisi:</strong></p>
             <p>1. Klik kotak tanggal di tabel di bawah ini (Terbit, Dikirim, Diterima klien, Asumsi bayar), pilih tanggal — tersimpan otomatis. Di HP, geser tabel ke kanan.</p>
             <p>2. Project yang belum ada invoicenya: klik <strong>Catat invoice</strong> dulu, lalu project akan masuk ke tabel.</p>
-            <p>3. Project lama yang sudah ditagih/dibayar di luar aplikasi: klik <strong>Sudah ditagih di luar aplikasi</strong>.</p>
+            <p>3. Project lama yang sudah ditagih/dibayar di luar aplikasi: klik <strong>Sudah ditagih di luar aplikasi</strong> — isi nilai &amp; tanggal invoicenya agar masuk piutang. Yang sudah lunas tidak dicatat ulang ke Kas Masuk, kecuali dicentang.</p>
           </div>
         )}
       </div>
@@ -152,6 +152,9 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                       <p className="font-medium text-gray-800">{r.project?.name || r.financeProjectName || '–'}</p>
                       <p className="text-gray-500">{r.clientName}</p>
                       {r.invoiceNumber && <p className="font-mono text-[10px] text-gray-400">{r.invoiceNumber}</p>}
+                      {r.fileUrl && (
+                        <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-indigo-600 hover:underline">📎 {r.fileName || 'Lampiran'}</a>
+                      )}
                     </td>
                     <td className="py-2 pr-3 whitespace-nowrap text-gray-700">{fmt(r.amount)}</td>
                     {COLS.map(c => {
@@ -176,6 +179,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                         {overdue ? 'Lewat asumsi bayar' : r.stageLabel}
                       </span>
                       {r.stage === 6 && r.paidAt && <p className="text-[10px] text-gray-400 mt-0.5">{fmtYmd(ymd(r.paidAt))}</p>}
+                      {r.stage === 6 && r.paidWithoutKas && <p className="text-[10px] text-gray-400">kas dicatat terpisah</p>}
                     </td>
                   </tr>
                 )
@@ -260,7 +264,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
       )}
       {skipFor && (
         <SkipModal project={skipFor} onClose={() => setSkipFor(null)}
-          onSaved={() => { setSkipFor(null); changed('Project ditandai sudah ditagih di luar aplikasi ✓') }} />
+          onSaved={(m) => { setSkipFor(null); changed(m) }} />
       )}
     </div>
   )
@@ -393,36 +397,205 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   )
 }
 
-/** Tandai project sudah ditagih di luar aplikasi — tanpa membuat piutang/kas. */
+const moneyInput = (v) => {
+  const digits = String(v || '').replace(/\D/g, '')
+  return digits ? Number(digits).toLocaleString('id-ID') : ''
+}
+const moneyValue = (v) => Number(String(v || '').replace(/\D/g, '')) || 0
+
+/**
+ * Project yang sudah ditagih di luar aplikasi.
+ *  - "Catat data invoice": dibuat sebagai PIUTANG (belum lunas → tampil di tabel; lunas → piutang lunas).
+ *    Kas Masuk hanya dibuat bila dicentang — default tidak, karena pembayarannya biasanya sudah tercatat di kas.
+ *  - "Tandai saja": tanpa data, tanpa piutang/kas.
+ */
 function SkipModal({ project: p, onClose, onSaved }) {
+  const [mode, setMode] = useState('data')
+  const [form, setForm] = useState({
+    clientName: p.client || '',
+    invoiceNumber: '',
+    amount: p.projectValue ? moneyInput(Math.round(p.projectValue)) : '',
+    issueDate: '',
+    dueDate: '',
+    isPaid: false,
+    paidAt: '',
+    paidAmount: '',
+    pphAmount: '',
+    recordKas: false,
+    notes: '',
+  })
+  const [file, setFile] = useState(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
+  const setMoney = (k) => (e) => setForm(f => ({ ...f, [k]: moneyInput(e.target.value) }))
+
   const submit = async () => {
-    setBusy(true); setErr('')
-    const res = await fetch('/api/invoice-tracking', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'skip', projectId: p.id, note }),
-    })
+    setErr('')
+    let res
+    if (mode === 'skip') {
+      setBusy(true)
+      res = await fetch('/api/invoice-tracking', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'skip', projectId: p.id, note }),
+      })
+    } else {
+      if (!form.clientName.trim()) return setErr('Nama klien wajib diisi')
+      if (!moneyValue(form.amount)) return setErr('Nilai invoice wajib diisi')
+      if (!form.issueDate) return setErr('Tanggal terbit wajib diisi')
+      if (form.isPaid && !form.paidAt) return setErr('Tanggal dibayar wajib diisi')
+      if (form.isPaid && form.paidAt < form.issueDate) return setErr('Tanggal dibayar tidak boleh sebelum tanggal terbit')
+      if (file && file.size > 4 * 1024 * 1024) return setErr('Lampiran maksimal 4 MB')
+      const data = {
+        action: 'external', projectId: p.id,
+        clientName: form.clientName.trim(), invoiceNumber: form.invoiceNumber.trim(),
+        amount: moneyValue(form.amount), issueDate: form.issueDate,
+        dueDate: form.isPaid ? '' : form.dueDate,
+        isPaid: form.isPaid,
+        paidAt: form.isPaid ? form.paidAt : '',
+        paidAmount: form.isPaid ? moneyValue(form.paidAmount) : 0,
+        pphAmount: form.isPaid ? moneyValue(form.pphAmount) : 0,
+        recordKas: form.isPaid && form.recordKas,
+        notes: form.notes,
+      }
+      setBusy(true)
+      if (file) {
+        const fd = new FormData()
+        fd.append('data', JSON.stringify(data))
+        fd.append('file', file)
+        res = await fetch('/api/invoice-tracking', { method: 'POST', body: fd })
+      } else {
+        res = await fetch('/api/invoice-tracking', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+        })
+      }
+    }
     setBusy(false)
-    if (res.ok) onSaved()
-    else { const d = await res.json().catch(() => ({})); setErr(d.error || 'Gagal menyimpan') }
+    if (res.ok) {
+      onSaved(mode === 'skip'
+        ? 'Project ditandai sudah ditagih di luar aplikasi ✓'
+        : form.isPaid
+          ? `Invoice tercatat sebagai piutang LUNAS ✓ — lihat di Finance → Piutang${form.recordKas ? ' (Kas Masuk dibuat)' : ''}`
+          : 'Invoice tercatat sebagai piutang ✓ — sekarang tampil di tabel di atas')
+    } else {
+      const d = await res.json().catch(() => ({})); setErr(d.error || 'Gagal menyimpan')
+    }
   }
+
+  const paidNet = moneyValue(form.paidAmount) || Math.max(0, moneyValue(form.amount) - moneyValue(form.pphAmount))
   return (
     <Modal title="Sudah ditagih di luar aplikasi" subtitle={`${p.name}${p.client ? ' — ' + p.client : ''}`} onClose={onClose}>
-      <p className="text-xs text-gray-500">
-        Project keluar dari daftar &quot;belum ada invoice&quot; dan to-do invoicing-nya ditutup.
-        Tidak ada piutang atau kas yang dibuat. Bisa dikembalikan lagi kapan saja.
-      </p>
-      <div>
-        <label className="block text-xs text-gray-500 mb-1">Catatan (opsional)</label>
-        <input className="input w-full" value={note} onChange={e => setNote(e.target.value)} placeholder="mis. invoice INV/2026/045, lunas Okt" maxLength={500} />
+      <div className="grid grid-cols-2 gap-2">
+        {[['data', 'Catat data invoice', 'masuk piutang'], ['skip', 'Tandai saja', 'tanpa data']].map(([k, l, d]) => (
+          <button key={k} type="button" onClick={() => setMode(k)}
+            className={`text-left rounded-lg border px-3 py-2 ${mode === k ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:bg-gray-50'}`}>
+            <p className={`text-sm font-medium ${mode === k ? 'text-indigo-700' : 'text-gray-700'}`}>{l}</p>
+            <p className="text-[11px] text-gray-500">{d}</p>
+          </button>
+        ))}
       </div>
+
+      {mode === 'skip' ? (
+        <>
+          <p className="text-xs text-gray-500">
+            Project keluar dari daftar &quot;belum ada invoice&quot; dan to-do invoicing-nya ditutup.
+            Tidak ada piutang atau kas yang dibuat. Bisa dikembalikan lagi kapan saja.
+          </p>
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Catatan (opsional)</label>
+            <input className="input w-full" value={note} onChange={e => setNote(e.target.value)} placeholder="mis. ditagih lewat kontrak induk" maxLength={500} />
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-xs text-gray-500">
+            Invoice dicatat sebagai <strong>piutang</strong>: ikut di Tracking Invoice, laporan piutang, dan Laba Rugi (per tanggal terbit).
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-2">
+              <label className="block text-xs text-gray-500 mb-1">Nama klien *</label>
+              <input className="input w-full" value={form.clientName} onChange={set('clientName')} maxLength={200} />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">No. invoice</label>
+              <input className="input w-full" value={form.invoiceNumber} onChange={set('invoiceNumber')} placeholder="INV/2026/045" maxLength={100} />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">Nilai invoice (Rp) *</label>
+              <input className="input w-full" inputMode="numeric" value={form.amount} onChange={setMoney('amount')} placeholder="0" />
+            </div>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">Tanggal terbit *</label>
+              <input type="date" className="input w-full" value={form.issueDate} onChange={set('issueDate')} />
+            </div>
+            {!form.isPaid && (
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Jatuh tempo</label>
+                <input type="date" className="input w-full" value={form.dueDate} onChange={set('dueDate')} />
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Status pembayaran</label>
+            <div className="flex gap-2">
+              {[[false, 'Belum lunas'], [true, 'Sudah lunas']].map(([v, l]) => (
+                <button key={l} type="button" onClick={() => setForm(f => ({ ...f, isPaid: v }))}
+                  className={`text-xs px-3 py-1.5 rounded-full font-medium ${form.isPaid === v ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {form.isPaid && (
+            <div className="rounded-lg border border-green-100 bg-green-50/50 p-3 space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Tanggal dibayar *</label>
+                  <input type="date" className="input w-full" value={form.paidAt} onChange={set('paidAt')} />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Nominal diterima</label>
+                  <input className="input w-full" inputMode="numeric" value={form.paidAmount} onChange={setMoney('paidAmount')} placeholder={moneyInput(paidNet) || 'nilai − PPh'} />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">PPh dipotong klien</label>
+                  <input className="input w-full" inputMode="numeric" value={form.pphAmount} onChange={setMoney('pphAmount')} placeholder="0" />
+                </div>
+              </div>
+              <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                <input type="checkbox" className="mt-0.5" checked={form.recordKas} onChange={e => setForm(f => ({ ...f, recordKas: e.target.checked }))} />
+                <span>
+                  <strong>Catat juga ke Kas Masuk</strong> (pembayaran ini belum tercatat di buku kas)
+                  <span className="block text-gray-500 mt-0.5">
+                    {form.recordKas
+                      ? `Akan dibuat Kas Masuk ${fmt(paidNet)}${moneyValue(form.pphAmount) ? ` + Kas Keluar PPh ${fmt(moneyValue(form.pphAmount))}` : ''} pada tanggal dibayar.`
+                      : 'Biarkan kosong bila pembayarannya sudah dicatat di Kas Masuk — supaya tidak tercatat dua kali.'}
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Lampiran (PDF invoice / bukti transfer, opsional — maks 4 MB)</label>
+            <input type="file" accept="application/pdf,image/jpeg,image/png" className="text-xs w-full"
+              onChange={e => setFile(e.target.files?.[0] || null)} />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Catatan (opsional)</label>
+            <input className="input w-full" value={form.notes} onChange={set('notes')} maxLength={1000} placeholder="mis. ditagih via email, termin 2 dari 2" />
+          </div>
+        </>
+      )}
+
       {err && <p className="text-xs text-red-600">{err}</p>}
       <div className="flex gap-2 justify-end">
         <button onClick={onClose} className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button>
-        <button onClick={submit} disabled={busy} className="text-sm px-4 py-2 rounded-lg bg-gray-800 text-white font-medium hover:bg-gray-900 disabled:opacity-50">
-          {busy ? 'Menyimpan…' : 'Tandai'}
+        <button onClick={submit} disabled={busy} className="text-sm px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50">
+          {busy ? 'Menyimpan…' : mode === 'skip' ? 'Tandai' : 'Simpan'}
         </button>
       </div>
     </Modal>
