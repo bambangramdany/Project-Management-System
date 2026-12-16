@@ -495,6 +495,16 @@ model InvoiceSkip {
   id            String   @id @default(cuid())
   projectId     String   @unique
   note          String?
+  // Arsip data invoice yang dibuat/ditagih di luar aplikasi — TIDAK masuk piutang/kas
+  invoiceNumber String?
+  amount        Float?    // nilai invoice
+  issueDate     DateTime? // tanggal invoice terbit
+  isPaid        Boolean   @default(false)
+  paidAt        DateTime? // tanggal dibayar klien
+  paidAmount    Float?    // nominal diterima (setelah PPh dsb.)
+  fileUrl       String?   // lampiran: PDF invoice / bukti transfer
+  fileName      String?
+  updatedAt     DateTime?
   skippedById   String?
   skippedByName String?
   createdAt     DateTime @default(now())
