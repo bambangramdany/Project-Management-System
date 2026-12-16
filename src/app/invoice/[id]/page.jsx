@@ -104,6 +104,25 @@ export default function InvoiceDetailPage() {
     else { const d = await res.json().catch(()=>({})); alert(d.error || 'Gagal') }
   }
 
+  async function cancelInvoice() {
+    if (!confirm(
+      `Batalkan invoice ${inv.invoiceNumber}?\n\n` +
+      '• Invoice tetap tersimpan sebagai riwayat dengan status CANCELLED.\n' +
+      '• Piutang yang belum dibayar dari invoice ini dihapus (tidak lagi terhitung outstanding).\n' +
+      '• To-do invoicing Finance untuk piutang ini ditutup, dan project kembali tampil sebagai "belum ada invoice" di Tracking Invoice.\n\n' +
+      'Tindakan ini tidak bisa dibatalkan.'
+    )) return
+    setSaving(true)
+    const res = await fetch(`/api/invoices/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'cancel' }),
+    })
+    setSaving(false)
+    if (res.ok) load()
+    else { const d = await res.json().catch(()=>({})); alert(d.error || 'Gagal membatalkan invoice') }
+  }
+
   function toggleItemDetail(itemId, val) {
     setForm(f => ({ ...f, items: f.items.map(it => it.id === itemId ? { ...it, showInDetail: val } : it) }))
   }
@@ -170,6 +189,12 @@ export default function InvoiceDetailPage() {
                   📤 Issue Invoice
                 </button>
               </>
+            )}
+            {isIssued && canEdit && !(inv.receivables || []).some(r => r.status === 'PAID') && (
+              <button onClick={cancelInvoice} disabled={saving}
+                className="text-sm px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50">
+                ✕ Batalkan Invoice
+              </button>
             )}
             {isDraft && canEdit && (
               <button onClick={deleteInvoice} className="text-xs text-red-400 hover:text-red-600 ml-1">Hapus</button>
