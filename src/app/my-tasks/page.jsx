@@ -1585,6 +1585,56 @@ function CollapsibleSection({ title, count, defaultOpen = false, icon, accent, c
 }
 
 // ── Personal task tab panel (shared across all render modes) ──────────────────
+/**
+ * Task project milik user (task project + tugas personal yang terhubung project) — selalu terbuka,
+ * dikelompokkan: Terlambat · Deadline Hari Ini · Task Berjalan · Sudah Di-update Hari Ini.
+ * Dipakai di semua mode (staf, pimpinan tim/Finance, Owner) agar task tidak tersembunyi.
+ */
+function MyProjectTaskList({ items, onSave, title }) {
+  if (!items.length) return null
+  return (
+    <div>
+      {title && <SectionHeader label={title} count={items.length} accent="bg-violet-500" />}
+      <FilterSort items={items}>
+          {(filtered) => {
+            const todayFs = new Date(); todayFs.setHours(0,0,0,0)
+            const fOverdue  = filtered.filter(t => !t.hasTodayUpdate && t.dueDate && new Date(t.dueDate) < todayFs)
+            const fDueToday = filtered.filter(t => !t.hasTodayUpdate && t.dueDate && new Date(t.dueDate).setHours(0,0,0,0) === todayFs.getTime())
+            const fOngoing  = filtered.filter(t => !t.hasTodayUpdate && (!t.dueDate || new Date(t.dueDate) >= todayFs) && !fDueToday.includes(t))
+            const fUpdated  = filtered.filter(t => t.hasTodayUpdate)
+            return (
+              <div className="space-y-4 mt-2">
+                {fOverdue.length > 0 && (
+                  <div>
+                    <SectionHeader label="Terlambat" count={fOverdue.length} accent="bg-red-500" color="text-red-600" />
+                    <div className="space-y-3">{fOverdue.map(item => <TaskCard key={item.id} item={item} onSave={onSave} />)}</div>
+                  </div>
+                )}
+                {fDueToday.length > 0 && (
+                  <div>
+                    <SectionHeader label="Deadline Hari Ini" count={fDueToday.length} accent="bg-amber-500" color="text-amber-700" />
+                    <div className="space-y-3">{fDueToday.map(item => <TaskCard key={item.id} item={item} onSave={onSave} />)}</div>
+                  </div>
+                )}
+                {fOngoing.length > 0 && (
+                  <div>
+                    <SectionHeader label="Task Berjalan" count={fOngoing.length} accent="bg-violet-400" />
+                    <div className="space-y-3">{fOngoing.map(item => <TaskCard key={item.id} item={item} onSave={onSave} />)}</div>
+                  </div>
+                )}
+                {fUpdated.length > 0 && (
+                  <CollapsibleSection title="Sudah Di-update Hari Ini" count={fUpdated.length} defaultOpen={false}>
+                    <div className="space-y-2">{fUpdated.map(item => <TaskCard key={item.id} item={item} onSave={onSave} />)}</div>
+                  </CollapsibleSection>
+                )}
+              </div>
+            )
+          }}
+        </FilterSort>
+    </div>
+  )
+}
+
 const TIMING_TAB_DEFS = [
   { key: 'daily',    label: 'Harian',   icon: '☀️',
     active: 'border-orange-400 text-orange-700 bg-orange-50',
@@ -1925,13 +1975,7 @@ function MyTasksPageBody() {
           })()}
 
           {/* Task project yang di-assign ke OWNER */}
-          {myProjectTasks.length > 0 && (
-            <CollapsibleSection title="Task Project Saya" count={myProjectTasks.length} defaultOpen={false} accent="bg-violet-500 hover:bg-violet-600">
-              <div className="space-y-3 mt-2">
-                {myProjectTasks.map(item => <TaskCard key={item.id} item={item} onSave={saveProgress} />)}
-              </div>
-            </CollapsibleSection>
-          )}
+          <MyProjectTaskList items={myProjectTasks} onSave={saveProgress} title="Task Project Saya" />
 
           {/* Personal task OWNER */}
           <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
@@ -2115,17 +2159,7 @@ function MyTasksPageBody() {
           })()}
 
           {/* My tasks */}
-          {myProjectTasks.length > 0 && (
-            <CollapsibleSection title="Task Project Saya" count={myProjectTasks.length} defaultOpen={false} accent="bg-violet-500 hover:bg-violet-600">
-              <FilterSort items={myProjectTasks}>
-                {(filtered) => (
-                  <div className="space-y-3 mt-2">
-                    {filtered.map(item => <TaskCard key={item.id} item={item} onSave={saveProgress} />)}
-                  </div>
-                )}
-              </FilterSort>
-            </CollapsibleSection>
-          )}
+          <MyProjectTaskList items={myProjectTasks} onSave={saveProgress} title="Task Project Saya" />
 
           {/* Personal tasks — team_lead */}
           <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
@@ -2263,45 +2297,8 @@ function MyTasksPageBody() {
             onUpdate={() => fetch('/api/sharing-sessions').then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setSharingSessions(d))} />
         )}
 
-        {/* ── Task Project dengan Filter/Sort ── */}
-        {projectTasks.length > 0 && (
-          <FilterSort items={projectTasks}>
-            {(filtered) => {
-              const todayFs = new Date(); todayFs.setHours(0,0,0,0)
-              const fOverdue  = filtered.filter(t => !t.hasTodayUpdate && t.dueDate && new Date(t.dueDate) < todayFs)
-              const fDueToday = filtered.filter(t => !t.hasTodayUpdate && t.dueDate && new Date(t.dueDate).setHours(0,0,0,0) === todayFs.getTime())
-              const fOngoing  = filtered.filter(t => !t.hasTodayUpdate && (!t.dueDate || new Date(t.dueDate) >= todayFs) && !fDueToday.includes(t))
-              const fUpdated  = filtered.filter(t => t.hasTodayUpdate)
-              return (
-                <div className="space-y-4 mt-2">
-                  {fOverdue.length > 0 && (
-                    <div>
-                      <SectionHeader label="Terlambat" count={fOverdue.length} accent="bg-red-500" color="text-red-600" />
-                      <div className="space-y-3">{fOverdue.map(item => <TaskCard key={item.id} item={item} onSave={saveProgress} />)}</div>
-                    </div>
-                  )}
-                  {fDueToday.length > 0 && (
-                    <div>
-                      <SectionHeader label="Deadline Hari Ini" count={fDueToday.length} accent="bg-amber-500" color="text-amber-700" />
-                      <div className="space-y-3">{fDueToday.map(item => <TaskCard key={item.id} item={item} onSave={saveProgress} />)}</div>
-                    </div>
-                  )}
-                  {fOngoing.length > 0 && (
-                    <div>
-                      <SectionHeader label="Task Berjalan" count={fOngoing.length} accent="bg-violet-400" />
-                      <div className="space-y-3">{fOngoing.map(item => <TaskCard key={item.id} item={item} onSave={saveProgress} />)}</div>
-                    </div>
-                  )}
-                  {fUpdated.length > 0 && (
-                    <CollapsibleSection title="Sudah Di-update Hari Ini" count={fUpdated.length} defaultOpen={false}>
-                      <div className="space-y-2">{fUpdated.map(item => <TaskCard key={item.id} item={item} onSave={saveProgress} />)}</div>
-                    </CollapsibleSection>
-                  )}
-                </div>
-              )
-            }}
-          </FilterSort>
-        )}
+        {/* ── Task Project (terbuka, dikelompokkan per urgensi) ── */}
+        <MyProjectTaskList items={projectTasks} onSave={saveProgress} />
 
         {/* ── Personal tasks — personal mode ── */}
         <PersonalTaskTabs tasks={personalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
