@@ -8,7 +8,7 @@ import { MySharingSessionCard, AllSharingSessionsTable } from '@/components/Shar
 import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import BackButton from '@/components/BackButton'
-import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
+import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL, EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 
@@ -468,7 +468,7 @@ function hourWIBNow() {
   return wib.getUTCHours() + wib.getUTCMinutes() / 60
 }
 
-function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, session, allTasksDone }) {
+function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEveningUndo, session, allTasksDone }) {
   const [eveningNote, setEveningNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(!!checkIn?.eveningAt)
@@ -485,7 +485,13 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
 
   const hasMorning = !!checkIn?.morningAckAt
   const hasEvening = !!checkIn?.eveningAt || submitted
-  const showEvening = checkIn?.showEveningForm
+  // Kartu sore selalu tampil: form bila belum konfirmasi, status + jam bila sudah (juga setelah halaman dimuat ulang)
+  const showEvening = !!checkIn
+  const impersonating = !!session?.user?.impersonating
+  const [undoing, setUndoing] = useState(false)
+  const eveningTime = checkIn?.eveningAt
+    ? new Date(checkIn.eveningAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+    : null
   const isOverdue   = checkIn?.eveningOverdue
   const morningLate = checkIn?.morningLate
 
@@ -534,9 +540,21 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
 
   async function submitEvening(e) {
     e?.preventDefault()
+    if (impersonating) return
+    if (!window.confirm('Konfirmasi selesai kerja hari ini? Jam konfirmasi akan tercatat sekarang.')) return
     setSubmitting(true)
-    await onEveningSubmit('')
-    setSubmitted(true); setSubmitting(false)
+    const ok = await onEveningSubmit('')
+    setSubmitting(false)
+    if (ok !== false) setSubmitted(true)
+  }
+
+  async function undoEvening() {
+    if (impersonating) return
+    if (!window.confirm('Batalkan konfirmasi selesai kerja hari ini? Kamu perlu konfirmasi lagi nanti sebelum 21:00.')) return
+    setUndoing(true)
+    const ok = await onEveningUndo()
+    setUndoing(false)
+    if (ok) setSubmitted(false)
   }
 
   if (!checkIn) return null
@@ -560,8 +578,10 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
               </p>
             </div>
             <button
-              disabled={ackLoading || ackSuccess}
+              disabled={ackLoading || ackSuccess || impersonating}
+              title={impersonating ? 'Nonaktif di mode pengawasan' : ''}
               onClick={async () => {
+                if (impersonating) return
                 // Open Zoom synchronously before await — mobile browsers block window.open after async
                 window.open('https://us02web.zoom.us/j/83057800992', '_blank')
                 setAckLoading(true)
@@ -666,8 +686,14 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
             }`}>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
-                <p className="text-sm text-blue-700 font-semibold">Laporan sore sudah dikirim {checkIn.eveningAt ? `· ${new Date(checkIn.eveningAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB` : ''}</p>
+                <p className="text-sm text-blue-700 font-semibold">✓ Sudah konfirmasi selesai kerja{eveningTime ? ` · ${eveningTime} WIB` : ''}</p>
               </div>
+              {!impersonating && !excuseStatus.evening && hourWIBNow() < EVENING_DEADLINE_HOUR_WIB && (
+                <button type="button" onClick={undoEvening} disabled={undoing}
+                  className="shrink-0 text-xs px-2 py-1 rounded-lg text-gray-500 hover:bg-white/70 underline">
+                  {undoing ? 'Membatalkan…' : 'Salah tekan? Batalkan'}
+                </button>
+              )}
               {excuseStatus.evening && (
                 <span className={`text-xs px-2 py-1 rounded-lg font-semibold ${
                   excuseStatus.evening === 'APPROVED' ? 'bg-green-100 text-green-700'
@@ -706,10 +732,11 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, sess
                 </button>
               )}
             </div>
-            <button onClick={submitEvening} disabled={submitting || !allTasksDone}
-              title={!allTasksDone ? 'Update semua to-do list harian dulu sebelum konfirmasi selesai kerja' : ''}
+            {impersonating && <p className="text-xs text-amber-700">Mode pengawasan: tombol ini nonaktif agar tidak tercatat atas nama user yang sedang dilihat.</p>}
+            <button onClick={submitEvening} disabled={submitting || !allTasksDone || impersonating}
+              title={impersonating ? 'Nonaktif di mode pengawasan' : !allTasksDone ? 'Update semua to-do list harian dulu sebelum konfirmasi selesai kerja' : ''}
               className={`w-full py-2.5 rounded-xl text-white text-sm font-bold transition-all active:scale-95 ${
-                !allTasksDone ? 'bg-gray-400 cursor-not-allowed opacity-40 blur-[0.5px]'
+                !allTasksDone || impersonating ? 'bg-gray-400 cursor-not-allowed opacity-40 blur-[0.5px]'
                 : isOverdue ? 'bg-orange-500 hover:bg-orange-600'
                 : 'bg-green-600 hover:bg-green-700'
               }`}>
@@ -1834,7 +1861,21 @@ function MyTasksPageBody() {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({}),
     })
-    if (res.ok) { const d = await res.json(); setCheckIn(prev => ({ ...prev, eveningAt: d.eveningAt })) }
+    if (res.ok) { const d = await res.json(); setCheckIn(prev => ({ ...prev, eveningAt: d.eveningAt, showEveningForm: false })); return true }
+    const j = await res.json().catch(() => ({}))
+    alert(j.error || 'Gagal mengirim konfirmasi selesai kerja')
+    return false
+  }
+
+  async function handleEveningUndo() {
+    const res = await fetch('/api/daily-checkin', {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ undo: true }),
+    })
+    if (res.ok) { setCheckIn(prev => ({ ...prev, eveningAt: null, showEveningForm: true })); return true }
+    const j = await res.json().catch(() => ({}))
+    alert(j.error || 'Gagal membatalkan')
+    return false
   }
 
   async function saveProgress(item, statusVal, note, extra = {}) {
@@ -1930,7 +1971,7 @@ function MyTasksPageBody() {
             )}
           </div>
 
-          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} session={session} allTasksDone={ownerAllTasksDone} />
+          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={ownerAllTasksDone} />
 
           <FinanceMeetingSection show={hasFinanceMeeting} />
 
@@ -2111,7 +2152,7 @@ function MyTasksPageBody() {
             )}
           </div>
 
-          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} session={session} allTasksDone={teamLeadAllTasksDone} />
+          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={teamLeadAllTasksDone} />
 
           <FinanceMeetingSection show={hasFinanceMeeting} />
 
@@ -2245,7 +2286,7 @@ function MyTasksPageBody() {
         </div>
 
         {/* ── Check-in + Briefing ── */}
-        <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} session={session} allTasksDone={personalAllTasksDone} />
+        <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={personalAllTasksDone} />
 
         {/* ── Finance Meeting Mingguan ── */}
         <FinanceMeetingSection show={hasFinanceMeeting} />
