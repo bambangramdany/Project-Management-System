@@ -183,6 +183,14 @@ export async function PATCH(req) {
     return NextResponse.json(record)
   }
 
+  // Konfirmasi selesai kerja baru dibuka 17:00 WIB (sebelum itu dinilai 'terlalu awal' = 0)
+  if (hourWIB() < EVENING_START_HOUR_WIB) {
+    return NextResponse.json({ error: `Konfirmasi selesai kerja dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` }, { status: 400 })
+  }
+  // Sudah konfirmasi hari ini → jangan timpa jamnya (klik ganda / tab lain)
+  const existingEvening = await prisma.dailyCheckIn.findUnique({ where: { userId_date: { userId: session.user.id, date } } })
+  if (existingEvening?.eveningAt) return NextResponse.json(existingEvening)
+
   const record = await prisma.dailyCheckIn.upsert({
     where: { userId_date: { userId: session.user.id, date } },
     update: { eveningNote: eveningNote ? eveningNote.trim() : null, eveningAt: now },

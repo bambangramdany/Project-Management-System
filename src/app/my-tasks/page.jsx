@@ -8,7 +8,7 @@ import { MySharingSessionCard, AllSharingSessionsTable } from '@/components/Shar
 import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import BackButton from '@/components/BackButton'
-import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL, EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 
@@ -495,7 +495,14 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
   const isOverdue   = checkIn?.eveningOverdue
   const morningLate = checkIn?.morningLate
 
+  // Re-render tiap menit supaya tombol sore otomatis aktif pukul 17:00 tanpa reload
+  const [, setTick] = useState(0)
+  useEffect(() => { const t = setInterval(() => setTick(x => x + 1), 60000); return () => clearInterval(t) }, [])
+  const ackOnce = useRef(false)      // cegah check-in pagi terkirim 2x (ketukan ganda)
+  const eveningOnce = useRef(false)  // cegah konfirmasi sore terkirim 2x
+
   const now = hourWIBNow()
+  const eveningOpen = now >= EVENING_START_HOUR_WIB // konfirmasi selesai kerja dibuka 17:00 WIB (sebelumnya dinilai 0)
   const isOnTime    = now >= 4 && now <= MORNING_DEADLINE_HOUR_WIB   // 04:00–08:10 WIB tepat waktu
   const isAfterCutoff = now > MORNING_DEADLINE_HOUR_WIB              // lewat jam 08:10, dianggap terlambat
   const isWeekend   = [0, 6].includes(new Date().getDay())
@@ -540,12 +547,14 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
 
   async function submitEvening(e) {
     e?.preventDefault()
-    if (impersonating) return
+    if (impersonating || !eveningOpen || eveningOnce.current) return
     if (!window.confirm('Konfirmasi selesai kerja hari ini? Jam konfirmasi akan tercatat sekarang.')) return
+    eveningOnce.current = true
     setSubmitting(true)
     const ok = await onEveningSubmit('')
     setSubmitting(false)
     if (ok !== false) setSubmitted(true)
+    else eveningOnce.current = false
   }
 
   async function undoEvening() {
@@ -554,7 +563,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
     setUndoing(true)
     const ok = await onEveningUndo()
     setUndoing(false)
-    if (ok) setSubmitted(false)
+    if (ok) { setSubmitted(false); eveningOnce.current = false }
   }
 
   if (!checkIn) return null
@@ -581,7 +590,8 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
               disabled={ackLoading || ackSuccess || impersonating}
               title={impersonating ? 'Nonaktif di mode pengawasan' : ''}
               onClick={async () => {
-                if (impersonating) return
+                if (impersonating || ackOnce.current) return
+                ackOnce.current = true
                 // Open Zoom synchronously before await — mobile browsers block window.open after async
                 window.open('https://us02web.zoom.us/j/83057800992', '_blank')
                 setAckLoading(true)
@@ -716,12 +726,15 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
               <div>
                 <p className={`font-bold text-sm ${isOverdue ? 'text-orange-700' : allTasksDone ? 'text-green-700' : 'text-blue-700'}`}>
                   {isOverdue ? '⚠️ Terlambat — check-in harus dikirim sebelum 21:00'
+                  : !eveningOpen ? `🕔 Konfirmasi selesai kerja dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB`
                   : allTasksDone ? '✅ Semua task sudah diupdate — konfirmasi selesai kerja'
                   : 'Sudah selesai kerja hari ini?'}
                 </p>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  {allTasksDone
-                    ? 'Kamu bisa konfirmasi sekarang tanpa perlu tunggu sore'
+                  {!eveningOpen
+                    ? `Konfirmasi bisa dikirim pukul ${EVENING_START_HOUR_WIB}.00–${EVENING_DEADLINE_HOUR_WIB}.00 WIB. Sambil menunggu, pastikan semua task harian sudah diupdate.`
+                    : allTasksDone
+                    ? `Konfirmasi sebelum ${EVENING_DEADLINE_HOUR_WIB}.00 WIB agar tercatat tepat waktu`
                     : 'Pastikan semua task & tugas project harian sudah diupdate statusnya (Berjalan / Selesai / dll) — tombol Konfirmasi Selesai Kerja akan aktif otomatis setelah semua terisi. Task mingguan dan bulanan tidak diwajibkan diupdate hari ini.'}
                 </p>
               </div>
@@ -733,14 +746,14 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
               )}
             </div>
             {impersonating && <p className="text-xs text-amber-700">Mode pengawasan: tombol ini nonaktif agar tidak tercatat atas nama user yang sedang dilihat.</p>}
-            <button onClick={submitEvening} disabled={submitting || !allTasksDone || impersonating}
-              title={impersonating ? 'Nonaktif di mode pengawasan' : !allTasksDone ? 'Update semua to-do list harian dulu sebelum konfirmasi selesai kerja' : ''}
+            <button onClick={submitEvening} disabled={submitting || !allTasksDone || impersonating || !eveningOpen}
+              title={impersonating ? 'Nonaktif di mode pengawasan' : !eveningOpen ? `Dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` : !allTasksDone ? 'Update semua to-do list harian dulu sebelum konfirmasi selesai kerja' : ''}
               className={`w-full py-2.5 rounded-xl text-white text-sm font-bold transition-all active:scale-95 ${
-                !allTasksDone || impersonating ? 'bg-gray-400 cursor-not-allowed opacity-40 blur-[0.5px]'
+                !allTasksDone || impersonating || !eveningOpen ? 'bg-gray-400 cursor-not-allowed opacity-40 blur-[0.5px]'
                 : isOverdue ? 'bg-orange-500 hover:bg-orange-600'
                 : 'bg-green-600 hover:bg-green-700'
               }`}>
-              {submitting ? 'Mengirim...' : !allTasksDone ? '⏳ Update semua task dulu...' : '✓ Konfirmasi Selesai Kerja'}
+              {submitting ? 'Mengirim...' : !eveningOpen ? `🔒 Dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` : !allTasksDone ? '⏳ Update semua task dulu...' : '✓ Konfirmasi Selesai Kerja'}
             </button>
           </div>
           {/* Evening excuse form */}
