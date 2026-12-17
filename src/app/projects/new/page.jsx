@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar'
 import { canViewAllProjects } from '@/lib/rbac'
 import { CATEGORY_LABEL, EO_CATEGORIES, PH_CATEGORIES } from '@/lib/constants'
 import Link from 'next/link'
+import { monthLabel } from '@/lib/eventCalendar'
 
 export default function NewProjectPage() {
   const { data: session, status } = useSession()
@@ -38,6 +39,27 @@ export default function NewProjectPage() {
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
+  // Dari Kalender → "Jadikan project" pada Potensi Event: isi form otomatis
+  const [prospect, setProspect] = useState(null)
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    const pid = new URLSearchParams(window.location.search).get('prospect')
+    if (!pid) return
+    fetch(`/api/event-prospects/${encodeURIComponent(pid)}`).then(r => (r.ok ? r.json() : null)).then(p => {
+      if (!p || p.status !== 'OPEN') return
+      setProspect(p)
+      const ymd = d => (d ? String(d).slice(0, 10) : '')
+      const start = ymd(p.startDate), end = ymd(p.endDate)
+      if (start && end && end !== start) setMultiDay(true)
+      setForm(f => ({
+        ...f, name: p.name, clientId: p.clientId || '', division: p.division || f.division,
+        category: p.division === 'PH' ? (PH_CATEGORIES[0] || f.category) : f.category,
+        startDate: start, endDate: end && end !== start ? end : '', status: 'PITCHING',
+        notes: [p.notes, p.monthKey ? `Perkiraan bulan acara: ${monthLabel(p.monthKey)} (tanggal belum pasti)` : ''].filter(Boolean).join('\n'),
+      }))
+    }).catch(() => {})
+  }, [status])
+
   async function handleSubmit(e) {
     e.preventDefault()
     // resolve custom category
@@ -49,7 +71,7 @@ export default function NewProjectPage() {
     const send = allowDuplicate => fetch('/api/projects', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, category: finalCategory, allowDuplicate }),
+      body: JSON.stringify({ ...form, category: finalCategory, allowDuplicate, prospectId: prospect?.id }),
     })
     let res = await send(false)
     if (res.status === 409) {
@@ -78,6 +100,13 @@ export default function NewProjectPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="card p-6 space-y-4">
+          {prospect && (
+            <div className="rounded-lg border border-gray-300 border-dashed bg-gray-50 px-3 py-2 text-xs text-gray-700">
+              Dibuat dari <b>Potensi Event</b> di Kalender. Data sudah diisi otomatis — cek lagi sebelum menyimpan.
+              Setelah project tersimpan, potensinya hilang dari kalender dan diganti project ini.
+              {prospect.company === 'AKB' && <> Potensi ini <b>atas nama AKB</b> — buat quotation-nya atas nama AKB.</>}
+            </div>
+          )}
           <div>
             <label className="label">Nama Project *</label>
             <input className="input" value={form.name} onChange={e => set('name', e.target.value)} required placeholder="Nama event / project" />

@@ -20,6 +20,7 @@ const NAV_ITEMS = [
   // ── Semua role ──
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/my-tasks',  label: 'Tugas Saya' },
+  { href: '/calendar',  label: 'Kalender' },
 
   // ── Direksi + PM/Produser + Tim Ops ──
   { href: '/projects',  label: 'Projects' }, // semua jabatan; isi tersaring di server (lib/projectAccess)

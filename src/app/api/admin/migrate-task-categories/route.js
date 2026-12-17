@@ -57,6 +57,15 @@ const TABLES = [
     "skippedById" TEXT, "skippedByName" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
    'CREATE UNIQUE INDEX IF NOT EXISTS "InvoiceSkip_projectId_key" ON "InvoiceSkip"("projectId")'],
+  // Potensi event untuk Kalender Event (enum "Divisi" sudah ada)
+  ['EventProspect', `CREATE TABLE IF NOT EXISTS "EventProspect" (
+    "id" TEXT NOT NULL PRIMARY KEY, "clientId" TEXT NOT NULL, "name" TEXT NOT NULL,
+    "division" "Divisi" NOT NULL DEFAULT 'EVENT', "company" TEXT NOT NULL DEFAULT 'WATERMARK',
+    "startDate" TIMESTAMP(3), "endDate" TIMESTAMP(3), "monthKey" TEXT, "notes" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'OPEN', "projectId" TEXT, "createdById" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
+   'CREATE INDEX IF NOT EXISTS "EventProspect_status_idx" ON "EventProspect"("status")'],
 ]
 
 function authorized(req) {
@@ -67,7 +76,7 @@ function authorized(req) {
 async function status() {
   const rows = await prisma.$queryRaw`
     SELECT table_name, column_name FROM information_schema.columns
-    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable', 'InvoiceSkip', 'Invoice', 'Quotation')`
+    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable', 'InvoiceSkip', 'Invoice', 'Quotation', 'EventProspect')`
   const have = new Set(rows.map(r => `${r.table_name}.${r.column_name}`))
   const haveTable = new Set(rows.map(r => r.table_name))
   return [
