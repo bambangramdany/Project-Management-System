@@ -4,7 +4,8 @@ import { isFinanceDirector } from '@/lib/rbac'
 import { loadInvoiceTracking, syncInvoiceStages } from '@/lib/invoiceStages'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { uploadReceivableFile } from '@/lib/receivableFile'
+import { validateCoverage } from '@/lib/quotationBilling'
 import { logAudit } from '@/lib/audit'
 import { createPaymentKas } from '@/lib/receivableKas'
 import { resolveClientForReceivable } from '@/lib/clientResolve'
@@ -29,14 +30,6 @@ export async function GET(req) {
   return NextResponse.json({ ...data, canEdit: canEditInvoiceTracking(session.user) })
 }
 
-const BUCKET = 'quotations'
-const MAX_FILE = 4 * 1024 * 1024
-const FILE_TYPES = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }
-
-function getSupabase() {
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  return url && key ? createClient(url, key) : null
-}
 // 'YYYY-MM-DD' → Date (UTC 00:00); kosong → null; format salah → undefined
 function parseDay(v) {
   if (!v) return null
@@ -120,18 +113,15 @@ export async function POST(req) {
     const clientName = rc.client.name
 
     // Lampiran diunggah dulu (sebelum menulis ke piutang)
+    // Quotation (utama / Add Cost) yang tercakup invoice ini → tidak muncul lagi sebagai belum ditagih
+    const cov = await validateCoverage(project.id, body.quotationIds)
+    if (cov.error) return bad(cov.error, 409)
+
     let fileData = {}
     if (file) {
-      const ext = FILE_TYPES[file.type]
-      if (!ext) return bad('Lampiran harus PDF, JPG, atau PNG')
-      if (file.size > MAX_FILE) return bad('Lampiran maksimal 4 MB')
-      const supabase = getSupabase()
-      if (!supabase) return bad('Penyimpanan file belum dikonfigurasi', 500)
-      const path = `invoice-archive/${project.id}/${Date.now()}.${ext}`
-      const { error } = await supabase.storage.from(BUCKET).upload(path, Buffer.from(await file.arrayBuffer()), { contentType: file.type, upsert: true })
-      if (error) return bad(`Gagal upload lampiran: ${error.message}`, 500)
-      const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path)
-      fileData = { fileUrl: pub.publicUrl, fileName: (file.name || `lampiran.${ext}`).slice(0, 200) }
+      const up = await uploadReceivableFile(file, project.id)
+      if (up.error) return bad(up.error, up.status)
+      fileData = up
     }
 
     let kas = {}
@@ -151,6 +141,9 @@ export async function POST(req) {
           ...kas, ...fileData,
         },
       })
+      if (cov.ids.length) {
+        await prisma.quotation.updateMany({ where: { id: { in: cov.ids } }, data: { billedReceivableId: receivable.id } })
+      }
       // Data invoice menggantikan tanda "skip" lama (bila ada)
       await prisma.invoiceSkip.deleteMany({ where: { projectId: project.id } }).catch(() => {})
       const rp = n => `Rp ${Math.round(n).toLocaleString('id-ID')}`

@@ -20,6 +20,9 @@ export async function GET() {
     where: {
       status: 'WON',
       invoices: { none: {} },
+      // Sudah digabung ke invoice quotation lain / ditagih di luar aplikasi → jangan dibuatkan lagi
+      billedInvoiceId: null,
+      billedReceivableId: null,
     },
     include: {
       sections: {

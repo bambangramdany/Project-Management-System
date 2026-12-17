@@ -5,6 +5,7 @@ import { isFinanceDirector } from '@/lib/rbac'
 import { NextResponse } from 'next/server'
 import { getCompany } from '@/lib/pdfConstants'
 import { syncInvoiceStages } from '@/lib/invoiceStages'
+import { claimedElsewhereError, resolveCombine } from '@/lib/quotationBilling'
 
 function canManageInvoices(user) {
   return user.role === 'OWNER' || user.role === 'FINANCE' || user.role === 'FINANCE_STAFF' || isFinanceDirector(user)
@@ -116,11 +117,28 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Hanya quotation berstatus WON yang bisa dibuatkan invoice' }, { status: 400 })
   }
 
+  // Quotation yang sudah digabung ke invoice lain / ditagih di luar aplikasi → tolak (cegah tagih dobel)
+  const claimedErr = await claimedElsewhereError(quotation)
+  if (claimedErr) return NextResponse.json({ error: claimedErr }, { status: 409 })
+
+  // Invoice gabungan: item quotation Add Cost (project sama) ikut ditagih di invoice ini
+  const combine = await resolveCombine(quotation, body.addCostQuotationIds)
+  if (combine.error) return NextResponse.json({ error: combine.error }, { status: 400 })
+
   // Term number (untuk referensi internal)
   const existingInvoices = await prisma.invoice.findMany({
     where: { quotationId: body.quotationId },
-    select: { termNumber: true },
+    select: { id: true, termNumber: true, status: true },
   })
+  // Termin berikutnya (mis. pelunasan setelah DP) memuat lagi Add Cost yang sudah digabung ke termin sebelumnya
+  const liveIds = existingInvoices.filter(i => i.status !== 'CANCELLED').map(i => i.id)
+  const carried = liveIds.length
+    ? await prisma.quotation.findMany({
+        where: { billedInvoiceId: { in: liveIds }, id: { notIn: combine.addCosts.map(q => q.id) } },
+        select: { id: true, sections: { orderBy: { order: 'asc' }, select: { items: { orderBy: { order: 'asc' } } } } },
+        orderBy: { createdAt: 'asc' },
+      })
+    : []
   const termNumber = body.termNumber || (existingInvoices.length + 1)
 
   // Nomor invoice: gunakan input manual jika ada, otherwise auto-generate
@@ -159,6 +177,25 @@ export async function POST(req) {
         showInDetail:     override.showInDetail !== undefined ? override.showInDetail : item.showInInvoiceDetail,
         order:            order++,
       })
+    }
+  }
+  // Item Add Cost (gabungan) sesudah item quotation utama
+  for (const ac of [...carried, ...combine.addCosts]) {
+    for (const sec of ac.sections) {
+      for (const item of sec.items) {
+        invoiceItems.push({
+          description:      item.description,
+          detailText:       item.detailText || null,
+          rate:             item.rate,
+          unitType:         item.unitType,
+          qty:              item.qty,
+          days:             item.days,
+          subtotal:         item.subtotal,
+          includeAgencyFee: item.includeAgencyFee,
+          showInDetail:     item.showInInvoiceDetail ?? true,
+          order:            order++,
+        })
+      }
     }
   }
 
@@ -209,6 +246,10 @@ export async function POST(req) {
       createdBy:  { select: { id: true, name: true } },
     },
   })
+
+  if (combine.addCosts.length) {
+    await prisma.quotation.updateMany({ where: { id: { in: combine.addCosts.map(q => q.id) } }, data: { billedInvoiceId: invoice.id } })
+  }
 
   // Auto-create Receivable (draft) linked to this invoice
   await prisma.receivable.create({

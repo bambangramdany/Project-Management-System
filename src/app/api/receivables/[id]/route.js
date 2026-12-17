@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
+import { removeReceivableFile } from '@/lib/receivableFile'
 import { createPaymentKas } from '@/lib/receivableKas'
 import { syncInvoiceStages } from '@/lib/invoiceStages'
 
@@ -124,7 +125,7 @@ export async function DELETE(req, { params }) {
 
   const receivable = await prisma.receivable.findUnique({
     where: { id: params.id },
-    select: { id: true, clientName: true, kasTransactionInId: true, kasTransactionOutId: true },
+    select: { id: true, clientName: true, invoiceNumber: true, kasTransactionInId: true, kasTransactionOutId: true, fileUrl: true },
   })
   if (!receivable) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
 
@@ -137,10 +138,14 @@ export async function DELETE(req, { params }) {
   }
 
   await prisma.receivable.delete({ where: { id: params.id } })
+  // Quotation yang tercakup piutang ini kembali "belum ditagih"; lampirannya ikut dihapus
+  await prisma.quotation.updateMany({ where: { billedReceivableId: params.id }, data: { billedReceivableId: null } }).catch(() => {})
+  await removeReceivableFile(receivable.fileUrl)
   await logAudit({
     userId: session.user.id, action: 'RECEIVABLE_DELETE', entity: 'Receivable', entityId: receivable.id,
-    summary: `${session.user.name} menghapus catatan piutang dari ${receivable.clientName}`,
+    summary: `${session.user.name} menghapus catatan piutang${receivable.invoiceNumber ? ` ${receivable.invoiceNumber}` : ''} dari ${receivable.clientName}`,
   })
+  await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e))
 
   return NextResponse.json({ ok: true })
 }

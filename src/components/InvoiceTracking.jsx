@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import ClientPicker from '@/components/ClientPicker'
+import FileDrop from '@/components/FileDrop'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 // Tanggal disimpan sebagai tengah malam UTC / timestamp → tampilkan sebagai tanggal WIB
@@ -153,9 +154,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                       <p className="font-medium text-gray-800">{r.project?.name || r.financeProjectName || '–'}</p>
                       <p className="text-gray-500">{r.clientName}</p>
                       {r.invoiceNumber && <p className="font-mono text-[10px] text-gray-400">{r.invoiceNumber}</p>}
-                      {r.fileUrl && (
-                        <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-indigo-600 hover:underline">📎 {r.fileName || 'Lampiran'}</a>
-                      )}
+                      <AttachmentCell r={r} canEdit={canEdit} onChanged={changed} onError={setMsg} />
                     </td>
                     <td className="py-2 pr-3 whitespace-nowrap text-gray-700">{fmt(r.amount)}</td>
                     {COLS.map(c => {
@@ -181,6 +180,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                       </span>
                       {r.stage === 6 && r.paidAt && <p className="text-[10px] text-gray-400 mt-0.5">{fmtYmd(ymd(r.paidAt))}</p>}
                       {r.stage === 6 && r.paidWithoutKas && <p className="text-[10px] text-gray-400">kas dicatat terpisah</p>}
+                      {canEdit && !r.invoiceId && <DeleteReceivable r={r} onDeleted={changed} onError={setMsg} />}
                     </td>
                   </tr>
                 )
@@ -210,13 +210,23 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
             {pending.map(p => (
               <li key={p.id} className="py-2 flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-gray-800">{p.name}</p>
+                  <p className="text-sm font-medium text-gray-800">
+                    {p.name}
+                    {p.addCostOnly && <span className="ml-1.5 align-middle text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">Add Cost belum ditagih</span>}
+                  </p>
                   <p className="text-xs text-gray-500">
                     {[p.code, DIV[p.division] || p.division, p.client, p.pic && `PIC: ${p.pic}`].filter(Boolean).join(' · ')}
                   </p>
                   <p className="text-xs text-gray-500">
                     Selesai {fmtYmd(p.end)} · <span className={`font-semibold ${p.daysSinceEnd > 7 ? 'text-red-600' : 'text-amber-600'}`}>H+{p.daysSinceEnd}</span>
+                    {p.estValue > 0 && <> · estimasi {fmt(p.estValue)}</>}
                   </p>
+                  {(p.quotations || []).length > 0 && (
+                    <p className="text-[11px] text-gray-400">
+                      {p.addCostOnly ? 'Invoice utama sudah tercatat · ' : ''}Quotation belum ditagih:{' '}
+                      {p.quotations.map(q => `${q.quotationNumber}${q.isAddCost ? ' (Add Cost)' : ''}${q.claimed ? ' — draft invoice' : ''}`).join(', ')}
+                    </p>
+                  )}
                 </div>
                 {canEdit && (
                   <div className="flex gap-2 shrink-0">
@@ -293,23 +303,57 @@ function Modal({ title, subtitle, children, onClose }) {
   )
 }
 
+/**
+ * Pilihan quotation yang tercakup satu invoice (project dengan quotation utama + Add Cost).
+ * Dipakai untuk invoice gabungan (Langsung terbit) dan invoice di luar aplikasi.
+ */
+function QuotationCoverage({ quotations, value, onChange, title, note }) {
+  if (!quotations.length) return null
+  const toggle = (id) => onChange(value.includes(id) ? value.filter(x => x !== id) : [...value, id])
+  return (
+    <div className="rounded-lg border border-gray-200 p-2.5 space-y-1.5">
+      <p className="text-xs font-medium text-gray-700">{title}</p>
+      {quotations.map(q => (
+        <label key={q.id} className={`flex items-start gap-2 text-xs ${q.claimed ? 'opacity-50' : 'cursor-pointer'}`}>
+          <input type="checkbox" className="mt-0.5" disabled={q.claimed} checked={value.includes(q.id)} onChange={() => toggle(q.id)} />
+          <span>
+            <span className="font-mono text-gray-800">{q.quotationNumber}</span>
+            {q.isAddCost && <span className="ml-1 text-[10px] px-1 py-0.5 rounded bg-amber-100 text-amber-800">Add Cost</span>}
+            {q.total > 0 && <span className="text-gray-500"> · {fmt(q.total)}</span>}
+            {q.claimed && <span className="block text-[11px] text-gray-500">sudah ada draft invoice-nya</span>}
+          </span>
+        </label>
+      ))}
+      {note && <p className="text-[11px] text-gray-500">{note}</p>}
+    </div>
+  )
+}
+
 /** Catat invoice untuk project: dari quotation WON (nilai otomatis) atau manual (piutang). */
 function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   const quots = p.quotations || []
+  const free = quots.filter(q => !q.claimed)
   // draft = buka form Buat Invoice di quotation (DRAFT, atur Detail/Bulky); quotation = langsung terbit; manual = piutang saja
   const [mode, setMode] = useState(quots.length ? 'draft' : 'manual')
   const [client, setClient] = useState(p.clientId ? { id: p.clientId, name: p.client } : null)
   const clientHint = p.clientId ? null : 'Project ini belum punya klien — klien yang dipilih juga dipasang ke project.'
   const [form, setForm] = useState({
-    quotationId: quots[0]?.id || '',
+    quotationId: (free[0] || quots[0])?.id || '',
     invoiceNumber: '',
-    amount: p.projectValue ? String(Math.round(p.projectValue)) : '',
+    amount: p.estValue ? String(Math.round(p.estValue)) : p.projectValue ? String(Math.round(p.projectValue)) : '',
     issueDate: todayYmd(),
     dueDate: '',
   })
+  const [combineIds, setCombineIds] = useState([])          // Add Cost digabung (Langsung terbit)
+  const [coverIds, setCoverIds] = useState(free.map(q => q.id)) // quotation tercakup piutang manual
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
+
+  const selected = quots.find(q => q.id === form.quotationId)
+  // Add Cost lain di project ini yang bisa digabung ke invoice quotation utama yang dipilih
+  const combinable = selected && !selected.isAddCost ? quots.filter(q => q.isAddCost && q.id !== selected.id) : []
+  const coverTotal = quots.filter(q => coverIds.includes(q.id)).reduce((s, q) => s + (q.total || 0), 0)
 
   const submit = async () => {
     setErr('')
@@ -320,7 +364,8 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
     if (mode === 'quotation') {
       res = await fetch('/api/invoices/quick-issue', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quotationId: form.quotationId, issueDate: form.issueDate, dueDate: form.dueDate || null }),
+        body: JSON.stringify({ quotationId: form.quotationId, issueDate: form.issueDate, dueDate: form.dueDate || null,
+          addCostQuotationIds: combineIds.filter(id => combinable.some(q => q.id === id)) }),
       })
     } else {
       const amount = parseFloat(String(form.amount).replace(/[^\d.]/g, ''))
@@ -330,7 +375,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           projectId: p.id, clientId: client.id, invoiceNumber: form.invoiceNumber.trim() || null,
-          amount, issueDate: form.issueDate, dueDate: form.dueDate || null,
+          amount, issueDate: form.issueDate, dueDate: form.dueDate || null, quotationIds: coverIds,
         }),
       })
     }
@@ -340,11 +385,11 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   }
 
   return (
-    <Modal title="Catat invoice" subtitle={`${p.name}${p.client ? ' — ' + p.client : ''}`} onClose={onClose}>
+    <Modal title={p.addCostOnly ? 'Catat invoice Add Cost' : 'Catat invoice'} subtitle={`${p.name}${p.client ? ' — ' + p.client : ''}`} onClose={onClose}>
       {quots.length > 0 ? (
         <div className="space-y-1.5">
           {[
-            ['draft', 'Buat invoice (DRAFT)', 'Disarankan. Pilih tampilan Detail per item atau Bulky, cek dulu PDF-nya (Agency Fee & PPN ikut dari quotation), lalu klik Issue.'],
+            ['draft', 'Buat invoice (DRAFT)', 'Disarankan. Pilih tampilan Detail per item atau Bulky, cek dulu PDF-nya (Agency Fee & PPN ikut dari quotation), lalu klik Issue. Add Cost bisa digabung di form itu.'],
             ['quotation', 'Langsung terbit', 'Invoice langsung berstatus Issued dengan nilai dari quotation. Tampilan PDF masih bisa diatur sesudahnya.'],
             ['manual', 'Catat piutang saja', 'Tanpa dokumen/PDF invoice — untuk invoice yang dibuat di luar aplikasi.'],
           ].map(([k, l, d]) => (
@@ -363,15 +408,30 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
       )}
       <div className="space-y-3">
         {mode !== 'manual' ? (
-          <div>
-            <label className="block text-xs text-gray-500 mb-1">Quotation</label>
-            <select className="input w-full" value={form.quotationId} onChange={set('quotationId')}>
-              {quots.map(q => <option key={q.id} value={q.id}>{q.quotationNumber} — {q.eventName || q.clientName}</option>)}
-            </select>
-          </div>
+          <>
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">Quotation</label>
+              <select className="input w-full" value={form.quotationId} onChange={e => { set('quotationId')(e); setCombineIds([]) }}>
+                {quots.map(q => (
+                  <option key={q.id} value={q.id} disabled={q.claimed}>
+                    {q.quotationNumber}{q.isAddCost ? ' (Add Cost)' : ''} — {q.eventName || q.clientName}{q.claimed ? ' · sudah ada draft invoice' : ''}
+                  </option>
+                ))}
+              </select>
+              {selected?.isAddCost && <p className="text-[11px] text-gray-500 mt-1">Invoice terpisah khusus Add Cost ini.</p>}
+            </div>
+            {mode === 'quotation' && combinable.length > 0 && (
+              <QuotationCoverage quotations={combinable} value={combineIds} onChange={setCombineIds}
+                title="Gabungkan Add Cost ke invoice ini? (opsional)"
+                note="Yang dicentang ikut ditagih di invoice ini (item Add Cost ditambahkan sesudah item quotation utama). Yang tidak dicentang tetap bisa dibuatkan invoice sendiri." />
+            )}
+          </>
         ) : (
           <>
             <ClientPicker value={client} onChange={setClient} hint={clientHint} />
+            <QuotationCoverage quotations={quots} value={coverIds} onChange={setCoverIds}
+              title="Invoice ini mencakup quotation:"
+              note={coverIds.length ? `Total quotation dicentang ${fmt(coverTotal)}. Quotation yang tidak dicentang tetap tampil sebagai belum ditagih.` : 'Tidak ada yang dicentang — quotation tetap tampil sebagai belum ditagih.'} />
             <div>
               <label className="block text-xs text-gray-500 mb-1">No. invoice</label>
               <input className="input w-full" value={form.invoiceNumber} onChange={set('invoiceNumber')} placeholder="opsional" />
@@ -396,11 +456,85 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
       {err && <p className="text-xs text-red-600">{err}</p>}
       <div className="flex gap-2 justify-end">
         <button onClick={onClose} className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button>
-        <button onClick={submit} disabled={busy} className="text-sm px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50">
+        <button onClick={submit} disabled={busy || (mode !== 'manual' && (!selected || selected.claimed))} className="text-sm px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50">
           {busy ? 'Menyimpan…' : mode === 'draft' ? 'Lanjut ke form Buat Invoice →' : 'Simpan'}
         </button>
       </div>
     </Modal>
+  )
+}
+
+/** Lampiran piutang di tabel Tracking: lihat, ganti, hapus (salah upload). */
+function AttachmentCell({ r, canEdit, onChanged, onError }) {
+  const inputRef = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const [confirmDel, setConfirmDel] = useState(false)
+  const upload = async (file) => {
+    if (!file) return
+    if (file.size > 4 * 1024 * 1024) { onError('Lampiran maksimal 4 MB'); return }
+    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) { onError('Lampiran harus PDF, JPG, atau PNG'); return }
+    setBusy(true)
+    const fd = new FormData(); fd.append('file', file)
+    const res = await fetch(`/api/receivables/${r.id}/attachment`, { method: 'POST', body: fd })
+    setBusy(false)
+    if (res.ok) onChanged(r.fileUrl ? 'Lampiran diganti ✓' : 'Lampiran ditambahkan ✓')
+    else { const d = await res.json().catch(() => ({})); onError(d.error || 'Gagal upload lampiran') }
+  }
+  const remove = async () => {
+    setBusy(true)
+    const res = await fetch(`/api/receivables/${r.id}/attachment`, { method: 'DELETE' })
+    setBusy(false); setConfirmDel(false)
+    if (res.ok) onChanged('Lampiran dihapus ✓')
+    else onError('Gagal menghapus lampiran')
+  }
+  return (
+    <div className="text-[10px]">
+      {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline break-all">📎 {r.fileName || 'Lampiran'}</a>}
+      {canEdit && (
+        <div className="flex items-center gap-2 mt-0.5">
+          <input ref={inputRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden"
+            aria-label={`Lampiran — ${r.project?.name || r.clientName}`}
+            onChange={e => { upload(e.target.files?.[0] || null); e.target.value = '' }} />
+          {busy ? <span className="text-gray-400">Memproses…</span> : confirmDel ? (
+            <>
+              <span className="text-gray-600">Hapus lampiran?</span>
+              <button onClick={remove} className="px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+              <button onClick={() => setConfirmDel(false)} className="text-gray-400 hover:underline">Batal</button>
+            </>
+          ) : (
+            <>
+              <button onClick={() => inputRef.current?.click()} className="text-gray-500 hover:text-indigo-600">{r.fileUrl ? 'Ganti' : '+ Lampiran'}</button>
+              {r.fileUrl && <button onClick={() => setConfirmDel(true)} className="text-gray-500 hover:text-red-600">Hapus lampiran</button>}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Hapus catatan piutang luar aplikasi yang salah input (bukan piutang dari invoice aplikasi). */
+function DeleteReceivable({ r, onDeleted, onError }) {
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const remove = async () => {
+    setBusy(true)
+    const res = await fetch(`/api/receivables/${r.id}`, { method: 'DELETE' })
+    setBusy(false); setAsking(false)
+    if (res.ok) onDeleted('Catatan piutang dihapus ✓ — project kembali ke daftar belum ada invoice bila belum ada invoice lain')
+    else { const d = await res.json().catch(() => ({})); onError(d.error || 'Gagal menghapus') }
+  }
+  if (!asking) return <button onClick={() => setAsking(true)} className="block mt-1 text-[10px] text-gray-400 hover:text-red-600">Hapus catatan</button>
+  return (
+    <div className="mt-1 text-[10px] max-w-[180px] space-y-1">
+      <p className="text-gray-600">
+        Hapus catatan piutang ini?{r.status === 'PAID' && !r.paidWithoutKas ? ' Kas Masuk dari pelunasannya ikut terhapus.' : ''}
+      </p>
+      <div className="flex gap-1.5">
+        <button onClick={remove} disabled={busy} className="px-1.5 py-0.5 rounded bg-red-500 text-white disabled:opacity-50">{busy ? '…' : 'Hapus'}</button>
+        <button onClick={() => setAsking(false)} className="text-gray-400 hover:underline">Batal</button>
+      </div>
+    </div>
   )
 }
 
@@ -422,7 +556,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
   const clientHint = p.clientId ? null : 'Project ini belum punya klien — klien yang dipilih juga dipasang ke project.'
   const [form, setForm] = useState({
     invoiceNumber: '',
-    amount: p.projectValue ? moneyInput(Math.round(p.projectValue)) : '',
+    amount: p.estValue ? moneyInput(Math.round(p.estValue)) : p.projectValue ? moneyInput(Math.round(p.projectValue)) : '',
     issueDate: '',
     dueDate: '',
     isPaid: false,
@@ -433,6 +567,9 @@ function SkipModal({ project: p, onClose, onSaved }) {
     notes: '',
   })
   const [file, setFile] = useState(null)
+  const quots = p.quotations || []
+  const [coverIds, setCoverIds] = useState(quots.filter(q => !q.claimed).map(q => q.id))
+  const coverTotal = quots.filter(q => coverIds.includes(q.id)).reduce((s, q) => s + (q.total || 0), 0)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -466,6 +603,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
         pphAmount: form.isPaid ? moneyValue(form.pphAmount) : 0,
         recordKas: form.isPaid && form.recordKas,
         notes: form.notes,
+        quotationIds: coverIds,
       }
       setBusy(true)
       if (file) {
@@ -586,10 +724,15 @@ function SkipModal({ project: p, onClose, onSaved }) {
             </div>
           )}
 
+          <QuotationCoverage quotations={quots} value={coverIds} onChange={setCoverIds}
+            title="Invoice ini mencakup quotation:"
+            note={coverIds.length ? `Total quotation dicentang ${fmt(coverTotal)}. Yang tidak dicentang tetap tampil sebagai belum ditagih (mis. Add Cost yang ditagih terpisah).` : 'Tidak ada yang dicentang — quotation tetap tampil sebagai belum ditagih.'} />
+
           <div>
             <label className="block text-xs text-gray-500 mb-1">Lampiran (PDF invoice / bukti transfer, opsional — maks 4 MB)</label>
-            <input type="file" accept="application/pdf,image/jpeg,image/png" className="text-xs w-full"
-              onChange={e => setFile(e.target.files?.[0] || null)} />
+            <FileDrop value={file} onChange={setFile} accept="application/pdf,image/jpeg,image/png"
+              types={['application/pdf', 'image/jpeg', 'image/png']} maxBytes={4 * 1024 * 1024}
+              label="Pilih file" hint="PDF, JPG, atau PNG — salah pilih? klik ✕ Hapus" onError={setErr} />
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Catatan (opsional)</label>

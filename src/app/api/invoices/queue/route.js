@@ -38,6 +38,9 @@ export async function GET() {
     where: {
       status: 'WON',
       invoices: { none: { status: { in: ['ISSUED', 'PAID'] } } },
+      // Sudah digabung ke invoice quotation lain / ditagih di luar aplikasi → bukan antrean
+      billedInvoiceId: null,
+      billedReceivableId: null,
       project: {
         OR: [
           { endDate: { lt: today } },

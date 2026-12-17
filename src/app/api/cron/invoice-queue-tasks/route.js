@@ -23,6 +23,8 @@ export async function GET(req) {
     where: {
       status: 'WON',
       invoices: { none: { status: { in: ['ISSUED', 'PAID'] } } },
+      billedInvoiceId: null,
+      billedReceivableId: null,
       project: {
         OR: [
           { endDate: { lt: today } },

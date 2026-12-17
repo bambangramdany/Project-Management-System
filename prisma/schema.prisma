@@ -1349,6 +1349,14 @@ model Quotation {
   // Add Cost: quotation tambahan di luar quotation utama (invoice terpisah, budget digabung)
   isAddCost       Boolean  @default(false)
 
+  // Ditagih bersama dokumen lain (tanpa invoice sendiri):
+  //  billedInvoiceId    = digabung ke invoice aplikasi dari quotation lain (invoice gabungan)
+  //  billedReceivableId = tercakup invoice yang dibuat di luar aplikasi (piutang manual)
+  // Kolom polos (tanpa relasi/FK) — dibersihkan saat invoice/piutang dihapus; id yang
+  // sudah tidak ada dianggap belum ditagih.
+  billedInvoiceId    String?
+  billedReceivableId String?
+
   // Nomor: AUTO = generate otomatis, MANUAL = user isi sendiri (mengacu nomor klien/kontrak)
   numberMode      String   @default("AUTO")  // "AUTO" | "MANUAL"
 
