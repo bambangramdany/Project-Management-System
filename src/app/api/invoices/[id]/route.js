@@ -73,6 +73,12 @@ export async function PATCH(req, { params }) {
       if (rec.kasTransactionOutId) await prisma.cashTransaction.delete({ where: { id: rec.kasTransactionOutId } }).catch(() => {})
     }
     if (recs.length) await prisma.receivable.deleteMany({ where: { id: { in: recs.map(r => r.id) } } })
+    // Add Cost yang digabung ke invoice ini: pindah ke termin berikutnya, atau kembali "belum ditagih"
+    const nextTerm = await prisma.invoice.findFirst({
+      where: { quotationId: invoice.quotationId, id: { not: invoice.id }, status: { not: 'CANCELLED' }, createdAt: { gt: invoice.createdAt } },
+      orderBy: { createdAt: 'asc' }, select: { id: true },
+    }).catch(() => null)
+    await prisma.quotation.updateMany({ where: { billedInvoiceId: params.id }, data: { billedInvoiceId: nextTerm?.id || null } }).catch(() => {})
   }
 
   // Tampilan PDF (mode Detail/Summary, teks baris Summary, item yang tampil) — hanya tampilan,
@@ -173,7 +179,7 @@ export async function DELETE(req, { params }) {
 
   const invoice = await prisma.invoice.findUnique({
     where: { id: params.id },
-    select: { id: true, status: true, receivables: { select: { id: true, kasTransactionInId: true, kasTransactionOutId: true } } },
+    select: { id: true, status: true, quotationId: true, createdAt: true, receivables: { select: { id: true, kasTransactionInId: true, kasTransactionOutId: true } } },
   })
   if (!invoice) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
   if (invoice.status === 'PAID') {
@@ -193,6 +199,13 @@ export async function DELETE(req, { params }) {
 
   // Items cascade-delete via schema
   await prisma.invoice.delete({ where: { id: params.id } })
+  // Add Cost yang digabung ke invoice ini: pindah ke termin berikutnya (yang ikut memuat item-nya),
+  // atau kembali "belum ditagih" bila tidak ada
+  const nextTerm = await prisma.invoice.findFirst({
+    where: { quotationId: invoice.quotationId, status: { not: 'CANCELLED' }, createdAt: { gt: invoice.createdAt } },
+    orderBy: { createdAt: 'asc' }, select: { id: true },
+  }).catch(() => null)
+  await prisma.quotation.updateMany({ where: { billedInvoiceId: params.id }, data: { billedInvoiceId: nextTerm?.id || null } }).catch(() => {})
   await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e)) // tahap to-do invoicing
   return NextResponse.json({ ok: true })
 }

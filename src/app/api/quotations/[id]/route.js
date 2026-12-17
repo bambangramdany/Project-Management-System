@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { syncBudgetFromQuotation } from '@/lib/syncBudgetFromQuotation'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { withBillingState } from '@/lib/quotationBilling'
 
 function canManageQuotations(user) {
   return ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER'].includes(user.role)
@@ -53,7 +54,13 @@ export async function GET(req, { params }) {
   })
 
   if (!quotation) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
-  return NextResponse.json(quotation)
+  // Ditagih lewat invoice gabungan / invoice luar aplikasi (mis. Add Cost) → info untuk halaman detail
+  let billedVia = null
+  if (quotation.billedInvoiceId || quotation.billedReceivableId) {
+    const [st] = await withBillingState([{ ...quotation, invoices: [] }]).catch(() => [{}])
+    billedVia = st?.billedVia || null
+  }
+  return NextResponse.json({ ...quotation, billedVia })
 }
 
 export async function PATCH(req, { params }) {

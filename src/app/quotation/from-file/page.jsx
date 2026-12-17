@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
+import FileDrop from '@/components/FileDrop'
 
 const COMPANIES = [
   { code: 'WATERMARK', label: 'Watermark', sub: 'PT Sinematik Anak Bangsa' },
@@ -240,10 +241,11 @@ export default function QuotationFromFilePage() {
               </p>
             )}
             <label className="block text-xs font-medium text-gray-600 mb-1">PDF quotation dari PM</label>
-            <div className="flex flex-wrap items-center gap-2">
-              <input type="file" accept="application/pdf,.pdf" aria-label="Pilih file PDF quotation"
-                onChange={e => { setFile(e.target.files?.[0] || null); setUseProjectFile(false); setParseErr('') }}
-                className="text-sm file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:text-sm" />
+            <FileDrop value={file} accept="application/pdf,.pdf" types={['application/pdf']} maxBytes={4 * 1024 * 1024}
+              label="Pilih file PDF" hint="PDF maks 4 MB — salah pilih? klik ✕ Hapus"
+              onChange={f => { setFile(f); setUseProjectFile(false); setParseErr('') }}
+              onError={m => setParseErr(m)} />
+            <div className="flex flex-wrap items-center gap-2 mt-2">
               <button type="button" onClick={() => readPdf(false)} disabled={!file || parsing} className="btn-primary text-sm disabled:opacity-50">
                 {parsing ? 'Membaca…' : '📄 Baca PDF'}
               </button>

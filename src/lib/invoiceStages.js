@@ -18,6 +18,7 @@
  */
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
+import { ADDCOST_GO_LIVE, QUOTATION_BILLING_SELECT, withBillingState } from '@/lib/quotationBilling'
 
 // Project yang dianggap jalan/menang (bukan pitching, batal, gagal)
 export const WON_STATUSES = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
@@ -322,38 +323,54 @@ export async function loadInvoiceTracking(today = todayWIB()) {
     ? await prisma.invoiceSkip.findMany({ where: { projectId: { in: ids } } }).catch(() => [])
     : []
   const skipped = new Set(skipRows.map(r => r.projectId))
-  const pendingRaw = projects
+  const ended = projects
     .map(p => ({ ...p, end: projectEndYmd(p) }))
-    .filter(p => p.end && p.end < today && p.end >= addDays(today, -TRACKING_DAYS) && !skipped.has(p.id) && !projectInvoiced(p.id, p.end, projRecs))
-  // Quotation WON tanpa invoice terkirim → "Catat invoice" memakai alur Tandai Terkirim (nilai dari quotation)
-  const pendIds = pendingRaw.map(p => p.id)
-  const [quots, values] = pendIds.length ? await Promise.all([
+    .filter(p => p.end && p.end < today && p.end >= addDays(today, -TRACKING_DAYS) && !skipped.has(p.id))
+  const endedIds = ended.map(p => p.id)
+  // Quotation WON per project + status tagihnya (invoice sendiri / digabung / ditagih di luar aplikasi)
+  const [quotsRaw, values] = endedIds.length ? await Promise.all([
     prisma.quotation.findMany({
-      where: { projectId: { in: pendIds }, status: 'WON', invoices: { none: { status: { in: ['ISSUED', 'PAID'] } } } },
-      select: { id: true, projectId: true, quotationNumber: true, clientName: true, eventName: true },
+      where: { projectId: { in: endedIds }, status: 'WON' },
+      select: QUOTATION_BILLING_SELECT,
       orderBy: { createdAt: 'asc' },
     }),
-    prisma.project.findMany({ where: { id: { in: pendIds } }, select: { id: true, projectValue: true } }),
+    prisma.project.findMany({ where: { id: { in: endedIds } }, select: { id: true, projectValue: true } }),
   ]) : [[], []]
+  const quots = await withBillingState(quotsRaw)
   const valueOf = Object.fromEntries(values.map(v => [v.id, v.projectValue]))
-  const pending = pendingRaw
-    .sort((a, b) => a.end.localeCompare(b.end))
-    .map(p => ({
-      id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null, clientId: p.client?.id || null,
-      pic: p.pic?.name || null, end: p.end, daysSinceEnd: Math.round((asDate(today) - asDate(p.end)) / 86400000),
-      projectValue: valueOf[p.id] ?? null,
-      quotations: quots.filter(q => q.projectId === p.id).map(({ projectId, ...q }) => q),
-    }))
-    .map(p => {
-      // Estimasi nilai yang belum ditagih = nilai project (quotation WON dari PDF ikut mengisi nilai project)
-      const estValue = p.projectValue > 0 ? p.projectValue : null
-      return { ...p, estValue }
-    })
+  const unbilledOf = id => quots.filter(q => q.projectId === id && !q.billed)
+  const pub = q => ({ id: q.id, quotationNumber: q.quotationNumber, clientName: q.clientName, eventName: q.eventName,
+    isAddCost: q.isAddCost, total: q.total, claimed: q.claimed })
+  const base = p => ({
+    id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null, clientId: p.client?.id || null,
+    pic: p.pic?.name || null, end: p.end, daysSinceEnd: Math.round((asDate(today) - asDate(p.end)) / 86400000),
+    projectValue: valueOf[p.id] ?? null,
+  })
+  const pending = []
+  for (const p of ended) {
+    const open = unbilledOf(p.id)
+    if (!projectInvoiced(p.id, p.end, projRecs)) {
+      // Project belum ada invoice sama sekali. Estimasi = total quotation WON yang belum dipakai invoice
+      // (utama + Add Cost; draft invoice sudah tercatat sebagai piutang → tidak dihitung lagi);
+      // tanpa quotation → nilai project.
+      const qSum = open.filter(q => !q.claimed).reduce((s, q) => s + (q.total || 0), 0)
+      const pv = valueOf[p.id]
+      pending.push({ ...base(p), quotations: open.map(pub), estValue: open.length ? qSum : pv > 0 ? pv : null })
+    } else {
+      // Project sudah ada invoice, tapi masih ada Add Cost yang belum dibuatkan invoice / belum tercakup
+      // invoice lain (dicatat sejak fitur ini aktif). Draft invoice sudah tampil di tabel piutang.
+      const addCosts = open.filter(q => q.isAddCost && !q.claimed && ymdWIB(q.createdAt) >= ADDCOST_GO_LIVE)
+      if (!addCosts.length) continue
+      const sum = addCosts.reduce((s, q) => s + (q.total || 0), 0)
+      pending.push({ ...base(p), addCostOnly: true, quotations: addCosts.map(pub), estValue: sum > 0 ? sum : null })
+    }
+  }
+  pending.sort((a, b) => a.end.localeCompare(b.end))
   // Ringkasan "belum ditagih" — dipakai halaman Invoice & Piutang (satu sumber hitungan)
   const summary = {
     pendingCount: pending.length,
     pendingValue: pending.reduce((s, p) => s + (p.estValue || 0), 0),
-    pendingNoValue: pending.filter(p => !p.estValue).length,
+    pendingNoValue: pending.filter(p => p.estValue == null).length,
     windowDays: TRACKING_DAYS,
   }
   const rows = receivables.map(r => {

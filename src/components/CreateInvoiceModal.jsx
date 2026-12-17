@@ -21,7 +21,20 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
     return { sub, agencyFeeAmt, ppnAmt, grand: sub + agencyFeeAmt + ppnAmt }
   }
 
-  const allItems = (quotation.sections || []).flatMap(s => s.items || [])
+  // Add Cost project yang sama: bisa digabung ke invoice ini (invoice gabungan).
+  // `carried` = Add Cost yang sudah digabung ke termin sebelumnya → otomatis ikut di termin ini.
+  const [billing, setBilling] = useState({ addCosts: [], carried: [] })
+  const [combineIds, setCombineIds] = useState([])
+  useEffect(() => {
+    if (quotation.isAddCost || !quotation.projectId) return
+    fetch(`/api/quotations/${quotation.id}/billing`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (d) setBilling({ addCosts: d.addCosts || [], carried: d.carried || [] }) })
+      .catch(() => {})
+  }, [quotation.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const extra = [...billing.carried, ...billing.addCosts.filter(a => combineIds.includes(a.id))]
+
+  const allItems = [...(quotation.sections || []).flatMap(s => s.items || []), ...extra.flatMap(a => a.items)]
   const totals   = computeTotals(allItems, quotation.agencyFeePercent, quotation.includesPpn, quotation.ppnPercent)
 
   const [mode,              setMode]              = useState('DETAIL')
@@ -93,6 +106,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
         issueDate:         issueDate || null,
         dueDate:           dueDate   || null,
         notes:             notes     || null,
+        addCostQuotationIds: combineIds,
       }),
     })
 
@@ -137,6 +151,35 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
               placeholder="WTM/EO/INV/2026/001"
             />
           </div>
+
+          {/* Add Cost: gabung ke invoice ini atau ditagih terpisah */}
+          {(billing.addCosts.length > 0 || billing.carried.length > 0) && (
+            <div className="border border-indigo-100 bg-indigo-50/40 rounded-lg p-3 space-y-2">
+              <p className="text-sm font-medium text-gray-800">Add Cost project ini</p>
+              {billing.carried.map(a => (
+                <p key={a.id} className="text-xs text-gray-600">✓ <span className="font-mono">{a.quotationNumber}</span> — sudah digabung di termin sebelumnya, ikut di invoice ini</p>
+              ))}
+              {billing.addCosts.map(a => (
+                <label key={a.id} className={`flex items-start gap-2 text-xs ${a.compatible ? 'cursor-pointer' : 'opacity-60'}`}>
+                  <input type="checkbox" className="mt-0.5" disabled={!a.compatible}
+                    checked={combineIds.includes(a.id)}
+                    onChange={() => setCombineIds(ids => ids.includes(a.id) ? ids.filter(x => x !== a.id) : [...ids, a.id])} />
+                  <span>
+                    Gabungkan <span className="font-mono">{a.quotationNumber}</span>
+                    {a.eventName && <span className="text-gray-500"> — {a.eventName}</span>}
+                    <span className="text-gray-500"> · {fmt(a.total)}</span>
+                    {!a.compatible && <span className="block text-[11px] text-amber-700">Tidak bisa digabung ({a.reason}) — buat invoice terpisah dari quotation Add Cost-nya.</span>}
+                  </span>
+                </label>
+              ))}
+              {billing.addCosts.length > 0 && (
+                <p className="text-[11px] text-gray-500">
+                  Dicentang = item Add Cost ditambahkan sesudah item quotation ini, total/agency fee/PPN dihitung gabungan, dan Add Cost tidak muncul lagi sebagai belum ditagih.
+                  Tidak dicentang = Add Cost ditagih dengan invoice sendiri.
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Totals summary */}
           <div className="bg-gray-50 rounded-lg p-3 flex flex-wrap gap-4 text-sm">

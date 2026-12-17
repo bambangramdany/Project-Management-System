@@ -38,6 +38,9 @@ const COLUMNS = [
   ['Receivable', 'fileUrl', 'TEXT'],
   ['Receivable', 'fileName', 'TEXT'],
   ['Receivable', 'paidWithoutKas', 'BOOLEAN NOT NULL DEFAULT false'],
+  // Quotation (mis. Add Cost) yang ditagih lewat invoice gabungan / invoice luar aplikasi
+  ['Quotation', 'billedInvoiceId', 'TEXT'],
+  ['Quotation', 'billedReceivableId', 'TEXT'],
 ]
 
 // Tabel baru (tidak dibaca kode lama). Log kirim WhatsApp untuk diagnosa.

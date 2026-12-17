@@ -20,6 +20,7 @@ import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { NextResponse } from 'next/server'
 import { syncInvoiceStages } from '@/lib/invoiceStages'
+import { claimedElsewhereError } from '@/lib/quotationBilling'
 
 function canManage(user) {
   return user.role === 'OWNER' || user.role === 'FINANCE' || user.role === 'FINANCE_STAFF' || isFinanceDirector(user)
@@ -84,6 +85,11 @@ export async function POST(req) {
     }
     if (quotation.status !== 'WON') {
       failed.push({ quotationId: req.quotationId, error: 'Quotation bukan status WON' })
+      continue
+    }
+    const claimedErr = await claimedElsewhereError(quotation)
+    if (claimedErr) {
+      failed.push({ quotationId: req.quotationId, error: claimedErr })
       continue
     }
 

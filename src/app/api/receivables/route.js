@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
+import { validateCoverage } from '@/lib/quotationBilling'
 import { resolveClientForReceivable } from '@/lib/clientResolve'
 import { syncInvoiceStages } from '@/lib/invoiceStages'
 
@@ -123,6 +124,14 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Nama klien wajib diisi' }, { status: 400 })
   }
 
+  // Quotation (utama / Add Cost) yang tercakup piutang ini → tidak muncul lagi sebagai belum ditagih
+  let coverIds = []
+  if (body.projectId && body.quotationIds) {
+    const cov = await validateCoverage(body.projectId, body.quotationIds)
+    if (cov.error) return NextResponse.json({ error: cov.error }, { status: 409 })
+    coverIds = cov.ids
+  }
+
   try {
   const receivable = await prisma.receivable.create({
     data: {
@@ -143,6 +152,10 @@ export async function POST(req) {
     },
     include: { project: { select: { id: true, code: true, name: true, client: { select: { name: true } } } } },
   })
+
+  if (coverIds.length) {
+    await prisma.quotation.updateMany({ where: { id: { in: coverIds } }, data: { billedReceivableId: receivable.id } })
+  }
 
   await logAudit({
     userId: session.user.id, action: 'RECEIVABLE_CREATE', entity: 'Receivable', entityId: receivable.id,

@@ -100,7 +100,7 @@ export default function QuotationDetailPage() {
     if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('buatInvoice') === '1') setAutoInvoice(true)
   }, [])
   useEffect(() => {
-    if (autoInvoice && q?.status === 'WON') { setShowInvoiceModal(true); setAutoInvoice(false) }
+    if (autoInvoice && q?.status === 'WON') { if (!q.billedVia) setShowInvoiceModal(true); setAutoInvoice(false) }
   }, [autoInvoice, q])
   useEffect(() => {
     if (status === 'authenticated') {
@@ -348,7 +348,14 @@ export default function QuotationDetailPage() {
                 </button>
               </>
             )}
-            {q.status === 'WON' && (canManage(user) || ['FINANCE','FINANCE_STAFF'].includes(user?.role)) && (
+            {q.status === 'WON' && q.billedVia && (
+              <span className="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-100">
+                {q.billedVia.kind === 'invoice'
+                  ? `Sudah digabung ke invoice ${q.billedVia.invoiceNumber}${q.billedVia.status === 'DRAFT' ? ' (draft)' : ''}`
+                  : `Sudah ditagih di luar aplikasi${q.billedVia.invoiceNumber ? ` (${q.billedVia.invoiceNumber})` : ''}`}
+              </span>
+            )}
+            {q.status === 'WON' && !q.billedVia && (canManage(user) || ['FINANCE','FINANCE_STAFF'].includes(user?.role)) && (
               <button onClick={() => setShowInvoiceModal(true)}
                 className="btn-primary text-sm bg-emerald-600 hover:bg-emerald-700">
                 📄 Buat Invoice

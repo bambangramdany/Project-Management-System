@@ -1,7 +1,7 @@
 /**
  * POST /api/invoices/quick-issue
  * Buat invoice ISSUED + Receivable dari quotation WON sekaligus.
- * Body: { quotationId, issueDate, dueDate? }
+ * Body: { quotationId, issueDate, dueDate?, addCostQuotationIds? (Add Cost project sama → invoice gabungan) }
  */
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { getCompany } from '@/lib/pdfConstants'
 import { syncInvoiceStages } from '@/lib/invoiceStages'
+import { claimedElsewhereError, resolveCombine } from '@/lib/quotationBilling'
 
 const ALLOWED = ['OWNER', 'FINANCE', 'FINANCE_STAFF', 'DIRECTOR']
 
@@ -35,7 +36,7 @@ export async function POST(req) {
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!ALLOWED.includes(session.user.role)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const { quotationId, issueDate, dueDate } = await req.json()
+  const { quotationId, issueDate, dueDate, addCostQuotationIds } = await req.json()
   if (!quotationId) return NextResponse.json({ error: 'quotationId wajib' }, { status: 400 })
 
   const quotation = await prisma.quotation.findUnique({
@@ -55,9 +56,16 @@ export async function POST(req) {
     where: { quotationId, status: { in: ['ISSUED', 'PAID'] } },
   })
   if (existing) return NextResponse.json({ error: 'Invoice sudah ada dan terkirim' }, { status: 409 })
+  const claimedErr = await claimedElsewhereError(quotation)
+  if (claimedErr) return NextResponse.json({ error: claimedErr }, { status: 409 })
+
+  // Invoice gabungan: item quotation Add Cost ikut ditagih (sesudah item quotation utama)
+  const combine = await resolveCombine(quotation, addCostQuotationIds)
+  if (combine.error) return NextResponse.json({ error: combine.error }, { status: 400 })
+  const sections = [...quotation.sections, ...combine.addCosts.flatMap(q => q.sections)]
 
   // Hitung total
-  const allItems = quotation.sections.flatMap(s => s.items)
+  const allItems = sections.flatMap(s => s.items)
   let subtotal = 0, agencyBase = 0
   for (const item of allItems) {
     subtotal += item.subtotal || 0
@@ -79,7 +87,7 @@ export async function POST(req) {
   // Invoice items dari quotation
   const invoiceItems = []
   let order = 0
-  for (const sec of quotation.sections) {
+  for (const sec of sections) {
     for (const item of sec.items) {
       invoiceItems.push({
         description:      item.description,
@@ -120,6 +128,10 @@ export async function POST(req) {
       items: { create: invoiceItems },
     },
   })
+
+  if (combine.addCosts.length) {
+    await prisma.quotation.updateMany({ where: { id: { in: combine.addCosts.map(q => q.id) } }, data: { billedInvoiceId: invoice.id } })
+  }
 
   await prisma.receivable.create({
     data: {
