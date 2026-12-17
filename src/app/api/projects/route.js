@@ -137,6 +137,14 @@ export async function POST(req) {
     summary: `${session.user.name} membuat project ${project.code} ${project.name}${body.allowDuplicate ? ' (nama sama sudah ada, dikonfirmasi)' : ''}`,
   }).catch(() => {})
 
+  // Dibuat dari "Potensi Event" di Kalender → potensi selesai, digantikan project ini
+  if (body.prospectId) {
+    await prisma.eventProspect.updateMany({
+      where: { id: String(body.prospectId), status: 'OPEN' },
+      data: { status: 'CONVERTED', projectId: project.id },
+    }).catch(() => {})
+  }
+
   // Project Event/PH baru → Koordinator Creative tahu ada kebutuhan desain
   await notifyCreativeProject(project, { reason: 'new', actorId: session.user.id }).catch(() => {})
 

@@ -74,3 +74,10 @@ export function eventTitle(ev) {
   if (c && name.toLowerCase().startsWith(c.toLowerCase())) name = name.slice(c.length).replace(/^\s*[-–—:|]\s*/, '') || name
   return [name, ev.location].filter(Boolean).join(' ')
 }
+
+// ── Potensi Event (klien baru sounding, project belum dibuat) ──
+export const PROSPECT_EDITOR_ROLES = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER']
+export const canEditProspects = user => !!user && PROSPECT_EDITOR_ROLES.includes(user.role)
+export const PROSPECT_STYLE = { fill: '#f3f4f6', border: '#6b7280', text: '#374151' }
+/** "2027-03" → "Maret 2027" */
+export const monthLabel = key => { const [y, m] = String(key || '').split('-').map(Number); return y && m ? `${MONTHS_ID[m - 1]} ${y}` : '' }

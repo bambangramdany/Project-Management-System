@@ -3,7 +3,8 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { involvementWhere, seesAllProjects } from '@/lib/projectAccess'
-import { monthGrid } from '@/lib/eventCalendar'
+import { monthGrid, canEditProspects } from '@/lib/eventCalendar'
+import { isProspectStale } from '@/lib/eventProspects'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,6 +16,7 @@ const ACTIVE_UNDATED = ['PREPARATION', 'EVENT_DAY', 'PITCHING', 'WAITING_PITCH_R
 // Tanggal disimpan UTC; tampilkan sebagai tanggal WIB
 const ymdWIB = d => (d ? new Date(new Date(d).getTime() + 7 * 3600000).toISOString().slice(0, 10) : null)
 const asDate = ymd => new Date(ymd + 'T00:00:00Z')
+const todayYmd = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
 
 /**
  * GET /api/calendar?month=YYYY-MM — acara di grid bulan tsb (semua karyawan).
@@ -79,6 +81,41 @@ export async function GET(req) {
       events.push({ ...base, id: `${p.id}:${s.id}`, start: s.start, end, location: s.location })
     }
   }
+
+  // ── Potensi event (belum jadi project) ──
+  const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`
+  const editor = canEditProspects(session.user)
+  const prospectRows = await prisma.eventProspect.findMany({
+    where: {
+      status: 'OPEN',
+      OR: [
+        { monthKey },
+        { startDate: { lte: to }, endDate: { gte: from } },
+        ...(editor ? [{ monthKey: { lt: todayYmd().slice(0, 7) } }, { endDate: { lt: asDate(todayYmd()) } }] : []),
+      ],
+    },
+    orderBy: [{ startDate: 'asc' }, { createdAt: 'asc' }],
+  })
+  const cIds = [...new Set(prospectRows.map(p => p.clientId))]
+  const cNames = new Map((cIds.length ? await prisma.client.findMany({ where: { id: { in: cIds } }, select: { id: true, name: true } }) : []).map(c => [c.id, c.name]))
+  const today = todayYmd()
+  const toProspect = p => ({
+    id: `pr:${p.id}`, prospectId: p.id, projectId: null, code: null, projectName: p.name,
+    clientId: p.clientId, clientName: cNames.get(p.clientId) || null, division: p.division,
+    company: p.company, isAkb: p.company === 'AKB', isProspect: true, isPitching: false, canOpen: false,
+    location: null, notes: p.notes, monthKey: p.monthKey, stale: isProspectStale(p, today),
+    start: p.startDate ? p.startDate.toISOString().slice(0, 10) : null,
+    end: p.endDate ? p.endDate.toISOString().slice(0, 10) : null,
+  })
+  const prospectMonth = []
+  const stale = []
+  for (const p of prospectRows) {
+    const ev = toProspect(p)
+    if (ev.stale && editor) stale.push(ev)
+    if (p.monthKey) { if (p.monthKey === monthKey) prospectMonth.push(ev) }
+    else if (ev.start && ev.end >= grid.from && ev.start <= grid.to) events.push(ev)
+  }
+
   events.sort((a, b) => a.start.localeCompare(b.start))
-  return NextResponse.json({ year, month, events, undatedCount: undated })
+  return NextResponse.json({ year, month, events, prospectMonth, staleProspects: stale, canEditProspects: editor, undatedCount: undated })
 }

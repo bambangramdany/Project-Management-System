@@ -1748,3 +1748,24 @@ model EventIssue {
   @@index([projectId])
   @@index([createdAt])
 }
+
+// Potensi event (klien baru "sounding", project belum dibuat) — hanya untuk Kalender Event.
+// Tanggal kira-kira (startDate/endDate) ATAU hanya bulan (monthKey "YYYY-MM").
+model EventProspect {
+  id          String   @id @default(cuid())
+  clientId    String
+  name        String
+  division    Divisi   @default(EVENT)
+  company     String   @default("WATERMARK") // WATERMARK | AKB
+  startDate   DateTime?
+  endDate     DateTime?
+  monthKey    String?
+  notes       String?
+  status      String   @default("OPEN") // OPEN | CONVERTED | CANCELLED
+  projectId   String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@index([status])
+}
