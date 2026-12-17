@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
+import { logAudit } from '@/lib/audit'
 
 // WIB = UTC+7
 function todayWIB() {
@@ -133,6 +134,9 @@ export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  // Mode pengawasan (Owner melihat sebagai user lain): jangan catat check-in atas nama user tsb
+  if (session.user.impersonating) return NextResponse.json({ error: 'Mode pengawasan: check-in tidak bisa dilakukan atas nama user lain' }, { status: 403 })
+
   const date = todayWIB()
   const now = new Date()
   const userId = session.user.id
@@ -157,11 +161,27 @@ export async function PATCH(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  if (session.user.impersonating) return NextResponse.json({ error: 'Mode pengawasan: konfirmasi selesai kerja tidak bisa dilakukan atas nama user lain' }, { status: 403 })
+
   const body = await req.json().catch(() => ({}))
   const eveningNote = body.eveningNote || null
 
   const date = todayWIB()
   const now = new Date()
+
+  // Batalkan konfirmasi hari ini (salah tekan) — hanya sebelum batas laporan sore
+  if (body.undo) {
+    if (hourWIB() >= EVENING_DEADLINE_HOUR_WIB) return NextResponse.json({ error: 'Sudah lewat batas laporan sore, konfirmasi tidak bisa dibatalkan' }, { status: 400 })
+    const cur = await prisma.dailyCheckIn.findUnique({ where: { userId_date: { userId: session.user.id, date } } })
+    if (!cur?.eveningAt) return NextResponse.json(cur || {})
+    if (cur.eveningReasonStatus) return NextResponse.json({ error: 'Sudah ada alasan laporan sore yang diajukan — tidak bisa dibatalkan' }, { status: 400 })
+    const record = await prisma.dailyCheckIn.update({ where: { id: cur.id }, data: { eveningAt: null, eveningNote: null } })
+    await logAudit({
+      userId: session.user.id, action: 'CHECKIN_EVENING_UNDO', entity: 'DailyCheckIn', entityId: cur.id,
+      summary: `${session.user.name} membatalkan konfirmasi selesai kerja ${date} (tercatat ${new Date(cur.eveningAt.getTime() + 7 * 3600000).toISOString().slice(11, 16)} WIB)`,
+    }).catch(() => {})
+    return NextResponse.json(record)
+  }
 
   const record = await prisma.dailyCheckIn.upsert({
     where: { userId_date: { userId: session.user.id, date } },
