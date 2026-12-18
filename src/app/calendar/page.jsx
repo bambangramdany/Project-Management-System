@@ -1,10 +1,9 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
-import BackButton from '@/components/BackButton'
 import { MONTHS_ID, DAYS_ID, DIVISION_STYLE, PROSPECT_STYLE, divStyle, monthGrid, layoutWeeks, eventTitle, monthLabel } from '@/lib/eventCalendar'
 import ClientPicker from '@/components/ClientPicker'
 
@@ -135,6 +134,70 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
   )
 }
 
+// Sisa tinggi layar di bawah elemen, supaya kalender pas satu layar
+function useFitHeight(dep) {
+  const ref = useRef(null)
+  const [height, setHeight] = useState(0)
+  useEffect(() => {
+    const measure = () => {
+      if (ref.current) setHeight(window.innerHeight - ref.current.getBoundingClientRect().top - window.scrollY - 12)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [dep])
+  return [ref, height]
+}
+
+function YearView({ year, events, prospectMonth, today, onPickMonth }) {
+  const months = useMemo(() => MONTHS_ID.map((name, m) => {
+    const grid = monthGrid(year, m)
+    const days = grid.weeks.flatMap(w => w.days)
+    const inMonth = days.filter(d => d.inMonth)
+    const first = inMonth[0].ymd, last = inMonth.at(-1).ymd
+    const list = events.filter(e => e.end >= first && e.start <= last)
+    const key = first.slice(0, 7)
+    return { name, m, days, list, prospects: prospectMonth.filter(p => p.monthKey === key) }
+  }), [year, events, prospectMonth])
+
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 md:grid-rows-3 gap-2 h-full">
+      {months.map(mo => (
+        <button type="button" key={mo.m} onClick={() => onPickMonth(mo.m)} className="card p-1.5 flex flex-col min-h-0 text-left hover:ring-2 hover:ring-brand">
+          <div className="flex items-baseline justify-between gap-1 px-0.5">
+            <span className="text-xs font-bold text-gray-800">{mo.name}</span>
+            <span className="text-[10px] text-gray-400 truncate">
+              {mo.list.length} acara
+              {mo.prospects.length > 0 && <span title={mo.prospects.map(p => `${p.clientName} — ${p.projectName}`).join('\n')}> · {mo.prospects.length} potensi</span>}
+            </span>
+          </div>
+          <div className="grid grid-cols-7 text-center text-[9px] text-gray-400">
+            {DAYS_ID.map((d, i) => <span key={d} className={i === 0 ? 'text-red-500' : ''}>{d[0]}</span>)}
+          </div>
+          <div className="grid grid-cols-7 flex-1 min-h-0 auto-rows-fr">
+            {mo.days.map((d, i) => {
+              if (!d.inMonth) return <span key={d.ymd} />
+              const on = mo.list.filter(e => e.start <= d.ymd && e.end >= d.ymd)
+              const kinds = [...new Map(on.map(e => [`${e.division}|${e.isProspect ? 'r' : e.isPitching ? 'p' : 'w'}`, e])).values()].slice(0, 3)
+              return (
+                <span key={d.ymd} title={on.map(e => `${e.clientName || e.code} — ${eventTitle(e)}${e.isProspect ? ' (potensi)' : e.isPitching ? ' (pitching)' : ''}`).join('\n') || undefined} className="flex flex-col items-center justify-center min-h-[1.25rem] overflow-hidden">
+                  <span className={`text-[10px] leading-none px-1 rounded ${d.ymd === today ? 'bg-brand text-white font-bold' : i % 7 === 0 ? 'text-red-600' : 'text-gray-700'}`}>{d.day}</span>
+                  <span className="flex flex-col gap-px w-full px-0.5 mt-px">
+                    {kinds.map(e => {
+                      const color = divStyle(e.division).fill
+                      return <span key={e.id} className="block h-[3px] rounded-sm" style={e.isProspect ? { borderTop: `3px dotted ${color}` } : e.isPitching ? { borderTop: `3px dashed ${color}` } : { background: color }} />
+                    })}
+                  </span>
+                </span>
+              )
+            })}
+          </div>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function CalendarPage() {
   const { status } = useSession()
   const router = useRouter()
@@ -144,17 +207,18 @@ export default function CalendarPage() {
   const [downloading, setDownloading] = useState(false)
   const [modal, setModal] = useState(null) // null | { initial } 
   const [reload, setReload] = useState(0)
+  const [view, setView] = useState('month') // 'month' | 'year'
 
   useEffect(() => { if (status === 'unauthenticated') router.push('/login') }, [status, router])
   useEffect(() => {
     if (status !== 'authenticated') return
     let alive = true
     setData(null); setErr('')
-    fetch(`/api/calendar?month=${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`)
+    fetch(view === 'year' ? `/api/calendar?year=${cursor.year}` : `/api/calendar?month=${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`)
       .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Gagal memuat'); return j })
       .then(j => alive && setData(j)).catch(e => alive && setErr(e.message))
     return () => { alive = false }
-  }, [status, cursor, reload])
+  }, [status, cursor.year, view === 'year' ? null : cursor.month, view, reload])
 
   const grid = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor])
   const weeks = useMemo(() => layoutWeeks(grid, data?.events || []), [grid, data])
@@ -168,7 +232,12 @@ export default function CalendarPage() {
   const monthKey = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`
   const editor = !!data?.canEditProspects
   const onProspect = editor ? ev => setModal({ initial: ev }) : null
-  const shift = n => setCursor(c => { const m = c.month + n; return { year: c.year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 } })
+  const [fitRef, fitHeight] = useFitHeight(`${status}|${view}|${!!data}|${data?.prospectMonth?.length}|${data?.staleProspects?.length}`)
+  // Tinggi satu lajur bar: sisa tinggi dibagi total lajur sebulan
+  const totalLanes = weeks.reduce((s, w) => s + Math.max(1, w.laneCount), 0)
+  const laneH = fitHeight ? Math.max(14, Math.min(34, Math.floor((fitHeight - 28 - weeks.length * 25) / totalLanes) - 2)) : 18
+  const barText = laneH < 16 ? 'text-[10px]' : 'text-[11px]'
+  const shift = n => view === 'year' ? setCursor(c => ({ ...c, year: c.year + n })) : setCursor(c => { const m = c.month + n; return { year: c.year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 } })
 
   async function download() {
     setDownloading(true)
@@ -191,97 +260,96 @@ export default function CalendarPage() {
   return (
     <div className="min-h-screen bg-brand-50">
       <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
-        <BackButton />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">Kalender Event</h1>
-            <p className="text-xs text-gray-500">Hanya hari acara (project days). Klik kotak untuk membuka project.</p>
-          </div>
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-lg font-bold text-gray-900">Kalender Event</h1>
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <button onClick={() => shift(-1)} className="btn-secondary px-3" aria-label="Bulan sebelumnya">‹</button>
-            <div className="flex-1 sm:flex-none sm:min-w-[9.5rem] text-center font-semibold text-gray-800">{MONTHS_ID[cursor.month]} {cursor.year}</div>
-            <button onClick={() => shift(1)} className="btn-secondary px-3" aria-label="Bulan berikutnya">›</button>
-            <button onClick={() => { const t = todayWIB(); setCursor({ year: +t.slice(0, 4), month: +t.slice(5, 7) - 1 }) }} className="btn-secondary text-xs whitespace-nowrap">Bulan ini</button>
-            {editor && <button onClick={() => setModal({ initial: null })} className="btn-secondary text-sm whitespace-nowrap">+ Potensi</button>}
-            <button onClick={download} disabled={!data || downloading} className="btn-primary text-sm whitespace-nowrap w-full sm:w-auto">{downloading ? 'Membuat…' : 'Unduh gambar'}</button>
+            <div className="flex rounded-lg border border-gray-200 bg-white p-0.5 text-xs">
+              {[['month', 'Bulan'], ['year', '12 Bulan']].map(([k, l]) => (
+                <button key={k} onClick={() => { if (k !== view) { setData(null); setView(k) } }} className={`px-3 py-1 rounded-md font-semibold ${view === k ? 'bg-brand text-white' : 'text-gray-600'}`}>{l}</button>
+              ))}
+            </div>
+            <button onClick={() => shift(-1)} className="btn-secondary px-3 py-1" aria-label="Sebelumnya">‹</button>
+            <div className="flex-1 sm:flex-none sm:min-w-[9rem] text-center font-semibold text-gray-800">{view === 'year' ? cursor.year : `${MONTHS_ID[cursor.month]} ${cursor.year}`}</div>
+            <button onClick={() => shift(1)} className="btn-secondary px-3 py-1" aria-label="Berikutnya">›</button>
+            <button onClick={() => { const t = todayWIB(); setCursor({ year: +t.slice(0, 4), month: +t.slice(5, 7) - 1 }) }} className="btn-secondary text-xs py-1 whitespace-nowrap">Hari ini</button>
+            {editor && <button onClick={() => setModal({ initial: null })} className="btn-secondary text-xs py-1 whitespace-nowrap">+ Potensi</button>}
+            {view === 'month' && <button onClick={download} disabled={!data || downloading} className="btn-primary text-xs py-1 whitespace-nowrap">{downloading ? 'Membuat…' : 'Unduh gambar'}</button>}
           </div>
         </div>
 
         {/* Legenda */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-600">
           {['EVENT', 'PH', 'CREATIVE'].map(d => (
             <span key={d} className="inline-flex items-center gap-1.5"><span className="w-5 h-3 rounded-sm" style={{ background: DIVISION_STYLE[d].fill }} />{DIVISION_STYLE[d].label}</span>
           ))}
           <span className="inline-flex items-center gap-1.5"><span className="w-5 h-3 rounded-sm border-2 border-dashed border-gray-500 bg-white" />Pitching (proyeksi, belum pasti)</span>
           <span className="inline-flex items-center gap-1.5"><span className="w-5 h-3 rounded-sm border-2 border-dotted border-gray-500 bg-gray-100" />Potensi (project belum dibuat)</span>
           <span className="inline-flex items-center gap-1.5"><span className="text-[10px] px-1.5 py-0.5 rounded font-bold bg-gray-900 text-white">AKB</span>Atas nama AKB</span>
+          {data?.undatedCount > 0 && <span className="sm:ml-auto text-amber-700">{data.undatedCount} project belum punya tanggal acara (tidak tampil)</span>}
         </div>
 
-        {err && <div className="card p-4 text-sm text-red-600">{err}</div>}
-        {data?.undatedCount > 0 && (
-          <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-            {data.undatedCount} project aktif/pitching belum punya tanggal acara, jadi belum tampil di kalender.
-          </div>
-        )}
+        {err && <div className="card p-3 text-sm text-red-600">{err}</div>}
 
         {editor && data?.staleProspects?.length > 0 && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 space-y-1.5">
-            <p className="text-xs font-semibold text-red-700">{data.staleProspects.length} potensi sudah lewat waktunya — jadikan project, ubah tanggal, atau tandai batal:</p>
-            <div className="flex flex-wrap gap-1.5">
+          <details className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5">
+            <summary className="text-xs font-semibold text-red-700 cursor-pointer">{data.staleProspects.length} potensi sudah lewat waktunya — klik untuk tindak lanjut</summary>
+            <div className="flex flex-wrap gap-1.5 pt-1.5">
               {data.staleProspects.map(p => (
                 <button key={p.id} onClick={() => setModal({ initial: p })} className="text-xs rounded-md border border-red-200 bg-white px-2 py-1 text-gray-700 hover:bg-red-100">
                   <b>{p.clientName}</b> · {p.projectName} <span className="text-gray-400">({p.monthKey ? monthLabel(p.monthKey) : fmtRange(p.start, p.end)})</span>
                 </button>
               ))}
             </div>
+          </details>
+        )}
+
+        {view === 'month' && data?.prospectMonth?.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-gray-600">Potensi, tanggal belum pasti:</span>
+            {data.prospectMonth.map(ev => (
+              <EventBox key={ev.id} ev={ev} onProspect={onProspect} className="px-2 py-0.5">
+                <div className="text-[11px]"><b>{ev.clientName}</b> · {ev.projectName}</div>
+              </EventBox>
+            ))}
           </div>
         )}
 
-        {data?.prospectMonth?.length > 0 && (
-          <div className="card px-3 py-2.5">
-            <p className="text-xs font-semibold text-gray-600 mb-1.5">Potensi {monthLabel(monthKey)} — tanggal belum pasti</p>
-            <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-              {data.prospectMonth.map(ev => (
-                <EventBox key={ev.id} ev={ev} onProspect={onProspect} className="px-2 py-1.5">
-                  <div className="flex items-start justify-between gap-1">
-                    <div className="text-[10px] font-extrabold uppercase tracking-wide truncate">{ev.clientName}</div>
-                    <Tags ev={ev} small />
-                  </div>
-                  <div className="text-xs font-medium leading-tight">{ev.projectName}</div>
-                </EventBox>
-              ))}
-            </div>
+        {view === 'year' && (
+          <div ref={fitRef} key="year" className="md:overflow-auto" style={{ height: fitHeight && typeof window !== 'undefined' && window.innerWidth >= 768 ? Math.max(480, fitHeight) : undefined }}>
+            {!data && !err && <div className="card p-10 text-center text-sm text-gray-400">Memuat…</div>}
+            {data && <YearView year={cursor.year} events={data.events} prospectMonth={data.prospectMonth || []} today={today}
+              onPickMonth={m => { setData(null); setCursor(c => ({ ...c, month: m })); setView('month') }} />}
           </div>
         )}
 
         {/* Desktop: grid bulan */}
-        <div className="hidden sm:block card overflow-hidden">
+        {view === 'month' && (
+        <div ref={fitRef} key="month" className="hidden sm:block card overflow-hidden">
           <div className="grid grid-cols-7 bg-gray-50 border-b border-gray-200">
-            {DAYS_ID.map((d, i) => <div key={d} className={`px-2 py-2 text-xs font-semibold ${i === 0 ? 'text-red-600' : 'text-gray-600'}`}>{d}</div>)}
+            {DAYS_ID.map((d, i) => <div key={d} className={`px-2 py-1 text-xs font-semibold ${i === 0 ? 'text-red-600' : 'text-gray-600'}`}>{d}</div>)}
           </div>
           {!data && !err && <div className="p-10 text-center text-sm text-gray-400">Memuat…</div>}
           {data && weeks.map((w, wi) => (
             <div key={wi} className="relative border-b border-gray-200 last:border-b-0">
               <div className="absolute inset-0 grid grid-cols-7 pointer-events-none">
-                {w.days.map((d, i) => <div key={d.ymd} className={`border-r border-gray-100 last:border-r-0 ${d.inMonth ? '' : 'bg-gray-50'}`} />)}
+                {w.days.map(d => <div key={d.ymd} className={`border-r border-gray-100 last:border-r-0 ${d.inMonth ? '' : 'bg-gray-50'}`} />)}
               </div>
-              <div className="relative grid grid-cols-7">
+              <div className="relative grid grid-cols-7 h-5">
                 {w.days.map((d, i) => (
-                  <div key={d.ymd} className="px-2 pt-1.5 pb-1 text-xs">
-                    <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full font-semibold ${d.ymd === today ? 'bg-brand text-white' : !d.inMonth ? 'text-gray-300' : i === 0 ? 'text-red-600' : 'text-gray-700'}`}>{d.day}</span>
+                  <div key={d.ymd} className="px-1.5 pt-0.5 text-[11px] leading-none">
+                    <span className={`inline-flex items-center justify-center min-w-[1.125rem] h-[1.125rem] rounded-full font-semibold ${d.ymd === today ? 'bg-brand text-white' : !d.inMonth ? 'text-gray-300' : i === 0 ? 'text-red-600' : 'text-gray-700'}`}>{d.day}</span>
                   </div>
                 ))}
               </div>
-              <div className="relative grid grid-cols-7 gap-y-1 px-1 pb-2 min-h-[3.5rem]" style={{ gridAutoRows: 'minmax(3.25rem, auto)' }}>
+              <div className="relative grid grid-cols-7 gap-y-0.5 px-0.5 pb-1" style={{ gridTemplateRows: `repeat(${Math.max(1, w.laneCount)}, ${laneH}px)` }}>
                 {w.bars.map(b => (
-                  <div key={b.ev.id + wi} className="px-0.5" style={{ gridColumn: `${b.startCol + 1} / ${b.endCol + 2}`, gridRow: b.lane + 1 }}>
-                    <EventBox ev={b.ev} onProspect={onProspect} className={`h-full px-2 py-1 ${b.contL ? 'rounded-l-none' : ''} ${b.contR ? 'rounded-r-none' : ''}`}>
-                      <div className="flex items-start justify-between gap-1">
-                        <div className="text-[10px] font-extrabold uppercase tracking-wide truncate">{b.contL && '‹ '}{b.ev.clientName || b.ev.code}</div>
-                        <Tags ev={b.ev} small />
+                  <div key={b.ev.id + wi} className="px-0.5 min-w-0 min-h-0" style={{ gridColumn: `${b.startCol + 1} / ${b.endCol + 2}`, gridRow: b.lane + 1 }}>
+                    <EventBox ev={b.ev} onProspect={onProspect} className={`h-full px-1.5 overflow-hidden flex items-center gap-1 ${b.contL ? 'rounded-l-none' : ''} ${b.contR ? 'rounded-r-none' : ''}`}>
+                      <div className={`${barText} leading-none truncate flex-1 min-w-0`}>
+                        {b.contL && '‹ '}<b className="uppercase">{b.ev.clientName || b.ev.code}</b> · {eventTitle(b.ev)}{b.contR && ' ›'}
                       </div>
-                      <div className="text-xs font-medium leading-tight line-clamp-2">{eventTitle(b.ev)}{b.contR && ' ›'}</div>
+                      {b.endCol > b.startCol && <Tags ev={b.ev} small />}
                     </EventBox>
                   </div>
                 ))}
@@ -289,9 +357,10 @@ export default function CalendarPage() {
             </div>
           ))}
         </div>
+        )}
 
         {/* Mobile: daftar agenda */}
-        <div className="sm:hidden space-y-2">
+        {view === 'month' && <div className="sm:hidden space-y-2">
           {!data && !err && <div className="card p-6 text-center text-sm text-gray-400">Memuat…</div>}
           {data && monthEvents.length === 0 && !data.prospectMonth?.length && <div className="card p-6 text-center text-sm text-gray-400">Belum ada acara di bulan ini.</div>}
           {monthEvents.map(ev => (
@@ -304,9 +373,9 @@ export default function CalendarPage() {
               <div className="text-sm font-medium leading-snug">{eventTitle(ev)}</div>
             </EventBox>
           ))}
-        </div>
+        </div>}
 
-        {data && monthEvents.length === 0 && !data.prospectMonth?.length && (
+        {view === 'month' && data && monthEvents.length === 0 && !data.prospectMonth?.length && (
           <div className="hidden sm:block text-center text-sm text-gray-400">Belum ada acara di bulan ini.</div>
         )}
       </main>

@@ -20,18 +20,21 @@ const todayYmd = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0,
 
 /**
  * GET /api/calendar?month=YYYY-MM — acara di grid bulan tsb (semua karyawan).
+ * GET /api/calendar?year=YYYY — semua acara setahun (tampilan 12 bulan).
  * Hanya data jadwal (tanpa nilai/keuangan). canOpen = boleh membuka halaman project.
  */
 export async function GET(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const m = /^(\d{4})-(\d{2})$/.exec(new URL(req.url).searchParams.get('month') || '')
+  const params = new URL(req.url).searchParams
+  const yearOnly = /^\d{4}$/.test(params.get('year') || '') ? +params.get('year') : null
+  const m = /^(\d{4})-(\d{2})$/.exec(params.get('month') || '')
   const now = new Date(Date.now() + 7 * 3600000)
-  const year = m ? +m[1] : now.getUTCFullYear()
+  const year = yearOnly ?? (m ? +m[1] : now.getUTCFullYear())
   const month = m ? +m[2] - 1 : now.getUTCMonth()
   if (year < 2000 || year > 2100 || month < 0 || month > 11) return NextResponse.json({ error: 'Bulan tidak valid' }, { status: 400 })
 
-  const grid = monthGrid(year, month)
+  const grid = yearOnly ? { from: `${year}-01-01`, to: `${year}-12-31` } : monthGrid(year, month)
   // Rentang query dilebarkan 1 hari (konversi WIB) — disaring lagi per tanggal di bawah
   const from = asDate(grid.from), to = asDate(grid.to)
   from.setUTCDate(from.getUTCDate() - 1); to.setUTCDate(to.getUTCDate() + 2)
@@ -89,7 +92,7 @@ export async function GET(req) {
     where: {
       status: 'OPEN',
       OR: [
-        { monthKey },
+        yearOnly ? { monthKey: { startsWith: `${year}-` } } : { monthKey },
         { startDate: { lte: to }, endDate: { gte: from } },
         ...(editor ? [{ monthKey: { lt: todayYmd().slice(0, 7) } }, { endDate: { lt: asDate(todayYmd()) } }] : []),
       ],
@@ -112,7 +115,7 @@ export async function GET(req) {
   for (const p of prospectRows) {
     const ev = toProspect(p)
     if (ev.stale && editor) stale.push(ev)
-    if (p.monthKey) { if (p.monthKey === monthKey) prospectMonth.push(ev) }
+    if (p.monthKey) { if (yearOnly ? p.monthKey.startsWith(`${year}-`) : p.monthKey === monthKey) prospectMonth.push(ev) }
     else if (ev.start && ev.end >= grid.from && ev.start <= grid.to) events.push(ev)
   }
 
