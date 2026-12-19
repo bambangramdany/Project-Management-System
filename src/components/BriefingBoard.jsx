@@ -11,6 +11,13 @@ const DIVISIONS = [
   { key: 'PH', label: 'PH' },
 ]
 
+// Sorotan info tanggal per tahap (dihitung di server, lib/briefing.js → boardInfo)
+const INFO_TONE = {
+  strong: 'bg-brand-700 text-white',
+  warn: 'bg-amber-100 text-amber-900',
+  muted: 'bg-gray-100 font-medium text-gray-600',
+}
+
 function fmtDate(d) {
   if (!d) return null
   return new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })
@@ -92,6 +99,9 @@ export default function BriefingBoard({ state, projects, canControl, iAmPresente
                 onClick={() => select({ projectId: selected ? null : p.id })}
                 className={`block w-full px-4 py-2.5 text-left ${selected ? 'bg-brand-50 ring-2 ring-inset ring-brand-600' : ''} ${canControl ? 'hover:bg-gray-50' : 'pointer-events-none'}`}>
                 <p className="text-sm font-semibold text-gray-900">{p.name}</p>
+                {p.info && (
+                  <p className={`mt-1 inline-block rounded-md px-2 py-0.5 text-xs font-bold ${INFO_TONE[p.info.tone] || INFO_TONE.strong}`}>{p.info.text}</p>
+                )}
                 <p className="mt-0.5 text-xs text-gray-600">
                   {[p.code, p.client, p.pic ? `PIC ${p.pic}` : null, dates.length ? dates.join(' – ') : null].filter(Boolean).join(' · ')}
                 </p>
