@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { groupTeam } from '@/lib/teamGroups'
 
 /**
- * Chip Anggota Tim dikelompokkan per jabatan (Kreatif, Manager, ... Internship).
+ * Chip Anggota Tim dikelompokkan per jabatan (urutan di TEAM_ROLE_GROUPS).
  * props: users, selectedIds, onToggle(id)
  */
 export default function TeamChipsGrouped({ users = [], selectedIds = [], onToggle }) {
