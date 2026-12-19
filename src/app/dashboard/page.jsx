@@ -2,41 +2,15 @@
 import { useEffect, useState, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import clsx from 'clsx'
 import Navbar from '@/components/Navbar'
-import TeamChipsGrouped from '@/components/TeamChipsGrouped'
 import { StatusBadge } from '@/components/StatusBadge'
-import { STATUS_LABEL, ACTIVE_STATUSES, WON_STATUSES, CATEGORY_LABEL, STATUS_GROUP_COLOR } from '@/lib/constants'
+import { ACTIVE_STATUSES, WON_STATUSES } from '@/lib/constants'
 import { HEALTH_LABEL, HEALTH_COLOR, HEALTH_DOT } from '@/lib/health'
 import { isFinanceDirector } from '@/lib/rbac'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { ChartBarIcon, UsersIcon, WalletIcon, BanknotesIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 const RevenueTrendCharts = dynamic(() => import('@/components/RevenueTrendChart'), { ssr: false })
-
-const PIPELINE_STAGES_EO = [
-  { key: 'HOLD', label: 'Hold' },
-  { key: 'PITCHING', label: 'Pitching' },
-  { key: 'WAITING_PITCH_RESULT', label: 'Waiting Result' },
-  { key: 'PREPARATION', label: 'Preparation' },
-  { key: 'EVENT_DAY', label: 'Project Day' },
-  { key: 'REPORTING', label: 'Reporting' },
-  { key: 'INVOICING', label: 'Invoicing' },
-]
-
-const PIPELINE_STAGES_PH = [
-  { key: 'HOLD', label: 'Hold' },
-  { key: 'PITCHING', label: 'Pitching' },
-  { key: 'WAITING_PITCH_RESULT', label: 'Waiting Result' },
-  { key: 'PREPARATION', label: 'Preparation' },
-  { key: 'EVENT_DAY', label: 'Project Day' },
-  { key: 'POST_PRODUCTION', label: 'Post Production' },
-  { key: 'REPORTING', label: 'Reporting' },
-  { key: 'INVOICING', label: 'Invoicing' },
-]
-
-// Order for the morning briefing list — pitching through invoicing
-const BRIEFING_ORDER = ['PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING']
 
 function getHoroscope(birthDate) {
   const d = new Date(birthDate)
@@ -353,10 +327,8 @@ export default function DashboardPage() {
   const [pendingPRCount, setPendingPRCount] = useState(null)
   const [teamStats, setTeamStats] = useState(null)
 
-  // Collapsible section states (alerts, EO, PH) — default closed
+  // Collapsible section state (alerts) — default closed
   const [alertsOpen, setAlertsOpen] = useState(() => { try { return localStorage.getItem('dash_alerts_open') === 'true' } catch { return false } })
-  const [eoOpen, setEoOpen] = useState(() => { try { return localStorage.getItem('dash_eo_open') === 'true' } catch { return false } })
-  const [phOpen, setPhOpen] = useState(() => { try { return localStorage.getItem('dash_ph_open') === 'true' } catch { return false } })
   function toggleSection(key, setter) {
     setter(prev => {
       const next = !prev
@@ -435,17 +407,15 @@ export default function DashboardPage() {
   const pitchedTotal = wonProjects.length + loseProjects.length
   const winRate = pitchedTotal > 0 ? Math.round((wonProjects.length / pitchedTotal) * 100) : 0
 
-  // Bagian divisi di Beranda hanya menampilkan project tahun berjalan.
-  const currentYear = new Date().getFullYear()
+  // Statistik Tim dan Pencapaian Saya hanya menghitung project tahun berjalan.
+  const currentYear = jakartaYear(Date.now())
   const thisYearProjects = projects.filter(p => projectYear(p) === currentYear)
-  const eoProjects = thisYearProjects.filter(p => (p.division || 'EVENT') !== 'PH')
-  const phProjects = thisYearProjects.filter(p => p.division === 'PH')
   const attentionProjects = projects.filter(p => p.health && ['red', 'yellow'].includes(p.health.level))
     .sort((a, b) => (a.health.level === 'red' ? -1 : 1) - (b.health.level === 'red' ? -1 : 1))
 
   const uid = session?.user?.id
   const role = session?.user?.role
-  const myProjects = projects.filter(p =>
+  const myProjects = thisYearProjects.filter(p =>
     p.picId === uid || p.members?.some(m => m.user?.id === uid)
   )
   const myActive   = myProjects.filter(p => ACTIVE_STATUSES.includes(p.status))
@@ -506,8 +476,8 @@ export default function DashboardPage() {
               </SummaryRow>
             )}
             {teamStats && (
-              <SummaryRow storageKey="dash_stats_open" icon={UsersIcon} title="Statistik Tim"
-                figure={`${teamStats.all.active} project aktif · win rate ${teamStats.all.winRate !== null && teamStats.all.winRate !== undefined ? `${teamStats.all.winRate}%` : '-'}`}>
+              <SummaryRow storageKey="dash_stats_open" defaultOpen icon={UsersIcon} title="Statistik Tim"
+                figure={`${teamStats.year} · ${teamStats.all.active} project aktif · win rate ${teamStats.all.winRate !== null && teamStats.all.winRate !== undefined ? `${teamStats.all.winRate}%` : '-'}`}>
                 <div className="pt-4">
           <div className="px-5 pb-5 space-y-4">
             {/* Row 1: Overall + EO + PH */}
@@ -517,21 +487,24 @@ export default function DashboardPage() {
                 gradient="#163646"
                 labelColor="text-brand-200"
                 data={teamStats.all}
-                linkBase="/projects?division=ALL"
+                year={teamStats.year}
+                linkBase={`/projects?division=ALL&year=${teamStats.year}`}
               />
               <OverviewCard
                 title="Tim Event Organizer"
                 gradient="#c2410c"
                 labelColor="text-orange-200"
                 data={teamStats.eo}
-                linkBase="/projects?division=EVENT"
+                year={teamStats.year}
+                linkBase={`/projects?division=EVENT&year=${teamStats.year}`}
               />
               <OverviewCard
                 title="Tim Production House"
                 gradient="#1d4ed8"
                 labelColor="text-blue-200"
                 data={teamStats.ph}
-                linkBase="/projects?division=PH"
+                year={teamStats.year}
+                linkBase={`/projects?division=PH&year=${teamStats.year}`}
               />
             </div>
 
@@ -698,50 +671,12 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <div className="card border-t-4 border-orange-400 overflow-hidden">
-          <button onClick={() => toggleSection('dash_eo_open', setEoOpen)}
-            className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
-            <div className="text-left">
-              <h3 className="text-sm font-semibold text-gray-700">Event Organizer (EO)</h3>
-              <p className="text-xs text-gray-500 mt-0.5">{divisionCountLine(eoProjects)}</p>
-            </div>
-            <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${eoOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-          {eoOpen && (
-            <div className="border-t border-gray-100 p-5">
-              <DivisionSection projects={eoProjects} isPH={false}
-                onProjectUpdate={updated => setProjects(prev => prev.map(p => p.id === updated.id ? { ...p, ...updated } : p))} />
-            </div>
-          )}
-        </div>
-
-        <div className="card border-t-4 border-blue-400 overflow-hidden">
-          <button onClick={() => toggleSection('dash_ph_open', setPhOpen)}
-            className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
-            <div className="text-left">
-              <h3 className="text-sm font-semibold text-gray-700">Production House (PH)</h3>
-              <p className="text-xs text-gray-500 mt-0.5">{divisionCountLine(phProjects)}</p>
-            </div>
-            <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${phOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-          {phOpen && (
-            <div className="border-t border-gray-100 p-5">
-              <DivisionSection projects={phProjects} isPH={true}
-                onProjectUpdate={updated => setProjects(prev => prev.map(p => p.id === updated.id ? { ...p, ...updated } : p))} />
-            </div>
-          )}
-        </div>
-
       </main>
     </div>
   )
 }
 
-function OverviewCard({ title, gradient, labelColor, data, linkBase }) {
+function OverviewCard({ title, gradient, labelColor, data, linkBase, year }) {
   const STAGE_LABEL = {
     HOLD: 'Hold', PITCHING: 'Pitching', WAITING_PITCH_RESULT: 'Waiting Result',
     PREPARATION: 'Preparation', EVENT_DAY: 'Project Day', POST_PRODUCTION: 'Post Production', REPORTING: 'Reporting', INVOICING: 'Invoicing',
@@ -755,7 +690,7 @@ function OverviewCard({ title, gradient, labelColor, data, linkBase }) {
         <div className="p-3">
           <p className="text-xs text-gray-400">Total Project</p>
           <p className="text-xl font-extrabold text-gray-900">{data.total}</p>
-          <p className="text-xs text-gray-400">sepanjang tahun ini</p>
+          <p className="text-xs text-gray-400">tahun {year}</p>
         </div>
         <div className="p-3">
           <p className="text-xs text-gray-400">Sedang Berjalan</p>
@@ -794,234 +729,16 @@ function OverviewCard({ title, gradient, labelColor, data, linkBase }) {
   )
 }
 
-// Satu definisi hitungan untuk judul divisi di Beranda:
-// berjalan = status aktif selain Hold, hold = status Hold.
-function divisionCountLine(projects) {
-  const hold = projects.filter(p => p.status === 'HOLD').length
-  const running = projects.filter(p => p.status !== 'HOLD' && ACTIVE_STATUSES.includes(p.status)).length
-  return `${running} berjalan · ${hold} hold · ${new Date().getFullYear()}`
+// Tahun menurut waktu Jakarta, sama dengan api/dashboard/team-stats dan filter tahun di halaman Projects.
+function jakartaYear(date) {
+  const t = new Date(date).getTime()
+  return Number.isNaN(t) ? null : new Date(t + 7 * 60 * 60 * 1000).getUTCFullYear()
 }
 
 // Tahun project: tanggal mulai acara, atau tanggal dibuat bila tanggal mulai kosong.
 function projectYear(p) {
-  const d = new Date(p.startDate || p.createdAt)
-  return Number.isNaN(d.getTime()) ? null : d.getFullYear()
-}
-
-function DivisionSection({ projects, isPH, onProjectUpdate }) {
-  const { data: session } = useSession()
-  const [allUsers, setAllUsers] = useState([])
-  useEffect(() => {
-    fetch('/api/team').then(r => r.ok ? r.json() : []).then(d => setAllUsers(Array.isArray(d) ? d : [])).catch(() => {})
-  }, [])
-  const PIPELINE_STAGES = isPH ? PIPELINE_STAGES_PH : PIPELINE_STAGES_EO
-  const active = projects.filter(p => ACTIVE_STATUSES.includes(p.status))
-  const countByStatus = {}
-  PIPELINE_STAGES.forEach(s => { countByStatus[s.key] = projects.filter(p => p.status === s.key).length })
-  // Sort for morning briefing: Pitching -> Waiting Result -> Preparation -> Event Day -> Reporting -> Invoicing
-  const briefingActive = [...active].sort((a, b) => BRIEFING_ORDER.indexOf(a.status) - BRIEFING_ORDER.indexOf(b.status))
-  const role = session?.user?.role
-  const canEditBase = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER'].includes(role)
-
-  return (
-    <div className="space-y-4">
-      {/* Pipeline overview, ordered to end with Reporting & Invoicing for morning briefing */}
-      <div className="card p-5 border-t-4 border-orange-400">
-        <h3 className="text-sm font-semibold text-gray-700 mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">Pipeline Project</h3>
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
-          {PIPELINE_STAGES.map((stage, i) => (
-            <Link key={stage.key} href={`/projects?division=${isPH ? 'PH' : 'EVENT'}&status=${stage.key}`} className="group text-center shrink-0 min-w-[60px]">
-              <div className="relative">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-orange-50 border-2 border-orange-200 flex items-center justify-center mx-auto text-base font-bold text-orange-600 group-hover:bg-orange-100 group-hover:scale-110 group-hover:border-orange-300 transition-all duration-200">
-                  {countByStatus[stage.key]}
-                </div>
-                {i < PIPELINE_STAGES.length - 1 && (
-                  <div className="hidden sm:block absolute top-1/2 -right-1 w-2 h-0.5 bg-gray-200" />
-                )}
-              </div>
-              <p className="text-xs sm:text-xs text-gray-500 mt-1 leading-tight">{stage.label}</p>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* Active projects list — ordered for morning briefing */}
-      <div className="card border-t-4 border-emerald-400">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">Project Aktif (urutan briefing)</h3>
-          <Link href="/projects" className="text-xs text-orange-500 hover:text-orange-600">Lihat semua</Link>
-        </div>
-        <div className="divide-y divide-gray-100">
-          {briefingActive.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-8">Tidak ada project aktif</p>
-          )}
-          {ACTIVE_STATUSES.filter(s => briefingActive.some(p => p.status === s)).map(s => {
-            const projectsInStatus = briefingActive.filter(p => p.status === s)
-            return (
-              <details key={s} className="group">
-                <summary className={clsx('px-5 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none list-none', STATUS_GROUP_COLOR[s] || 'bg-gray-500 text-white')}>
-                  <span className="flex items-center gap-2 text-sm font-bold">
-                    {STATUS_LABEL[s] || s}
-                    <span className="text-xs font-normal opacity-80">({projectsInStatus.length})</span>
-                  </span>
-                  <span className="text-xs group-open:rotate-180 transition-transform">▼</span>
-                </summary>
-                <div className="divide-y divide-gray-50 border-t border-gray-50">
-                  {projectsInStatus.map(p => (
-                    <ProjectRow key={p.id} project={p} canEdit={canEditBase || (role === 'DIRECTOR' && p.division === session?.user?.divisi)} onProjectUpdate={onProjectUpdate} allUsers={allUsers} pipeline={PIPELINE_STAGES} />
-                  ))}
-                </div>
-              </details>
-            )
-          })}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipeline = PIPELINE_STAGES_EO }) {
-  const [open, setOpen] = useState(false)
-  const [form, setForm] = useState({})
-  const [saving, setSaving] = useState(false)
-
-  function startEdit() {
-    setForm({
-      status:    p.status,
-      briefDate: p.briefDate ? p.briefDate.slice(0, 10) : '',
-      startDate: p.startDate ? p.startDate.slice(0, 10) : '',
-      endDate:   p.endDate   ? p.endDate.slice(0, 10)   : '',
-      picId:     p.picId || '',
-      memberIds: (p.members?.map(m => m.user?.id).filter(Boolean)) || [],
-      note:      '',
-    })
-    setOpen(true)
-  }
-
-  function toggleMember(uid) {
-    setForm(f => ({
-      ...f,
-      memberIds: f.memberIds.includes(uid) ? f.memberIds.filter(id => id !== uid) : [...f.memberIds, uid],
-    }))
-  }
-
-  async function save() {
-    setSaving(true)
-    const data = {
-      status:    form.status,
-      briefDate: form.briefDate || null,
-      startDate: form.startDate || null,
-      endDate:   form.endDate   || null,
-      picId:     form.picId     || null,
-      memberIds: form.memberIds,
-    }
-    if (form.note.trim()) {
-      data.notes = p.notes
-        ? `${p.notes}\n[${new Date().toLocaleDateString('id-ID')}] ${form.note.trim()}`
-        : form.note.trim()
-    }
-    const res = await fetch(`/api/projects/${p.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-    setSaving(false)
-    if (res.ok) {
-      const updated = await res.json()
-      // Update lokal — tidak perlu re-fetch seluruh halaman, scroll tetap di tempat
-      onProjectUpdate?.({ ...updated, client: p.client, pic: allUsers.find(u => u.id === form.picId) ? { id: form.picId, name: allUsers.find(u => u.id === form.picId)?.name } : p.pic })
-      setOpen(false)
-    }
-    else alert('Gagal menyimpan perubahan')
-  }
-
-  return (
-    <div className="px-5 py-3.5 hover:bg-gray-50 transition-colors">
-      <div className="flex items-start gap-3">
-        <Link href={`/projects/${p.id}`} className="flex-1 min-w-0">
-          <span className="text-xs text-gray-400 font-mono">{p.code} · {CATEGORY_LABEL[p.category] || p.category}</span>
-          <p className="text-sm font-medium text-gray-900 mt-0.5 truncate">{p.name}</p>
-          <p className="text-xs text-gray-500">{p.client?.name} · PIC: {p.pic?.name || '-'}</p>
-          {(p.startDate || p.endDate) && (
-            <p className="text-xs text-orange-500 font-medium mt-0.5">
-              {p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '?'}
-              {p.endDate && p.endDate !== p.startDate ? ` – ${new Date(p.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
-            </p>
-          )}
-        </Link>
-        <div className="shrink-0 mt-0.5 flex items-center gap-2">
-          {canEdit && (
-            <button
-              onClick={() => open ? setOpen(false) : startEdit()}
-              className="text-xs text-gray-400 hover:text-orange-500 border border-gray-200 rounded px-1.5 py-0.5"
-            >
-              {open ? 'Tutup' : 'Update'}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {open && (
-        <div className="mt-3 p-3 rounded-lg bg-gray-50 border border-gray-100 space-y-3">
-          {/* Baris 1: Status */}
-          <div>
-            <label className="label">Stage / Status</label>
-            <select aria-label="Stage / Status" className="select text-sm" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
-              {pipeline.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-              <option value="DONE">Done</option>
-              <option value="FAILED">Failed</option>
-              <option value="CANCELED">Canceled</option>
-            </select>
-          </div>
-          {/* Baris 2: Tanggal */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <div className="min-w-0">
-              <label className="label">Tgl Brief</label>
-              <input aria-label="Tgl Brief" type="date" className="input text-sm" value={form.briefDate} onChange={e => setForm(f => ({ ...f, briefDate: e.target.value }))} />
-            </div>
-            <div className="min-w-0">
-              <label className="label">Tgl Mulai</label>
-              <input aria-label="Tgl Mulai" type="date" className="input text-sm" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
-            </div>
-            <div className="col-span-2 min-w-0 sm:col-span-1">
-              <label className="label">Tgl Selesai</label>
-              <input aria-label="Tgl Selesai" type="date" className="input text-sm" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))} />
-            </div>
-          </div>
-          {/* Baris 3: PIC */}
-          {allUsers.length > 0 && (
-            <div>
-              <label className="label">PIC / Project Manager</label>
-              <select aria-label="PIC / Project Manager" className="select text-sm" value={form.picId} onChange={e => setForm(f => ({ ...f, picId: e.target.value }))}>
-                <option value="">Belum ada PIC</option>
-                {allUsers.map(u => <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>)}
-              </select>
-            </div>
-          )}
-          {/* Baris 4: Anggota Tim */}
-          {allUsers.length > 0 && (
-            <div>
-              <label className="label">Anggota Tim</label>
-              <TeamChipsGrouped users={allUsers} selectedIds={form.memberIds || []} onToggle={toggleMember} />
-            </div>
-          )}
-          <div>
-            <label className="label">Catatan Tambahan</label>
-            <textarea aria-label="Catatan Tambahan" className="input text-sm" rows={2} value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Opsional, catatan update ini" />
-          </div>
-          <div className="flex gap-2">
-            <button onClick={save} disabled={saving} className="btn-primary text-xs px-3 py-1.5">
-              {saving ? 'Menyimpan...' : 'Simpan'}
-            </button>
-            <button onClick={() => setOpen(false)} className="btn-secondary text-xs px-3 py-1.5">Batal</button>
-            <Link href={`/projects/${p.id}`} className="text-xs px-3 py-1.5 text-gray-400 hover:text-brand-600 ml-auto">
-              Buka Detail
-            </Link>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  const d = p.startDate || p.createdAt
+  return d ? jakartaYear(d) : null
 }
 
 function formatRupiah(n) {
@@ -1161,9 +878,12 @@ function FinanceHero({ data, range, setRange, role }) {
 
 // Satu baris ringkasan: judul + angka utama, ketuk untuk membuka isi lengkapnya.
 // Status buka/tutup disimpan di localStorage (kunci yang sama dengan panel lama).
-function SummaryRow({ storageKey, icon: Icon, title, figure, extra, children }) {
+function SummaryRow({ storageKey, icon: Icon, title, figure, extra, children, defaultOpen = false }) {
   const [open, setOpen] = useState(() => {
-    try { return localStorage.getItem(storageKey) === 'true' } catch { return false }
+    try {
+      const saved = localStorage.getItem(storageKey)
+      return saved === null ? defaultOpen : saved === 'true'
+    } catch { return defaultOpen }
   })
   function toggle() {
     const next = !open
