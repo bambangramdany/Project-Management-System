@@ -657,7 +657,7 @@ export default function DashboardPage() {
                 return (
                   <Link key={p.id} href={`/projects/${p.id}`}
                     className="flex items-center gap-3 px-1 py-3 border-t border-gray-200 hover:bg-white/70 active:bg-white transition-colors duration-150">
-                    <div className={`w-16 shrink-0 ${tone}`}>
+                    <div className={`w-[4.5rem] shrink-0 ${tone}`}>
                       <p className="text-lg font-semibold leading-tight tabular-nums whitespace-nowrap">{lead.big}</p>
                       <p className="text-xs leading-tight">{lead.small}</p>
                     </div>
@@ -945,7 +945,7 @@ function Sparkline({ values }) {
 // Kolom kiri daftar "Perlu perhatian": angka yang paling mendesak untuk project itu.
 function attentionLead(h) {
   if (h.daysToEvent !== null && h.daysToEvent !== undefined) return { big: `H-${h.daysToEvent}`, small: 'project' }
-  if (h.overdueCount > 0) return { big: `${h.overdueCount} task`, small: 'late' }
+  if (h.overdueCount > 0) return { big: `${h.overdueCount} ${h.overdueCount > 1 ? 'tasks' : 'task'}`, small: 'late' }
   if (h.overrunPct > 0) return { big: `${h.overrunPct}%`, small: 'over budget' }
   return { big: '!', small: HEALTH_LABEL[h.level] || '' }
 }
