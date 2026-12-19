@@ -232,10 +232,9 @@ export default function BriefingPage() {
     }
     try {
       const r = await fetch('/api/briefing/presentasi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      if (r.ok) {
-        const d = await r.json()
-        setPres(d.state)
-      }
+      // Ditolak (dipimpin orang lain) tetap membawa status terbaru, supaya tampilan ikut lagi
+      const d = await r.json().catch(() => ({}))
+      if (d.state) setPres(d.state)
     } catch {}
   }
 
@@ -244,6 +243,7 @@ export default function BriefingPage() {
   if (inMeeting) {
     const presActive = !!pres?.active
     const iAmPresenter = presActive && pres?.presenterId === session?.user?.id
+    const isDireksiUser = ['OWNER', 'DIRECTOR'].includes(session?.user?.role)
     const boardVisible = presActive && !hideBoard
     return (
       <div className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
@@ -256,7 +256,7 @@ export default function BriefingPage() {
                 Mulai presentasi
               </button>
             )}
-            {presActive && (canPresentState && iAmPresenter ? (
+            {presActive && ((iAmPresenter || isDireksiUser) ? (
               <button type="button" onClick={() => sendPresentasi({ action: 'stop' })}
                 className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
                 Akhiri presentasi
@@ -282,7 +282,7 @@ export default function BriefingPage() {
             <BriefingBoard
               state={pres}
               projects={boardProjects}
-              canControl={canPresentState}
+              canControl={iAmPresenter}
               iAmPresenter={iAmPresenter}
               onSelect={({ division, stage, projectId }) => sendPresentasi({ action: 'set', division, stage, projectId })}
             />
