@@ -271,7 +271,13 @@ function presentasiKey(date) {
   return `briefing_presentasi_${date}`
 }
 
-const EMPTY_PRESENTASI = { active: false, presenterId: null, presenterName: null, stage: 'HOLD', projectId: null, version: 0 }
+const EMPTY_PRESENTASI = { active: false, presenterId: null, presenterName: null, division: 'ALL', stage: 'HOLD', projectId: null, version: 0 }
+
+// Pilihan divisi di papan. Awal presentasi mengikuti divisi pemimpin; Direksi dan divisi lain mulai dari Semua.
+export const BOARD_DIVISIONS = ['ALL', 'EVENT', 'PH']
+export function defaultBoardDivision(user) {
+  return user?.divisi === 'EVENT' || user?.divisi === 'PH' ? user.divisi : 'ALL'
+}
 
 export async function getPresentasi(date) {
   const row = await prisma.appSetting.findUnique({ where: { key: presentasiKey(date) } })

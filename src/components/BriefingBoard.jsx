@@ -3,8 +3,13 @@ import { useEffect, useRef } from 'react'
 import { STATUS_LABEL } from '@/lib/constants'
 
 // Papan alur project untuk Mode Presentasi di halaman Briefing.
-// Pemimpin (Direksi/PM/Producer) memilih tahap dan project; peserta lain mengikuti.
+// Pemimpin (Direksi/PM/Producer) memilih tahap dan project; peserta lain mengikuti dan tidak bisa mengubah.
 const STAGES = ['HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING']
+const DIVISIONS = [
+  { key: 'ALL', label: 'Semua' },
+  { key: 'EVENT', label: 'EO' },
+  { key: 'PH', label: 'PH' },
+]
 
 function fmtDate(d) {
   if (!d) return null
@@ -13,12 +18,16 @@ function fmtDate(d) {
 
 export default function BriefingBoard({ state, projects, canControl, iAmPresenter, onSelect }) {
   const listRef = useRef(null)
-  const stage = STAGES.includes(state?.stage) ? state.stage : 'HOLD'
+  const division = DIVISIONS.some(d => d.key === state?.division) ? state.division : 'ALL'
+  // Alur EO tidak memakai Post Production
+  const stages = division === 'EVENT' ? STAGES.filter(s => s !== 'POST_PRODUCTION') : STAGES
+  const stage = stages.includes(state?.stage) ? state.stage : 'HOLD'
   const selectedId = state?.projectId || null
 
+  const scoped = division === 'ALL' ? projects : projects.filter(p => p.division === division)
   const counts = {}
-  for (const p of projects) counts[p.status] = (counts[p.status] || 0) + 1
-  const list = projects.filter(p => p.status === stage)
+  for (const p of scoped) counts[p.status] = (counts[p.status] || 0) + 1
+  const list = scoped.filter(p => p.status === stage)
 
   // Peserta: project yang dipilih pemimpin otomatis terlihat
   useEffect(() => {
@@ -26,25 +35,44 @@ export default function BriefingBoard({ state, projects, canControl, iAmPresente
     if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [selectedId, stage])
 
-  const select = (s, id) => { if (canControl) onSelect(s, id) }
+  // Peserta tidak bisa mengetuk apa pun di papan (pointer-events-none); daftar tetap bisa digeser
+  const select = (next) => { if (canControl) onSelect({ division, stage, projectId: null, ...next }) }
 
   return (
     <div className="bg-white text-gray-900">
       <div className="sticky top-0 z-10 bg-white">
         <p className="px-3 pt-2 text-xs text-gray-600">
-          {iAmPresenter ? 'Kamu memimpin papan ini. Peserta lain ikut melihat pilihanmu.' : `Papan alur project, dipimpin ${state?.presenterName || 'pemimpin briefing'}`}
+          {iAmPresenter ? 'Kamu memimpin papan ini. Peserta lain ikut melihat pilihanmu.' : `Tampilan dikunci, mengikuti ${state?.presenterName || 'pemimpin briefing'}`}
         </p>
+        <div className="flex gap-1.5 px-3 pt-2" role="tablist" aria-label="Divisi">
+          {DIVISIONS.map(d => {
+            const active = d.key === division
+            return (
+              <button
+                key={d.key}
+                type="button"
+                aria-disabled={!canControl}
+                role="tab"
+                aria-selected={active}
+                onClick={() => select({ division: d.key, stage: d.key === 'EVENT' && stage === 'POST_PRODUCTION' ? 'HOLD' : stage })}
+                className={`rounded-lg px-3 py-1 text-xs font-bold ${active ? 'bg-ink text-white' : 'border border-gray-300 text-gray-700'} ${canControl ? '' : 'pointer-events-none'}`}>
+                {d.label}
+              </button>
+            )
+          })}
+        </div>
         <div className="flex gap-1.5 overflow-x-auto border-b px-3 py-2" role="tablist" aria-label="Tahap project">
-          {STAGES.map(s => {
+          {stages.map(s => {
             const active = s === stage
             return (
               <button
                 key={s}
                 type="button"
+                aria-disabled={!canControl}
                 role="tab"
                 aria-selected={active}
-                onClick={() => select(s, null)}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${active ? 'bg-brand-700 text-white' : 'bg-gray-100 text-gray-700'} ${canControl ? '' : 'cursor-default'}`}>
+                onClick={() => select({ stage: s })}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${active ? 'bg-brand-700 text-white' : 'bg-gray-100 text-gray-700'} ${canControl ? '' : 'pointer-events-none'}`}>
                 {STATUS_LABEL[s] || s} <span className={active ? 'text-white/80' : 'text-gray-500'}>{counts[s] || 0}</span>
               </button>
             )
@@ -60,8 +88,9 @@ export default function BriefingBoard({ state, projects, canControl, iAmPresente
             <li key={p.id} data-selected={selected ? 'true' : undefined}>
               <button
                 type="button"
-                onClick={() => select(stage, selected ? null : p.id)}
-                className={`block w-full px-4 py-2.5 text-left ${selected ? 'bg-brand-50 ring-2 ring-inset ring-brand-600' : ''} ${canControl ? 'hover:bg-gray-50' : 'cursor-default'}`}>
+                aria-disabled={!canControl}
+                onClick={() => select({ projectId: selected ? null : p.id })}
+                className={`block w-full px-4 py-2.5 text-left ${selected ? 'bg-brand-50 ring-2 ring-inset ring-brand-600' : ''} ${canControl ? 'hover:bg-gray-50' : 'pointer-events-none'}`}>
                 <p className="text-sm font-semibold text-gray-900">{p.name}</p>
                 <p className="mt-0.5 text-xs text-gray-600">
                   {[p.code, p.client, p.pic ? `PIC ${p.pic}` : null, dates.length ? dates.join(' – ') : null].filter(Boolean).join(' · ')}
