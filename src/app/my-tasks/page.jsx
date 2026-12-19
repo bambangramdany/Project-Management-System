@@ -410,7 +410,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
       {(showNote || needNote) && (
         <div className="px-4 pb-2">
           <textarea
-            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 resize-none placeholder-gray-300"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none placeholder-gray-300"
             rows={needNote ? 3 : 2}
             placeholder={needNote ? '⚠ Wajib, jelaskan kendalanya (apa yang ditunggu, dari siapa, kapan dijanjikan)...' : 'Catatan tambahan (opsional)...'}
             value={note}
@@ -1356,17 +1356,17 @@ function FilterSort({ items, children }) {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Cari nama tugas..."
-          className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 placeholder-gray-300"
+          className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder-gray-300"
         />
         {projectOptions.length > 1 && (
           <select value={projectFilter} onChange={e => setProjectFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-300">
+            className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-500">
             <option value="">Semua project</option>
             {projectOptions.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
           </select>
         )}
         <select value={sort} onChange={e => setSort(e.target.value)}
-          className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-300">
+          className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-500">
           <option value="default">Urutan default</option>
           <option value="name_asc">Nama A–Z</option>
           <option value="name_desc">Nama Z–A</option>
@@ -1535,7 +1535,7 @@ function DivisionGroup({ group, onSave }) {
           {/* Search bar — selalu tampil di atas */}
           <div className="flex gap-2 flex-wrap">
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari nama anggota / tugas / project..."
-              className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs focus:outline-none focus:ring-2 focus:ring-brand-200 placeholder-gray-300" />
+              className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder-gray-300" />
             <div className="flex gap-1">
               {[['all','Semua'],['updated','Sudah update'],['pending','Belum update']].map(([val, label]) => (
                 <button key={val} onClick={() => setStatusFilter(val)}
