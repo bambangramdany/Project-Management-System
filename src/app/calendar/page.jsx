@@ -39,6 +39,27 @@ function EventBox({ ev, children, className = '', style, onProspect }) {
   return <EventLink ev={ev} onProspect={onProspect}><div className={`rounded-md ${className}`} style={boxStyle} title={title}>{children}</div></EventLink>
 }
 
+// Pilihan divisi. Awalnya mengikuti divisi pengguna (seperti Projects dan Workload);
+// Owner, tim Finance, direktur Finance/HRGA, Creative, dan lainnya mulai dari Semua.
+const DIVISION_FILTERS = [['ALL', 'Semua'], ['EVENT', 'EO'], ['PH', 'PH'], ['CREATIVE', 'Creative']]
+function defaultDivisionFor(user) {
+  if (!user) return 'ALL'
+  if (['OWNER', 'FINANCE', 'FINANCE_STAFF'].includes(user.role)) return 'ALL'
+  if (user.role === 'DIRECTOR' && user.divisi === 'FINANCE_HRGA') return 'ALL'
+  return user.divisi === 'EVENT' || user.divisi === 'PH' ? user.divisi : 'ALL'
+}
+
+function DivisionToggle({ value, onChange, mobile }) {
+  return (
+    <div role="group" aria-label="Divisi" className={`flex rounded-lg border border-gray-200 bg-white p-0.5 text-xs ${mobile ? 'w-full' : ''}`}>
+      {DIVISION_FILTERS.map(([k, l]) => (
+        <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)}
+          className={`${mobile ? 'flex-1 py-1.5' : 'px-3 py-1'} rounded-md font-semibold ${value === k ? (mobile ? 'bg-ink text-white' : 'bg-brand text-white') : 'text-gray-600'}`}>{l}</button>
+      ))}
+    </div>
+  )
+}
+
 // Potensi → buka form (bagi yang boleh edit); project yang boleh dibuka → halaman project.
 // fill: isi penuh tinggi sel (bar di grid laptop). Di daftar HP harus false: h-full di dalam
 // kolom flex membuat tiap kartu setinggi seluruh kolom, sehingga kartu di tanggal yang sama saling menumpuk.
@@ -50,7 +71,7 @@ function EventLink({ ev, onProspect, children, fill = true }) {
 
 const EMPTY_PROSPECT = { clientId: '', client: null, name: '', division: 'EVENT', company: 'WATERMARK', dateMode: 'month', monthKey: '', startDate: '', endDate: '', notes: '' }
 
-function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
+function ProspectModal({ initial, defaultMonth, defaultDivision, onClose, onSaved }) {
   const router = useRouter()
   const editing = !!initial?.prospectId
   const [f, setF] = useState(() => initial ? {
@@ -58,7 +79,7 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
     name: initial.projectName, division: initial.division, company: initial.company || 'WATERMARK',
     dateMode: initial.monthKey ? 'month' : 'date', monthKey: initial.monthKey || defaultMonth,
     startDate: initial.start || '', endDate: initial.end && initial.end !== initial.start ? initial.end : '', notes: initial.notes || '',
-  } : { ...EMPTY_PROSPECT, monthKey: defaultMonth })
+  } : { ...EMPTY_PROSPECT, division: defaultDivision || EMPTY_PROSPECT.division, monthKey: defaultMonth })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const set = (k, v) => setF(x => ({ ...x, [k]: v }))
@@ -341,7 +362,7 @@ function MobileMonth({ grid, events, today, onProspect }) {
 }
 
 export default function CalendarPage() {
-  const { status } = useSession()
+  const { data: session, status } = useSession()
   const router = useRouter()
   const [cursor, setCursor] = useState(() => { const t = todayWIB(); return { year: +t.slice(0, 4), month: +t.slice(5, 7) - 1 } })
   const [data, setData] = useState(null)
@@ -351,8 +372,15 @@ export default function CalendarPage() {
   const [reload, setReload] = useState(0)
   const [view, setView] = useState('month') // 'month' | 'year'
   const [showLegend, setShowLegend] = useState(false)
+  const [division, setDivision] = useState('ALL')
+  const divisionSet = useRef(false)
 
   useEffect(() => { if (status === 'unauthenticated') router.push('/login') }, [status, router])
+  useEffect(() => {
+    if (status !== 'authenticated' || divisionSet.current) return
+    divisionSet.current = true
+    setDivision(defaultDivisionFor(session?.user))
+  }, [status, session])
   useEffect(() => {
     if (status !== 'authenticated') return
     let alive = true
@@ -363,19 +391,34 @@ export default function CalendarPage() {
     return () => { alive = false }
   }, [status, cursor.year, view === 'year' ? null : cursor.month, view, reload])
 
+  // Filter divisi di sisi tampilan: data dari server tetap semua divisi
+  const shown = useMemo(() => {
+    if (!data) return null
+    if (division === 'ALL') return data
+    const keep = e => e.division === division
+    return {
+      ...data,
+      events: (data.events || []).filter(keep),
+      prospectMonth: (data.prospectMonth || []).filter(keep),
+      staleProspects: (data.staleProspects || []).filter(keep),
+      undatedCount: data.undatedByDivision ? (data.undatedByDivision[division] || 0) : data.undatedCount,
+    }
+  }, [data, division])
+  const divisionLabel = division === 'ALL' ? '' : DIVISION_FILTERS.find(([k]) => k === division)[1]
+
   const grid = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor])
-  const weeks = useMemo(() => layoutWeeks(grid, data?.events || []), [grid, data])
+  const weeks = useMemo(() => layoutWeeks(grid, shown?.events || []), [grid, shown])
   const today = todayWIB()
   const monthEvents = useMemo(() => {
     const first = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}-01`
     const last = grid.weeks.flatMap(w => w.days).filter(d => d.inMonth).at(-1).ymd
-    return (data?.events || []).filter(e => e.end >= first && e.start <= last)
-  }, [data, grid, cursor])
+    return (shown?.events || []).filter(e => e.end >= first && e.start <= last)
+  }, [shown, grid, cursor])
 
   const monthKey = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`
   const editor = !!data?.canEditProspects
   const onProspect = editor ? ev => setModal({ initial: ev }) : null
-  const [fitRef, fitHeight] = useFitHeight(`${status}|${view}|${!!data}|${data?.prospectMonth?.length}|${data?.staleProspects?.length}`)
+  const [fitRef, fitHeight] = useFitHeight(`${status}|${view}|${!!data}|${shown?.prospectMonth?.length}|${shown?.staleProspects?.length}`)
   // Tinggi satu lajur bar: sisa tinggi dibagi total lajur sebulan
   const totalLanes = weeks.reduce((s, w) => s + Math.max(1, w.laneCount), 0)
   const laneH = fitHeight ? Math.max(14, Math.min(34, Math.floor((fitHeight - 28 - weeks.length * 25) / totalLanes) - 2)) : 18
@@ -387,10 +430,10 @@ export default function CalendarPage() {
     setDownloading(true)
     try {
       const { renderCalendarPng } = await import('@/lib/calendarImage')
-      const blob = await renderCalendarPng({ year: cursor.year, month: cursor.month, weeks, prospectMonth: data?.prospectMonth || [] })
+      const blob = await renderCalendarPng({ year: cursor.year, month: cursor.month, weeks, prospectMonth: shown?.prospectMonth || [], divisionLabel })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
-      a.href = url; a.download = `kalender-event-${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}.png`
+      a.href = url; a.download = `kalender-event-${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}${divisionLabel ? '-' + divisionLabel.toLowerCase() : ''}.png`
       document.body.appendChild(a); a.click(); a.remove()
       setTimeout(() => URL.revokeObjectURL(url), 2000)
     } catch (e) { alert('Gagal membuat gambar: ' + e.message) }
@@ -431,6 +474,7 @@ export default function CalendarPage() {
               </button>
             )}
           </div>
+          <DivisionToggle value={division} onChange={setDivision} mobile />
         </div>
 
         <div className="hidden sm:flex flex-wrap items-center justify-between gap-2">
@@ -441,6 +485,7 @@ export default function CalendarPage() {
                 <button key={k} onClick={() => { if (k !== view) { setData(null); setView(k) } }} className={`px-3 py-1 rounded-md font-semibold ${view === k ? 'bg-brand text-white' : 'text-gray-600'}`}>{l}</button>
               ))}
             </div>
+            <DivisionToggle value={division} onChange={setDivision} />
             <button onClick={() => shift(-1)} className="btn-secondary px-3 py-1" aria-label="Sebelumnya">‹</button>
             <div className="flex-1 sm:flex-none sm:min-w-[9rem] text-center font-semibold text-gray-800">{view === 'year' ? cursor.year : `${MONTHS_ID[cursor.month]} ${cursor.year}`}</div>
             <button onClick={() => shift(1)} className="btn-secondary px-3 py-1" aria-label="Berikutnya">›</button>
@@ -452,11 +497,11 @@ export default function CalendarPage() {
 
         <div className="hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-600">
           <LegendItems />
-          {data?.undatedCount > 0 && <span className="sm:ml-auto text-amber-700">{data.undatedCount} project belum punya tanggal acara (tidak tampil)</span>}
+          {shown?.undatedCount > 0 && <span className="sm:ml-auto text-amber-700">{shown.undatedCount} project belum punya tanggal acara (tidak tampil)</span>}
         </div>
         <div className="sm:hidden text-xs text-gray-600">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-amber-700">{data?.undatedCount > 0 ? `${data.undatedCount} project belum punya tanggal acara` : ''}</span>
+            <span className="text-amber-700">{shown?.undatedCount > 0 ? `${shown.undatedCount} project belum punya tanggal acara` : ''}</span>
             <button type="button" onClick={() => setShowLegend(v => !v)} aria-expanded={showLegend} className="shrink-0 font-semibold text-brand py-1">Keterangan warna {showLegend ? '▴' : '▾'}</button>
           </div>
           {showLegend && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1"><LegendItems /></div>}
@@ -464,11 +509,11 @@ export default function CalendarPage() {
 
         {err && <div className="card p-3 text-sm text-red-600">{err}</div>}
 
-        {editor && data?.staleProspects?.length > 0 && (
+        {editor && shown?.staleProspects?.length > 0 && (
           <details className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5">
-            <summary className="text-xs font-semibold text-red-700 cursor-pointer">{data.staleProspects.length} potensi sudah lewat waktunya, klik untuk tindak lanjut</summary>
+            <summary className="text-xs font-semibold text-red-700 cursor-pointer">{shown.staleProspects.length} potensi sudah lewat waktunya, klik untuk tindak lanjut</summary>
             <div className="flex flex-wrap gap-1.5 pt-1.5">
-              {data.staleProspects.map(p => (
+              {shown.staleProspects.map(p => (
                 <button key={p.id} onClick={() => setModal({ initial: p })} className="text-xs rounded-md border border-red-200 bg-white px-2 py-1 text-gray-700 hover:bg-red-100">
                   <b>{p.clientName}</b> · {p.projectName} <span className="text-gray-400">({p.monthKey ? monthLabel(p.monthKey) : fmtRange(p.start, p.end)})</span>
                 </button>
@@ -477,10 +522,10 @@ export default function CalendarPage() {
           </details>
         )}
 
-        {view === 'month' && data?.prospectMonth?.length > 0 && (
+        {view === 'month' && shown?.prospectMonth?.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-semibold text-gray-600">Potensi, tanggal belum pasti:</span>
-            {data.prospectMonth.map(ev => (
+            {shown.prospectMonth.map(ev => (
               <EventBox key={ev.id} ev={ev} onProspect={onProspect} className="px-2 py-0.5">
                 <div className="text-[11px]"><b>{ev.clientName}</b> · {ev.projectName}</div>
               </EventBox>
@@ -491,7 +536,7 @@ export default function CalendarPage() {
         {view === 'year' && (
           <div ref={fitRef} key="year" className="md:overflow-auto" style={{ height: fitHeight && typeof window !== 'undefined' && window.innerWidth >= 768 ? Math.max(480, fitHeight) : undefined }}>
             {!data && !err && <div className="card p-10 text-center text-sm text-gray-400">Memuat…</div>}
-            {data && <YearView year={cursor.year} events={data.events} prospectMonth={data.prospectMonth || []} today={today}
+            {data && <YearView year={cursor.year} events={shown.events} prospectMonth={shown.prospectMonth || []} today={today}
               onPickMonth={m => { setData(null); setCursor(c => ({ ...c, month: m })); setView('month') }} />}
           </div>
         )}
@@ -536,14 +581,14 @@ export default function CalendarPage() {
         {view === 'month' && <div className="sm:hidden">
           {!data && !err && <div className="card p-6 text-center text-sm text-gray-400">Memuat…</div>}
           {data && <MobileMonth grid={grid} events={monthEvents} today={today} onProspect={onProspect} />}
-          {data && monthEvents.length === 0 && !data.prospectMonth?.length && <div className="card p-6 mt-3 text-center text-sm text-gray-400">Belum ada acara di bulan ini.</div>}
+          {data && monthEvents.length === 0 && !shown.prospectMonth?.length && <div className="card p-6 mt-3 text-center text-sm text-gray-400">Belum ada acara{divisionLabel ? ` ${divisionLabel}` : ''} di bulan ini.</div>}
         </div>}
 
-        {view === 'month' && data && monthEvents.length === 0 && !data.prospectMonth?.length && (
-          <div className="hidden sm:block text-center text-sm text-gray-400">Belum ada acara di bulan ini.</div>
+        {view === 'month' && data && monthEvents.length === 0 && !shown.prospectMonth?.length && (
+          <div className="hidden sm:block text-center text-sm text-gray-400">Belum ada acara{divisionLabel ? ` ${divisionLabel}` : ''} di bulan ini.</div>
         )}
       </main>
-      {modal && <ProspectModal initial={modal.initial} defaultMonth={monthKey} onClose={() => setModal(null)} onSaved={() => { setModal(null); setReload(x => x + 1) }} />}
+      {modal && <ProspectModal initial={modal.initial} defaultMonth={monthKey} defaultDivision={division === 'ALL' ? '' : division} onClose={() => setModal(null)} onSaved={() => { setModal(null); setReload(x => x + 1) }} />}
     </div>
   )
 }

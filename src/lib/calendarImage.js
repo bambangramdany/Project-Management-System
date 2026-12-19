@@ -43,7 +43,7 @@ function wrap(ctx, text, w, max) {
 }
 
 /** weeks = hasil layoutWeeks(); return Promise<Blob> PNG */
-export async function renderCalendarPng({ year, month, weeks, prospectMonth = [] }) {
+export async function renderCalendarPng({ year, month, weeks, prospectMonth = [], divisionLabel = '' }) {
   try { await document.fonts?.ready } catch {}
   const W = 2400, M = 60, colW = (W - 2 * M) / 7
   const HEAD = 260, DAYHEAD = 56, DAYNUM = 44, LANE = 132, LANE_GAP = 10, FOOT = 110
@@ -66,7 +66,7 @@ export async function renderCalendarPng({ year, month, weeks, prospectMonth = []
   ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffffff'
   ctx.font = `800 92px ${FONT}`; ctx.fillText('CALENDAR OF EVENT', M, 130)
   ctx.fillStyle = '#C2D5E0'; ctx.font = `700 60px ${FONT}`
-  ctx.fillText(`${MONTHS_ID[month].toUpperCase()} ${year}`, M, 208)
+  ctx.fillText(`${MONTHS_ID[month].toUpperCase()} ${year}${divisionLabel ? ' · ' + divisionLabel.toUpperCase() : ''}`, M, 208)
   ctx.fillStyle = '#ffffff'; ctx.font = `700 34px ${FONT}`; ctx.textAlign = 'right'
   ctx.fillText('WATERMARK INDONESIA', W - M, 130); ctx.textAlign = 'left'
 
