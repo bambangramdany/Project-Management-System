@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import { isFinanceDirector } from '@/lib/rbac'
 import BackButton from '@/components/BackButton'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 const fmtDate = (d) => new Date(d).toLocaleDateString('id-ID', { dateStyle: 'medium' })
@@ -566,7 +567,8 @@ export default function DebtsPage() {
       {/* ── Edit Hutang Modal ──────────────────────────────────────────────── */}
       {editDebt && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
+            <DialogKeyboard onClose={() => setEditDebt(null)} />
             <div className="flex items-center justify-between px-6 py-4 border-b">
               <h2 className="font-bold text-gray-900">Edit Hutang — {editDebt.lenderName}</h2>
               <button onClick={() => setEditDebt(null)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>

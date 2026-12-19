@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const URGENCY = {
   LOW:      { label: 'Rendah',  color: 'bg-green-100 text-green-700 border-green-200' },
@@ -53,7 +54,8 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
+        <DialogKeyboard onClose={onClose} />
         <div className="bg-gradient-to-r from-red-700 to-orange-700 rounded-t-2xl px-5 py-4">
           <p className="font-bold text-white">Laporan Masalah</p>
           <p className="text-xs text-red-100">{project.name}</p>

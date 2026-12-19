@@ -13,6 +13,7 @@ import {
 import { isFinanceDirector } from '@/lib/rbac'
 import BackButton from '@/components/BackButton'
 import ClientPicker from '@/components/ClientPicker'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const FINANCE_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINANCE']
 
@@ -2180,7 +2181,8 @@ export default function FinancePage() {
         {/* Modal Pembayaran */}
         {payModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+              <DialogKeyboard onClose={() => setPayModal(null)} />
               <h3 className="text-base font-bold text-gray-900">Konfirmasi Pembayaran</h3>
               <p className="text-sm text-gray-500">
                 <span className="font-medium text-gray-800">{payModal.receivable.clientName}</span>
@@ -2215,7 +2217,8 @@ export default function FinancePage() {
       {/* ── Modal Konfirmasi Pembayaran ── */}
       {markPaidModal && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setMarkPaidModal(null)}>
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4" onClick={e => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4" onClick={e => e.stopPropagation()}>
+            <DialogKeyboard onClose={() => setMarkPaidModal(null)} />
             <div>
               <h3 className="font-bold text-gray-900 text-base">Konfirmasi Pembayaran</h3>
               <p className="text-xs text-gray-500 mt-0.5">{markPaidModal.projectName} · {markPaidModal.vendor || '-'}</p>

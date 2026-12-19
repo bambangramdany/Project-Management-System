@@ -6,6 +6,7 @@ import {
   VENDOR_TIERS, VENDOR_TIER_LABEL, VENDOR_TIER_SHORT, VENDOR_TIER_COLOR, VENDOR_TIER_MIN_SLOTS,
   SCORECARD_DIMENSIONS,
 } from '@/lib/constants'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 const fmt = n => n == null ? '–' : `${(n / 1_000_000).toFixed(0)} jt`
@@ -233,7 +234,8 @@ function RatingModal({ vendor, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogKeyboard onClose={onClose} />
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
           <div>
             <p className="font-bold text-gray-900">{vendor.name}</p>
@@ -368,7 +370,8 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+        <DialogKeyboard onClose={onClose} />
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
           <p className="font-bold text-gray-900 text-lg">{isEdit ? 'Edit Vendor' : 'Tambah Vendor Baru'}</p>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>

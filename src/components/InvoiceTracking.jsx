@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import ClientPicker from '@/components/ClientPicker'
 import FileDrop from '@/components/FileDrop'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 // Tanggal disimpan sebagai tengah malam UTC / timestamp → tampilkan sebagai tanggal WIB
@@ -292,7 +293,8 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
 function Modal({ title, subtitle, children, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
-      <div role="dialog" aria-label={title} className="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full space-y-4 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={title} className="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full space-y-4 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <DialogKeyboard onClose={onClose} />
         <div>
           <p className="font-semibold text-gray-800">{title}</p>
           {subtitle && <p className="text-sm text-gray-500 mt-1">{subtitle}</p>}

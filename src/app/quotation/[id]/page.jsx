@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar'
 import QuotationForm from '@/components/QuotationForm'
 import CreateInvoiceModal from '@/components/CreateInvoiceModal'
 import PDFPreviewModal from '@/components/PDFPreviewModal'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -650,7 +651,8 @@ export default function QuotationDetailPage() {
 
       {showDuplicate && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+            <DialogKeyboard onClose={() => setShowDuplicate(false)} />
             <h3 className="font-bold text-lg">Duplikasi Quotation</h3>
             <p className="text-sm text-gray-500">Semua section dan item akan di-copy sebagai Draft baru.</p>
             <div>

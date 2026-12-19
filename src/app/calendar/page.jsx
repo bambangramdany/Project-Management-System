@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import { MONTHS_ID, DAYS_ID, DIVISION_STYLE, PROSPECT_STYLE, divStyle, monthGrid, layoutWeeks, eventTitle, monthLabel } from '@/lib/eventCalendar'
 import ClientPicker from '@/components/ClientPicker'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const todayWIB = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
 const fmtRange = (s, e) => {
@@ -78,7 +79,8 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
-      <form onSubmit={save} onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[92vh] overflow-y-auto">
+      <form role="dialog" aria-modal="true" onSubmit={save} onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[92vh] overflow-y-auto">
+        <DialogKeyboard onClose={onClose} />
         <div>
           <h2 className="text-base font-bold text-gray-900">{editing ? 'Potensi Event' : 'Tambah Potensi Event'}</h2>
           <p className="text-xs text-gray-500">Klien baru sounding, project belum dibuat. Tampil di kalender dengan label POTENSI.</p>

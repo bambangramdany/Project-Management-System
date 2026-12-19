@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import BackButton from '@/components/BackButton'
 import InvoiceTracking from '@/components/InvoiceTracking'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : '-'
@@ -195,7 +196,8 @@ export default function InvoiceListPage() {
         {/* Modal Tandai Terkirim */}
         {markModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setMarkModal(null)}>
-            <div className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
+            <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
+              <DialogKeyboard onClose={() => setMarkModal(null)} />
               <div>
                 <p className="font-semibold text-gray-800">Tandai Invoice Terkirim</p>
                 <p className="text-sm text-gray-500 mt-1">{markModal.eventName} — {markModal.clientName}</p>

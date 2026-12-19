@@ -7,6 +7,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { VENDOR_TIER_COLOR, EXPENSE_CATEGORY_LABEL } from '@/lib/constants'
 import Link from 'next/link'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const tierStyle = t => VENDOR_TIER_COLOR?.[t] ?? { bg: 'bg-gray-100', text: 'text-gray-600', badge: 'bg-gray-500 text-white' }
 
@@ -79,7 +80,8 @@ function VendorPickerPopup({ budgetItem, projectId, onClose, onLinked }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col">
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col">
+        <DialogKeyboard onClose={onClose} />
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100">
           <div>
             <p className="font-bold text-gray-900 text-sm">Pilih Vendor dari AVL</p>

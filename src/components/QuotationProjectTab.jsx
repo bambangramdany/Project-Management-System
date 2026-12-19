@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -168,7 +169,8 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
       {/* Link picker modal */}
       {showLinkPicker && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-xl w-full max-w-lg">
+            <DialogKeyboard onClose={() => setShowLinkPicker(false)} />
             <div className="flex items-center justify-between p-4 border-b">
               <h3 className="font-semibold text-gray-800">Hubungkan Quotation ke Project ini</h3>
               <button onClick={() => setShowLinkPicker(false)} className="text-gray-400 hover:text-gray-600">✕</button>

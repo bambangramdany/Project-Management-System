@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useCallback } from 'react'
 import Navbar from '@/components/Navbar'
 import { isFinanceDirector } from '@/lib/rbac'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 function Spinner() {
@@ -724,7 +725,8 @@ function SharingScoringSection() {
       </div>
       {selected && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogKeyboard onClose={() => setSelected(null)} />
             <div className="p-4 border-b border-gray-100">
               <h3 className="font-semibold text-gray-800">{selected.user?.name}</h3>
               <p className="text-xs text-gray-500">{new Date(selected.scheduledDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
@@ -843,7 +845,8 @@ function PenilaianBulananSection() {
       </div>
       {selected && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogKeyboard onClose={() => setSelected(null)} />
             <div className="p-4 border-b border-gray-100">
               <h3 className="font-semibold text-gray-800">{selected.name}</h3>
               <p className="text-xs text-gray-500">{periodOptions.find(o => o.val === period)?.label}</p>
@@ -1290,7 +1293,8 @@ function EditModal({ user, onClose, onSaved }) {
   }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <DialogKeyboard onClose={onClose} />
         <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between">
           <h2 className="font-bold text-gray-900">Edit Data: {user.name}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
@@ -1321,7 +1325,8 @@ function NewEmployeeModal({ onClose, onSaved }) {
   }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <DialogKeyboard onClose={onClose} />
         <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between">
           <div>
             <h2 className="font-bold text-gray-900">Tambah Karyawan Baru</h2>

@@ -16,6 +16,7 @@ import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import TeamMultiPicker from '@/components/TeamMultiPicker'
 import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance, isCreativeCoordinator } from '@/lib/projectAccess'
 import { taxonomyKeyFor, categoryLabel, isInvoiceTask } from '@/lib/taskCategories'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -697,7 +698,8 @@ export default function ProjectDetailPage() {
           {/* Dialog konfirmasi Failed / Canceled */}
           {confirmStatusChange && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setConfirmStatusChange(null)}>
-              <div className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
+              <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
+                <DialogKeyboard onClose={() => setConfirmStatusChange(null)} />
                 <p className="font-semibold text-gray-800">
                   {confirmStatusChange === 'FAILED' ? '⚠️ Tandai project sebagai Failed?' : '⚠️ Batalkan project ini?'}
                 </p>
@@ -1775,7 +1777,8 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
 
   const formModal = (title) => (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm space-y-4">
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm space-y-4">
+        <DialogKeyboard onClose={() => setOpen(false)} />
         <p className="font-semibold text-gray-800">{title}</p>
         <div>
           <label className="label">Nomor Quotation</label>
