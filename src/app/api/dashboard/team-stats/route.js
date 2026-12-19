@@ -11,13 +11,25 @@ export async function GET() {
   const session = await getServerSession(authOptions)
   if (!session) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const projects = await prisma.project.findMany({
+  const allProjects = await prisma.project.findMany({
     select: {
       id: true,
       status: true,
       division: true,
       pitchResult: true,
+      startDate: true,
+      createdAt: true,
     },
+  })
+
+  // Hanya project tahun berjalan (waktu Jakarta): tanggal mulai acara, atau tanggal dibuat bila kosong.
+  // Aturan yang sama dipakai halaman Projects untuk filter ?year=.
+  const JAKARTA_OFFSET_MS = 7 * 60 * 60 * 1000
+  const jakartaYear = date => new Date(new Date(date).getTime() + JAKARTA_OFFSET_MS).getUTCFullYear()
+  const year = jakartaYear(Date.now())
+  const projects = allProjects.filter(p => {
+    const d = p.startDate || p.createdAt
+    return d && jakartaYear(d) === year
   })
 
   function stats(list) {
@@ -42,6 +54,7 @@ export async function GET() {
   const ph = projects.filter(p => p.division === 'PH')
 
   return Response.json({
+    year,
     all: stats(projects),
     eo:  stats(eo),
     ph:  stats(ph),

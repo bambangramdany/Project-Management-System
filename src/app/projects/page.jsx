@@ -24,6 +24,15 @@ export default function ProjectsPage() {
   )
 }
 
+// Tahun project menurut waktu Jakarta: tanggal mulai acara, atau tanggal dibuat bila kosong.
+// Sama dengan aturan Statistik Tim di Beranda (api/dashboard/team-stats).
+function projectYear(p) {
+  const d = p.startDate || p.createdAt
+  if (!d) return null
+  const t = new Date(d).getTime()
+  return Number.isNaN(t) ? null : new Date(t + 7 * 60 * 60 * 1000).getUTCFullYear()
+}
+
 function ProjectsContent() {
   const { data: session, status } = useSession()
   const router = useRouter()
@@ -34,6 +43,11 @@ function ProjectsContent() {
   const [filterStatus, setFilterStatus] = useState(searchParams.get('status') || '')
   const [filterCategory, setFilterCategory] = useState('')
   const [filterMonth, setFilterMonth] = useState('')
+  // Filter tahun hanya datang dari Beranda (?year=2026), supaya daftar cocok dengan angka di Statistik Tim.
+  const [filterYear, setFilterYear] = useState(() => {
+    const y = Number(searchParams.get('year'))
+    return Number.isInteger(y) && y > 2000 ? y : null
+  })
   const [search, setSearch] = useState('')
   const [importing, setImporting] = useState(false)
   const [importResult, setImportResult] = useState(null)
@@ -86,6 +100,7 @@ function ProjectsContent() {
     setFilterStatus('')
     setFilterCategory('')
     setFilterMonth('')
+    setFilterYear(null)
     setInvolvedOnly(false)
     setShowEO(defaultShowEO)
     setShowPH(defaultShowPH)
@@ -174,6 +189,7 @@ function ProjectsContent() {
       const isInvolved = p.picId === session?.user.id || p.members?.some(m => m.user?.id === session?.user.id)
       if (!isInvolved) return false
     }
+    if (filterYear && projectYear(p) !== filterYear) return false
     if (filterMonth) {
       const d = relevantDate(p)
       if (!d) return false
@@ -207,6 +223,7 @@ function ProjectsContent() {
     filterStatus !== '',
     filterCategory !== '',
     filterMonth !== '',
+    filterYear !== null,
     involvedOnly,
     divisionInitialized && (showEO !== defaultShowEO || showPH !== defaultShowPH),
   ].filter(Boolean).length
@@ -530,7 +547,20 @@ function ProjectsContent() {
         {/* Di HP baris ini menempel di bawah header saat di-scroll, jadi tombol Filter selalu terjangkau. */}
         <div className="sticky lg:static z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-2 lg:mx-0 lg:px-0 lg:py-0 bg-surface flex items-center justify-between gap-3"
           style={{ top: 'calc(3rem + env(safe-area-inset-top))' }}>
-          <p className="text-xs text-gray-500">{visibleProjects.length} project ditemukan</p>
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <p className="text-xs text-gray-500">{visibleProjects.length} project ditemukan</p>
+            {filterYear && (
+              <button
+                type="button"
+                onClick={() => setFilterYear(null)}
+                aria-label={`Hapus filter tahun ${filterYear}`}
+                className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white border border-gray-300 text-xs font-medium text-gray-700 active:bg-gray-100"
+              >
+                Tahun {filterYear}
+                <XMarkIcon className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => setFilterOpen(true)}
