@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { MySharingSessionCard, AllSharingSessionsTable } from '@/components/SharingSessionCard'
 import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
+import DisciplineFloating from '@/components/DisciplineFloating'
 import BackButton from '@/components/BackButton'
 import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
@@ -784,114 +785,6 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
 }
 
 
-
-// Discipline Leaderboard
-
-const DIV_BADGE = {
-  EVENT:        { label: 'EO',  color: 'bg-blue-100 text-blue-700' },
-  CREATIVE:     { label: 'CR',  color: 'bg-violet-100 text-violet-700' },
-  PH:           { label: 'PH',  color: 'bg-amber-100 text-amber-700' },
-  FINANCE_HRGA: { label: 'FN',  color: 'bg-emerald-100 text-emerald-700' },
-}
-
-function DisciplineLeaderboard({ currentUserId }) {
-  const [open, setOpen] = useState(false)
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(false)
-
-  const monthLabel = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
-
-  function load() {
-    if (data || loading) return
-    setLoading(true)
-    const period = new Date().toISOString().slice(0, 7)
-    fetch(`/api/daily-checkin/leaderboard?period=${period}`)
-      .then(r => r.ok ? r.json() : null)
-      .then(d => { if (d) setData(d) })
-      .finally(() => setLoading(false))
-  }
-
-  function toggle() {
-    const next = !open
-    setOpen(next)
-    if (next) load()
-  }
-
-  const myRank = data?.rows ? data.rows.findIndex(r => r.userId === currentUserId) : -1
-
-  return (
-    <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
-      <button onClick={toggle}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
-        <div className="flex items-center gap-2">
-          <div className="text-left">
-            <p className="text-sm font-bold text-gray-800">Disiplin Tim · {monthLabel}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {myRank >= 0 && (
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">
-              #{myRank + 1}
-            </span>
-          )}
-          {data && !loading && (
-            <span className="text-xs text-gray-400">{data.rows.length} orang</span>
-          )}
-          <svg className={`w-3.5 h-3.5 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
-            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
-        </div>
-      </button>
-
-      {open && (
-        <div className="border-t border-gray-100">
-          {loading && <p className="text-xs text-gray-400 text-center py-3">Memuat...</p>}
-          {data && (
-            <>
-              <div className="flex items-center px-4 py-1.5 text-xs text-gray-400 font-semibold border-b border-gray-50">
-                <span className="w-6 shrink-0">#</span>
-                <span className="flex-1">Nama</span>
-                <span className="w-8 text-center text-brand-500">Pagi</span>
-                <span className="w-8 text-center text-amber-700">Sore</span>
-                <span className="w-8 text-right font-bold text-gray-500">Skor</span>
-              </div>
-              <div className="divide-y divide-gray-50">
-                {data.rows.map((row, i) => {
-                  const isMe = row.userId === currentUserId
-                  const medal = i === 0 ? '' : i === 1 ? '' : i === 2 ? '' : null
-                  const div = DIV_BADGE[row.divisi] || { label: '-', color: 'bg-gray-100 text-gray-500' }
-                  const scoreColor = row.avgScore >= 75 ? 'text-green-600' : row.avgScore >= 50 ? 'text-amber-500' : 'text-red-600'
-                  return (
-                    <div key={row.userId}
-                      className={`flex items-center px-4 py-2 ${isMe ? 'bg-brand-50' : ''}`}>
-                      <span className="w-6 shrink-0 text-sm">
-                        {medal || <span className="text-xs text-gray-400">{i + 1}</span>}
-                      </span>
-                      <div className="flex-1 min-w-0 flex items-center gap-1.5">
-                        <span className={`text-sm font-medium truncate ${isMe ? 'text-brand-700 font-semibold' : 'text-gray-800'}`}>
-                          {row.name.split(' ')[0]}
-                        </span>
-                        <span className={`text-xs font-bold px-1 py-0.5 rounded ${div.color} shrink-0`}>{div.label}</span>
-                        {isMe && <span className="text-xs text-brand-500 shrink-0">kamu</span>}
-                      </div>
-                      <span className="w-8 text-center text-xs tabular-nums text-brand-500">{row.morningScore}</span>
-                      <span className="w-8 text-center text-xs tabular-nums text-amber-500">{row.eveningScore}</span>
-                      <span className={`w-8 text-right text-sm font-black tabular-nums ${scoreColor}`}>{row.avgScore}</span>
-                    </div>
-                  )
-                })}
-              </div>
-              <p className="text-xs text-gray-400 text-center py-2 border-t border-gray-50">
-                {data.workDays} hari kerja · Pagi ≤{MORNING_DEADLINE_LABEL} = 100 · Sore 17–21 = 100 · Terlambat = 50
-              </p>
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
 
 // Finance Meeting Card
 
@@ -1967,8 +1860,8 @@ function MyTasksPageBody() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
             <PersonalStatsWidget />
-            <DisciplineLeaderboard currentUserId={session?.user?.id} />
           </div>
+          <DisciplineFloating currentUserId={session?.user?.id} />
 
 {mySharing.length > 0 && (
             <MySharingSessionCard sessions={mySharing}
@@ -2095,8 +1988,8 @@ function MyTasksPageBody() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
             <PersonalStatsWidget />
-            <DisciplineLeaderboard currentUserId={session?.user?.id} />
           </div>
+          <DisciplineFloating currentUserId={session?.user?.id} />
         </main>
       </div>
     )
@@ -2146,8 +2039,8 @@ function MyTasksPageBody() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
             <PersonalStatsWidget />
-            <DisciplineLeaderboard currentUserId={session?.user?.id} />
           </div>
+          <DisciplineFloating currentUserId={session?.user?.id} />
 
           {mySharing.length > 0 && <MySharingSessionCard sessions={mySharing} onUpdate={() => fetch('/api/sharing-sessions').then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setSharingSessions(d))} />}
 
@@ -2277,8 +2170,8 @@ function MyTasksPageBody() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
           <PersonalStatsWidget />
-          <DisciplineLeaderboard currentUserId={session?.user?.id} />
         </div>
+        <DisciplineFloating currentUserId={session?.user?.id} />
 
         {/* Event Day Mode */}
         {todayEvents.length > 0 && (
