@@ -760,9 +760,9 @@ function ProjectsContent() {
                       </select>
                     </div>
                   </div>
-                  {/* Baris 2: Tanggal */}
+                  {/* Baris 2: Tanggal. Di HP: Brief sebaris sendiri, Mulai dan Selesai berdampingan. */}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <label className="label">Tgl Brief</label>
                       <input aria-label="Tgl Brief" type="date" className="input text-sm" value={editForm.briefDate} onChange={e => setEditForm(f => ({ ...f, briefDate: e.target.value }))} />
                     </div>
@@ -770,7 +770,7 @@ function ProjectsContent() {
                       <label className="label">Tgl Mulai</label>
                       <input aria-label="Tgl Mulai" type="date" className="input text-sm" value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
                     </div>
-                    <div className="col-span-2 sm:col-span-1">
+                    <div>
                       <label className="label">Tgl Selesai</label>
                       <input aria-label="Tgl Selesai" type="date" className="input text-sm" value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
                     </div>
