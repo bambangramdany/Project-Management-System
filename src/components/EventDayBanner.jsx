@@ -101,7 +101,7 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
 }
 
 export default function EventDayBanner({ events, onIssueSubmit, canManageRundown }) {
-  const [expanded, setExpanded] = useState(true)
+  const [expanded, setExpanded] = useState(false)
   const [showRundown, setShowRundown] = useState(true)
   const [showCrew, setShowCrew] = useState(false)
   const [showIssues, setShowIssues] = useState(false)
