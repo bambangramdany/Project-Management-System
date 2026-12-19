@@ -18,16 +18,13 @@ export async function GET(req) {
 
   const rows = []
   for (const day of rekap.days) {
-    for (const h of day.hadir) {
-      rows.push({
+    for (const h of day.rows) {
+      rows.push(h.present ? {
         Tanggal: day.date, Nama: h.name, Jabatan: h.jobTitle, Divisi: DIV_LABEL[h.divisi] || h.divisi,
         Status: 'Hadir', 'Jam masuk': h.joinTime, 'Jam keluar': h.leaveTime,
         'Total menit': h.minutes, 'Jumlah masuk': h.sessions, Perangkat: h.devices,
-      })
-    }
-    for (const t of day.tidakHadir) {
-      rows.push({
-        Tanggal: day.date, Nama: t.name, Jabatan: t.jobTitle, Divisi: DIV_LABEL[t.divisi] || t.divisi,
+      } : {
+        Tanggal: day.date, Nama: h.name, Jabatan: h.jobTitle, Divisi: DIV_LABEL[h.divisi] || h.divisi,
         Status: 'Tidak hadir', 'Jam masuk': '', 'Jam keluar': '', 'Total menit': 0, 'Jumlah masuk': 0, Perangkat: '',
       })
     }
