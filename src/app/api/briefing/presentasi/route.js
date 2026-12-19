@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { NextResponse } from 'next/server'
-import { todayWIB, getPresentasi, savePresentasi, getBoardProjects, canPresent, BOARD_STAGES } from '@/lib/briefing'
+import { todayWIB, getPresentasi, savePresentasi, getBoardProjects, canPresent, BOARD_STAGES, BOARD_DIVISIONS, defaultBoardDivision } from '@/lib/briefing'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +23,7 @@ export async function GET(req) {
   }
 }
 
-// POST { action: 'start' | 'stop' | 'set', stage?, projectId? } → hanya Direksi, PM, Producer
+// POST { action: 'start' | 'stop' | 'set', division?, stage?, projectId? } → hanya Direksi, PM, Producer
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -35,14 +35,18 @@ export async function POST(req) {
     const cur = await getPresentasi(date)
     let next = cur
     if (body.action === 'start') {
-      next = { ...cur, active: true, presenterId: session.user.id, presenterName: session.user.name || 'Pemimpin', version: (cur.version || 0) + 1 }
+      const division = defaultBoardDivision(session.user)
+      const stage = division === 'EVENT' && cur.stage === 'POST_PRODUCTION' ? 'HOLD' : cur.stage
+      next = { ...cur, active: true, presenterId: session.user.id, presenterName: session.user.name || 'Pemimpin', division, stage, projectId: null, version: (cur.version || 0) + 1 }
     } else if (body.action === 'stop') {
       next = { ...cur, active: false, version: (cur.version || 0) + 1 }
     } else if (body.action === 'set') {
-      const stage = BOARD_STAGES.includes(body.stage) ? body.stage : cur.stage
+      const division = BOARD_DIVISIONS.includes(body.division) ? body.division : (cur.division || 'ALL')
+      let stage = BOARD_STAGES.includes(body.stage) ? body.stage : cur.stage
+      if (division === 'EVENT' && stage === 'POST_PRODUCTION') stage = 'HOLD' // alur EO tanpa Post Production
       const projectId = typeof body.projectId === 'string' ? body.projectId : null
       // Yang menggeser tampilan menjadi pemimpin presentasi
-      next = { ...cur, active: true, presenterId: session.user.id, presenterName: session.user.name || 'Pemimpin', stage, projectId, version: (cur.version || 0) + 1 }
+      next = { ...cur, active: true, presenterId: session.user.id, presenterName: session.user.name || 'Pemimpin', division, stage, projectId, version: (cur.version || 0) + 1 }
     } else {
       return NextResponse.json({ error: 'Permintaan tidak dikenal' }, { status: 400 })
     }

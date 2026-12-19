@@ -228,7 +228,7 @@ export default function BriefingPage() {
   async function sendPresentasi(body) {
     // Tampilan pemimpin langsung berubah, lalu disimpan untuk peserta lain
     if (body.action === 'set') {
-      setPres(cur => ({ ...(cur || {}), active: true, presenterId: session?.user?.id, presenterName: session?.user?.name, stage: body.stage, projectId: body.projectId ?? null, version: (cur?.version || 0) + 1 }))
+      setPres(cur => ({ ...(cur || {}), active: true, presenterId: session?.user?.id, presenterName: session?.user?.name, division: body.division || cur?.division || 'ALL', stage: body.stage, projectId: body.projectId ?? null, version: (cur?.version || 0) + 1 }))
     }
     try {
       const r = await fetch('/api/briefing/presentasi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -284,7 +284,7 @@ export default function BriefingPage() {
               projects={boardProjects}
               canControl={canPresentState}
               iAmPresenter={iAmPresenter}
-              onSelect={(stage, projectId) => sendPresentasi({ action: 'set', stage, projectId })}
+              onSelect={({ division, stage, projectId }) => sendPresentasi({ action: 'set', division, stage, projectId })}
             />
           </div>
         )}
