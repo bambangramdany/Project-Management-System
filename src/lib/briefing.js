@@ -9,6 +9,14 @@ export const JAAS_DOMAIN = '8x8.vc'
 export const DIREKSI_ROLES = ['OWNER', 'DIRECTOR']
 const ROOM_PREFIX = 'briefing-pagi'
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
+// Staf yang tidak ikut briefing pagi (Office Boy). Tidak masuk daftar "tidak hadir" di rekap;
+// kalau suatu hari ikut masuk, tetap tercatat hadir. Tambah email di sini bila ada yang serupa.
+const BRIEFING_EXEMPT_EMAILS = ['sutrisna@watermark.co.id']
+const BRIEFING_EXEMPT_NAMES = ['sutrisna']
+function isBriefingExempt(u) {
+  return BRIEFING_EXEMPT_EMAILS.includes((u?.email || '').toLowerCase()) ||
+    BRIEFING_EXEMPT_NAMES.includes((u?.name || '').trim().toLowerCase())
+}
 
 // Detak dari browser tiap 60 detik; jeda lebih panjang (HP terkunci, sinyal hilang) tidak dihitung penuh.
 export const PING_SECONDS = 60
@@ -209,18 +217,20 @@ function fmtTimeWIB(d) {
  */
 export async function buildBriefingRekap(from, to) {
   await ensureBriefingTable()
-  const [rows, users] = await Promise.all([
+  const [rows, allUsers] = await Promise.all([
     prisma.briefingAttendance.findMany({
       where: { date: { gte: from, lte: to } },
       orderBy: [{ date: 'asc' }, { joinedAt: 'asc' }],
     }),
     prisma.user.findMany({
       where: { employeeStatus: 'ACTIVE', email: { notIn: HIDDEN_EMAILS } },
-      select: { id: true, name: true, role: true, divisi: true, jobTitle: true },
+      select: { id: true, name: true, email: true, role: true, divisi: true, jobTitle: true },
       orderBy: [{ teamOrder: 'asc' }, { name: 'asc' }],
     }),
   ])
-  const userById = Object.fromEntries(users.map(u => [u.id, u]))
+  const userById = Object.fromEntries(allUsers.map(u => [u.id, u]))
+  const users = allUsers.filter(u => !isBriefingExempt(u))
+  const listedIds = new Set(users.map(u => u.id))
 
   const byDate = {}
   for (const r of rows) {
@@ -238,7 +248,8 @@ export async function buildBriefingRekap(from, to) {
     const entries = byDate[date]
     // Satu daftar per hari, hadir dan tidak hadir bercampur, urut per divisi lalu jabatan
     // (sama dengan Nilai KPI / Rekap Bulanan); jabatan setara ikut urutan tim.
-    const extraIds = Object.keys(entries).filter(id => !userById[id]) // akun yang sudah tidak aktif
+    // Yang hadir tapi tidak ada di daftar staf (akun nonaktif, atau staf yang dikecualikan tapi ikut masuk)
+    const extraIds = Object.keys(entries).filter(id => !listedIds.has(id))
     const base = [...users.map(u => u.id), ...extraIds]
     const rows = sortByHierarchy(base.map(userId => {
       const u = userById[userId]
