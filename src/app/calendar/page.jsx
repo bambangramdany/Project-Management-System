@@ -41,7 +41,7 @@ function EventBox({ ev, children, className = '', style, onProspect }) {
 
 // Pilihan divisi. Awalnya mengikuti divisi pengguna (seperti Projects dan Workload);
 // Owner, tim Finance, direktur Finance/HRGA, Creative, dan lainnya mulai dari Semua.
-const DIVISION_FILTERS = [['ALL', 'Semua'], ['EVENT', 'EO'], ['PH', 'PH'], ['CREATIVE', 'Creative']]
+const DIVISION_FILTERS = [['ALL', 'Semua'], ['EVENT', 'EO'], ['PH', 'PH']]
 function defaultDivisionFor(user) {
   if (!user) return 'ALL'
   if (['OWNER', 'FINANCE', 'FINANCE_STAFF'].includes(user.role)) return 'ALL'
