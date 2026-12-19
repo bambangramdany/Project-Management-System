@@ -50,7 +50,7 @@ export async function GET(req) {
     where: {
       employeeStatus: 'ACTIVE',
       email: { notIn: HIDDEN_EMAILS },
-      role: { notIn: ['OWNER'] },
+      role: { notIn: ['OWNER', 'DIRECTOR'] }, // Direksi tidak dihitung, meski mengisi check-in
       ...(divisiFilter ? { divisi: divisiFilter } : {}),
     },
     select: { id: true, name: true, role: true, divisi: true, jobTitle: true },

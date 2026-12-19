@@ -31,7 +31,7 @@ export async function GET(req) {
   }
 
   const users = await prisma.user.findMany({
-    where: { employeeStatus: 'ACTIVE', NOT: { role: 'OWNER' } },
+    where: { employeeStatus: 'ACTIVE', role: { notIn: ['OWNER', 'DIRECTOR'] } },
     select: { id: true },
   })
 
