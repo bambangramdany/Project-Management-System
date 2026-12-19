@@ -37,7 +37,7 @@ export async function GET(req) {
   }
 
   const records = await prisma.dailyCheckIn.findMany({
-    where: { date: { gte: startDate, lt: endDate } },
+    where: { date: { gte: startDate, lt: endDate }, user: { role: { notIn: ['OWNER', 'DIRECTOR'] } } }, // Direksi tidak dihitung
     include: { user: { select: { id: true, name: true, divisi: true, role: true } } },
   })
 

@@ -30,7 +30,9 @@ const KINDS = {
   },
 }
 
-/** Map superiorId → [{ name, divisi }] untuk yang belum check-in / laporan. Owner tidak wajib. */
+const isDireksi = u => u.role === 'OWNER' || u.role === 'DIRECTOR'
+
+/** Map superiorId → [{ name, divisi }] untuk yang belum check-in / laporan. Direksi (Owner, Director) tidak wajib. */
 export async function missingBySuperior(kind, todayWIB) {
   const [allUsers, done] = await Promise.all([
     prisma.user.findMany({ where: { employeeStatus: 'ACTIVE' }, select: { id: true, name: true, role: true, divisi: true } }),
@@ -39,13 +41,13 @@ export async function missingBySuperior(kind, todayWIB) {
   const doneSet = new Set(done.map(c => c.userId))
   const map = new Map()
   for (const u of allUsers) {
-    if (u.role === 'OWNER' || doneSet.has(u.id)) continue
+    if (isDireksi(u) || doneSet.has(u.id)) continue
     for (const supId of getSuperiorIds(u, allUsers)) {
       if (!map.has(supId)) map.set(supId, [])
       if (!map.get(supId).some(x => x.name === u.name)) map.get(supId).push({ name: u.name, divisi: u.divisi })
     }
   }
-  return { map, total: allUsers.filter(u => u.role !== 'OWNER').length, missing: allUsers.filter(u => u.role !== 'OWNER' && !doneSet.has(u.id)).length }
+  return { map, total: allUsers.filter(u => !isDireksi(u)).length, missing: allUsers.filter(u => !isDireksi(u) && !doneSet.has(u.id)).length }
 }
 
 const sortPeople = people => [...people].sort((a, b) =>

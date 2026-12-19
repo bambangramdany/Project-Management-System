@@ -3,19 +3,25 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
+import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 
-function workDaysInRange(start, end) {
-  let count = 0
-  const d = new Date(start)
+// Hari kerja (Senin–Jumat, bukan tanggal merah) dari awal bulan sampai hari ini (WIB) atau akhir bulan.
+function workDayList(startStr, endStr) {
+  const days = []
+  const d = new Date(startStr + 'T00:00:00Z')
+  const end = new Date(endStr + 'T00:00:00Z')
   while (d <= end) {
-    if (d.getDay() !== 0) count++ // exclude Sunday
-    d.setDate(d.getDate() + 1)
+    const ymd = d.toISOString().slice(0, 10)
+    if (isWorkDay(ymd)) days.push(ymd)
+    d.setUTCDate(d.getUTCDate() + 1)
   }
-  return count
+  return days
 }
+
+const toWIBDate = (date) => new Date(new Date(date).getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -32,14 +38,15 @@ export async function GET(req) {
   const [year, mon] = month.split('-').map(Number)
   const monthStart = new Date(year, mon - 1, 1)
   const monthEnd   = new Date(year, mon, 0, 23, 59, 59)
-  const today      = new Date()
-  const rangeEnd   = monthEnd < today ? monthEnd : today
 
   // DailyCheckIn.date is a String (YYYY-MM-DD), so filter with string comparison
   const monthStartStr = `${year}-${String(mon).padStart(2, '0')}-01`
   const monthEndStr   = `${year}-${String(mon).padStart(2, '0')}-${String(new Date(year, mon, 0).getDate()).padStart(2, '0')}`
 
-  const workDays = workDaysInRange(monthStart, rangeEnd)
+  const todayStr = todayWIBStr()
+  const workDayDates = workDayList(monthStartStr, todayStr < monthEndStr ? todayStr : monthEndStr)
+  const workDaySet = new Set(workDayDates)
+  const workDays = workDayDates.length
 
   // DIRECTOR: only their own divisi (unless OWNER/FINANCE/PM)
   const divisiFilter = session.user.role === 'DIRECTOR' && !divisi
@@ -50,7 +57,7 @@ export async function GET(req) {
     where: {
       employeeStatus: 'ACTIVE',
       email: { notIn: HIDDEN_EMAILS },
-      role: { notIn: ['OWNER'] },
+      role: { notIn: ['OWNER', 'DIRECTOR'] }, // Direksi tidak dihitung, meski mengisi check-in
       ...(divisiFilter ? { divisi: divisiFilter } : {}),
     },
     select: { id: true, name: true, role: true, divisi: true, jobTitle: true },
@@ -119,13 +126,13 @@ export async function GET(req) {
 
     // Check-in
     const userCheckIns = checkInMap[uid] || []
-    const morningCount = userCheckIns.filter(c => c.morningAckAt).length
-    const eveningCount = userCheckIns.filter(c => c.eveningAt).length
+    const morningCount = userCheckIns.filter(c => c.morningAckAt && workDaySet.has(c.date)).length
+    const eveningCount = userCheckIns.filter(c => c.eveningAt && workDaySet.has(c.date)).length
     const checkInRate  = workDays > 0 ? Math.round((morningCount / workDays) * 100) : 0
 
     // Task updates
     const userUpdates = updateMap[uid] || []
-    const uniqueUpdateDays = new Set(userUpdates.map(u => new Date(u.date).toISOString().slice(0, 10))).size
+    const uniqueUpdateDays = new Set(userUpdates.map(u => toWIBDate(u.date)).filter(d => workDaySet.has(d))).size
     const updateRate = workDays > 0 ? Math.round((uniqueUpdateDays / workDays) * 100) : 0
 
     // On-time updates (before 21:00 WIB = 14:00 UTC)

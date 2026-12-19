@@ -39,6 +39,20 @@ const MANAGER_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINA
 
 const FILTER_DIVISI = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
 
+const TABS = [
+  { key: 'workload', label: 'Workload Tim' },
+  { key: 'gantt', label: 'Timeline Project' },
+  { key: 'kpi', label: 'Nilai KPI Tim' },
+  { key: 'recap', label: 'Rekap Bulanan' },
+]
+
+const PERIODS = [
+  { key: '30', label: '30 hari terakhir' },
+  { key: 'month', label: 'Bulan ini' },
+  { key: '90', label: '90 hari terakhir' },
+  { key: 'custom', label: 'Pilih tanggal' },
+]
+
 function defaultDivisiFor(user) {
   if (!user) return ''
   if (['OWNER', 'FINANCE', 'FINANCE_STAFF'].includes(user.role)) return ''
@@ -75,6 +89,7 @@ export default function WorkloadPage() {
 
   const [dateFrom, setDateFrom] = useState(defaultFrom)
   const [dateTo, setDateTo] = useState(defaultTo)
+  const [periodKey, setPeriodKey] = useState('30')
 
   const fetchWorkload = (from, to) => {
     if (status !== 'authenticated') return
@@ -97,6 +112,24 @@ export default function WorkloadPage() {
       })
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false))
+  }
+
+  const choosePeriod = (key) => {
+    setPeriodKey(key)
+    if (key === 'custom') return
+    const to = toDateStr(now)
+    const from = key === 'month'
+      ? `${to.slice(0, 7)}-01`
+      : toDateStr(new Date(now.getTime() - Number(key) * 24 * 60 * 60 * 1000))
+    setDateFrom(from)
+    setDateTo(to)
+    fetchWorkload(from, to)
+  }
+
+  const pickDate = (from, to) => {
+    setDateFrom(from)
+    setDateTo(to)
+    if (from && to && from <= to) fetchWorkload(from, to)
   }
 
   const fetchRecap = (month) => {
@@ -198,34 +231,19 @@ export default function WorkloadPage() {
               <h1 className="text-xl font-bold text-gray-900">Workload Tim</h1>
               <p className="text-sm text-gray-500">{totalActive} project aktif dalam periode ini</p>
             </div>
-            {isManager && activeTab === 'workload' && (
-              <select className="select w-auto" value={filterDivisi} onChange={e => setFilterDivisi(e.target.value)}>
-                <option value="">Semua Divisi</option>
-                <option value="EVENT">Event</option>
-                <option value="CREATIVE">Creative</option>
-                <option value="PH">Production House</option>
-                <option value="FINANCE_HRGA">Finance / HR / GA</option>
-              </select>
-            )}
           </div>
 
-          {/* Tab selector — only show to managers */}
           {isManager && (
-            <div className="flex gap-1 border-b border-gray-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-              {[
-                { key: 'workload', label: 'Workload Tim' },
-                { key: 'gantt', label: 'Timeline Project' },
-                { key: 'kpi', label: 'Nilai KPI Tim' },
-                { key: 'recap', label: 'Rekap Bulanan' },
-              ].map(tab => (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-gray-100">
+              {TABS.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={clsx(
-                    'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
+                    'rounded-lg px-2 py-2 text-sm font-medium transition-colors',
                     activeTab === tab.key
-                      ? 'border-brand-500 text-brand-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      ? 'bg-white text-brand-700 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-700'
                   )}
                 >
                   {tab.label}
@@ -235,23 +253,25 @@ export default function WorkloadPage() {
           )}
 
           {activeTab === 'workload' && (
-            <div className="card p-3 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
-              <div className="flex flex-col gap-1 min-w-0">
-                <label className="text-xs text-gray-500">Dari</label>
-                <input aria-label="Dari" type="date" className="input text-sm py-1.5" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
-              </div>
-              <div className="flex flex-col gap-1 min-w-0">
-                <label className="text-xs text-gray-500">Sampai</label>
-                <input aria-label="Sampai" type="date" className="input text-sm py-1.5" value={dateTo} onChange={e => setDateTo(e.target.value)} />
-              </div>
-              <button
-                onClick={() => fetchWorkload(dateFrom, dateTo)}
-                className="btn-primary text-sm py-2 px-4 col-span-2 sm:py-1.5"
-              >Tampilkan</button>
-              <button
-                onClick={() => { setDateFrom(defaultFrom); setDateTo(defaultTo); fetchWorkload(defaultFrom, defaultTo) }}
-                className="text-sm text-gray-400 hover:text-brand-600 underline col-span-2 justify-self-start"
-              >Reset (30 hari)</button>
+            <div className={clsx('grid gap-2', isManager ? 'grid-cols-2 sm:flex sm:flex-wrap' : 'grid-cols-1 sm:flex')}>
+              {isManager && (
+                <select aria-label="Divisi" className="select text-sm sm:w-auto" value={filterDivisi} onChange={e => setFilterDivisi(e.target.value)}>
+                  <option value="">Semua Divisi</option>
+                  <option value="EVENT">Event</option>
+                  <option value="CREATIVE">Creative</option>
+                  <option value="PH">Production House</option>
+                  <option value="FINANCE_HRGA">Finance / HR / GA</option>
+                </select>
+              )}
+              <select aria-label="Periode" className="select text-sm sm:w-auto" value={periodKey} onChange={e => choosePeriod(e.target.value)}>
+                {PERIODS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
+              </select>
+              {periodKey === 'custom' && (
+                <div className="col-span-full grid grid-cols-2 gap-2 sm:flex">
+                  <input aria-label="Dari" type="date" className="input text-sm py-1.5 min-w-0" value={dateFrom} max={dateTo} onChange={e => pickDate(e.target.value, dateTo)} />
+                  <input aria-label="Sampai" type="date" className="input text-sm py-1.5 min-w-0" value={dateTo} min={dateFrom} onChange={e => pickDate(dateFrom, e.target.value)} />
+                </div>
+              )}
             </div>
           )}
         </div>
