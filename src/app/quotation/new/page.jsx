@@ -233,7 +233,7 @@ function NewQuotationContent() {
                       <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{q.status}</span>
                       {copyingId === q.id
                         ? <span className="text-xs text-brand-500">Memuat...</span>
-                        : <span className="text-brand-500 text-sm">Pilih →</span>
+                        : <span className="text-brand-500 text-sm">Pilih</span>
                       }
                     </div>
                   </div>

@@ -191,7 +191,7 @@ export default function AuditPage() {
                       <span className="font-mono">{q.number}</span>
                       <span className="font-medium text-gray-700">{fmtShort(q.grandTotal)}</span>
                       {q.invoiceCount > 0 && <span className="text-green-600">📄 {q.invoiceCount} invoice</span>}
-                      <Link href={`/quotation/${q.id}`} className="text-brand hover:underline ml-auto">Lihat →</Link>
+                      <Link href={`/quotation/${q.id}`} className="text-brand hover:underline ml-auto">Lihat</Link>
                     </div>
                   ))}
                 </div>
@@ -245,7 +245,7 @@ export default function AuditPage() {
                       </Link>
                       <Link href={`/projects/${p.id}`}
                         className="text-xs px-3 py-1.5 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">
-                        Lihat →
+                        Lihat
                       </Link>
                     </div>
                   </div>
@@ -280,7 +280,7 @@ export default function AuditPage() {
                   </div>
                   <Link href={`/quotation/${q.id}`}
                     className="shrink-0 text-sm px-3 py-1.5 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">
-                    Lihat Quotation →
+                    Lihat Quotation
                   </Link>
                 </div>
               ))}

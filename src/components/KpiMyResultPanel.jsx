@@ -79,7 +79,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
       <p className="text-2xl">📊</p>
       <p className="text-sm font-medium">Belum ada penilaian untuk periode ini</p>
       {onSelfAssess
-        ? <button onClick={onSelfAssess} className="text-xs text-brand-600 underline hover:text-brand-800">Isi self-assessment sekarang →</button>
+        ? <button onClick={onSelfAssess} className="text-xs text-brand-600 underline hover:text-brand-800">Isi self-assessment sekarang</button>
         : <p className="text-xs">Isi self-assessment di tab "Nilai Tim" dan tunggu supervisor mengisi penilaian mereka.</p>
       }
     </div>
@@ -135,7 +135,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
         {!hasSelf && (
           onSelfAssess
             ? <button onClick={onSelfAssess} className="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded-full px-2 py-0.5 hover:bg-amber-100 transition-colors">
-                ⚠ Belum isi self-assessment, klik untuk mengisi →
+                ⚠ Belum isi self-assessment, klik untuk mengisi
               </button>
             : <div className="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded-full px-2 py-0.5">
                 ⚠ Belum isi self-assessment

@@ -189,7 +189,7 @@ export default function BulkCreateInvoicePage() {
               )}
               {result.created > 0 && (
                 <Link href="/invoice" className="mt-2 inline-block text-xs text-blue-600 hover:underline">
-                  Lihat semua invoice →
+                  Lihat semua invoice
                 </Link>
               )}
             </div>
@@ -202,7 +202,7 @@ export default function BulkCreateInvoicePage() {
           <div className="card py-16 text-center">
             <p className="text-4xl mb-3">🎉</p>
             <p className="text-gray-700 font-medium">Semua quotation WON sudah memiliki invoice!</p>
-            <Link href="/invoice" className="mt-3 inline-block text-sm text-blue-600 hover:underline">Lihat semua invoice →</Link>
+            <Link href="/invoice" className="mt-3 inline-block text-sm text-blue-600 hover:underline">Lihat semua invoice</Link>
           </div>
         ) : (
           <>

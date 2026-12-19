@@ -160,7 +160,7 @@ function UserRow({ user, expanded, onToggle, canSeeHistory }) {
             {canSeeHistory && (
               <Link href={`/reports/riwayat-kerja?userId=${user.id}`} onClick={e => e.stopPropagation()}
                 className="inline-block mt-3 text-xs font-semibold text-brand-600 hover:text-brand-800">
-                Lihat riwayat kerja per tugas →
+                Lihat riwayat kerja per tugas
               </Link>
             )}
           </td>

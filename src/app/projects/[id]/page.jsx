@@ -427,7 +427,7 @@ export default function ProjectDetailPage() {
             </div>
             <Link href={`/quotation/new?projectId=${id}`}
               className="shrink-0 text-xs px-3 py-1.5 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium">
-              Buat Quotation →
+              Buat Quotation
             </Link>
           </div>
         )}
@@ -443,7 +443,7 @@ export default function ProjectDetailPage() {
             </p>
             <Link href={`/quotation/from-file?projectId=${id}`}
               className="shrink-0 text-xs px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 font-medium">
-              📄 Catat quotation dari PDF →
+              📄 Catat quotation dari PDF
             </Link>
           </div>
         )}

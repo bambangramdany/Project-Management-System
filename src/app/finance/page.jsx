@@ -843,7 +843,7 @@ export default function FinancePage() {
             <h1 className="text-xl font-bold text-gray-900">Finance</h1>
             {isAnalyticsRole && (
               <Link href="/finance/pnl" className="text-xs text-brand-600 hover:text-brand-800 font-medium">
-                📊 Lihat Laporan P&L →
+                📊 Lihat Laporan P&L
               </Link>
             )}
           </div>
@@ -865,7 +865,7 @@ export default function FinancePage() {
                 <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold shrink-0">{urgentPayments.length}</span>
                 <div>
                   <p className="text-xs font-semibold text-amber-800">Pengajuan menunggu tindakan</p>
-                  <p className="text-xs text-amber-600">Klik untuk langsung ke daftar →</p>
+                  <p className="text-xs text-amber-600">Klik untuk langsung ke daftar</p>
                 </div>
               </button>
             )}
@@ -877,7 +877,7 @@ export default function FinancePage() {
                 <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-red-500 text-white text-xs font-bold shrink-0">{overdueReceivables.length}</span>
                 <div>
                   <p className="text-xs font-semibold text-red-800">Piutang lewat jatuh tempo</p>
-                  <p className="text-xs text-red-600">Total: {formatRupiah(overdueReceivables.reduce((s, r) => s + r.amount, 0))} →</p>
+                  <p className="text-xs text-red-600">Total: {formatRupiah(overdueReceivables.reduce((s, r) => s + r.amount, 0))}</p>
                 </div>
               </button>
             )}
@@ -1076,7 +1076,7 @@ export default function FinancePage() {
                   <span className="font-semibold text-orange-700">{noInvoice.length} payment belum dilampirkan invoice vendor</span>
                   {overdue.length > 0 && <span className="ml-2 text-red-600 font-bold">· {overdue.length} sudah &gt;7 hari</span>}
                 </div>
-                <span className="ml-auto text-orange-500 font-semibold">Lihat →</span>
+                <span className="ml-auto text-orange-500 font-semibold">Lihat</span>
               </button>
             )
           })()}
@@ -1197,7 +1197,7 @@ export default function FinancePage() {
                       {pendingSummary.pendingCount} project{pendingSummary.pendingNoValue > 0 && ` · ${pendingSummary.pendingNoValue} belum ada nilainya`} · belum termasuk piutang di bawah
                     </p>
                   </div>
-                  <span className="text-xs font-medium text-brand-700 shrink-0">Buka Invoice →</span>
+                  <span className="text-xs font-medium text-brand-700 shrink-0">Buka Invoice</span>
                 </div>
               </Link>
             )}

@@ -126,7 +126,7 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
         {err && <p className="text-sm text-red-600">{err}</p>}
         <div className="flex flex-wrap gap-2 pt-1">
           <button type="submit" disabled={busy} className="btn-primary text-sm">{busy ? 'Menyimpan…' : 'Simpan'}</button>
-          {editing && <button type="button" disabled={busy} onClick={() => router.push(`/projects/new?prospect=${initial.prospectId}`)} className="btn-secondary text-sm">Jadikan project →</button>}
+          {editing && <button type="button" disabled={busy} onClick={() => router.push(`/projects/new?prospect=${initial.prospectId}`)} className="btn-secondary text-sm">Jadikan project</button>}
           {editing && <button type="button" disabled={busy} onClick={cancelProspect} className="btn-secondary text-sm text-amber-700">Batal (klien tidak jadi)</button>}
           {editing && <button type="button" disabled={busy} onClick={remove} className="text-sm text-red-600 px-2">Hapus</button>}
           <button type="button" onClick={onClose} className="text-sm text-gray-500 px-2 ml-auto">Tutup</button>

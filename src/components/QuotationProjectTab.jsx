@@ -243,7 +243,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                 <p className="font-bold text-gray-900">{fmt(totals.grand)}</p>
                 {q.includesPpn && <p className="text-xs text-gray-400">incl. PPN {q.ppnPercent}%</p>}
                 <Link href={`/quotation/${q.id}`} className="text-xs text-brand hover:underline mt-1 block">
-                  Lihat Detail →
+                  Lihat Detail
                 </Link>
               </div>
             </div>
@@ -293,7 +293,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
               {q.status === 'DRAFT' && canManage && (
                 <button onClick={() => approveAction(q.id, 'submit')}
                   className="text-sm px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700">
-                  Ajukan Approval →
+                  Ajukan Approval
                 </button>
               )}
               {q.status === 'PENDING_WULAN' && canApprove && (

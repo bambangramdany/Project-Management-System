@@ -405,7 +405,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
         <p className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
           Project ini belum punya quotation berstatus WON, jadi form ini <strong>hanya mencatat piutang (tanpa dokumen/PDF invoice)</strong>.
           Untuk membuat PDF invoice dari aplikasi, catat dulu quotation dari PDF yang dibuat PM:{' '}
-          <a href={`/quotation/from-file?projectId=${p.id}`} className="font-semibold text-brand-700 underline">📄 Catat quotation dari PDF →</a>
+          <a href={`/quotation/from-file?projectId=${p.id}`} className="font-semibold text-brand-700 underline">📄 Catat quotation dari PDF</a>
         </p>
       )}
       <div className="space-y-3">
@@ -459,7 +459,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
       <div className="flex gap-2 justify-end">
         <button onClick={onClose} className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button>
         <button onClick={submit} disabled={busy || (mode !== 'manual' && (!selected || selected.claimed))} className="text-sm px-4 py-2 rounded-lg bg-brand-600 text-white font-medium hover:bg-brand-700 disabled:opacity-50">
-          {busy ? 'Menyimpan…' : mode === 'draft' ? 'Lanjut ke form Buat Invoice →' : 'Simpan'}
+          {busy ? 'Menyimpan…' : mode === 'draft' ? 'Lanjut ke form Buat Invoice' : 'Simpan'}
         </button>
       </div>
     </Modal>

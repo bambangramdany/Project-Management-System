@@ -319,7 +319,7 @@ function ProgramReminderBanner({ session }) {
               <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
                 style={{ background: 'rgba(255,255,255,.18)', color: 'rgba(255,255,255,.85)' }}>{b.tag}</div>
               <p className="text-sm font-extrabold text-white">{b.title}</p>
-              <p className="text-xs text-white/70 mt-0.5">Klik untuk buka Program Mingguan →</p>
+              <p className="text-xs text-white/70 mt-0.5">Klik untuk buka Program Mingguan</p>
             </div>
           </div>
         </a>
@@ -359,7 +359,7 @@ function DisciplinaryBanner() {
             Kamu memiliki {records.length} dokumen pembinaan yang perlu dikonfirmasi
           </p>
           <a href="/hr/announcements" className="inline-block mt-2 text-xs font-semibold text-red-200 underline hover:text-white transition-colors">
-            Buka & Konfirmasi →
+            Buka & Konfirmasi
           </a>
         </div>
       </div>
@@ -634,7 +634,7 @@ export default function DashboardPage() {
                             </Link>
                           ))}
                           {myActive.length > 5 && (
-                            <Link href="/my-tasks" className="text-xs text-brand-500 hover:underline self-center">+{myActive.length - 5} lainnya →</Link>
+                            <Link href="/my-tasks" className="text-xs text-brand-500 hover:underline self-center">+{myActive.length - 5} lainnya</Link>
                           )}
                         </div>
                       </div>
@@ -879,7 +879,7 @@ function DivisionSection({ title, projects, isPH, onProjectUpdate }) {
       <div className="card border-t-4 border-emerald-400">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">📋</span>Project Aktif (urutan briefing)</h3>
-          <Link href="/projects" className="text-xs text-orange-500 hover:text-orange-600">Lihat semua →</Link>
+          <Link href="/projects" className="text-xs text-orange-500 hover:text-orange-600">Lihat semua</Link>
         </div>
         <div className="divide-y divide-gray-100">
           {briefingActive.length === 0 && (
@@ -1053,7 +1053,7 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
             </button>
             <button onClick={() => setOpen(false)} className="btn-secondary text-xs px-3 py-1.5">Batal</button>
             <Link href={`/projects/${p.id}`} className="text-xs px-3 py-1.5 text-gray-400 hover:text-brand-600 ml-auto">
-              Buka Detail →
+              Buka Detail
             </Link>
           </div>
         </div>
@@ -1158,7 +1158,7 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
                   </div>
                   <p className="text-base sm:text-lg font-bold text-gray-900 mt-1 break-words">{c.value}</p>
                   <p className="text-xs text-gray-400 mt-0.5 truncate group-hover:text-gray-500">{c.sub}</p>
-                  <p className={`text-xs font-medium mt-1.5 ${cm.text} opacity-0 group-hover:opacity-100 transition-opacity`}>Lihat detail →</p>
+                  <p className={`text-xs font-medium mt-1.5 ${cm.text} opacity-0 group-hover:opacity-100 transition-opacity`}>Lihat detail</p>
                 </Link>
               )
             })}
@@ -1212,7 +1212,7 @@ function CashPositionCard({ data }) {
           {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
         <div className="flex items-center gap-3">
-          <Link href="/cashflow" onClick={e => e.stopPropagation()} className="text-xs font-medium text-brand hover:underline">Kelola Kas →</Link>
+          <Link href="/cashflow" onClick={e => e.stopPropagation()} className="text-xs font-medium text-brand hover:underline">Kelola Kas</Link>
           <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
@@ -1416,7 +1416,7 @@ function DebtSummaryCard({ data }) {
           )}
 
           <div className="mt-4 pt-3 border-t border-gray-100">
-            <Link href="/debts" className="text-xs font-medium text-brand hover:underline">Kelola Hutang →</Link>
+            <Link href="/debts" className="text-xs font-medium text-brand hover:underline">Kelola Hutang</Link>
           </div>
         </div>
       )}
