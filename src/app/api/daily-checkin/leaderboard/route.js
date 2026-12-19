@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { summarizeCheckins } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
+import { isWorkDay } from '@/lib/holidays'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,8 +31,7 @@ export async function GET(req) {
   const end = new Date(endDate + 'T00:00:00Z')
   while (d < end) {
     const dateStr = d.toISOString().slice(0, 10)
-    const dow = d.getUTCDay()
-    if (dow >= 1 && dow <= 5 && dateStr <= today) workDays.push(dateStr)
+    if (isWorkDay(dateStr) && dateStr <= today) workDays.push(dateStr) // Senin–Jumat, bukan libur nasional/cuti bersama
     d.setUTCDate(d.getUTCDate() + 1)
   }
   const totalDays = workDays.length || 1

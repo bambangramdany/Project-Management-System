@@ -480,8 +480,11 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
 
   const hasMorning = !!checkIn?.morningAckAt
   const hasEvening = !!checkIn?.eveningAt || submitted
-  // Kartu sore selalu tampil: form bila belum konfirmasi, status + jam bila sudah (juga setelah halaman dimuat ulang)
-  const showEvening = !!checkIn
+  // Hari libur (Sabtu/Minggu, libur nasional, cuti bersama — dari API) tidak ada check-in pagi maupun sore
+  const isHoliday = checkIn?.isWorkDay === false || [0, 6].includes(new Date().getDay())
+  // Kartu sore tampil di hari kerja: form bila belum konfirmasi, status + jam bila sudah (juga setelah halaman dimuat ulang).
+  // Di hari libur hanya tampil bila ternyata sudah konfirmasi.
+  const showEvening = !!checkIn && (!isHoliday || hasEvening)
   const impersonating = !!session?.user?.impersonating
   const [undoing, setUndoing] = useState(false)
   const eveningTime = checkIn?.eveningAt
@@ -500,7 +503,6 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
   const eveningOpen = now >= EVENING_START_HOUR_WIB // konfirmasi selesai kerja dibuka 17:00 WIB (sebelumnya dinilai 0)
   const isOnTime    = now >= 4 && now <= MORNING_DEADLINE_HOUR_WIB   // 04:00–08:10 WIB tepat waktu
   const isAfterCutoff = now > MORNING_DEADLINE_HOUR_WIB              // lewat jam 08:10, dianggap terlambat
-  const isWeekend   = [0, 6].includes(new Date().getDay())
 
   async function submitExcuse(type) {
     const reason = type === 'morning' ? morningExcuse : eveningExcuse
@@ -565,7 +567,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
 
   return (
     <div className="space-y-2">
-      {!isWeekend && (
+      {!isHoliday && (
         !hasMorning ? (
           <div className={`rounded-2xl p-4 flex items-center justify-between gap-4 shadow-sm ${
             isOnTime ? 'bg-brand-600'

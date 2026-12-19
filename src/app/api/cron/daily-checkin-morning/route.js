@@ -6,6 +6,7 @@ import { sendEventTeamDigests, sendDivisionDigest } from '@/lib/teamDigest'
 import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinRecap'
 import { startWaPacing } from '@/lib/notify'
 import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
+import { holidayName } from '@/lib/holidays'
 
 // Cron: setiap hari 08:11 WIB (01:11 UTC, lewat /api/cron/morning) — Senin s/d Jumat.
 // Batas check-in 08:10 WIB (08:10:59 masih tepat waktu): rekap "belum check-in" hanya
@@ -27,6 +28,9 @@ export async function GET(req) {
   // Hanya hari kerja (Senin–Jumat)
   if (dayOfWeek === 0 || dayOfWeek === 6) {
     return NextResponse.json({ skipped: true, reason: 'weekend' })
+  }
+  if (holidayName(todayDate)) {
+    return NextResponse.json({ skipped: true, reason: 'holiday', holiday: holidayName(todayDate) })
   }
 
   // Bila cron terpicu sebelum batas (jadwal Vercel bisa meleset), lewati rekap check-in:
