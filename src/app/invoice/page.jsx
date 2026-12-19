@@ -114,7 +114,7 @@ export default function InvoiceListPage() {
         {sumRec ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {sumPending && (
-            <div className="card p-4 border-t-4 border-brand-400 col-span-2 sm:col-span-1">
+            <div className="card p-4 col-span-2 sm:col-span-1">
               <p className="text-xs text-gray-500">Belum ditagih (estimasi)</p>
               <p className="text-xl font-bold text-brand-700 mt-0.5">{fmt(sumPending.pendingValue)}</p>
               <p className="text-xs text-gray-400">
@@ -123,12 +123,12 @@ export default function InvoiceListPage() {
               </p>
             </div>
           )}
-          <div className="card p-4 border-t-4 border-amber-400">
+          <div className="card p-4">
             <p className="text-xs text-gray-500">Piutang belum dibayar</p>
             <p className="text-xl font-bold text-amber-700 mt-0.5">{fmt(sumRec.totalUnpaid)}</p>
             <p className="text-xs text-gray-400">{sumRec.unpaidCount} invoice</p>
           </div>
-          <div className="card p-4 border-t-4 border-green-400">
+          <div className="card p-4">
             <p className="text-xs text-gray-500">Sudah dibayar</p>
             <p className="text-xl font-bold text-green-700 mt-0.5">{fmt(sumRec.totalPaid)}</p>
             <p className="text-xs text-gray-400">{sumRec.paidCount} invoice · nilai invoice</p>
@@ -136,15 +136,15 @@ export default function InvoiceListPage() {
         </div>
         ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="card p-4 border-t-4 border-brand">
+          <div className="card p-4">
             <p className="text-xs text-gray-500">Total Ditagihkan</p>
             <p className="text-xl font-bold text-gray-900 mt-0.5">{fmt(totalIssued)}</p>
           </div>
-          <div className="card p-4 border-t-4 border-green-400">
+          <div className="card p-4">
             <p className="text-xs text-gray-500">Total Lunas</p>
             <p className="text-xl font-bold text-green-700 mt-0.5">{fmt(totalPaid)}</p>
           </div>
-          <div className="card p-4 border-t-4 border-amber-400">
+          <div className="card p-4">
             <p className="text-xs text-gray-500">Outstanding</p>
             <p className="text-xl font-bold text-amber-700 mt-0.5">{fmt(totalIssued - totalPaid)}</p>
           </div>
@@ -155,7 +155,7 @@ export default function InvoiceListPage() {
         {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && <InvoiceTracking refreshKey={trackKey} onChanged={() => { load(); setQueueKey(k => k + 1) }} />}
 
         {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && (
-          <div className="card border-t-4 border-amber-400 overflow-hidden">
+          <div className="card overflow-hidden">
             <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-gray-100">
               <div>
                 <p className="text-sm font-semibold text-gray-800">Antrian Invoice · Perlu Segera Dibuat</p>

@@ -525,7 +525,7 @@ function ProjectsContent() {
         )}
 
         {/* Filter tampil di halaman hanya di laptop; di HP dibuka lewat tombol Filter. */}
-        <div className="hidden lg:block card p-4 border-t-4 border-blue-400">
+        <div className="hidden lg:block card p-4">
           <div className="flex flex-row gap-3">
             {searchField}
             {statusField}

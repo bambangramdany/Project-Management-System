@@ -128,7 +128,7 @@ export default function OpexPage() {
           </div>
         </div>
 
-        <div className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-4 border-blue-400">
+        <div className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <label className="label">Pilih Bulan</label>
             <input aria-label="Pilih Bulan" type="month" className="input w-auto" value={period} onChange={e => setPeriod(e.target.value)} />
@@ -156,7 +156,7 @@ export default function OpexPage() {
           </div>
         )}
 
-        <div className="card p-4 border-t-4 border-orange-400">
+        <div className="card p-4">
           <p className="text-sm font-semibold text-gray-700 mb-3">Ringkasan {periodLabel(period)}</p>
           <div className="grid grid-cols-2 gap-4 mb-3">
             <div>
@@ -180,7 +180,7 @@ export default function OpexPage() {
           )}
         </div>
 
-        <details className="card border-t-4 border-emerald-400 overflow-hidden">
+        <details className="card overflow-hidden">
           <summary className="px-5 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
             <h3 className="text-sm font-semibold text-gray-700">+ Tambah Opex</h3>
             <span className="text-xs text-gray-400 open:rotate-180 transition-transform">▼</span>
@@ -213,7 +213,7 @@ export default function OpexPage() {
           </div>
         </details>
 
-        <div className="card divide-y divide-gray-50 border-t-4 border-brand-400">
+        <div className="card divide-y divide-gray-50">
           <h3 className="text-sm font-semibold text-gray-700 px-5 py-3">Daftar Opex</h3>
           {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat...</div>}
           {!loading && data?.entries.length === 0 && (

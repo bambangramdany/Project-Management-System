@@ -297,7 +297,7 @@ export default function InvoiceDetailPage() {
         </div>
 
         {editing && isDraft && (
-          <div className="card p-5 space-y-4 border-t-4 border-brand-300">
+          <div className="card p-5 space-y-4">
             <h3 className="font-semibold text-gray-800">Edit Detail Invoice</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

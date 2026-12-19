@@ -25,7 +25,7 @@ function CheckInScoreCard({ title, data }) {
   const KPI_LABEL = { 5: 'Istimewa', 4: 'Sangat Baik', 3: 'Baik', 2: 'Cukup', 1: 'Kurang' }
   const scoreColor = (pct) => pct >= 80 ? 'text-emerald-600' : pct >= 55 ? 'text-amber-600' : 'text-red-500'
   return (
-    <div className="card p-4 border-t-4 border-teal-400">
+    <div className="card p-4">
       <p className="text-sm font-semibold text-ink-800 mb-3">{title}</p>
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="rounded-lg bg-teal-50 border border-teal-100 p-3">
@@ -381,7 +381,7 @@ export default function ScoresPage() {
             </div>
           )}
 
-          <details className="card border-t-4 border-emerald-400 overflow-hidden">
+          <details className="card overflow-hidden">
             <summary className="px-4 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
               <div>
                 <p className="text-sm font-semibold text-ink-800">Nilai Per Project / Event</p>
@@ -415,7 +415,7 @@ export default function ScoresPage() {
 
           {/* Penilaian Bulanan (KPI) — Tim */}
           {team.length > 0 && (
-            <details className="card border-t-4 border-brand-400 overflow-hidden">
+            <details className="card overflow-hidden">
               <summary className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
                 <div>
                   <p className="text-sm font-semibold text-ink-800">KPI Bulanan · Tim Saya</p>
@@ -452,7 +452,7 @@ export default function ScoresPage() {
 
           {/* Disiplin Harian Tim (admin) */}
           {['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF'].includes(session.user.role) && (
-            <div className="card border-t-4 border-teal-400 overflow-hidden">
+            <div className="card overflow-hidden">
               <button onClick={() => setDisiplinOpen(o => !o)}
                 className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
                 <div>
@@ -512,7 +512,7 @@ export default function ScoresPage() {
 
           {/* Ringkasan penilaian seluruh tim (admin) */}
           {data.team && data.team.length > 0 && (
-            <div className="card border-t-4 border-pink-400 overflow-hidden">
+            <div className="card overflow-hidden">
               <button onClick={() => setRingkasanOpen(o => !o)}
                 className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
                 <p className="text-sm font-semibold text-ink-800">Ringkasan Penilaian Tim</p>
@@ -658,7 +658,7 @@ export default function ScoresPage() {
             })
             const evaluators = Object.values(byEvaluator).filter(e => e.late > 0)
             return (
-              <div className="card p-4 border-t-4 border-teal-400">
+              <div className="card p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-gray-100">
                   <div>
                     <p className="text-sm font-semibold text-ink-800">Detail KPI Bulanan</p>
@@ -749,7 +749,7 @@ export default function ScoresPage() {
 
           {/* Analisis Gap (Director/Owner only) */}
           {KPI_SUMMARY_ROLES.includes(session.user.role) && (
-            <div className="card p-4 border-t-4 border-brand-400">
+            <div className="card p-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-gray-100">
                 <div>
                   <p className="text-sm font-semibold text-ink-800">Analisis Gap · Self vs Atasan</p>
@@ -768,7 +768,7 @@ export default function ScoresPage() {
 
           {/* Catatan dari tim untuk direktur */}
           {['DIRECTOR', 'OWNER'].includes(session.user.role) && (
-            <div className="card p-4 border-t-4 border-brand-400">
+            <div className="card p-4">
               <p className="text-sm font-semibold text-ink-800 mb-2">Catatan dari Tim (Anonim)</p>
               {(!data.myNotes || data.myNotes.length === 0) ? (
                 <p className="text-sm text-gray-400">Belum ada catatan.</p>
@@ -787,7 +787,7 @@ export default function ScoresPage() {
 
           {/* Owner: semua catatan dengan nama pengirim */}
           {allNotes && (
-            <div className="card p-4 border-t-4 border-brand-400">
+            <div className="card p-4">
               <p className="text-sm font-semibold text-ink-800 mb-2">Semua Catatan Tim untuk Direktur</p>
               {allNotes.length === 0 ? (
                 <p className="text-sm text-gray-400">Belum ada catatan.</p>
@@ -822,7 +822,7 @@ export default function ScoresPage() {
         {activeTab === 'penilaian-saya' && !['OWNER', 'DIRECTOR'].includes(session.user.role) && (
         <div className="space-y-5">
 
-          <div className="card p-4 border-t-4 border-blue-400">
+          <div className="card p-4">
             <p className="text-sm font-semibold text-ink-800 mb-3">Penilaian Saya (Per Project)</p>
             {data.mine.count === 0 ? (
               <div className="text-center py-6 text-gray-400 space-y-1">
@@ -846,7 +846,7 @@ export default function ScoresPage() {
 
           {/* KPI Gap — self vs supervisor */}
           {!KPI_SUMMARY_ROLES.includes(session.user.role) && (
-            <div className="card p-4 border-t-4 border-brand-400">
+            <div className="card p-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
                   <p className="text-sm font-semibold text-ink-800">KPI Bulanan Saya</p>
@@ -979,7 +979,7 @@ export default function ScoresPage() {
 
         {/* Kirim catatan ke direktur — selalu muncul di bawah untuk semua non-direktur */}
         {canSubmitNote && directors.length > 0 && (
-          <div className="card p-4 border-t-4 border-amber-400">
+          <div className="card p-4">
             <p className="text-sm font-semibold text-ink-800 mb-1">Sampaikan Catatan ke Direktur</p>
             <p className="text-xs text-gray-500 mb-3">Identitas Anda dirahasiakan dari direktur penerima.</p>
             <form onSubmit={submitNote} className="space-y-2">
@@ -1074,7 +1074,7 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
 
       {!loading && result && (
         <>
-          <div className="card p-5 border-t-4 border-orange-400">
+          <div className="card p-5">
             <div className="text-center mb-4">
               <p className="text-xs text-gray-500 mb-1">Nilai Akhir Tertimbang</p>
               <p className={`text-5xl font-bold ${scoreColor(result.finalScore)}`}>
