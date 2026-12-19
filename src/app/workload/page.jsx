@@ -205,7 +205,7 @@ export default function WorkloadPage() {
 
           {/* Tab selector — only show to managers */}
           {isManager && (
-            <div className="flex gap-1 border-b border-gray-200">
+            <div className="flex gap-1 border-b border-gray-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
               {[
                 { key: 'workload', label: 'Workload Tim' },
                 { key: 'gantt', label: 'Timeline Project' },
@@ -216,7 +216,7 @@ export default function WorkloadPage() {
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={clsx(
-                    'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
+                    'shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
                     activeTab === tab.key
                       ? 'border-brand-500 text-brand-600'
                       : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -745,6 +745,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
   const [ganttFrom, setGanttFrom] = useState(dateFrom || new Date().toISOString().slice(0, 10))
   const [ganttTo, setGanttTo] = useState(dateTo || new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10))
   const [hovered, setHovered] = useState(null)
+  const [selected, setSelected] = useState(null) // project yang diketuk (HP tidak punya hover)
 
   const startD = new Date(ganttFrom)
   const endD = new Date(new Date(ganttTo).setHours(23,59,59,999))
@@ -775,7 +776,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
         const byDiv = {}
         for (const w of workload) {
           const d = w.user.divisi || 'Lainnya'
-          if (!byDiv[d]) byDiv[d] = { label: `Divisi ${d}`, sub: '', divisi: d, projects: [], loadScore: 0, count: 0 }
+          if (!byDiv[d]) byDiv[d] = { label: d, sub: 'Divisi', divisi: d, projects: [], loadScore: 0, count: 0 }
           byDiv[d].count++
           byDiv[d].loadScore += w.loadScore
           for (const p of (w.projects || [])) {
@@ -801,7 +802,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
   const cur = new Date(startD.getFullYear(), startD.getMonth(), 1)
   while (cur <= endD) {
     const pct = ((cur - startD) / (endD - startD)) * 100
-    if (pct >= 0 && pct <= 100) {
+    if (pct >= 0 && pct <= 92) {
       monthTicks.push({ pct, label: cur.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }) })
     }
     cur.setMonth(cur.getMonth() + 1)
@@ -809,6 +810,10 @@ function GanttView({ workload, dateFrom, dateTo }) {
 
   // Today marker
   const todayPct = ((new Date() - startD) / (endD - startD)) * 100
+  const showToday = todayPct >= 0 && todayPct <= 100
+
+  const selectedProject = selected ? allProjects.find(p => p.id === selected) : null
+  const fmtD = d => d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '?'
 
   return (
     <div className="card p-4 space-y-3">
@@ -833,56 +838,85 @@ function GanttView({ workload, dateFrom, dateTo }) {
         <p className="text-sm text-gray-400 text-center py-8">Tidak ada project dengan tanggal dalam rentang ini.</p>
       ) : (
         <div className="overflow-x-auto">
-          <div className="relative h-6 border-b border-gray-200 mb-1" style={{ minWidth: '600px' }}>
+          <div className="flex gap-2 sm:min-w-[600px]">
+          <div className="w-20 sm:w-36 shrink-0" />
+          <div className="relative flex-1 h-6 border-b border-gray-200 mb-1">
             {monthTicks.map((t, i) => (
               <div key={i} className="absolute top-0 flex flex-col items-start" style={{ left: `${t.pct}%` }}>
                 <div className="h-full border-l border-dashed border-gray-200" />
                 <span className="text-xs text-gray-400 pl-1 whitespace-nowrap">{t.label}</span>
               </div>
             ))}
-            {todayPct >= 0 && todayPct <= 100 && (
-              <div className="absolute top-0 bottom-0 border-l-2 border-red-400 border-dashed" style={{ left: `${todayPct}%` }}>
-                <span className="absolute -top-0 left-1 text-xs text-red-600 font-semibold whitespace-nowrap">Hari ini</span>
-              </div>
+            {showToday && (
+              <div className="absolute top-0 bottom-0 border-l-2 border-red-400 border-dashed" style={{ left: `${todayPct}%` }} />
             )}
           </div>
+          <div className="hidden sm:block w-8 shrink-0" />
+          </div>
 
-          <div className="space-y-1" style={{ minWidth: '600px' }}>
+          <div className="space-y-1.5 sm:min-w-[600px]">
             {rows.map((row, ri) => (
               <div key={ri} className="flex items-start gap-2">
-                <div className="w-36 shrink-0 pt-1">
+                <div className="w-20 sm:w-36 shrink-0 pt-1 min-w-0">
                   <p className="text-xs font-semibold text-gray-800 truncate">{row.label}</p>
-                  <p className="text-xs text-gray-400 truncate">{row.sub}</p>
+                  <p className="text-xs text-gray-500 truncate">{row.sub}</p>
+                  <span className={`sm:hidden inline-block mt-0.5 text-xs font-bold px-1.5 py-0.5 rounded ${LOAD_COLOR(row.loadScore)}`}>
+                    {formatScore(row.loadScore)}
+                  </span>
                 </div>
-                <div className="flex-1 relative h-8 rounded bg-gray-50 border border-gray-100" style={{ minHeight: `${Math.max(32, row.projects.length * 20)}px` }}>
-                  {todayPct >= 0 && todayPct <= 100 && (
+                <div className="flex-1 min-w-0 relative rounded bg-gray-50 border border-gray-100" style={{ height: `${Math.max(32, row.projects.length * 24 + 4)}px` }}>
+                  {showToday && (
                     <div className="absolute top-0 bottom-0 w-px bg-red-300 opacity-50 z-10" style={{ left: `${todayPct}%` }} />
                   )}
                   {row.projects.map((p, pi) => {
                     const style = barStyle(p)
                     const color = STATUS_GANTT_COLOR[p.status] || 'bg-gray-300'
-                    const isHov = hovered === p.id
+                    const isHov = hovered === p.id || selected === p.id
                     return (
-                      <div key={p.id}
+                      <button type="button" key={p.id}
                         onMouseEnter={() => setHovered(p.id)}
                         onMouseLeave={() => setHovered(null)}
-                        className={`absolute rounded-sm text-white text-xs font-medium overflow-hidden whitespace-nowrap px-1 flex items-center cursor-default transition-all ${color} ${isHov ? 'z-20 shadow-lg ring-2 ring-white opacity-100' : 'opacity-80'}`}
-                        style={{ ...style, top: `${pi * 20 + 4}px`, height: '16px' }}
-                        title={`${p.code} · ${p.name}\n${p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID') : '?'} → ${p.endDate ? new Date(p.endDate).toLocaleDateString('id-ID') : '?'}\nStatus: ${p.status}`}
+                        onClick={() => setSelected(selected === p.id ? null : p.id)}
+                        aria-label={`${p.code} ${p.name}`}
+                        className={`absolute rounded-sm text-white text-xs font-medium overflow-hidden text-ellipsis whitespace-nowrap px-1 text-left leading-5 transition-all ${color} ${isHov ? 'z-20 shadow-lg ring-2 ring-brand-900 opacity-100' : 'opacity-80'}`}
+                        style={{ ...style, top: `${pi * 24 + 4}px`, height: '20px' }}
+                        title={`${p.code} · ${p.name}\n${p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID') : '?'} → ${p.endDate ? new Date(p.endDate).toLocaleDateString('id-ID') : '?'}\nStatus: ${STATUS_LABEL[p.status] || p.status}`}
                       >
                         {p.code}
-                      </div>
+                      </button>
                     )
                   })}
                 </div>
-                <div className={`shrink-0 text-xs font-bold px-1.5 py-0.5 rounded mt-1 ${LOAD_COLOR(row.loadScore)}`}>
+                <div className={`hidden sm:block w-8 text-center shrink-0 text-xs font-bold px-1.5 py-0.5 rounded mt-1 ${LOAD_COLOR(row.loadScore)}`}>
                   {formatScore(row.loadScore)}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-3 mt-3 text-xs text-gray-500">
+          {selectedProject ? (
+            <div className="mt-3 rounded-xl bg-brand-50 px-3 py-2.5 flex items-start gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-gray-900">{selectedProject.code} · {selectedProject.name}</p>
+                <p className="text-xs text-gray-600 mt-0.5">
+                  {fmtD(selectedProject.startDate)} – {fmtD(selectedProject.endDate)} · {STATUS_LABEL[selectedProject.status] || selectedProject.status}
+                  {selectedProject.picName ? ` · PIC ${selectedProject.picName}` : ''}
+                </p>
+                <Link href={`/projects/${selectedProject.id}`} className="text-xs font-semibold text-brand-600 hover:underline mt-1 inline-block">Buka project</Link>
+              </div>
+              <button type="button" onClick={() => setSelected(null)} aria-label="Tutup detail" className="text-gray-400 hover:text-gray-600 text-sm px-1">✕</button>
+            </div>
+          ) : (
+            <p className="mt-3 text-xs text-gray-500">Ketuk bar untuk lihat detail project.</p>
+          )}
+
+          <div className="flex flex-wrap gap-x-3 gap-y-1.5 mt-3 text-xs text-gray-500">
+            {showToday && (
+              <span className="flex items-center gap-1">
+                <span className="w-0.5 h-3 bg-red-400 inline-block" />
+                Hari ini
+              </span>
+            )}
             {Object.entries(STATUS_GANTT_COLOR).map(([s, c]) => (
               <span key={s} className="flex items-center gap-1">
                 <span className={`w-3 h-2 rounded-sm inline-block ${c}`} />
