@@ -69,7 +69,7 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
           <form onSubmit={submit} className="p-5 space-y-4">
             <div>
               <label className="label">Deskripsi masalah</label>
-              <input className="input w-full mt-1" placeholder="Contoh: Sound system tidak menyala di hall utama" value={title} onChange={e => setTitle(e.target.value)} autoFocus />
+              <input aria-label="Deskripsi masalah" className="input w-full mt-1" placeholder="Contoh: Sound system tidak menyala di hall utama" value={title} onChange={e => setTitle(e.target.value)} autoFocus />
             </div>
             <div>
               <label className="label">Tingkat urgensi</label>
@@ -86,7 +86,7 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
             </div>
             <div>
               <label className="label">Catatan tambahan (opsional)</label>
-              <textarea className="input w-full mt-1 resize-none" rows={2} placeholder="Detail lokasi, barang, atau orang yang terlibat..." value={note} onChange={e => setNote(e.target.value)} />
+              <textarea aria-label="Catatan tambahan (opsional)" className="input w-full mt-1 resize-none" rows={2} placeholder="Detail lokasi, barang, atau orang yang terlibat..." value={note} onChange={e => setNote(e.target.value)} />
             </div>
             <div className="flex gap-2 pt-1">
               <button type="button" onClick={onClose} className="btn-secondary flex-1 py-2.5">Batal</button>
@@ -253,7 +253,7 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                               {item.note && <p className="text-xs text-gray-500 mt-0.5">{item.note}</p>}
                             </div>
                             {canManageRundown && (
-                              <button onClick={() => deleteRundownItem(event.id, item.id)} className="text-gray-300 hover:text-red-400 text-xs shrink-0">✕</button>
+                              <button aria-label="Hapus" onClick={() => deleteRundownItem(event.id, item.id)} className="text-gray-300 hover:text-red-400 text-xs shrink-0">✕</button>
                             )}
                           </div>
                         )

@@ -241,7 +241,7 @@ function RatingModal({ vendor, onClose, onSaved }) {
             <p className="font-bold text-gray-900">{vendor.name}</p>
             <p className="text-xs text-gray-500">5-Dimension Scorecard</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
+          <button aria-label="Tutup" onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
         </div>
         <div className="px-5 py-4 space-y-4">
           {/* Project selector */}
@@ -251,7 +251,7 @@ function RatingModal({ vendor, onClose, onSaved }) {
               <div className="flex items-center gap-2 p-2.5 border border-violet-300 bg-violet-50 rounded-lg">
                 <span className="text-xs font-mono text-violet-600 bg-violet-100 px-1.5 py-0.5 rounded">{selectedProject.code}</span>
                 <span className="text-sm font-medium text-gray-800 flex-1 truncate">{selectedProject.name}</span>
-                <button onClick={() => { setSelectedProject(null); setProjectSearch('') }} className="text-gray-400 hover:text-red-500 text-xs">✕</button>
+                <button aria-label="Hapus pilihan project" onClick={() => { setSelectedProject(null); setProjectSearch('') }} className="text-gray-400 hover:text-red-500 text-xs">✕</button>
               </div>
             ) : (
               <div className="relative">
@@ -282,7 +282,7 @@ function RatingModal({ vendor, onClose, onSaved }) {
           </div>
           <div>
             <label className="label">Tanggal Pemakaian</label>
-            <input type="date" className="input" value={usageDate} onChange={e => setUsageDate(e.target.value)} />
+            <input aria-label="Tanggal Pemakaian" type="date" className="input" value={usageDate} onChange={e => setUsageDate(e.target.value)} />
           </div>
           <div className="border border-gray-200 rounded-xl p-3 space-y-3">
             <div className="flex items-center justify-between">
@@ -311,7 +311,7 @@ function RatingModal({ vendor, onClose, onSaved }) {
           </div>
           <div>
             <label className="label">Catatan / Review</label>
-            <textarea className="input resize-none" rows={3} value={review} onChange={e => setReview(e.target.value)} placeholder="Opsional — ceritakan pengalaman bekerjasama" />
+            <textarea aria-label="Catatan / Review" className="input resize-none" rows={3} value={review} onChange={e => setReview(e.target.value)} placeholder="Opsional — ceritakan pengalaman bekerjasama" />
           </div>
         </div>
         <div className="px-5 pb-5 flex gap-2">
@@ -374,21 +374,21 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
         <DialogKeyboard onClose={onClose} />
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
           <p className="font-bold text-gray-900 text-lg">{isEdit ? 'Edit Vendor' : 'Tambah Vendor Baru'}</p>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
+          <button aria-label="Tutup" onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
         </div>
         <div className="px-5 py-4 grid grid-cols-2 gap-3">
           <div className="col-span-2"><VendorField label="Nama Vendor *" k="name" form={form} set={set} /></div>
 
           <div>
             <label className="label">Jenis Vendor *</label>
-            <select className="select" value={form.vendorType} onChange={e => { set('vendorType', e.target.value); set('subCategory', '') }}>
+            <select aria-label="Jenis Vendor" className="select" value={form.vendorType} onChange={e => { set('vendorType', e.target.value); set('subCategory', '') }}>
               <option value="">— Pilih —</option>
               {VENDOR_TYPES.map(t => <option key={t}>{t}</option>)}
             </select>
           </div>
           <div>
             <label className="label">Sub-Kategori</label>
-            <select className="select" value={form.subCategory} onChange={e => set('subCategory', e.target.value)} disabled={!subCats.length}>
+            <select aria-label="Sub-Kategori" className="select" value={form.subCategory} onChange={e => set('subCategory', e.target.value)} disabled={!subCats.length}>
               <option value="">— Pilih —</option>
               {subCats.map(s => <option key={s}>{s}</option>)}
             </select>
@@ -396,14 +396,14 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
 
           <div>
             <label className="label">Tier Kualitas (SCM)</label>
-            <select className="select" value={form.qualityTier} onChange={e => set('qualityTier', e.target.value)}>
+            <select aria-label="Tier Kualitas (SCM)" className="select" value={form.qualityTier} onChange={e => set('qualityTier', e.target.value)}>
               <option value="">— Belum ditentukan —</option>
               {VENDOR_TIERS.map(t => <option key={t} value={t}>{VENDOR_TIER_LABEL[t]}</option>)}
             </select>
           </div>
           <div>
             <label className="label">Status</label>
-            <select className="select" value={form.status} onChange={e => set('status', e.target.value)}>
+            <select aria-label="Status" className="select" value={form.status} onChange={e => set('status', e.target.value)}>
               {VENDOR_STATUSES.map(s => <option key={s}>{s}</option>)}
             </select>
           </div>
@@ -423,7 +423,7 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
           <div className="col-span-2"><VendorField label="Catatan Harga" k="priceNote" form={form} set={set} /></div>
           <div className="col-span-2">
             <label className="label">Catatan Umum</label>
-            <textarea className="input resize-none" rows={3} value={form.notes} onChange={e => set('notes', e.target.value)} />
+            <textarea aria-label="Catatan Umum" className="input resize-none" rows={3} value={form.notes} onChange={e => set('notes', e.target.value)} />
           </div>
 
           <div className="col-span-2 border-t border-gray-100 pt-3">

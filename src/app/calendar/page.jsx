@@ -88,18 +88,18 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
         <ClientPicker value={f.client} onChange={c => set('client', c)} />
         <div>
           <label className="label">Nama acara *</label>
-          <input className="input" value={f.name} onChange={e => set('name', e.target.value)} placeholder="mis. Gathering Akhir Tahun" required />
+          <input aria-label="Nama acara" className="input" value={f.name} onChange={e => set('name', e.target.value)} placeholder="mis. Gathering Akhir Tahun" required />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label">Divisi</label>
-            <select className="select" value={f.division} onChange={e => set('division', e.target.value)}>
+            <select aria-label="Divisi" className="select" value={f.division} onChange={e => set('division', e.target.value)}>
               <option value="EVENT">Event (EO)</option><option value="PH">Production House</option><option value="CREATIVE">Creative</option>
             </select>
           </div>
           <div>
             <label className="label">Atas nama</label>
-            <select className="select" value={f.company} onChange={e => set('company', e.target.value)}>
+            <select aria-label="Atas nama" className="select" value={f.company} onChange={e => set('company', e.target.value)}>
               <option value="WATERMARK">Watermark</option><option value="AKB">AKB</option>
             </select>
           </div>
@@ -120,7 +120,7 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
         </div>
         <div>
           <label className="label">Catatan</label>
-          <textarea className="input" rows={2} value={f.notes} onChange={e => set('notes', e.target.value)} placeholder="mis. pitching kira-kira Februari, kontak: Bu Rina" />
+          <textarea aria-label="Catatan" className="input" rows={2} value={f.notes} onChange={e => set('notes', e.target.value)} placeholder="mis. pitching kira-kira Februari, kontak: Bu Rina" />
           <p className="text-[11px] text-gray-400 mt-1">Catatan terlihat oleh semua karyawan — jangan tulis nilai/budget.</p>
         </div>
         {err && <p className="text-sm text-red-600">{err}</p>}

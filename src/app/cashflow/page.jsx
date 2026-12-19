@@ -119,23 +119,23 @@ export default function CashflowPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="label">Tipe</label>
-                <select className="select" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
+                <select aria-label="Tipe" className="select" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
                   <option value="IN">Kas Masuk</option>
                   <option value="OUT">Kas Keluar</option>
                 </select>
               </div>
               <div>
                 <label className="label">Nominal</label>
-                <input type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
+                <input aria-label="Nominal" type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
               </div>
               <div>
                 <label className="label">Tanggal</label>
-                <input type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+                <input aria-label="Tanggal" type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
               </div>
             </div>
             <div>
               <label className="label">Keterangan</label>
-              <input className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Pembayaran DP klien Project X" />
+              <input aria-label="Keterangan" className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Pembayaran DP klien Project X" />
             </div>
             {/* Field tambahan khusus Kas Masuk */}
             {form.type === 'IN' && (

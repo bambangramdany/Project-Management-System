@@ -37,7 +37,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="label">Email</label>
-              <input
+              <input aria-label="Email"
                 type="email"
                 className="input"
                 placeholder="nama@watermark.co.id"

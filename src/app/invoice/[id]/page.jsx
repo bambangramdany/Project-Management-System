@@ -296,44 +296,44 @@ export default function InvoiceDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="label">Nama Klien (versi Finance)</label>
-                <input className="input" value={form.financeClientName}
+                <input aria-label="Nama Klien (versi Finance)" className="input" value={form.financeClientName}
                   onChange={e => setForm(f=>({...f, financeClientName: e.target.value}))} />
               </div>
               <div>
                 <label className="label">Nama Event / Project (versi Finance)</label>
-                <input className="input" value={form.financeEventName}
+                <input aria-label="Nama Event / Project (versi Finance)" className="input" value={form.financeEventName}
                   onChange={e => setForm(f=>({...f, financeEventName: e.target.value}))} />
               </div>
               <div>
                 <label className="label">No. PO Klien</label>
-                <input className="input font-mono" value={form.poNumber}
+                <input aria-label="No. PO Klien" className="input font-mono" value={form.poNumber}
                   onChange={e => setForm(f=>({...f, poNumber: e.target.value}))}
                   placeholder="Opsional" />
               </div>
               <div>
                 <label className="label">No. Faktur Pajak</label>
-                <input className="input font-mono" value={form.taxInvoiceNumber}
+                <input aria-label="No. Faktur Pajak" className="input font-mono" value={form.taxInvoiceNumber}
                   onChange={e => setForm(f=>({...f, taxInvoiceNumber: e.target.value}))}
                   placeholder="Opsional" />
               </div>
               <div>
                 <label className="label">PIC Finance (nama di dokumen)</label>
-                <input className="input" value={form.picFinanceName}
+                <input aria-label="PIC Finance (nama di dokumen)" className="input" value={form.picFinanceName}
                   onChange={e => setForm(f=>({...f, picFinanceName: e.target.value}))} />
               </div>
               <div>
                 <label className="label">No. HP PIC Finance</label>
-                <input className="input" value={form.picFinancePhone}
+                <input aria-label="No. HP PIC Finance" className="input" value={form.picFinancePhone}
                   onChange={e => setForm(f=>({...f, picFinancePhone: e.target.value}))} />
               </div>
               <div>
                 <label className="label">Tanggal Invoice</label>
-                <input type="date" className="input" value={form.issueDate}
+                <input aria-label="Tanggal Invoice" type="date" className="input" value={form.issueDate}
                   onChange={e => setForm(f=>({...f, issueDate: e.target.value}))} />
               </div>
               <div>
                 <label className="label">Jatuh Tempo</label>
-                <input type="date" className="input" value={form.dueDate}
+                <input aria-label="Jatuh Tempo" type="date" className="input" value={form.dueDate}
                   onChange={e => setForm(f=>({...f, dueDate: e.target.value}))} />
               </div>
             </div>
@@ -373,7 +373,7 @@ export default function InvoiceDetailPage() {
             {display.mode === 'SUMMARY' ? (
               <div>
                 <label className="block text-xs text-gray-500 mb-1">Teks baris di PDF</label>
-                <input className="input w-full" maxLength={200} value={display.summaryLabel}
+                <input aria-label="Teks baris di PDF" className="input w-full" maxLength={200} value={display.summaryLabel}
                   onChange={e => setDisplay(d => ({ ...d, summaryLabel: e.target.value }))}
                   placeholder={q?.division === 'PH' ? 'Jasa Production House' : 'Jasa Event Organizer'} />
                 <p className="text-[11px] text-gray-400 mt-1">Kosongkan untuk teks bawaan. Nama event tetap tampil di bawahnya.</p>

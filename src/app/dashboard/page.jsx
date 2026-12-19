@@ -996,7 +996,7 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
           {/* Baris 1: Status */}
           <div>
             <label className="label">Stage / Status</label>
-            <select className="select text-sm" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
+            <select aria-label="Stage / Status" className="select text-sm" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
               {pipeline.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
               <option value="DONE">Done</option>
               <option value="FAILED">Failed</option>
@@ -1007,22 +1007,22 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="label">Tgl Brief</label>
-              <input type="date" className="input text-sm" value={form.briefDate} onChange={e => setForm(f => ({ ...f, briefDate: e.target.value }))} />
+              <input aria-label="Tgl Brief" type="date" className="input text-sm" value={form.briefDate} onChange={e => setForm(f => ({ ...f, briefDate: e.target.value }))} />
             </div>
             <div>
               <label className="label">Tgl Mulai</label>
-              <input type="date" className="input text-sm" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
+              <input aria-label="Tgl Mulai" type="date" className="input text-sm" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
             </div>
             <div>
               <label className="label">Tgl Selesai</label>
-              <input type="date" className="input text-sm" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))} />
+              <input aria-label="Tgl Selesai" type="date" className="input text-sm" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))} />
             </div>
           </div>
           {/* Baris 3: PIC */}
           {allUsers.length > 0 && (
             <div>
               <label className="label">PIC / Project Manager</label>
-              <select className="select text-sm" value={form.picId} onChange={e => setForm(f => ({ ...f, picId: e.target.value }))}>
+              <select aria-label="PIC / Project Manager" className="select text-sm" value={form.picId} onChange={e => setForm(f => ({ ...f, picId: e.target.value }))}>
                 <option value="">— Belum ada PIC —</option>
                 {allUsers.map(u => <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>)}
               </select>
@@ -1045,7 +1045,7 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
           {/* Catatan */}
           <div>
             <label className="label">Catatan Tambahan</label>
-            <textarea className="input text-sm" rows={2} value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Opsional — catatan update ini" />
+            <textarea aria-label="Catatan Tambahan" className="input text-sm" rows={2} value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Opsional — catatan update ini" />
           </div>
           <div className="flex gap-2">
             <button onClick={save} disabled={saving} className="btn-primary text-xs px-3 py-1.5">

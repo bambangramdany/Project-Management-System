@@ -381,7 +381,7 @@ function ProjectsContent() {
                 title="Filter berdasarkan bulan pelaksanaan project"
               />
               {filterMonth && (
-                <button type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-400 hover:text-red-500 px-1 shrink-0">
+                <button aria-label="Hapus filter bulan" type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-400 hover:text-red-500 px-1 shrink-0">
                   ✕
                 </button>
               )}
@@ -520,14 +520,14 @@ function ProjectsContent() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="label">Divisi</label>
-                      <select className="select text-sm" value={editForm.division} onChange={e => setEditForm(f => ({ ...f, division: e.target.value }))}>
+                      <select aria-label="Divisi" className="select text-sm" value={editForm.division} onChange={e => setEditForm(f => ({ ...f, division: e.target.value }))}>
                         <option value="EVENT">EO (Event)</option>
                         <option value="PH">PH (Production House)</option>
                       </select>
                     </div>
                     <div>
                       <label className="label">Status</label>
-                      <select className="select text-sm" value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}>
+                      <select aria-label="Status" className="select text-sm" value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}>
                         {(editForm.division === 'PH' ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE).map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
                       </select>
                     </div>
@@ -536,21 +536,21 @@ function ProjectsContent() {
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     <div>
                       <label className="label">Tgl Brief</label>
-                      <input type="date" className="input text-sm" value={editForm.briefDate} onChange={e => setEditForm(f => ({ ...f, briefDate: e.target.value }))} />
+                      <input aria-label="Tgl Brief" type="date" className="input text-sm" value={editForm.briefDate} onChange={e => setEditForm(f => ({ ...f, briefDate: e.target.value }))} />
                     </div>
                     <div>
                       <label className="label">Tgl Mulai</label>
-                      <input type="date" className="input text-sm" value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
+                      <input aria-label="Tgl Mulai" type="date" className="input text-sm" value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
                     </div>
                     <div className="col-span-2 sm:col-span-1">
                       <label className="label">Tgl Selesai</label>
-                      <input type="date" className="input text-sm" value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
+                      <input aria-label="Tgl Selesai" type="date" className="input text-sm" value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
                     </div>
                   </div>
                   {/* Baris 3: PIC */}
                   <div>
                     <label className="label">PIC / Project Manager</label>
-                    <select className="select text-sm" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
+                    <select aria-label="PIC / Project Manager" className="select text-sm" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
                       <option value="">— Belum ada PIC —</option>
                       {allUsers.map(u => (
                         <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>

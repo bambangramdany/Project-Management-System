@@ -207,11 +207,11 @@ export default function WorkloadPage() {
             <div className="card p-3 flex flex-wrap items-end gap-3">
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-gray-500">Dari</label>
-                <input type="date" className="input text-sm py-1.5" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+                <input aria-label="Dari" type="date" className="input text-sm py-1.5" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
               </div>
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-gray-500">Sampai</label>
-                <input type="date" className="input text-sm py-1.5" value={dateTo} onChange={e => setDateTo(e.target.value)} />
+                <input aria-label="Sampai" type="date" className="input text-sm py-1.5" value={dateTo} onChange={e => setDateTo(e.target.value)} />
               </div>
               <button
                 onClick={() => fetchWorkload(dateFrom, dateTo)}
@@ -236,7 +236,7 @@ export default function WorkloadPage() {
             <div className="card p-4 flex flex-wrap items-end gap-3">
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-gray-500">Bulan</label>
-                <input
+                <input aria-label="Bulan"
                   type="month"
                   className="input text-sm py-1.5"
                   value={recapMonth}
@@ -414,7 +414,7 @@ export default function WorkloadPage() {
             <div className="card p-4 flex flex-wrap items-end gap-3">
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-gray-500">Periode Penilaian</label>
-                <input
+                <input aria-label="Periode Penilaian"
                   type="month"
                   className="input text-sm py-1.5"
                   value={kpiPeriod}

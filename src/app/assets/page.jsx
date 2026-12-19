@@ -133,18 +133,18 @@ export default function AssetsPage() {
             <form onSubmit={submit} className="space-y-3">
               <div>
                 <label className="label">Nama Aset</label>
-                <input className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="contoh: Toyota Avanza B 1234 XYZ" />
+                <input aria-label="Nama Aset" className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="contoh: Toyota Avanza B 1234 XYZ" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="label">Kategori</label>
-                  <select className="select" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
+                  <select aria-label="Kategori" className="select" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
                     {Object.entries(ASSET_CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="label">Kondisi</label>
-                  <select className="select" value={form.condition} onChange={e => setForm(f => ({ ...f, condition: e.target.value }))}>
+                  <select aria-label="Kondisi" className="select" value={form.condition} onChange={e => setForm(f => ({ ...f, condition: e.target.value }))}>
                     {Object.entries(ASSET_CONDITION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                 </div>
@@ -152,20 +152,20 @@ export default function AssetsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="label">Harga Perolehan</label>
-                  <input type="number" className="input" value={form.acquisitionCost} onChange={e => setForm(f => ({ ...f, acquisitionCost: e.target.value }))} placeholder="0" />
+                  <input aria-label="Harga Perolehan" type="number" className="input" value={form.acquisitionCost} onChange={e => setForm(f => ({ ...f, acquisitionCost: e.target.value }))} placeholder="0" />
                 </div>
                 <div>
                   <label className="label">Nilai Saat Ini</label>
-                  <input type="number" className="input" value={form.currentValue} onChange={e => setForm(f => ({ ...f, currentValue: e.target.value }))} placeholder="default = harga perolehan" />
+                  <input aria-label="Nilai Saat Ini" type="number" className="input" value={form.currentValue} onChange={e => setForm(f => ({ ...f, currentValue: e.target.value }))} placeholder="default = harga perolehan" />
                 </div>
                 <div>
                   <label className="label">Tanggal Perolehan</label>
-                  <input type="date" className="input" value={form.acquisitionDate} onChange={e => setForm(f => ({ ...f, acquisitionDate: e.target.value }))} />
+                  <input aria-label="Tanggal Perolehan" type="date" className="input" value={form.acquisitionDate} onChange={e => setForm(f => ({ ...f, acquisitionDate: e.target.value }))} />
                 </div>
               </div>
               <div>
                 <label className="label">Catatan</label>
-                <input className="input" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
+                <input aria-label="Catatan" className="input" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
               </div>
               {error && <p className="text-sm text-red-600">{error}</p>}
               <button className="btn-primary text-sm" disabled={submitting}>{submitting ? 'Menyimpan...' : 'Simpan'}</button>

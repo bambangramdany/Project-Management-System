@@ -304,25 +304,25 @@ function FinanceMeetingSection({ session, finOffset, finDate, onChangeWeek, init
             <p className="text-sm font-semibold text-gray-700">{log ? 'Edit Catatan Meeting' : 'Isi Catatan Meeting Jumat'}</p>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">Yang Hadir</label>
-              <input value={form.attendees} onChange={e => setForm({...form, attendees: e.target.value})}
+              <input aria-label="Yang Hadir" value={form.attendees} onChange={e => setForm({...form, attendees: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
                 placeholder="Mis: Anung, Wulan, Bagastya, Jamaluddin..." />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">📥 Account Receivable — Minggu Lalu</label>
-              <textarea value={form.arSummary} onChange={e => setForm({...form, arSummary: e.target.value})}
+              <textarea aria-label="Account Receivable minggu lalu" value={form.arSummary} onChange={e => setForm({...form, arSummary: e.target.value})}
                 rows={3} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 resize-none"
                 placeholder="Ringkasan piutang yang dibahas: project mana, nominal, status pembayaran klien..." />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">📤 Account Payable — Rencana Minggu Depan</label>
-              <textarea value={form.apPlan} onChange={e => setForm({...form, apPlan: e.target.value})}
+              <textarea aria-label="Account Payable rencana minggu depan" value={form.apPlan} onChange={e => setForm({...form, apPlan: e.target.value})}
                 rows={3} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 resize-none"
                 placeholder="Pembayaran apa yang akan diproses minggu depan: vendor, nominal, project..." />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">Catatan Lain</label>
-              <textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
+              <textarea aria-label="Catatan Lain" value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
                 rows={2} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 resize-none"
                 placeholder="Isu atau keputusan penting lain yang dibahas..." />
             </div>

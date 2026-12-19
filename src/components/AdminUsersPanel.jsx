@@ -153,40 +153,40 @@ export default function AdminUsersPanel() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="label">Nama Lengkap</label>
-              <input className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="contoh: Budi Santoso" />
+              <input aria-label="Nama Lengkap" className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="contoh: Budi Santoso" />
             </div>
             <div>
               <label className="label">Email</label>
-              <input type="email" className="input" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="budi@watermark.co.id" />
+              <input aria-label="Email" type="email" className="input" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="budi@watermark.co.id" />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="label">Password Awal</label>
-              <input type="text" className="input" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} placeholder="minimal 6 karakter" />
+              <input aria-label="Password Awal" type="text" className="input" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} placeholder="minimal 6 karakter" />
             </div>
             <div>
               <label className="label">Jabatan</label>
-              <input className="input" value={form.jobTitle} onChange={e => setForm(f => ({ ...f, jobTitle: e.target.value }))} placeholder="opsional" />
+              <input aria-label="Jabatan" className="input" value={form.jobTitle} onChange={e => setForm(f => ({ ...f, jobTitle: e.target.value }))} placeholder="opsional" />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="label">Role</label>
-              <select className="select" value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}>
+              <select aria-label="Role" className="select" value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}>
                 {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </div>
             <div>
               <label className="label">Divisi</label>
-              <select className="select" value={form.divisi} onChange={e => setForm(f => ({ ...f, divisi: e.target.value }))}>
+              <select aria-label="Divisi" className="select" value={form.divisi} onChange={e => setForm(f => ({ ...f, divisi: e.target.value }))}>
                 <option value="">- Tidak ada -</option>
                 {Object.entries(DIVISION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </div>
             <div>
               <label className="label">No. HP</label>
-              <input className="input" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="opsional" />
+              <input aria-label="No. HP" className="input" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} placeholder="opsional" />
             </div>
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}

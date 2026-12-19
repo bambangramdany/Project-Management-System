@@ -206,11 +206,11 @@ export default function InvoiceListPage() {
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Tanggal Diterbitkan</label>
-                  <input type="date" className="input w-full" value={markForm.issueDate} onChange={e => setMarkForm(f => ({ ...f, issueDate: e.target.value }))} />
+                  <input aria-label="Tanggal Diterbitkan" type="date" className="input w-full" value={markForm.issueDate} onChange={e => setMarkForm(f => ({ ...f, issueDate: e.target.value }))} />
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Jatuh Tempo (opsional)</label>
-                  <input type="date" className="input w-full" value={markForm.dueDate} onChange={e => setMarkForm(f => ({ ...f, dueDate: e.target.value }))} />
+                  <input aria-label="Jatuh Tempo (opsional)" type="date" className="input w-full" value={markForm.dueDate} onChange={e => setMarkForm(f => ({ ...f, dueDate: e.target.value }))} />
                 </div>
               </div>
               <p className="text-xs text-gray-400">Invoice akan dibuat otomatis dengan status <strong>Issued</strong> dan tercatat sebagai piutang.</p>

@@ -97,7 +97,7 @@ export default function QuotationListPage() {
           </div>
           <div>
             <label className="label text-xs">Status</label>
-            <select className="select text-sm py-1.5" value={filter.status} onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
+            <select aria-label="Status" className="select text-sm py-1.5" value={filter.status} onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
               <option value="all">Semua Status</option>
               {Object.entries(STATUS_LABEL).map(([k, v]) => (
                 <option key={k} value={k}>{v.label}</option>
@@ -107,7 +107,7 @@ export default function QuotationListPage() {
           {['PROJECT_MANAGER', 'PRODUCER'].includes(session?.user?.role) ? null : (
           <div>
             <label className="label text-xs">Divisi</label>
-            <select className="select text-sm py-1.5" value={filter.division} onChange={e => setFilter(f => ({ ...f, division: e.target.value }))}>
+            <select aria-label="Divisi" className="select text-sm py-1.5" value={filter.division} onChange={e => setFilter(f => ({ ...f, division: e.target.value }))}>
               <option value="all">Semua Divisi</option>
               <option value="EVENT">EO</option>
               <option value="PH">PH</option>

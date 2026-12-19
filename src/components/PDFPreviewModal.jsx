@@ -35,7 +35,7 @@ export default function PDFPreviewModal({ url, title, onClose }) {
             ↗ Buka di tab baru
           </a>
         </div>
-        <button
+        <button aria-label="Tutup"
           onClick={onClose}
           className="text-white/70 hover:text-white text-xl leading-none ml-4"
         >

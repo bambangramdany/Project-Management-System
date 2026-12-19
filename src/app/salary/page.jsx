@@ -101,15 +101,15 @@ function EditPanel({ row, period, onSaved, onCancel }) {
           {/* Baris 1: info dasar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div><label className="label">ID Karyawan</label>
-              <input className="input text-sm" value={form.employeeId||''} onChange={e=>set('employeeId',e.target.value)} placeholder="001" /></div>
+              <input aria-label="ID Karyawan" className="input text-sm" value={form.employeeId||''} onChange={e=>set('employeeId',e.target.value)} placeholder="001" /></div>
             <div><label className="label">Gaji Pokok</label><RupiahInput value={form.gajiPokok} onChange={v=>set('gajiPokok',v)} /></div>
             <div><label className="label">Bank</label>
-              <select className="select text-sm" value={form.bank||''} onChange={e=>set('bank',e.target.value)}>
+              <select aria-label="Bank" className="select text-sm" value={form.bank||''} onChange={e=>set('bank',e.target.value)}>
                 <option value="">— Pilih —</option>
                 {['BCA','BRI','BNI','Mandiri','BSI','CIMB','Permata','Lainnya'].map(b=><option key={b}>{b}</option>)}
               </select></div>
             <div><label className="label">No. Rekening</label>
-              <input className="input text-sm" value={form.nomorRekening||''} onChange={e=>set('nomorRekening',e.target.value)} placeholder="0123456789" /></div>
+              <input aria-label="No. Rekening" className="input text-sm" value={form.nomorRekening||''} onChange={e=>set('nomorRekening',e.target.value)} placeholder="0123456789" /></div>
           </div>
 
           {/* Tunjangan */}
@@ -135,7 +135,7 @@ function EditPanel({ row, period, onSaved, onCancel }) {
           </div>
 
           <div><label className="label">Catatan</label>
-            <input className="input text-sm" value={form.notes||''} onChange={e=>set('notes',e.target.value)} placeholder="opsional" /></div>
+            <input aria-label="Catatan" className="input text-sm" value={form.notes||''} onChange={e=>set('notes',e.target.value)} placeholder="opsional" /></div>
 
           <div className="flex items-center gap-3 pt-1">
             <button onClick={save} disabled={saving} className="btn-primary text-sm">{saving?'Menyimpan...':'Simpan'}</button>
@@ -344,7 +344,7 @@ export default function SalaryPage() {
                   <p key={i} className="text-xs mt-0.5 opacity-70">{err}</p>
                 ))}
               </div>
-              <button onClick={() => setImportResult(null)} className="text-gray-400 hover:text-gray-600 shrink-0">✕</button>
+              <button aria-label="Tutup" onClick={() => setImportResult(null)} className="text-gray-400 hover:text-gray-600 shrink-0">✕</button>
             </div>
           </div>
         )}

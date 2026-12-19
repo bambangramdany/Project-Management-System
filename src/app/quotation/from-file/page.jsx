@@ -203,7 +203,7 @@ export default function QuotationFromFilePage() {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Project *</label>
-              <select className="input w-full" value={projectId} onChange={e => setProjectId(e.target.value)}>
+              <select aria-label="Project" className="input w-full" value={projectId} onChange={e => setProjectId(e.target.value)}>
                 <option value="">— pilih project —</option>
                 {projects.map(p => <option key={p.id} value={p.id}>{p.code ? `${p.code} — ` : ''}{p.name}</option>)}
               </select>

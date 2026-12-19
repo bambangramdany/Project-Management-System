@@ -918,7 +918,7 @@ export default function FinancePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="label">Project *</label>
-                <select className="select" value={form.projectId} onChange={e => onFormProjectChange(e.target.value)} required>
+                <select aria-label="Project" className="select" value={form.projectId} onChange={e => onFormProjectChange(e.target.value)} required>
                   <option value="">Pilih project</option>
                   {myProjects.map(p => (
                     <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
@@ -927,7 +927,7 @@ export default function FinancePage() {
               </div>
               <div className="sm:col-span-2">
                 <label className="label">Komponen Forecast (sesuai quotation) *</label>
-                <select
+                <select aria-label="Komponen Forecast (sesuai quotation)"
                   className="select"
                   value={form.budgetItemLabel}
                   onChange={e => {
@@ -964,11 +964,11 @@ export default function FinancePage() {
               </div>
               <div>
                 <label className="label">Vendor / Tujuan</label>
-                <input className="input" value={form.vendor} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} placeholder="Nama vendor / penerima" />
+                <input aria-label="Vendor / Tujuan" className="input" value={form.vendor} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} placeholder="Nama vendor / penerima" />
               </div>
               <div>
                 <label className="label">Termin Pembayaran</label>
-                <select className="select" value={form.paymentTerm} onChange={e => setForm(f => ({ ...f, paymentTerm: e.target.value }))}>
+                <select aria-label="Termin Pembayaran" className="select" value={form.paymentTerm} onChange={e => setForm(f => ({ ...f, paymentTerm: e.target.value }))}>
                   {Object.entries(PAYMENT_TERM_LABEL).map(([k, l]) => (
                     <option key={k} value={k}>{l}</option>
                   ))}
@@ -976,20 +976,20 @@ export default function FinancePage() {
               </div>
               <div>
                 <label className="label">Nama Penerima</label>
-                <input className="input" value={form.recipientName} onChange={e => setForm(f => ({ ...f, recipientName: e.target.value }))} placeholder="Nama pemilik rekening" />
+                <input aria-label="Nama Penerima" className="input" value={form.recipientName} onChange={e => setForm(f => ({ ...f, recipientName: e.target.value }))} placeholder="Nama pemilik rekening" />
               </div>
               <div>
                 <label className="label">No. Rekening Penerima</label>
-                <input className="input" value={form.recipientAccount} onChange={e => setForm(f => ({ ...f, recipientAccount: e.target.value }))} placeholder="Bank & nomor rekening" />
+                <input aria-label="No. Rekening Penerima" className="input" value={form.recipientAccount} onChange={e => setForm(f => ({ ...f, recipientAccount: e.target.value }))} placeholder="Bank & nomor rekening" />
               </div>
               <div>
                 <label className="label">Tanggal Dibutuhkan</label>
-                <input type="date" className="input" value={form.neededDate} onChange={e => setForm(f => ({ ...f, neededDate: e.target.value }))} />
+                <input aria-label="Tanggal Dibutuhkan" type="date" className="input" value={form.neededDate} onChange={e => setForm(f => ({ ...f, neededDate: e.target.value }))} />
               </div>
             </div>
             <div>
               <label className="label">Keterangan</label>
-              <textarea className="input" rows={2} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Detail kebutuhan pembayaran..." />
+              <textarea aria-label="Keterangan" className="input" rows={2} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Detail kebutuhan pembayaran..." />
             </div>
             {formBudgetEmpty && (
               <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
@@ -1225,7 +1225,7 @@ export default function FinancePage() {
                   onChange={e => setReceivableSearch(e.target.value)}
                 />
                 {receivableSearch && (
-                  <button onClick={() => setReceivableSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs">✕</button>
+                  <button aria-label="Kosongkan pencarian" onClick={() => setReceivableSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs">✕</button>
                 )}
               </div>
               <div className="flex gap-1 flex-wrap">
@@ -1257,19 +1257,19 @@ export default function FinancePage() {
                 </div>
                 <div className="sm:col-span-2">
                   <label className="label">Nama Project (versi finance)</label>
-                  <input className="input" value={receivableForm.financeProjectName} onChange={e => setReceivableForm(f => ({ ...f, financeProjectName: e.target.value }))} placeholder="Nama project seperti di invoice klien (opsional)" />
+                  <input aria-label="Nama Project (versi finance)" className="input" value={receivableForm.financeProjectName} onChange={e => setReceivableForm(f => ({ ...f, financeProjectName: e.target.value }))} placeholder="Nama project seperti di invoice klien (opsional)" />
                 </div>
                 <div>
                   <label className="label">No. Invoice</label>
-                  <input className="input" value={receivableForm.invoiceNumber} onChange={e => setReceivableForm(f => ({ ...f, invoiceNumber: e.target.value }))} placeholder="cth. WTM/EVENT/INV/2026/021/25" />
+                  <input aria-label="No. Invoice" className="input" value={receivableForm.invoiceNumber} onChange={e => setReceivableForm(f => ({ ...f, invoiceNumber: e.target.value }))} placeholder="cth. WTM/EVENT/INV/2026/021/25" />
                 </div>
                 <div>
                   <label className="label">No. PO Klien</label>
-                  <input className="input" value={receivableForm.poNumber} onChange={e => setReceivableForm(f => ({ ...f, poNumber: e.target.value }))} placeholder="opsional" />
+                  <input aria-label="No. PO Klien" className="input" value={receivableForm.poNumber} onChange={e => setReceivableForm(f => ({ ...f, poNumber: e.target.value }))} placeholder="opsional" />
                 </div>
                 <div>
                   <label className="label">No. Faktur Pajak</label>
-                  <input className="input" value={receivableForm.taxInvoiceNumber} onChange={e => setReceivableForm(f => ({ ...f, taxInvoiceNumber: e.target.value }))} placeholder="opsional" />
+                  <input aria-label="No. Faktur Pajak" className="input" value={receivableForm.taxInvoiceNumber} onChange={e => setReceivableForm(f => ({ ...f, taxInvoiceNumber: e.target.value }))} placeholder="opsional" />
                 </div>
                 <div>
                   <label className="label">Nominal (Rp) *</label>
@@ -1277,15 +1277,15 @@ export default function FinancePage() {
                 </div>
                 <div>
                   <label className="label">Tanggal Invoice</label>
-                  <input type="date" className="input" value={receivableForm.issueDate} onChange={e => setReceivableForm(f => ({ ...f, issueDate: e.target.value }))} />
+                  <input aria-label="Tanggal Invoice" type="date" className="input" value={receivableForm.issueDate} onChange={e => setReceivableForm(f => ({ ...f, issueDate: e.target.value }))} />
                 </div>
                 <div>
                   <label className="label">Jatuh Tempo</label>
-                  <input type="date" className="input" value={receivableForm.dueDate} onChange={e => setReceivableForm(f => ({ ...f, dueDate: e.target.value }))} />
+                  <input aria-label="Jatuh Tempo" type="date" className="input" value={receivableForm.dueDate} onChange={e => setReceivableForm(f => ({ ...f, dueDate: e.target.value }))} />
                 </div>
                 <div className="sm:col-span-2">
                   <label className="label">Catatan</label>
-                  <input className="input" value={receivableForm.notes} onChange={e => setReceivableForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
+                  <input aria-label="Catatan" className="input" value={receivableForm.notes} onChange={e => setReceivableForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
                 </div>
                 <div className="sm:col-span-2 flex gap-2">
                   <button type="submit" className="btn-primary text-sm" disabled={savingReceivable}>{savingReceivable ? 'Menyimpan...' : 'Simpan'}</button>
@@ -1596,7 +1596,7 @@ export default function FinancePage() {
                 <form onSubmit={saveExpense} className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-gray-50 border border-gray-200 p-4">
                   <div className="sm:col-span-2">
                     <label className="label">Deskripsi *</label>
-                    <input className="input" value={expenseForm.description} onChange={e => setExpenseForm(f => ({...f, description: e.target.value}))} placeholder="cth. Sewa mobil operasional, catering tim, dll" required />
+                    <input aria-label="Deskripsi" className="input" value={expenseForm.description} onChange={e => setExpenseForm(f => ({...f, description: e.target.value}))} placeholder="cth. Sewa mobil operasional, catering tim, dll" required />
                   </div>
                   <div>
                     <label className="label">Nominal (Rp) *</label>
@@ -1604,21 +1604,21 @@ export default function FinancePage() {
                   </div>
                   <div>
                     <label className="label">Kategori</label>
-                    <select className="select" value={expenseForm.category} onChange={e => setExpenseForm(f => ({...f, category: e.target.value}))}>
+                    <select aria-label="Kategori" className="select" value={expenseForm.category} onChange={e => setExpenseForm(f => ({...f, category: e.target.value}))}>
                       {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{EXPENSE_CATEGORY_LABEL[c]}</option>)}
                     </select>
                   </div>
                   <div>
                     <label className="label">Tanggal Pengeluaran</label>
-                    <input type="date" className="input" value={expenseForm.date} onChange={e => setExpenseForm(f => ({...f, date: e.target.value}))} />
+                    <input aria-label="Tanggal Pengeluaran" type="date" className="input" value={expenseForm.date} onChange={e => setExpenseForm(f => ({...f, date: e.target.value}))} />
                   </div>
                   <div>
                     <label className="label">Vendor / Penerima</label>
-                    <input className="input" value={expenseForm.vendor} onChange={e => setExpenseForm(f => ({...f, vendor: e.target.value}))} placeholder="opsional" />
+                    <input aria-label="Vendor / Penerima" className="input" value={expenseForm.vendor} onChange={e => setExpenseForm(f => ({...f, vendor: e.target.value}))} placeholder="opsional" />
                   </div>
                   <div className="sm:col-span-2">
                     <label className="label">Catatan</label>
-                    <input className="input" value={expenseForm.notes} onChange={e => setExpenseForm(f => ({...f, notes: e.target.value}))} placeholder="opsional" />
+                    <input aria-label="Catatan" className="input" value={expenseForm.notes} onChange={e => setExpenseForm(f => ({...f, notes: e.target.value}))} placeholder="opsional" />
                   </div>
                   <div className="sm:col-span-2 flex gap-2">
                     <button type="submit" className="btn-primary text-sm" disabled={savingExpense}>{savingExpense ? 'Menyimpan...' : 'Simpan'}</button>
@@ -2051,7 +2051,7 @@ export default function FinancePage() {
                                   Lunas
                                 </label>
                                 {budgetMeta.canEditBudget && !budgetMeta.budgetLockedAt && !forecastLocked && (
-                                  <button
+                                  <button aria-label="Hapus"
                                     onClick={() => {
                                       const entries = (item.titipanEntries || []).filter((_, i) => i !== tIdx)
                                       updateBudgetRow(idx, { titipanEntries: entries })
@@ -2191,7 +2191,7 @@ export default function FinancePage() {
               <div className="space-y-3">
                 <div>
                   <label className="label">Tanggal Pembayaran *</label>
-                  <input type="date" className="input" value={payModal.paidAt} onChange={e => setPayModal(m => ({ ...m, paidAt: e.target.value }))} />
+                  <input aria-label="Tanggal Pembayaran" type="date" className="input" value={payModal.paidAt} onChange={e => setPayModal(m => ({ ...m, paidAt: e.target.value }))} />
                 </div>
                 <div>
                   <label className="label">Nominal Diterima (Rp) *</label>
@@ -2239,7 +2239,7 @@ export default function FinancePage() {
               </div>
               <div>
                 <label className="label">Tanggal Transfer</label>
-                <input
+                <input aria-label="Tanggal Transfer"
                   type="date"
                   className="input"
                   value={markPaidModal.paidAt}
@@ -2248,7 +2248,7 @@ export default function FinancePage() {
               </div>
               <div>
                 <label className="label">Catatan (opsional)</label>
-                <input
+                <input aria-label="Catatan (opsional)"
                   className="input"
                   value={markPaidModal.note}
                   onChange={e => setMarkPaidModal(m => ({ ...m, note: e.target.value }))}
@@ -2330,15 +2330,15 @@ function InvoicePanel({ payment: p, onUpdated, canEdit }) {
         <div className="mt-2 grid grid-cols-3 gap-2">
           <div>
             <label className="label">No. Invoice Vendor</label>
-            <input className="input text-xs py-1" value={form.invoiceNumber} onChange={e => setForm(f => ({ ...f, invoiceNumber: e.target.value }))} placeholder="INV-001" />
+            <input aria-label="No. Invoice Vendor" className="input text-xs py-1" value={form.invoiceNumber} onChange={e => setForm(f => ({ ...f, invoiceNumber: e.target.value }))} placeholder="INV-001" />
           </div>
           <div>
             <label className="label">Tgl Invoice</label>
-            <input type="date" className="input text-xs py-1" value={form.invoiceDate} onChange={e => setForm(f => ({ ...f, invoiceDate: e.target.value }))} />
+            <input aria-label="Tgl Invoice" type="date" className="input text-xs py-1" value={form.invoiceDate} onChange={e => setForm(f => ({ ...f, invoiceDate: e.target.value }))} />
           </div>
           <div>
             <label className="label">URL / Link Scan</label>
-            <input className="input text-xs py-1" value={form.invoiceUrl} onChange={e => setForm(f => ({ ...f, invoiceUrl: e.target.value }))} placeholder="https://..." />
+            <input aria-label="URL / Link Scan" className="input text-xs py-1" value={form.invoiceUrl} onChange={e => setForm(f => ({ ...f, invoiceUrl: e.target.value }))} placeholder="https://..." />
           </div>
           <div className="col-span-3 flex gap-2">
             <button onClick={() => setEditing(false)} className="btn-secondary text-xs py-1 px-3">Batal</button>

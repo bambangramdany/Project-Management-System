@@ -395,7 +395,7 @@ export default function DebtsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="label">Pemberi Pinjaman *</label>
-                  <input className="input" value={form.lenderName}
+                  <input aria-label="Pemberi Pinjaman" className="input" value={form.lenderName}
                     onChange={e => setForm(f => ({ ...f, lenderName: e.target.value }))} placeholder="Nama orang/lembaga" />
                 </div>
                 <div>
@@ -407,7 +407,7 @@ export default function DebtsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 <div>
                   <label className="label">Bunga per Siklus (%)</label>
-                  <input type="number" step="0.01" className="input" value={form.interestRate}
+                  <input aria-label="Bunga per Siklus (%)" type="number" step="0.01" className="input" value={form.interestRate}
                     onChange={e => setForm(f => ({ ...f, interestRate: e.target.value }))} placeholder="cth. 1.75" />
                   {form.principal && form.interestRate && (
                     <p className="text-xs text-gray-400 mt-1">
@@ -417,7 +417,7 @@ export default function DebtsPage() {
                 </div>
                 <div>
                   <label className="label">Siklus Bayar Bunga</label>
-                  <select className="input" value={form.interestCycle}
+                  <select aria-label="Siklus Bayar Bunga" className="input" value={form.interestCycle}
                     onChange={e => setForm(f => ({ ...f, interestCycle: e.target.value }))}>
                     <option value="1">Setiap bulan</option>
                     <option value="2">Setiap 2 bulan</option>
@@ -425,7 +425,7 @@ export default function DebtsPage() {
                 </div>
                 <div>
                   <label className="label">Jumlah Cicilan Bunga *</label>
-                  <input type="number" className="input" value={form.tenorMonths}
+                  <input aria-label="Jumlah Cicilan Bunga" type="number" className="input" value={form.tenorMonths}
                     onChange={e => setForm(f => ({ ...f, tenorMonths: e.target.value }))} placeholder="12" />
                   <p className="text-xs text-gray-400 mt-1">
                     {form.tenorMonths && form.interestCycle
@@ -435,13 +435,13 @@ export default function DebtsPage() {
                 </div>
                 <div>
                   <label className="label">Tanggal Peminjaman *</label>
-                  <input type="date" className="input" value={form.startDate}
+                  <input aria-label="Tanggal Peminjaman" type="date" className="input" value={form.startDate}
                     onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
                 </div>
               </div>
               <div>
                 <label className="label">Catatan</label>
-                <input className="input" value={form.notes}
+                <input aria-label="Catatan" className="input" value={form.notes}
                   onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
               </div>
               <div className="bg-blue-50 rounded-lg p-3 text-xs text-blue-700 space-y-1">
@@ -571,12 +571,12 @@ export default function DebtsPage() {
             <DialogKeyboard onClose={() => setEditDebt(null)} />
             <div className="flex items-center justify-between px-6 py-4 border-b">
               <h2 className="font-bold text-gray-900">Edit Hutang — {editDebt.lenderName}</h2>
-              <button onClick={() => setEditDebt(null)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+              <button aria-label="Tutup" onClick={() => setEditDebt(null)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
             </div>
             <div className="px-6 py-5 space-y-4">
               <div>
                 <label className="label">Nama Pemberi Pinjaman</label>
-                <input className="input" value={editForm.lenderName}
+                <input aria-label="Nama Pemberi Pinjaman" className="input" value={editForm.lenderName}
                   onChange={e => setEditForm(f => ({ ...f, lenderName: e.target.value }))} />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -587,7 +587,7 @@ export default function DebtsPage() {
                 </div>
                 <div>
                   <label className="label">Bunga per Siklus (%)</label>
-                  <input type="number" step="0.01" className="input" value={editForm.interestRate}
+                  <input aria-label="Bunga per Siklus (%)" type="number" step="0.01" className="input" value={editForm.interestRate}
                     onChange={e => setEditForm(f => ({ ...f, interestRate: e.target.value }))} />
                   {editForm.interestRate && (
                     <p className="text-xs text-indigo-600 mt-1">
@@ -613,7 +613,7 @@ export default function DebtsPage() {
               </div>
               <div>
                 <label className="label">Catatan</label>
-                <input className="input" value={editForm.notes}
+                <input aria-label="Catatan" className="input" value={editForm.notes}
                   onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))}
                   placeholder="opsional" />
               </div>

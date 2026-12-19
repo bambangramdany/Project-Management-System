@@ -422,7 +422,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label">Divisi</label>
-              <select className="select" value={division} onChange={e => setDivision(e.target.value)}>
+              <select aria-label="Divisi" className="select" value={division} onChange={e => setDivision(e.target.value)}>
                 <option value="EVENT">EO (Event Organizer)</option>
                 <option value="PH">PH (Production House)</option>
               </select>
@@ -495,23 +495,23 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
 
             <div>
               <label className="label">Nama Klien *</label>
-              <input className="input" value={clientName} onChange={e => setClientName(e.target.value)} placeholder="PT Contoh Tbk" />
+              <input aria-label="Nama Klien" className="input" value={clientName} onChange={e => setClientName(e.target.value)} placeholder="PT Contoh Tbk" />
             </div>
             <div>
               <label className="label">Nama Event / Project *</label>
-              <input className="input" value={eventName} onChange={e => setEventName(e.target.value)} placeholder="Annual Gathering 2026" />
+              <input aria-label="Nama Event / Project" className="input" value={eventName} onChange={e => setEventName(e.target.value)} placeholder="Annual Gathering 2026" />
             </div>
             <div>
               <label className="label">Tanggal Event</label>
-              <input className="input" value={eventDate} onChange={e => setEventDate(e.target.value)} placeholder="12-14 Juni 2026" />
+              <input aria-label="Tanggal Event" className="input" value={eventDate} onChange={e => setEventDate(e.target.value)} placeholder="12-14 Juni 2026" />
             </div>
             <div>
               <label className="label">Venue</label>
-              <input className="input" value={venue} onChange={e => setVenue(e.target.value)} placeholder="Hotel Mulia Jakarta" />
+              <input aria-label="Venue" className="input" value={venue} onChange={e => setVenue(e.target.value)} placeholder="Hotel Mulia Jakarta" />
             </div>
             <div>
               <label className="label">Kota / Lokasi</label>
-              <input className="input" value={location} onChange={e => setLocation(e.target.value)} placeholder="Jakarta" />
+              <input aria-label="Kota / Lokasi" className="input" value={location} onChange={e => setLocation(e.target.value)} placeholder="Jakarta" />
             </div>
           </div>
         </div>
@@ -544,7 +544,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="label">Prepared by (Nama di Dokumen)</label>
-              <select className="select" value={picQuotationId} onChange={e => setPicQuotationId(e.target.value)}>
+              <select aria-label="Prepared by (Nama di Dokumen)" className="select" value={picQuotationId} onChange={e => setPicQuotationId(e.target.value)}>
                 <option value="">— Pilih nama —</option>
                 {staffUsers.map(u => (
                   <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>
@@ -553,7 +553,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
             </div>
             <div>
               <label className="label">Approved by #1 (Wulan)</label>
-              <select className="select" value={approver1Id} onChange={e => setApprover1Id(e.target.value)}>
+              <select aria-label="Approved by #1 (Wulan)" className="select" value={approver1Id} onChange={e => setApprover1Id(e.target.value)}>
                 <option value="">— Pilih —</option>
                 {staffUsers.map(u => (
                   <option key={u.id} value={u.id}>{u.name}</option>
@@ -562,7 +562,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
             </div>
             <div>
               <label className="label">Approved by #2 (Direktur)</label>
-              <select className="select" value={approver2Id} onChange={e => setApprover2Id(e.target.value)}>
+              <select aria-label="Approved by #2 (Direktur)" className="select" value={approver2Id} onChange={e => setApprover2Id(e.target.value)}>
                 <option value="">— Pilih —</option>
                 {staffUsers.map(u => (
                   <option key={u.id} value={u.id}>{u.name}</option>
@@ -578,7 +578,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="label">Agency Fee (%)</label>
-              <input type="number" min="0" max="100" className="input" value={agencyFeePercent}
+              <input aria-label="Agency Fee (%)" type="number" min="0" max="100" className="input" value={agencyFeePercent}
                 onChange={e => setAgencyFeePercent(e.target.value)}
                 placeholder="0 = tidak ada agency fee" />
               <p className="text-[11px] text-gray-400 mt-1">Diterapkan hanya pada item yang di-centang ✓ Agency Fee</p>
@@ -639,7 +639,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
                   <button onClick={() => moveSection(si, 1)} disabled={si === sections.length - 1}
                     className="text-gray-400 hover:text-gray-600 px-1 disabled:opacity-30">↓</button>
                   {sections.length > 1 && (
-                    <button onClick={() => removeSection(si)} className="text-red-400 hover:text-red-600 px-1 text-xs ml-1">✕</button>
+                    <button aria-label="Hapus" onClick={() => removeSection(si)} className="text-red-400 hover:text-red-600 px-1 text-xs ml-1">✕</button>
                   )}
                 </div>
               </div>
@@ -1014,7 +1014,7 @@ const ItemRow = forwardRef(function ItemRow(
           <button onClick={() => onMoveUp()} disabled={itemIdx === 0} className="text-gray-300 hover:text-gray-500 text-xs disabled:opacity-30">▲</button>
           <button onClick={() => onMoveDown()} disabled={itemIdx === totalItems - 1} className="text-gray-300 hover:text-gray-500 text-xs disabled:opacity-30">▼</button>
           {totalItems > 1 && (
-            <button onClick={onRemove} className="text-red-300 hover:text-red-500 text-xs mt-0.5">✕</button>
+            <button aria-label="Hapus" onClick={onRemove} className="text-red-300 hover:text-red-500 text-xs mt-0.5">✕</button>
           )}
         </div>
       </div>
@@ -1124,7 +1124,7 @@ const ItemRow = forwardRef(function ItemRow(
           <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded px-2 py-1 w-fit">
             {(() => { const v = vendors.find(x => x.id === item.vendorId); return v?.qualityTier ? <span className={`text-[9px] font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-violet-100 text-violet-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>{v.qualityTier}</span> : null })()}
             <span className="text-[11px] text-emerald-700">🏢 {item.vendorName}</span>
-            <button onClick={clearVendor} className="text-emerald-400 hover:text-red-500 text-[11px] ml-1">✕</button>
+            <button aria-label="Hapus vendor" onClick={clearVendor} className="text-emerald-400 hover:text-red-500 text-[11px] ml-1">✕</button>
           </div>
         ) : (
           <div className="relative w-56">

@@ -280,7 +280,7 @@ export default function QuotationImportPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                           <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">No. Quotation</label>
-                          <input
+                          <input aria-label="No. Quotation"
                             className="input mt-0.5 text-xs font-mono"
                             value={q.quotationNumber || ''}
                             onChange={e => updateRow(idx, { quotationNumber: e.target.value })}
@@ -289,13 +289,13 @@ export default function QuotationImportPage() {
                         </div>
                         <div>
                           <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Divisi</label>
-                          <select className="select mt-0.5 text-xs" value={q.division || 'EVENT'} onChange={e => updateRow(idx, { division: e.target.value })}>
+                          <select aria-label="Divisi" className="select mt-0.5 text-xs" value={q.division || 'EVENT'} onChange={e => updateRow(idx, { division: e.target.value })}>
                             {Object.entries(DIVISION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                           </select>
                         </div>
                         <div>
                           <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Status</label>
-                          <select className="select mt-0.5 text-xs" value={q.status || 'WON'} onChange={e => updateRow(idx, { status: e.target.value })}>
+                          <select aria-label="Status" className="select mt-0.5 text-xs" value={q.status || 'WON'} onChange={e => updateRow(idx, { status: e.target.value })}>
                             {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                           </select>
                         </div>
@@ -305,7 +305,7 @@ export default function QuotationImportPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Nama Klien *</label>
-                          <input
+                          <input aria-label="Nama Klien"
                             className={`input mt-0.5 text-sm ${!q.clientName ? 'border-red-300 bg-red-50' : ''}`}
                             value={q.clientName || ''}
                             onChange={e => updateRow(idx, { clientName: e.target.value })}
@@ -314,7 +314,7 @@ export default function QuotationImportPage() {
                         </div>
                         <div>
                           <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Nama Event / Project *</label>
-                          <input
+                          <input aria-label="Nama Event / Project"
                             className={`input mt-0.5 text-sm ${!q.eventName ? 'border-red-300 bg-red-50' : ''}`}
                             value={q.eventName || ''}
                             onChange={e => updateRow(idx, { eventName: e.target.value })}
@@ -327,11 +327,11 @@ export default function QuotationImportPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Venue</label>
-                          <input className="input mt-0.5 text-xs" value={q.venue || ''} onChange={e => updateRow(idx, { venue: e.target.value })} placeholder="opsional" />
+                          <input aria-label="Venue" className="input mt-0.5 text-xs" value={q.venue || ''} onChange={e => updateRow(idx, { venue: e.target.value })} placeholder="opsional" />
                         </div>
                         <div>
                           <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Tanggal Event</label>
-                          <input className="input mt-0.5 text-xs" value={q.eventDate || ''} onChange={e => updateRow(idx, { eventDate: e.target.value })} placeholder="cth. 15-16 Maret 2025" />
+                          <input aria-label="Tanggal Event" className="input mt-0.5 text-xs" value={q.eventDate || ''} onChange={e => updateRow(idx, { eventDate: e.target.value })} placeholder="cth. 15-16 Maret 2025" />
                         </div>
                       </div>
 
@@ -339,7 +339,7 @@ export default function QuotationImportPage() {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div>
                           <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Agency Fee %</label>
-                          <input
+                          <input aria-label="Agency Fee %"
                             type="number" min="0" max="100" step="0.5"
                             className="input mt-0.5 text-xs"
                             value={q.agencyFeePercent ?? 0}
@@ -412,7 +412,7 @@ export default function QuotationImportPage() {
                       {/* Notes */}
                       <div>
                         <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Catatan</label>
-                        <input className="input mt-0.5 text-xs" value={q.notes || ''} onChange={e => updateRow(idx, { notes: e.target.value })} placeholder="opsional" />
+                        <input aria-label="Catatan" className="input mt-0.5 text-xs" value={q.notes || ''} onChange={e => updateRow(idx, { notes: e.target.value })} placeholder="opsional" />
                       </div>
                     </div>
                   </div>

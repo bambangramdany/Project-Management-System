@@ -413,7 +413,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
           <>
             <div>
               <label className="block text-xs text-gray-500 mb-1">Quotation</label>
-              <select className="input w-full" value={form.quotationId} onChange={e => { set('quotationId')(e); setCombineIds([]) }}>
+              <select aria-label="Quotation" className="input w-full" value={form.quotationId} onChange={e => { set('quotationId')(e); setCombineIds([]) }}>
                 {quots.map(q => (
                   <option key={q.id} value={q.id} disabled={q.claimed}>
                     {q.quotationNumber}{q.isAddCost ? ' (Add Cost)' : ''} — {q.eventName || q.clientName}{q.claimed ? ' · sudah ada draft invoice' : ''}
@@ -436,22 +436,22 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
               note={coverIds.length ? `Total quotation dicentang ${fmt(coverTotal)}. Quotation yang tidak dicentang tetap tampil sebagai belum ditagih.` : 'Tidak ada yang dicentang — quotation tetap tampil sebagai belum ditagih.'} />
             <div>
               <label className="block text-xs text-gray-500 mb-1">No. invoice</label>
-              <input className="input w-full" value={form.invoiceNumber} onChange={set('invoiceNumber')} placeholder="opsional" />
+              <input aria-label="No. invoice" className="input w-full" value={form.invoiceNumber} onChange={set('invoiceNumber')} placeholder="opsional" />
             </div>
             <div>
               <label className="block text-xs text-gray-500 mb-1">Nilai invoice (Rp) *</label>
-              <input className="input w-full" inputMode="numeric" value={form.amount} onChange={set('amount')} placeholder="mis. 150000000" />
+              <input aria-label="Nilai invoice (Rp)" className="input w-full" inputMode="numeric" value={form.amount} onChange={set('amount')} placeholder="mis. 150000000" />
             </div>
           </>
         )}
         {mode !== 'draft' && <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs text-gray-500 mb-1">Tanggal terbit *</label>
-            <input type="date" className="input w-full" value={form.issueDate} onChange={set('issueDate')} />
+            <input aria-label="Tanggal terbit" type="date" className="input w-full" value={form.issueDate} onChange={set('issueDate')} />
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Jatuh tempo</label>
-            <input type="date" className="input w-full" value={form.dueDate} onChange={set('dueDate')} />
+            <input aria-label="Jatuh tempo" type="date" className="input w-full" value={form.dueDate} onChange={set('dueDate')} />
           </div>
         </div>}
       </div>
@@ -652,7 +652,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
           </p>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Catatan (opsional)</label>
-            <input className="input w-full" value={note} onChange={e => setNote(e.target.value)} placeholder="mis. ditagih lewat kontrak induk" maxLength={500} />
+            <input aria-label="Catatan (opsional)" className="input w-full" value={note} onChange={e => setNote(e.target.value)} placeholder="mis. ditagih lewat kontrak induk" maxLength={500} />
           </div>
         </>
       ) : (
@@ -666,20 +666,20 @@ function SkipModal({ project: p, onClose, onSaved }) {
             </div>
             <div>
               <label className="block text-xs text-gray-500 mb-1">No. invoice</label>
-              <input className="input w-full" value={form.invoiceNumber} onChange={set('invoiceNumber')} placeholder="INV/2026/045" maxLength={100} />
+              <input aria-label="No. invoice" className="input w-full" value={form.invoiceNumber} onChange={set('invoiceNumber')} placeholder="INV/2026/045" maxLength={100} />
             </div>
             <div>
               <label className="block text-xs text-gray-500 mb-1">Nilai invoice (Rp) *</label>
-              <input className="input w-full" inputMode="numeric" value={form.amount} onChange={setMoney('amount')} placeholder="0" />
+              <input aria-label="Nilai invoice (Rp)" className="input w-full" inputMode="numeric" value={form.amount} onChange={setMoney('amount')} placeholder="0" />
             </div>
             <div>
               <label className="block text-xs text-gray-500 mb-1">Tanggal terbit *</label>
-              <input type="date" className="input w-full" value={form.issueDate} onChange={set('issueDate')} />
+              <input aria-label="Tanggal terbit" type="date" className="input w-full" value={form.issueDate} onChange={set('issueDate')} />
             </div>
             {!form.isPaid && (
               <div>
                 <label className="block text-xs text-gray-500 mb-1">Jatuh tempo</label>
-                <input type="date" className="input w-full" value={form.dueDate} onChange={set('dueDate')} />
+                <input aria-label="Jatuh tempo" type="date" className="input w-full" value={form.dueDate} onChange={set('dueDate')} />
               </div>
             )}
           </div>
@@ -701,15 +701,15 @@ function SkipModal({ project: p, onClose, onSaved }) {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Tanggal dibayar *</label>
-                  <input type="date" className="input w-full" value={form.paidAt} onChange={set('paidAt')} />
+                  <input aria-label="Tanggal dibayar" type="date" className="input w-full" value={form.paidAt} onChange={set('paidAt')} />
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Nominal diterima</label>
-                  <input className="input w-full" inputMode="numeric" value={form.paidAmount} onChange={setMoney('paidAmount')} placeholder={moneyInput(paidNet) || 'nilai − PPh'} />
+                  <input aria-label="Nominal diterima" className="input w-full" inputMode="numeric" value={form.paidAmount} onChange={setMoney('paidAmount')} placeholder={moneyInput(paidNet) || 'nilai − PPh'} />
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">PPh dipotong klien</label>
-                  <input className="input w-full" inputMode="numeric" value={form.pphAmount} onChange={setMoney('pphAmount')} placeholder="0" />
+                  <input aria-label="PPh dipotong klien" className="input w-full" inputMode="numeric" value={form.pphAmount} onChange={setMoney('pphAmount')} placeholder="0" />
                 </div>
               </div>
               <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
@@ -738,7 +738,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Catatan (opsional)</label>
-            <input className="input w-full" value={form.notes} onChange={set('notes')} maxLength={1000} placeholder="mis. ditagih via email, termin 2 dari 2" />
+            <input aria-label="Catatan (opsional)" className="input w-full" value={form.notes} onChange={set('notes')} maxLength={1000} placeholder="mis. ditagih via email, termin 2 dari 2" />
           </div>
         </>
       )}

@@ -173,7 +173,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
             <DialogKeyboard onClose={() => setShowLinkPicker(false)} />
             <div className="flex items-center justify-between p-4 border-b">
               <h3 className="font-semibold text-gray-800">Hubungkan Quotation ke Project ini</h3>
-              <button onClick={() => setShowLinkPicker(false)} className="text-gray-400 hover:text-gray-600">✕</button>
+              <button aria-label="Tutup" onClick={() => setShowLinkPicker(false)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
             <div className="p-4">
               <input className="input mb-3 text-sm" placeholder="Cari nama klien / event / nomor..."

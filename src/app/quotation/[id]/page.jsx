@@ -378,7 +378,7 @@ export default function QuotationDetailPage() {
                       {uploadingPdf ? 'Upload...' : 'Ganti'}
                       <input type="file" accept="application/pdf" className="hidden" onChange={uploadSignedPdf} />
                     </label>
-                    <button onClick={deleteSignedPdf} className="text-xs text-red-400 hover:text-red-600">✕</button>
+                    <button aria-label="Hapus" onClick={deleteSignedPdf} className="text-xs text-red-400 hover:text-red-600">✕</button>
                   </>
                 ) : (
                   <label className="cursor-pointer text-sm px-3 py-1.5 rounded-lg border border-brand-300 text-brand-600 hover:bg-brand-50 flex items-center gap-1.5">

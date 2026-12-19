@@ -87,7 +87,7 @@ function VendorPickerPopup({ budgetItem, projectId, onClose, onLinked }) {
             <p className="font-bold text-gray-900 text-sm">Pilih Vendor dari AVL</p>
             <p className="text-xs text-gray-500 truncate">untuk: {budgetItem.label}</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
+          <button aria-label="Tutup" onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
         </div>
         <div className="px-4 pt-3">
           <input

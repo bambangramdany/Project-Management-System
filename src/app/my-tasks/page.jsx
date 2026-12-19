@@ -361,7 +361,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
               </span>
             )}
             {onDelete && !confirmDel && (
-              <button onClick={() => setConfirmDel(true)} className="text-[11px] text-gray-300 hover:text-red-400 mt-1">✕</button>
+              <button aria-label="Hapus" onClick={() => setConfirmDel(true)} className="text-[11px] text-gray-300 hover:text-red-400 mt-1">✕</button>
             )}
             {confirmDel && (
               <div className="flex gap-1 mt-1">
@@ -682,7 +682,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-amber-800">Jangan lupa melakukan absensi pada pukul 10.00 WIB di aplikasi Absensi Watermark Indonesia</p>
           </div>
-          <button onClick={() => setShowAbsensiReminder(false)} className="text-amber-500 hover:text-amber-700 shrink-0 text-lg leading-none">✕</button>
+          <button aria-label="Tutup" onClick={() => setShowAbsensiReminder(false)} className="text-amber-500 hover:text-amber-700 shrink-0 text-lg leading-none">✕</button>
         </div>
       )}
 
