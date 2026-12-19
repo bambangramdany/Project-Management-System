@@ -210,22 +210,22 @@ export default function WorkloadPage() {
           )}
 
           {activeTab === 'workload' && (
-            <div className="card p-3 flex flex-wrap items-end gap-3">
-              <div className="flex flex-col gap-1">
+            <div className="card p-3 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+              <div className="flex flex-col gap-1 min-w-0">
                 <label className="text-xs text-gray-500">Dari</label>
                 <input aria-label="Dari" type="date" className="input text-sm py-1.5" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
               </div>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1 min-w-0">
                 <label className="text-xs text-gray-500">Sampai</label>
                 <input aria-label="Sampai" type="date" className="input text-sm py-1.5" value={dateTo} onChange={e => setDateTo(e.target.value)} />
               </div>
               <button
                 onClick={() => fetchWorkload(dateFrom, dateTo)}
-                className="btn-primary text-sm py-1.5 px-4"
+                className="btn-primary text-sm py-2 px-4 col-span-2 sm:py-1.5"
               >Tampilkan</button>
               <button
                 onClick={() => { setDateFrom(defaultFrom); setDateTo(defaultTo); fetchWorkload(defaultFrom, defaultTo) }}
-                className="text-sm text-gray-400 hover:text-brand-600 underline"
+                className="text-sm text-gray-400 hover:text-brand-600 underline col-span-2 justify-self-start"
               >Reset (30 hari)</button>
             </div>
           )}
@@ -803,10 +803,10 @@ function GanttView({ workload, dateFrom, dateTo }) {
             </button>
           ))}
         </div>
-        <div className="flex gap-2 text-xs items-center">
-          <input type="date" className="input text-xs py-1" value={ganttFrom} onChange={e => setGanttFrom(e.target.value)} />
+        <div className="flex gap-2 text-xs items-center w-full sm:w-auto">
+          <input aria-label="Timeline dari" type="date" className="input text-xs py-1 min-w-0 flex-1 sm:flex-none sm:w-auto" value={ganttFrom} onChange={e => setGanttFrom(e.target.value)} />
           <span className="text-gray-400">–</span>
-          <input type="date" className="input text-xs py-1" value={ganttTo} onChange={e => setGanttTo(e.target.value)} />
+          <input aria-label="Timeline sampai" type="date" className="input text-xs py-1 min-w-0 flex-1 sm:flex-none sm:w-auto" value={ganttTo} onChange={e => setGanttTo(e.target.value)} />
         </div>
       </div>
 
