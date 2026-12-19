@@ -297,7 +297,7 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                             {c.checkedIn ? (
                               <p className="text-xs text-green-600">✓ Check-in {c.checkedInAt ? new Date(c.checkedInAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : ''}</p>
                             ) : (
-                              <p className="text-xs text-red-400">Belum check-in</p>
+                              <p className="text-xs text-red-600">Belum check-in</p>
                             )}
                           </div>
                         </div>

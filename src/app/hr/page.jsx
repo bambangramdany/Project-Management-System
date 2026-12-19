@@ -1160,7 +1160,7 @@ function HrdAnnouncementSection() {
                   </div>
                   <div className="flex gap-1 flex-shrink-0">
                     <button onClick={() => togglePin(ann)} className="text-gray-400 hover:text-gray-600 text-xs px-1.5 py-1 rounded hover:bg-gray-100">{ann.pinned ? 'Lepas pin' : 'Pin'}</button>
-                    <button aria-label="Hapus" onClick={() => deleteAnn(ann.id)} className="text-red-400 hover:text-red-600 text-xs px-1.5 py-1 rounded hover:bg-red-50">✕</button>
+                    <button aria-label="Hapus" onClick={() => deleteAnn(ann.id)} className="text-red-600 hover:text-red-600 text-xs px-1.5 py-1 rounded hover:bg-red-50">✕</button>
                   </div>
                 </div>
               )

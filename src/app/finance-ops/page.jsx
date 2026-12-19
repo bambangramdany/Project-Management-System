@@ -263,7 +263,7 @@ function KasTab() {
               <p className="text-xs text-gray-400 mt-0.5">
                 {new Date(tx.date).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
                 {tx.recordedBy && ` · dicatat oleh ${tx.recordedBy.name}`}
-                {tx.invoiceRef && tx.invoiceRef !== '-' && <span className="text-blue-400"> · inv {tx.invoiceRef}</span>}
+                {tx.invoiceRef && tx.invoiceRef !== '-' && <span className="text-blue-600"> · inv {tx.invoiceRef}</span>}
                 {tx.pph23 > 0 && <span className="text-amber-500"> · PPh23 -{fmt(tx.pph23)}</span>}
               </p>
             </div>

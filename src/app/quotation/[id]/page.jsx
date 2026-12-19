@@ -376,7 +376,7 @@ export default function QuotationDetailPage() {
               </button>
             )}
             {['DRAFT', 'LOST', 'CANCELLED'].includes(q.status) && canManage(user) && (
-              <button onClick={deleteQ} className="text-xs text-red-400 hover:text-red-600 ml-2">Hapus</button>
+              <button onClick={deleteQ} className="text-xs text-red-600 hover:text-red-600 ml-2">Hapus</button>
             )}
             {/* Upload Dokumen Bertandatangan — hanya setelah APPROVED atau WON */}
             {['APPROVED', 'WON'].includes(q.status) && canManage(user) && (
@@ -391,7 +391,7 @@ export default function QuotationDetailPage() {
                       {uploadingPdf ? 'Upload...' : 'Ganti'}
                       <input type="file" accept="application/pdf" className="hidden" onChange={uploadSignedPdf} />
                     </label>
-                    <button aria-label="Hapus" onClick={deleteSignedPdf} className="text-xs text-red-400 hover:text-red-600">✕</button>
+                    <button aria-label="Hapus" onClick={deleteSignedPdf} className="text-xs text-red-600 hover:text-red-600">✕</button>
                   </>
                 ) : (
                   <label className="cursor-pointer text-sm px-3 py-1.5 rounded-lg border border-brand-300 text-brand-600 hover:bg-brand-50 flex items-center gap-1.5">
@@ -490,7 +490,7 @@ export default function QuotationDetailPage() {
                         <th className="px-2 py-2 text-center w-14">Qty</th>
                         <th className="px-2 py-2 text-center w-14 hidden md:table-cell">Days</th>
                         <th className="px-5 py-2 text-right w-36">Subtotal</th>
-                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-rose-400">HPP </th>}
+                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-rose-600">HPP </th>}
                         {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-amber-500">Titipan </th>}
                       </tr>
                     </thead>
@@ -524,7 +524,7 @@ export default function QuotationDetailPage() {
                           {canSeeHpp && (
                             <td className="px-2 py-2 text-right align-top text-rose-500 text-xs">
                               {item.hppSubtotal != null
-                                ? <>{fmt(item.hppSubtotal + (item.titipanKlien ?? 0))}{item.titipanKlien != null && <div className="text-xs text-amber-400">+titipan {fmt(item.titipanKlien)}</div>}</>
+                                ? <>{fmt(item.hppSubtotal + (item.titipanKlien ?? 0))}{item.titipanKlien != null && <div className="text-xs text-amber-700">+titipan {fmt(item.titipanKlien)}</div>}</>
                                 : <span className="text-gray-300">-</span>}
                             </td>
                           )}

@@ -827,7 +827,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
             ))}
             {todayPct >= 0 && todayPct <= 100 && (
               <div className="absolute top-0 bottom-0 border-l-2 border-red-400 border-dashed" style={{ left: `${todayPct}%` }}>
-                <span className="absolute -top-0 left-1 text-xs text-red-400 font-semibold whitespace-nowrap">Hari ini</span>
+                <span className="absolute -top-0 left-1 text-xs text-red-600 font-semibold whitespace-nowrap">Hari ini</span>
               </div>
             )}
           </div>

@@ -13,7 +13,7 @@ const STATUS_COLOR = {
   DRAFT:     'bg-gray-100 text-gray-600',
   ISSUED:    'bg-blue-100 text-blue-700',
   PAID:      'bg-green-100 text-green-700',
-  CANCELLED: 'bg-red-100 text-red-400',
+  CANCELLED: 'bg-red-100 text-red-600',
 }
 
 export default function InvoiceDetailPage() {
@@ -233,7 +233,7 @@ export default function InvoiceDetailPage() {
               </button>
             )}
             {isDraft && canEdit && (
-              <button onClick={deleteInvoice} className="text-xs text-red-400 hover:text-red-600 ml-1">Hapus</button>
+              <button onClick={deleteInvoice} className="text-xs text-red-600 hover:text-red-600 ml-1">Hapus</button>
             )}
           </div>
         </div>

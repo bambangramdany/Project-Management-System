@@ -2048,7 +2048,7 @@ export default function FinancePage() {
                                       const entries = (item.titipanEntries || []).filter((_, i) => i !== tIdx)
                                       updateBudgetRow(idx, { titipanEntries: entries })
                                     }}
-                                    className="text-red-400 text-xs hover:text-red-600"
+                                    className="text-red-600 text-xs hover:text-red-600"
                                   >✕</button>
                                 )}
                               </div>

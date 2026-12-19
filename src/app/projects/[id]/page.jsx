@@ -388,7 +388,7 @@ export default function ProjectDetailPage() {
                 <p className="font-semibold text-green-800">Project berhasil dibuat! Langkah selanjutnya:</p>
                 <p className="text-sm text-green-700 mt-0.5">Pastikan quotation dibuat dan dihubungkan ke project ini agar anggaran dan laporan keuangan akurat.</p>
               </div>
-              <button aria-label="Tutup" onClick={() => setNextStepsDismissed(true)} className="text-green-400 hover:text-green-600 text-lg leading-none shrink-0">✕</button>
+              <button aria-label="Tutup" onClick={() => setNextStepsDismissed(true)} className="text-green-700 hover:text-green-600 text-lg leading-none shrink-0">✕</button>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
               <Link href={`/quotation/new?projectId=${id}`}
@@ -679,7 +679,7 @@ export default function ProjectDetailPage() {
           {/* Recover project yang salah di-Failed/Canceled */}
           {isManager && ['FAILED', 'CANCELED'].includes(project.status) && (
             <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-xs text-gray-400 mb-2">Project ini ditutup sebagai <span className="font-semibold text-red-400">{project.status === 'FAILED' ? 'Failed' : 'Canceled'}</span>. Jika salah, pulihkan ke stage yang sesuai:</p>
+              <p className="text-xs text-gray-400 mb-2">Project ini ditutup sebagai <span className="font-semibold text-red-600">{project.status === 'FAILED' ? 'Failed' : 'Canceled'}</span>. Jika salah, pulihkan ke stage yang sesuai:</p>
               <div className="flex flex-wrap gap-2">
                 {divPipeline.filter(s => !['FAILED', 'CANCELED'].includes(s)).map(s => (
                   <button
@@ -712,9 +712,9 @@ export default function ProjectDetailPage() {
                   <button onClick={() => setConfirmStatusChange(null)} className="px-4 py-2 text-sm rounded-xl bg-gray-100 text-gray-600 hover:bg-gray-200">Batal</button>
                   <button
                     onClick={() => { updateStatus(confirmStatusChange); setConfirmStatusChange(null) }}
-                    className={`px-4 py-2 text-sm rounded-xl text-white font-medium ${confirmStatusChange === 'FAILED' ? 'bg-red-500 hover:bg-red-600' : 'bg-gray-500 hover:bg-gray-600'}`}
+                    className={`px-4 py-2 text-sm rounded-xl text-white font-medium ${confirmStatusChange === 'FAILED' ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-600 hover:bg-gray-700'}`}
                   >
-                    Ya, {confirmStatusChange === 'FAILED' ? 'Failed' : 'Cancel'} project
+                    {confirmStatusChange === 'FAILED' ? 'Ya, tandai Failed' : 'Ya, batalkan project'}
                   </button>
                 </div>
               </div>
@@ -810,7 +810,7 @@ export default function ProjectDetailPage() {
                           setEditingDateId(pd.id)
                           setEditDateForm({ label: pd.label || '', startDate: pd.startDate?.slice(0,10) || '', endDate: pd.endDate?.slice(0,10) || '', location: pd.location || '', notes: pd.notes || '' })
                         }}>Edit</button>
-                        <button className="text-xs text-red-400 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50" onClick={async () => {
+                        <button className="text-xs text-red-600 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50" onClick={async () => {
                           if (!confirm('Hapus tanggal ini?')) return
                           const res = await fetch(`/api/projects/${id}/dates/${pd.id}`, { method: 'DELETE' })
                           if (res.ok) setProjectDates(prev => prev.filter(d => d.id !== pd.id))
@@ -923,7 +923,7 @@ export default function ProjectDetailPage() {
                     {task.dueDate && !task.openEnded && (
                       <span className="text-xs text-gray-400">{new Date(task.dueDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span>
                     )}
-                    {task.openEnded && <span className="text-xs text-blue-400">Open-ended</span>}
+                    {task.openEnded && <span className="text-xs text-blue-600">Open-ended</span>}
                     {task.status === 'BLOCKED' && (
                       <span className="text-xs text-amber-500">
                         Tunggu: {task.dependencies?.map(d => d.requiredTask.title).join(', ')}
@@ -1369,7 +1369,7 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
                   value={r.question}
                   onChange={e => updateRow(i, 'question', e.target.value)}
                 />
-                <button onClick={() => removeRow(i)} className="text-xs text-red-400 hover:text-red-600 shrink-0 mt-2">Hapus</button>
+                <button onClick={() => removeRow(i)} className="text-xs text-red-600 hover:text-red-600 shrink-0 mt-2">Hapus</button>
               </div>
               <textarea
                 className="input text-sm"

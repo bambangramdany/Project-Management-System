@@ -506,7 +506,7 @@ export default function DashboardPage() {
               className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                 Statistik Tim
-                {!statsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
+                {!statsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
               </h3>
               <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${statsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -624,7 +624,7 @@ export default function DashboardPage() {
               className="w-full flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                 Perlu Tindakan Segera
-                {!alertsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
+                {!alertsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
               </h3>
               <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${alertsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -641,7 +641,7 @@ export default function DashboardPage() {
                     <p className="text-sm font-bold text-red-600">
                       Rp {Math.round(piutangAlerts.total).toLocaleString('id-ID')}
                     </p>
-                    <span className="text-xs text-red-400">overdue</span>
+                    <span className="text-xs text-red-700">lewat jatuh tempo</span>
                   </div>
                 </Link>
               )}
@@ -655,7 +655,7 @@ export default function DashboardPage() {
                     <p className="text-sm font-bold text-orange-600">
                       Rp {Math.round(pendingPRCount.total).toLocaleString('id-ID')}
                     </p>
-                    <span className="text-xs text-orange-400">pending</span>
+                    <span className="text-xs text-orange-700">menunggu</span>
                   </div>
                 </Link>
               )}
@@ -703,7 +703,7 @@ export default function DashboardPage() {
             <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
               Event Organizer (EO)
               <span className="text-xs font-normal text-gray-400">({eoProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING'].includes(p.status)).length} aktif)</span>
-              {!eoOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
+              {!eoOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
             </h3>
             <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${eoOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -724,7 +724,7 @@ export default function DashboardPage() {
             <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
               Production House (PH)
               <span className="text-xs font-normal text-gray-400">({phProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING','POST_PRODUCTION'].includes(p.status)).length} aktif)</span>
-              {!phOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
+              {!phOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
             </h3>
             <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${phOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -1090,7 +1090,7 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
       <button onClick={toggle} className="w-full flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           Overview Keuangan Perusahaan
-          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
+          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
         </h3>
         <div className="flex items-center gap-2">
           {open && (
@@ -1145,7 +1145,7 @@ function TrendChartsCollapsible({ trendsData, trendsYear, setTrendsYear }) {
       <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           Tren Revenue &amp; Profit
-          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
+          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
         </h3>
         <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -1168,7 +1168,7 @@ function CashPositionCard({ data }) {
       <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           Posisi Kas
-          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
+          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
         </h3>
         <div className="flex items-center gap-3">
           <Link href="/cashflow" onClick={e => e.stopPropagation()} className="text-xs font-medium text-brand hover:underline">Kelola Kas</Link>
@@ -1280,7 +1280,7 @@ function CashConditionCard({ data }) {
       <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           Kondisi Keuangan Watermark
-          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
+          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
         </h3>
         <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />

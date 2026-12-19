@@ -189,7 +189,7 @@ function ReadOnlyTaskCard({ item }) {
               if (!ref) return null
               const days = Math.floor((Date.now() - new Date(ref)) / 86400000)
               return days > 0 ? (
-                <span className="text-xs text-red-400">{days === 1 ? '1 hari lalu' : `${days} hari lalu`}</span>
+                <span className="text-xs text-red-600">{days === 1 ? '1 hari lalu' : `${days} hari lalu`}</span>
               ) : null
             })()}
           </div>
@@ -863,7 +863,7 @@ function DisciplineLeaderboard({ currentUserId }) {
                 <span className="w-6 shrink-0">#</span>
                 <span className="flex-1">Nama</span>
                 <span className="w-8 text-center text-brand-500">Pagi</span>
-                <span className="w-8 text-center text-amber-400">Sore</span>
+                <span className="w-8 text-center text-amber-700">Sore</span>
                 <span className="w-8 text-right font-bold text-gray-500">Skor</span>
               </div>
               <div className="divide-y divide-gray-50">
@@ -871,7 +871,7 @@ function DisciplineLeaderboard({ currentUserId }) {
                   const isMe = row.userId === currentUserId
                   const medal = i === 0 ? '' : i === 1 ? '' : i === 2 ? '' : null
                   const div = DIV_BADGE[row.divisi] || { label: '-', color: 'bg-gray-100 text-gray-500' }
-                  const scoreColor = row.avgScore >= 75 ? 'text-green-600' : row.avgScore >= 50 ? 'text-amber-500' : 'text-red-400'
+                  const scoreColor = row.avgScore >= 75 ? 'text-green-600' : row.avgScore >= 50 ? 'text-amber-500' : 'text-red-600'
                   return (
                     <div key={row.userId}
                       className={`flex items-center px-4 py-2 ${isMe ? 'bg-brand-50' : ''}`}>

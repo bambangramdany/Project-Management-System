@@ -164,7 +164,7 @@ function BonusProjectPanel({ period }) {
         <div className="flex items-center gap-3">
           <div className="text-left">
             <div className="font-bold text-gray-800">Panduan Bonus Project</div>
-            <div className="text-xs text-gray-500">Project INVOICING bulan ini, dasar pemberian bonus project ke tim</div>
+            <div className="text-xs text-gray-500">Project berstatus Invoicing bulan ini, dasar pemberian bonus project ke tim</div>
           </div>
         </div>
         <span className="text-gray-400 text-lg">{open?'▲':'▼'}</span>
@@ -172,10 +172,10 @@ function BonusProjectPanel({ period }) {
       {open && (
         <div className="p-5">
           {projects===null ? <p className="text-sm text-gray-400">Memuat...</p>
-          : projects.length===0 ? <p className="text-sm text-gray-400">Tidak ada project berstatus INVOICING bulan ini.</p>
+          : projects.length===0 ? <p className="text-sm text-gray-400">Tidak ada project berstatus Invoicing bulan ini.</p>
           : (
             <div className="space-y-3">
-              <p className="text-xs text-gray-500">Project di bawah sudah masuk tahap <strong>INVOICING</strong>, invoice sudah dikirim ke klien.
+              <p className="text-xs text-gray-500">Project di bawah sudah masuk tahap <strong>Invoicing</strong>, invoice sudah dikirim ke klien.
                 Tim yang terlibat berhak mendapat bonus project. Masukkan nominal di kolom <em>Bonus Project</em> pada tabel di atas.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {projects.map(p=>(
@@ -532,15 +532,15 @@ export default function SalaryPage() {
                       <td className="px-2 py-3 text-right opacity-75 hidden lg:table-cell">
                         {fmt(groups.flatMap(g=>g.rows).reduce((s,r)=>s+(r.tunjanganProject||0),0))}
                       </td>
-                      <td className="px-2 py-3 text-right text-emerald-300 hidden lg:table-cell">{fmt(summary.totalBonusProject)}</td>
+                      <td className="px-2 py-3 text-right text-emerald-700 hidden lg:table-cell">{fmt(summary.totalBonusProject)}</td>
                       <td className="px-2 py-3 text-right text-blue-200 hidden lg:table-cell">
                         {fmt(groups.flatMap(g=>g.rows).reduce((s,r)=>s+(r.thrBonus||0),0))}
                       </td>
-                      <td className="px-2 py-3 text-right text-red-300 hidden lg:table-cell">{fmt(summary.totalPotongan)}</td>
+                      <td className="px-2 py-3 text-right text-red-600 hidden lg:table-cell">{fmt(summary.totalPotongan)}</td>
                       <td className="px-2 py-3 text-right text-xl text-white bg-brand-700 whitespace-nowrap">
                         {fmtK(summary.totalTHP)}
                       </td>
-                      <td colSpan={3} className="px-2 py-3 text-center text-brand-300 text-xs hidden lg:table-cell">
+                      <td colSpan={3} className="px-2 py-3 text-center text-brand-500 text-xs hidden lg:table-cell">
                         → dicatat sebagai<br />"Beban Project Reguler"
                       </td>
                     </tr>

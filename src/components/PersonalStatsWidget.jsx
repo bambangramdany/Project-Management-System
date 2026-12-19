@@ -94,7 +94,7 @@ export default function PersonalStatsWidget() {
                       <p className="text-xs text-emerald-600">{stats.financeMeetingAttended}/{stats.financeMeetingTotal} meeting dihadiri</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-black text-emerald-900">{stats.financeMeetingRate}<span className="text-xs text-emerald-400">%</span></p>
+                      <p className="text-lg font-black text-emerald-900">{stats.financeMeetingRate}<span className="text-xs text-emerald-700">%</span></p>
                       <StatBar value={stats.financeMeetingRate}
                         color={stats.financeMeetingRate >= 80 ? 'bg-emerald-500' : stats.financeMeetingRate >= 50 ? 'bg-amber-500' : 'bg-red-400'} />
                     </div>

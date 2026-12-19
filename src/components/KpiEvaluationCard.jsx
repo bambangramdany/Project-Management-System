@@ -184,7 +184,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
                   <ul className="space-y-1">
                     {c.actions.map((act, i) => (
                       <li key={i} className="flex items-start gap-1.5 text-xs text-gray-700">
-                        <span className="text-red-300 shrink-0 mt-0.5">›</span>
+                        <span className="text-red-600 shrink-0 mt-0.5">›</span>
                         <span>{act}</span>
                       </li>
                     ))}
@@ -209,7 +209,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
                 <ul className="space-y-0.5">
                   {c.actions.slice(0, 2).map((act, i) => (
                     <li key={i} className="flex items-start gap-1.5 text-xs text-gray-600">
-                      <span className="text-amber-300 shrink-0 mt-0.5">›</span>
+                      <span className="text-amber-700 shrink-0 mt-0.5">›</span>
                       <span>{act}</span>
                     </li>
                   ))}

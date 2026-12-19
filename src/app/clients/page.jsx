@@ -310,7 +310,7 @@ export default function ClientsPage() {
                                   <button onClick={() => setContactForm({ clientId: c.id, contactId: contact.id, name: contact.name, jobTitle: contact.jobTitle || '', email: contact.email || '', phone: contact.phone || '', address: contact.address || '', religion: contact.religion || '', notes: contact.notes || '' })}
                                     className="text-xs px-2 py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50">Edit</button>
                                   <button aria-label="Hapus" onClick={() => deleteContact(contact.id)}
-                                    className="text-xs px-2 py-1 rounded-lg border border-red-100 text-red-400 hover:bg-red-50">✕</button>
+                                    className="text-xs px-2 py-1 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">✕</button>
                                 </div>
                               </div>
                             )

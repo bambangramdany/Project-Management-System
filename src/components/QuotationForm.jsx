@@ -639,7 +639,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
                   <button onClick={() => moveSection(si, 1)} disabled={si === sections.length - 1}
                     className="text-gray-400 hover:text-gray-600 px-1 disabled:opacity-30">↓</button>
                   {sections.length > 1 && (
-                    <button aria-label="Hapus" onClick={() => removeSection(si)} className="text-red-400 hover:text-red-600 px-1 text-xs ml-1">✕</button>
+                    <button aria-label="Hapus" onClick={() => removeSection(si)} className="text-red-600 hover:text-red-600 px-1 text-xs ml-1">✕</button>
                   )}
                 </div>
               </div>
@@ -882,7 +882,7 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
           <span className="opacity-70 text-xs">Grand Total</span>
           <span className="font-bold text-base">{formatRp(totals.grandTotal) ? `Rp ${formatRp(totals.grandTotal)}` : 'Rp 0'}</span>
           {totals.titipanTotal > 0 && (
-            <span className="text-amber-300 text-xs">· Titipan Rp {formatRp(totals.titipanTotal)}</span>
+            <span className="text-amber-700 text-xs">· Titipan Rp {formatRp(totals.titipanTotal)}</span>
           )}
         </div>
         <span className="text-white opacity-70 text-xs">{expanded ? '▼' : '▲'} Detail</span>
@@ -1014,7 +1014,7 @@ const ItemRow = forwardRef(function ItemRow(
           <button onClick={() => onMoveUp()} disabled={itemIdx === 0} className="text-gray-300 hover:text-gray-500 text-xs disabled:opacity-30">▲</button>
           <button onClick={() => onMoveDown()} disabled={itemIdx === totalItems - 1} className="text-gray-300 hover:text-gray-500 text-xs disabled:opacity-30">▼</button>
           {totalItems > 1 && (
-            <button aria-label="Hapus" onClick={onRemove} className="text-red-300 hover:text-red-500 text-xs mt-0.5">✕</button>
+            <button aria-label="Hapus" onClick={onRemove} className="text-red-600 hover:text-red-500 text-xs mt-0.5">✕</button>
           )}
         </div>
       </div>
@@ -1069,7 +1069,7 @@ const ItemRow = forwardRef(function ItemRow(
               {/* HPP, Margin %, Titipan — internal only, never on PDF */}
               <div className="flex gap-2 border-l border-dashed border-gray-200 pl-3 ml-1">
                 <div className="flex flex-col">
-                  <span className="text-xs text-rose-400 mb-0.5">HPP/Modal </span>
+                  <span className="text-xs text-rose-600 mb-0.5">HPP/Modal </span>
                   <input
                     ref={hppRef}
                     type="text"
@@ -1124,7 +1124,7 @@ const ItemRow = forwardRef(function ItemRow(
           <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded px-2 py-1 w-fit">
             {(() => { const v = vendors.find(x => x.id === item.vendorId); return v?.qualityTier ? <span className={`text-xs font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-brand-100 text-brand-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>{v.qualityTier}</span> : null })()}
             <span className="text-xs text-emerald-700">{item.vendorName}</span>
-            <button aria-label="Hapus vendor" onClick={clearVendor} className="text-emerald-400 hover:text-red-500 text-xs ml-1">✕</button>
+            <button aria-label="Hapus vendor" onClick={clearVendor} className="text-emerald-700 hover:text-red-500 text-xs ml-1">✕</button>
           </div>
         ) : (
           <div className="relative w-56">

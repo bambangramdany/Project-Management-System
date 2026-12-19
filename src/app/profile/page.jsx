@@ -315,7 +315,7 @@ export default function ProfilePage() {
               <h1 className="text-xl font-bold text-gray-900">{session.user.name}</h1>
               <p className="text-sm text-gray-500 mt-0.5">{session.user.email}</p>
               {profile?.avatarUrl && !avatarUploading && (
-                <button onClick={removeAvatar} className="text-xs text-red-400 hover:text-red-600 mt-0.5 transition-colors">Hapus foto</button>
+                <button onClick={removeAvatar} className="text-xs text-red-600 hover:text-red-600 mt-0.5 transition-colors">Hapus foto</button>
               )}
               {avatarMsg.text && (
                 <p className={`text-xs mt-0.5 ${avatarMsg.type === 'success' ? 'text-emerald-600' : 'text-red-500'}`}>{avatarMsg.text}</p>

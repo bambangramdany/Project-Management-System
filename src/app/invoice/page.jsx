@@ -16,7 +16,7 @@ const STATUS_META = {
   DRAFT:     { label: 'Draft',      color: 'bg-gray-100 text-gray-600' },
   ISSUED:    { label: 'Issued',     color: 'bg-blue-100 text-blue-700' },
   PAID:      { label: 'Lunas ✓',   color: 'bg-green-100 text-green-700' },
-  CANCELLED: { label: 'Cancelled',  color: 'bg-red-100 text-red-400' },
+  CANCELLED: { label: 'Cancelled',  color: 'bg-red-100 text-red-600' },
 }
 
 export default function InvoiceListPage() {

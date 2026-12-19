@@ -356,7 +356,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                               {item.done ? 'Batal' : '✓ Done'}
                             </button>
                             <button onClick={() => openEdit(item)} className="text-xs px-2 py-0.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">Edit</button>
-                            <button aria-label="Hapus" onClick={() => handleDelete(item)} className="text-xs px-2 py-0.5 rounded-lg border border-red-100 text-red-400 hover:bg-red-50">✕</button>
+                            <button aria-label="Hapus" onClick={() => handleDelete(item)} className="text-xs px-2 py-0.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">✕</button>
                           </div>
                         )}
                       </div>
@@ -544,7 +544,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                 {canWriteMom && (
                   <div className="flex gap-4">
                     <button onClick={() => startEditMom(note)} className="text-xs text-brand-600 hover:underline">Edit / tambah tag</button>
-                    <button onClick={() => deleteMom(note.id)} className="text-xs text-red-400 hover:underline">Hapus catatan ini</button>
+                    <button onClick={() => deleteMom(note.id)} className="text-xs text-red-600 hover:underline">Hapus catatan ini</button>
                   </div>
                 )}
               </div>
