@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
+import { sortByHierarchy } from '@/lib/teamGroups'
 
 // Meeting Morning Briefing di dalam app, lewat JaaS (Jitsi as a Service dari 8x8).
 // Kunci JaaS diisi di Vercel env: JAAS_APP_ID, JAAS_KEY_ID, JAAS_PRIVATE_KEY.
@@ -220,6 +221,7 @@ export async function buildBriefingRekap(from, to) {
     }),
   ])
   const userById = Object.fromEntries(users.map(u => [u.id, u]))
+  const order = Object.fromEntries(users.map((u, i) => [u.id, i]))
 
   const byDate = {}
   for (const r of rows) {
@@ -235,13 +237,17 @@ export async function buildBriefingRekap(from, to) {
 
   const days = Object.keys(byDate).sort().map(date => {
     const entries = byDate[date]
-    const hadir = Object.entries(entries).map(([userId, e]) => {
+    // Urut per divisi lalu jabatan (sama dengan Nilai KPI / Rekap Bulanan); jabatan setara ikut urutan tim
+    const hadirIds = Object.keys(entries).sort((a, b) => (order[a] ?? Infinity) - (order[b] ?? Infinity))
+    const hadir = sortByHierarchy(hadirIds.map(userId => {
+      const e = entries[userId]
       const u = userById[userId]
       return {
         userId,
         name: u?.name || '(akun tidak aktif)',
         jobTitle: u?.jobTitle || '',
         divisi: u?.divisi || '',
+        role: u?.role || null,
         joinedAt: e.firstJoin,
         leftAt: e.lastOut,
         joinTime: fmtTimeWIB(e.firstJoin),
@@ -250,8 +256,9 @@ export async function buildBriefingRekap(from, to) {
         sessions: e.sessions,
         devices: [...e.devices].join(', '),
       }
-    })
-    const tidakHadir = users.filter(u => !entries[u.id]).map(u => ({ userId: u.id, name: u.name, jobTitle: u.jobTitle || '', divisi: u.divisi || '' }))
+    }), h => ({ role: h.role, divisi: h.divisi || null }))
+    const tidakHadir = sortByHierarchy(users.filter(u => !entries[u.id]))
+      .map(u => ({ userId: u.id, name: u.name, jobTitle: u.jobTitle || '', divisi: u.divisi || '' }))
     return { date, hadir, tidakHadir }
   })
   return { from, to, days, totalStaff: users.length }
