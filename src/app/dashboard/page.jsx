@@ -435,8 +435,11 @@ export default function DashboardPage() {
   const pitchedTotal = wonProjects.length + loseProjects.length
   const winRate = pitchedTotal > 0 ? Math.round((wonProjects.length / pitchedTotal) * 100) : 0
 
-  const eoProjects = projects.filter(p => (p.division || 'EVENT') !== 'PH')
-  const phProjects = projects.filter(p => p.division === 'PH')
+  // Bagian divisi di Beranda hanya menampilkan project tahun berjalan.
+  const currentYear = new Date().getFullYear()
+  const thisYearProjects = projects.filter(p => projectYear(p) === currentYear)
+  const eoProjects = thisYearProjects.filter(p => (p.division || 'EVENT') !== 'PH')
+  const phProjects = thisYearProjects.filter(p => p.division === 'PH')
   const attentionProjects = projects.filter(p => p.health && ['red', 'yellow'].includes(p.health.level))
     .sort((a, b) => (a.health.level === 'red' ? -1 : 1) - (b.health.level === 'red' ? -1 : 1))
 
@@ -792,11 +795,17 @@ function OverviewCard({ title, gradient, labelColor, data, linkBase }) {
 }
 
 // Satu definisi hitungan untuk judul divisi di Beranda:
-// berjalan = status aktif selain Hold, hold = status Hold, total = semua project divisi itu.
+// berjalan = status aktif selain Hold, hold = status Hold.
 function divisionCountLine(projects) {
   const hold = projects.filter(p => p.status === 'HOLD').length
   const running = projects.filter(p => p.status !== 'HOLD' && ACTIVE_STATUSES.includes(p.status)).length
-  return `${running} berjalan · ${hold} hold · ${projects.length} total`
+  return `${running} berjalan · ${hold} hold · ${new Date().getFullYear()}`
+}
+
+// Tahun project: tanggal mulai acara, atau tanggal dibuat bila tanggal mulai kosong.
+function projectYear(p) {
+  const d = new Date(p.startDate || p.createdAt)
+  return Number.isNaN(d.getTime()) ? null : d.getFullYear()
 }
 
 function DivisionSection({ projects, isPH, onProjectUpdate }) {
