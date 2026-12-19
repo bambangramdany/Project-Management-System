@@ -4,7 +4,13 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
+import {
+  HomeIcon, ClipboardDocumentCheckIcon, CalendarDaysIcon, FolderIcon,
+  UsersIcon, ChartBarIcon, StarIcon, TruckIcon, BuildingOfficeIcon, DocumentTextIcon, ReceiptPercentIcon,
+  BanknotesIcon, WalletIcon, BookOpenIcon, IdentificationIcon, Cog6ToothIcon,
+} from '@heroicons/react/24/outline'
 import NotificationBell from './NotificationBell'
+import MobileNav from './MobileNav'
 import { isFinanceDirector } from '@/lib/rbac'
 import { useProfile } from '@/hooks/useProfile'
 
@@ -16,48 +22,50 @@ import { useProfile } from '@/hooks/useProfile'
 //   Tim Ops      : MEMBER, PRODUCTION
 //   Tim Finance  : FINANCE, FINANCE_STAFF
 //
+// Di HP: menu tanpa group jadi bar bawah (pakai label `tab`), menu ber-group jadi kotak di halaman Menu (pakai label `short`).
+//
 const NAV_ITEMS = [
   // Semua role
-  { href: '/dashboard', label: 'Dashboard' },
-  { href: '/my-tasks',  label: 'Tugas Saya' },
-  { href: '/calendar',  label: 'Kalender' },
+  { href: '/dashboard', label: 'Dashboard',  tab: 'Beranda',  icon: HomeIcon },
+  { href: '/my-tasks',  label: 'Tugas Saya', tab: 'Tugas',    icon: ClipboardDocumentCheckIcon },
+  { href: '/calendar',  label: 'Kalender',   tab: 'Kalender', icon: CalendarDaysIcon },
 
   // Direksi + PM/Produser + Tim Ops
-  { href: '/projects',  label: 'Projects' }, // semua jabatan; isi tersaring di server (lib/projectAccess)
+  { href: '/projects',  label: 'Projects', tab: 'Projects', icon: FolderIcon }, // semua jabatan; isi tersaring di server (lib/projectAccess)
 
   // Direksi + PM/Produser + Finance
-  { href: '/workload',  label: 'Workload Tim', group: 'Tim', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
+  { href: '/workload',  label: 'Workload Tim', short: 'Workload', icon: UsersIcon, group: 'Tim', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
 
   // Direksi saja
-  { href: '/reports',   label: 'Laporan Kinerja', group: 'Tim', roles: ['OWNER', 'DIRECTOR'] },
+  { href: '/reports',   label: 'Laporan Kinerja', short: 'Laporan', icon: ChartBarIcon, group: 'Tim', roles: ['OWNER', 'DIRECTOR'] },
 
   // Direksi + PM/Produser + Tim Ops + Finance (self-assessment & pairing)
-  { href: '/scores',    label: 'Penilaian', group: 'Tim', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'MEMBER', 'PRODUCTION', 'FINANCE', 'FINANCE_STAFF', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER'] },
+  { href: '/scores',    label: 'Penilaian', icon: StarIcon, group: 'Tim', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'MEMBER', 'PRODUCTION', 'FINANCE', 'FINANCE_STAFF', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER'] },
 
   // Network: Direksi + PM/Produser + Finance (Tim Ops tidak perlu Klien)
-  { href: '/vendors', label: 'Vendor', group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'MEMBER', 'PRODUCTION', 'FINANCE', 'PROJECT_OFFICER', 'INTERNSHIP'] },
-  { href: '/clients', label: 'Klien',  group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE'] },
+  { href: '/vendors', label: 'Vendor', icon: TruckIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'MEMBER', 'PRODUCTION', 'FINANCE', 'PROJECT_OFFICER', 'INTERNSHIP'] },
+  { href: '/clients', label: 'Klien',  icon: BuildingOfficeIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE'] },
 
   // Commercial
-  { href: '/quotation', label: 'Quotation', group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
-  { href: '/invoice',   label: 'Invoice',   group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
+  { href: '/quotation', label: 'Quotation', icon: DocumentTextIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
+  { href: '/invoice',   label: 'Invoice',   icon: ReceiptPercentIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
 
   // Finance: Direksi + PM/Produser + Finance
-  { href: '/finance',     label: 'Finance',      group: 'Keuangan', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE'] },
-  { href: '/finance-ops', label: 'Keuangan Ops', group: 'Keuangan', roles: ['OWNER', 'DIRECTOR', 'FINANCE'], financeOpsOk: true },
+  { href: '/finance',     label: 'Finance',      icon: BanknotesIcon, group: 'Keuangan', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE'] },
+  { href: '/finance-ops', label: 'Keuangan Ops', icon: WalletIcon, group: 'Keuangan', roles: ['OWNER', 'DIRECTOR', 'FINANCE'], financeOpsOk: true },
 
   // Referensi: semua role
-  { href: '/peraturan', label: 'SOP & Peraturan', group: 'Lainnya' },
-  { href: '/hr',        label: 'HR', group: 'Lainnya' },
+  { href: '/peraturan', label: 'SOP & Peraturan', short: 'SOP', icon: BookOpenIcon, group: 'Lainnya' },
+  { href: '/hr',        label: 'HR', icon: IdentificationIcon, group: 'Lainnya' },
 
   // Admin
-  { href: '/settings', label: 'Pengaturan', group: 'Lainnya', settingsOnly: true },
+  { href: '/settings', label: 'Pengaturan', icon: Cog6ToothIcon, group: 'Lainnya', settingsOnly: true },
 ]
 
 export default function Navbar() {
   const { data: session } = useSession()
   const pathname = usePathname()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef(null)
   const { profile } = useProfile()
   const avatarUrl = profile?.avatarUrl || null
 
@@ -84,15 +92,8 @@ export default function Navbar() {
     else navEntries.push({ type: 'group', label: item.group, items: [item] })
   }
   const desktopEntries = navEntries.map(e => (e.type === 'group' && e.items.length === 1 ? { type: 'link', item: e.items[0] } : e))
-
-  useEffect(() => { setMenuOpen(false) }, [pathname])
-
-  useEffect(() => {
-    if (!menuOpen) return
-    function onKey(e) { if (e.key === 'Escape') setMenuOpen(false) }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [menuOpen])
+  const mobileMainItems = navEntries.filter(e => e.type === 'link').map(e => e.item)
+  const mobileGroups = navEntries.filter(e => e.type === 'group')
 
   async function stopImpersonating() {
     await fetch('/api/admin/impersonate/stop', { method: 'POST' })
@@ -100,7 +101,8 @@ export default function Navbar() {
   }
 
   return (
-    <nav aria-label="Menu utama" className="sticky top-0 z-50 bg-ink">
+    <>
+    <nav ref={headerRef} aria-label="Menu utama" className="sticky top-0 z-50 bg-ink">
 
       {session?.user.impersonating && (
         <div className="bg-amber-400 text-ink-900 text-xs text-center py-1 px-2 flex items-center justify-center gap-2 font-semibold">
@@ -159,68 +161,24 @@ export default function Navbar() {
                 </button>
               </div>
             )}
-            <button className="lg:hidden p-2.5 -mr-1 rounded-lg text-brand-200 hover:bg-white/10 transition-colors"
-                    aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
-                    aria-expanded={menuOpen}
-                    aria-controls="menu-mobile"
-                    onClick={() => setMenuOpen(!menuOpen)}>
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                      d={menuOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
-              </svg>
-            </button>
           </div>
         </div>
       </div>
 
-      {menuOpen && (
-        <div id="menu-mobile" className="lg:hidden border-t border-brand-800/50 px-4 py-3 overflow-y-auto max-h-[calc(100dvh-3rem)]"
-             >
-          {navEntries.map(entry => entry.type === 'link' ? (
-            <MobileLink key={entry.item.href} item={entry.item} active={isActive(entry.item.href)} onNavigate={() => setMenuOpen(false)} />
-          ) : (
-            <div key={entry.label} className="mt-3 first:mt-0">
-              <p className="px-3 pb-1 text-xs font-semibold text-brand-200">{entry.label}</p>
-              {entry.items.map(item => (
-                <MobileLink key={item.href} item={item} active={isActive(item.href)} onNavigate={() => setMenuOpen(false)} />
-              ))}
-            </div>
-          ))}
-          <div className="border-t border-brand-800/50 pt-3 mt-3 flex items-center justify-between">
-            <Link href="/profile" onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 py-2 text-sm text-brand-200 hover:text-white font-medium transition-colors">
-              <div className="w-6 h-6 rounded-full overflow-hidden flex items-center justify-center text-xs font-bold text-white shrink-0"
-                   style={!avatarUrl ? { background: '#25536A' } : {}}>
-                {avatarUrl
-                  ? <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
-                  : session?.user.name?.[0]?.toUpperCase()
-                }
-              </div>
-              {session?.user.name} · Profil Saya
-            </Link>
-            <button onClick={() => signOut({ callbackUrl: '/login' })}
-                    className="px-3 py-2 text-sm text-brand-200 hover:text-white transition-colors">Keluar</button>
-          </div>
-        </div>
-      )}
     </nav>
-  )
-}
 
-function MobileLink({ item, active, onNavigate }) {
-  return (
-    <Link
-      href={item.href}
-      onClick={onNavigate}
-      aria-current={active ? 'page' : undefined}
-      className={clsx(
-        'block px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors',
-        active ? 'text-white' : 'text-brand-200 hover:bg-white/10 hover:text-white'
-      )}
-      style={active ? { background: '#25536A' } : {}}
-    >
-      {item.label}
-    </Link>
+    {session && (
+      <MobileNav
+        mainItems={mobileMainItems}
+        groups={mobileGroups}
+        isActive={isActive}
+        pathname={pathname}
+        user={session.user}
+        avatarUrl={avatarUrl}
+        headerRef={headerRef}
+      />
+    )}
+    </>
   )
 }
 
