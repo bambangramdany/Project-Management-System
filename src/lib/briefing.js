@@ -256,3 +256,60 @@ export async function buildBriefingRekap(from, to) {
   })
   return { from, to, days, totalStaff: users.length }
 }
+
+// ── Mode Presentasi ──────────────────────────────────────────────────────────
+// Papan alur project di halaman Briefing. Satu orang memimpin (Direksi, PM, Producer);
+// peserta lain mengikuti tampilannya lewat polling. Status disimpan di AppSetting per tanggal.
+export const PRESENTER_ROLES = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER']
+export const BOARD_STAGES = ['HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING']
+
+export function canPresent(user) {
+  return PRESENTER_ROLES.includes(user?.role) && !user?.impersonating
+}
+
+function presentasiKey(date) {
+  return `briefing_presentasi_${date}`
+}
+
+const EMPTY_PRESENTASI = { active: false, presenterId: null, presenterName: null, stage: 'HOLD', projectId: null, version: 0 }
+
+export async function getPresentasi(date) {
+  const row = await prisma.appSetting.findUnique({ where: { key: presentasiKey(date) } })
+  if (!row) return { ...EMPTY_PRESENTASI }
+  try { return { ...EMPTY_PRESENTASI, ...JSON.parse(row.value) } } catch { return { ...EMPTY_PRESENTASI } }
+}
+
+export async function savePresentasi(date, next) {
+  const value = JSON.stringify(next)
+  await prisma.appSetting.upsert({
+    where: { key: presentasiKey(date) },
+    create: { key: presentasiKey(date), value },
+    update: { value },
+  })
+  return next
+}
+
+// Isi papan: hanya nama, klien, PIC, tanggal, dan tahap. Tanpa angka uang.
+export async function getBoardProjects() {
+  const projects = await prisma.project.findMany({
+    where: { status: { in: BOARD_STAGES } },
+    select: {
+      id: true, code: true, name: true, status: true, division: true, startDate: true, endDate: true,
+      client: { select: { name: true } },
+      pic: { select: { name: true } },
+    },
+    orderBy: [{ startDate: 'asc' }, { createdAt: 'asc' }],
+    take: 300,
+  })
+  return projects.map(p => ({
+    id: p.id,
+    code: p.code,
+    name: p.name,
+    status: p.status,
+    division: p.division,
+    startDate: p.startDate,
+    endDate: p.endDate,
+    client: p.client?.name || null,
+    pic: p.pic?.name || null,
+  }))
+}
