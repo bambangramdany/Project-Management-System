@@ -115,3 +115,17 @@ body::before {
 body:not(:has([data-app-header])) {
   padding-top: env(safe-area-inset-top);
 }
+
+/* iPhone/iPad (Safari & PWA): iOS otomatis nge-zoom halaman saat kolom isian dengan huruf di bawah 16px
+   diketuk atau langsung fokus (autoFocus), dan tidak zoom keluar lagi. Semua kolom isian dibuat 16px di iOS
+   supaya halaman tetap pas di layar. Pinch-zoom tetap bisa (viewport tidak dikunci).
+   Hanya berlaku di iOS (-webkit-touch-callout); laptop dan Android tidak berubah.
+   !important perlu karena kelas text-sm/text-xs di tiap kolom menang dari aturan biasa.
+   Kolom yang memang besar (text-lg ke atas) dibiarkan. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl),
+  select:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl),
+  textarea:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl) {
+    font-size: 16px !important;
+  }
+}
