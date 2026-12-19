@@ -11,6 +11,7 @@ import { HEALTH_LABEL, HEALTH_COLOR, HEALTH_DOT } from '@/lib/health'
 import { isFinanceDirector } from '@/lib/rbac'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
+import { ChartBarIcon, UsersIcon, WalletIcon, BanknotesIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 const RevenueTrendCharts = dynamic(() => import('@/components/RevenueTrendChart'), { ssr: false })
 
 const PIPELINE_STAGES_EO = [
@@ -352,8 +353,7 @@ export default function DashboardPage() {
   const [pendingPRCount, setPendingPRCount] = useState(null)
   const [teamStats, setTeamStats] = useState(null)
 
-  // Collapsible section states — default closed except "Project Perlu Perhatian"
-  const [statsOpen, setStatsOpen] = useState(() => { try { return localStorage.getItem('dash_stats_open') === 'true' } catch { return false } })
+  // Collapsible section states (alerts, EO, PH) — default closed
   const [alertsOpen, setAlertsOpen] = useState(() => { try { return localStorage.getItem('dash_alerts_open') === 'true' } catch { return false } })
   const [eoOpen, setEoOpen] = useState(() => { try { return localStorage.getItem('dash_eo_open') === 'true' } catch { return false } })
   const [phOpen, setPhOpen] = useState(() => { try { return localStorage.getItem('dash_ph_open') === 'true' } catch { return false } })
@@ -485,28 +485,27 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Finance overview — Owner / Finance / Directors only */}
+        {/* Ringkasan keuangan — Owner / Finance / Directors only */}
         {overview && overviewRange && (
-          <FinanceOverviewCard data={overview} range={overviewRange} setRange={setOverviewRange} role={session?.user?.role} />
+          <FinanceHero data={overview} range={overviewRange} setRange={setOverviewRange} role={session?.user?.role} />
         )}
 
-        {/* Trend Charts — Owner / Finance / Directors only */}
-        {trendsData && <TrendChartsCollapsible trendsData={trendsData} trendsYear={trendsYear} setTrendsYear={setTrendsYear} />}
-
-        {/* Overview panels — company-wide stats from dedicated endpoint */}
-        {teamStats && (
-          <div className="card border-t-4 border-brand-300">
-            <button onClick={() => toggleSection('dash_stats_open', setStatsOpen)}
-              className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
-              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                Statistik Tim
-                {!statsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
-              </h3>
-              <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${statsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            {statsOpen && (
+        {/* Ringkasan lain: tiap baris menampilkan angka utamanya, ketuk untuk membuka isinya */}
+        {(trendsData || teamStats || cashPosition || cashSummary) && (
+          <div className="card overflow-hidden divide-y divide-gray-100">
+            {trendsData && (
+              <SummaryRow storageKey="dash_trends_open" icon={ChartBarIcon} title="Tren Revenue & Profit"
+                figure={trendFigure(trendsData)}
+                extra={<Sparkline values={trendsData.revenueTrend.map(r => (r.EO || 0) + (r.PH || 0))} />}>
+                <div className="px-4 sm:px-5 py-4">
+                  <RevenueTrendCharts data={trendsData} year={trendsYear} onYearChange={setTrendsYear} />
+                </div>
+              </SummaryRow>
+            )}
+            {teamStats && (
+              <SummaryRow storageKey="dash_stats_open" icon={UsersIcon} title="Statistik Tim"
+                figure={`${teamStats.all.active} project aktif · win rate ${teamStats.all.winRate !== null && teamStats.all.winRate !== undefined ? `${teamStats.all.winRate}%` : '-'}`}>
+                <div className="pt-4">
           <div className="px-5 pb-5 space-y-4">
             {/* Row 1: Overall + EO + PH */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -607,6 +606,20 @@ export default function DashboardPage() {
               </div>
             )}
           </div>
+                </div>
+              </SummaryRow>
+            )}
+            {cashPosition && (
+              <SummaryRow storageKey="dash_cashpos_open" icon={BanknotesIcon} title="Posisi Kas"
+                figure={`Saldo ${formatCompactRupiah(cashPosition.cashBalance)}`}>
+                <CashPositionBody data={cashPosition} />
+              </SummaryRow>
+            )}
+            {cashSummary && (
+              <SummaryRow storageKey="dash_cashcond_open" icon={WalletIcon} title="Kondisi Keuangan"
+                figure={`Saldo kas ${formatCompactRupiah(cashSummary.cashBalance)}`}>
+                <CashConditionBody data={cashSummary} />
+              </SummaryRow>
             )}
           </div>
         )}
@@ -656,13 +669,6 @@ export default function DashboardPage() {
             </div>}
           </div>
         )}
-
-        {/* Cash position — Owner / Finance / Finance Director only */}
-        {/* Cash position — Owner / Finance / Finance Director only */}
-        {cashPosition && <CashPositionCard data={cashPosition} />}
-
-        {/* Simplified read-only cash condition — division Directors */}
-        {cashSummary && <CashConditionCard data={cashSummary} />}
 
         {/* Debt obligations — Owner / Finance / Directors */}
         {debtSummary && debtSummary.activeDebtCount > 0 && <DebtSummaryCard data={debtSummary} />}
@@ -1042,125 +1048,166 @@ function MonthYearSelect({ value, onChange }) {
 
 const DEBT_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE'] // Hutang termasuk Finance (PPh 21)
 
-function FinanceOverviewCard({ data, range, setRange, role }) {
-  const [open, setOpen] = useState(() => {
-    try { return localStorage.getItem('dash_finance_open') === 'true' } catch { return false }
-  })
-  function toggle() {
-    const next = !open
-    setOpen(next)
-    try { localStorage.setItem('dash_finance_open', String(next)) } catch {}
-  }
+function formatRangeLabel(range) {
+  const [fy, fm] = range.from.split('-').map(Number)
+  const [ty, tm] = range.to.split('-').map(Number)
+  if (fy === ty) return fm === tm ? `${MONTH_LABEL[fm - 1]} ${fy}` : `${MONTH_LABEL[fm - 1]}–${MONTH_LABEL[tm - 1]} ${fy}`
+  return `${MONTH_LABEL[fm - 1]} ${fy} – ${MONTH_LABEL[tm - 1]} ${ty}`
+}
+
+// Ringkasan keuangan: omset sebagai angka utama, nett profit dan piutang di bawahnya,
+// angka lain jadi daftar ringkas. Angka yang Rp 0 digabung satu baris supaya tidak memenuhi layar.
+function FinanceHero({ data, range, setRange, role }) {
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [showAll, setShowAll] = useState(false)
   const showDebt = DEBT_ROLES.includes(role)
-  const cards = [
-    { key: 'omset', label: 'Total Omset', value: formatCompactRupiah(data.totalOmset), sub: `${MONTH_LABEL[Number(range.from.split('-')[1]) - 1]} ${range.from.split('-')[0]} – ${MONTH_LABEL[Number(range.to.split('-')[1]) - 1]} ${range.to.split('-')[0]}`, color: 'blue', href: '/finance' },
-    { key: 'ekspektasi', label: 'Ekspektasi Profit', value: formatCompactRupiah(data.ekspektasiProfit), sub: 'estimasi margin vs forecast', color: 'emerald', href: '/finance' },
-    { key: 'aktual', label: 'Aktual Nett Profit', value: formatCompactRupiah(data.aktualNettProfit), sub: 'margin aktual − opex', color: 'emerald', href: '/finance' },
-    { key: 'opex', label: 'Total Opex', value: formatCompactRupiah(data.totalOpex), sub: 'biaya operasional', color: 'rose', href: '/opex' },
-    { key: 'piutang', label: 'Piutang', value: formatCompactRupiah(data.piutang.amount), sub: `${data.piutang.count} project invoicing`, color: 'orange', href: '/invoice' },
-    { key: 'pitchgagal', label: 'Pitch Gagal', value: formatCompactRupiah(data.pitchGagal.value), sub: `Profit hilang: ${formatCompactRupiah(data.pitchGagal.lostProfit)}`, color: 'rose', href: '/projects?pitchResult=LOSE' },
-    { key: 'aset', label: 'Total Nilai Aset', value: formatCompactRupiah(data.totalNilaiAset.value), sub: `${data.totalNilaiAset.count} aset tercatat`, color: 'blue', href: '/assets' },
-    ...(showDebt ? [{ key: 'hutang', label: 'Total Hutang Aktif', value: formatCompactRupiah(data.totalHutangAktif.value), sub: `Bunga/bln: ${formatCompactRupiah(data.totalHutangAktif.monthlyInterest)}`, color: 'rose', href: '/debts' }] : []),
+  // Biaya project + opex nol: profit otomatis sama dengan omset, beri tahu supaya angkanya tidak menyesatkan.
+  const costsMissing = data.totalOmset > 0 && data.aktualNettProfit === data.totalOmset
+
+  const secondary = [
+    { key: 'opex', label: 'Opex', value: data.totalOpex, sub: 'biaya operasional', href: '/opex' },
+    { key: 'pitchgagal', label: 'Pitch gagal', value: data.pitchGagal.value, sub: `profit hilang ${formatCompactRupiah(data.pitchGagal.lostProfit)}`, href: '/projects?pitchResult=LOSE' },
+    { key: 'aset', label: 'Aset', value: data.totalNilaiAset.value, sub: `${data.totalNilaiAset.count} aset tercatat`, href: '/assets' },
+    ...(showDebt ? [{ key: 'hutang', label: 'Hutang', value: data.totalHutangAktif.value, sub: `bunga/bln ${formatCompactRupiah(data.totalHutangAktif.monthlyInterest)}`, href: '/debts' }] : []),
   ]
-  const colorMap = {
-    blue: { border: 'border-blue-400', bg: 'bg-blue-100', text: 'text-blue-600' },
-    emerald: { border: 'border-emerald-400', bg: 'bg-emerald-100', text: 'text-emerald-600' },
-    orange: { border: 'border-orange-400', bg: 'bg-orange-100', text: 'text-orange-600' },
-    rose: { border: 'border-rose-400', bg: 'bg-rose-100', text: 'text-rose-600' },
-  }
+  const zero = secondary.filter(c => !c.value)
+  const shown = showAll ? secondary : secondary.filter(c => c.value)
+
   return (
-    <div className="card border-t-4 border-brand-400">
-      <button onClick={toggle} className="w-full flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-gray-50 transition-colors">
-        <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          Overview Keuangan Perusahaan
-          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
-        </h3>
-        <div className="flex items-center gap-2">
-          {open && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500" onClick={e => e.stopPropagation()}>
-              <span>Dari</span>
-              <MonthYearSelect value={range.from} onChange={v => setRange(r => ({ ...r, from: v }))} />
-              <span>Sampai</span>
-              <MonthYearSelect value={range.to} onChange={v => setRange(r => ({ ...r, to: v }))} />
+    <section aria-labelledby="finance-hero-title">
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <h2 id="finance-hero-title" className="text-base font-semibold text-gray-900">Keuangan</h2>
+        <button type="button" onClick={() => setPickerOpen(v => !v)} aria-expanded={pickerOpen}
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white border border-gray-200 text-xs font-medium text-brand-700 hover:border-brand-300 active:scale-[0.97] transition-[transform,border-color] duration-150 ease-out">
+          <CalendarDaysIcon className="w-4 h-4" aria-hidden="true" />
+          {formatRangeLabel(range)}
+          <ChevronDownIcon className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${pickerOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+      </div>
+
+      {pickerOpen && (
+        <div className="card mb-3 px-4 py-3 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+          <span>Dari</span>
+          <MonthYearSelect value={range.from} onChange={v => setRange(r => ({ ...r, from: v }))} />
+          <span>Sampai</span>
+          <MonthYearSelect value={range.to} onChange={v => setRange(r => ({ ...r, to: v }))} />
+        </div>
+      )}
+
+      <div className="lg:grid lg:grid-cols-3 lg:gap-4 space-y-3 lg:space-y-0">
+        <div className="lg:col-span-2 space-y-3">
+          <div className="rounded-2xl bg-ink text-white p-5 sm:p-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4">
+              <Link href="/finance" className="col-span-2 lg:col-span-1 pb-4 lg:pb-0 border-b lg:border-b-0 lg:border-r border-white/10 group">
+                <p className="text-xs text-brand-200">Omset</p>
+                <p className="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums mt-1 group-hover:text-brand-100 transition-colors duration-150">{formatCompactRupiah(data.totalOmset)}</p>
+              </Link>
+              <Link href="/finance" className="group lg:pl-2">
+                <p className="text-xs text-brand-200">Nett profit</p>
+                <p className="text-lg font-semibold tabular-nums mt-0.5 group-hover:text-brand-100 transition-colors duration-150">{formatCompactRupiah(data.aktualNettProfit)}</p>
+                <p className="text-xs text-brand-200 mt-0.5">ekspektasi {formatCompactRupiah(data.ekspektasiProfit)}</p>
+              </Link>
+              <Link href="/invoice" className="group">
+                <p className="text-xs text-brand-200">Piutang</p>
+                <p className="text-lg font-semibold tabular-nums mt-0.5 group-hover:text-brand-100 transition-colors duration-150">{formatCompactRupiah(data.piutang.amount)}</p>
+                <p className="text-xs text-brand-200 mt-0.5">{data.piutang.count} invoice belum dibayar</p>
+              </Link>
+            </div>
+          </div>
+          {costsMissing && (
+            <div className="flex gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-xs text-amber-800">
+              <ExclamationTriangleIcon className="w-4 h-4 shrink-0 mt-px" aria-hidden="true" />
+              <span>Biaya project dan opex belum diisi, jadi profit sama dengan omset.</span>
             </div>
           )}
-          <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
         </div>
-      </button>
 
-      {open && (
-        <div className="px-5 pb-5">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {cards.map(c => {
-              const cm = colorMap[c.color]
-              return (
-                <Link key={c.key} href={c.href} className={`block p-3 rounded-xl border-t-4 ${cm.border} bg-gray-50 hover:bg-white hover:shadow-sm transition-all duration-150 group`}>
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs text-gray-500 group-hover:text-gray-700">{c.label}</p>
-                  </div>
-                  <p className="text-base sm:text-lg font-bold text-gray-900 mt-1 break-words">{c.value}</p>
-                  <p className="text-xs text-gray-400 mt-0.5 truncate group-hover:text-gray-500">{c.sub}</p>
-                  <p className={`text-xs font-medium mt-1.5 ${cm.text} opacity-0 group-hover:opacity-100 transition-opacity`}>Lihat detail</p>
-                </Link>
-              )
-            })}
-          </div>
-          <p className="text-xs text-gray-400 mt-3">Hanya terlihat oleh Direksi & Management.</p>
+        <div className="card overflow-hidden self-start divide-y divide-gray-100">
+          {shown.map(c => (
+            <Link key={c.key} href={c.href} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-gray-900">{c.label}</p>
+                <p className="text-xs text-gray-500 truncate">{c.sub}</p>
+              </div>
+              <p className="text-sm font-semibold text-gray-900 tabular-nums shrink-0">{formatCompactRupiah(c.value)}</p>
+              <ChevronRightIcon className="w-4 h-4 text-gray-400 shrink-0" aria-hidden="true" />
+            </Link>
+          ))}
+          {zero.length > 0 && (
+            <button type="button" onClick={() => setShowAll(v => !v)} aria-expanded={showAll}
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
+              <span className="text-xs text-gray-500">
+                {showAll ? 'Sembunyikan yang Rp 0' : `${zero.map(c => c.label).join(', ')}: Rp 0`}
+              </span>
+              <span className="text-xs font-medium text-brand-700 shrink-0">{showAll ? 'Ringkas' : 'Semua angka'}</span>
+            </button>
+          )}
         </div>
-      )}
-    </div>
+      </div>
+      <p className="text-xs text-gray-400 mt-2">Hanya terlihat oleh Direksi & Management.</p>
+    </section>
   )
 }
 
-function TrendChartsCollapsible({ trendsData, trendsYear, setTrendsYear }) {
+// Satu baris ringkasan: judul + angka utama, ketuk untuk membuka isi lengkapnya.
+// Status buka/tutup disimpan di localStorage (kunci yang sama dengan panel lama).
+function SummaryRow({ storageKey, icon: Icon, title, figure, extra, children }) {
   const [open, setOpen] = useState(() => {
-    try { return localStorage.getItem('dash_trends_open') === 'true' } catch { return false }
+    try { return localStorage.getItem(storageKey) === 'true' } catch { return false }
   })
   function toggle() {
     const next = !open
     setOpen(next)
-    try { localStorage.setItem('dash_trends_open', String(next)) } catch {}
+    try { localStorage.setItem(storageKey, String(next)) } catch {}
   }
   return (
-    <div className="card border-t-4 border-brand-500">
-      <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
-        <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          Tren Revenue &amp; Profit
-          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
-        </h3>
-        <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+    <div>
+      <button type="button" onClick={toggle} aria-expanded={open}
+        className="w-full flex items-center gap-3 px-4 sm:px-5 py-3.5 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
+        <span className="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+          <Icon className="w-5 h-5" aria-hidden="true" />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-semibold text-gray-900">{title}</span>
+          {figure && <span className="block text-xs text-gray-500 truncate tabular-nums">{figure}</span>}
+        </span>
+        {extra}
+        <ChevronDownIcon className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ease-out ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
-      {open && (
-        <div className="px-5 pb-5">
-          <RevenueTrendCharts data={trendsData} year={trendsYear} onYearChange={setTrendsYear} />
-        </div>
-      )}
+      {open && <div className="border-t border-gray-100">{children}</div>}
     </div>
   )
 }
 
-function CashPositionCard({ data }) {
-  const [open, setOpen] = useState(() => { try { return localStorage.getItem('dash_cashpos_open') === 'true' } catch { return false } })
-  function toggle() { const next = !open; setOpen(next); try { localStorage.setItem('dash_cashpos_open', String(next)) } catch {} }
+function trendFigure(trendsData) {
+  const now = new Date()
+  const rows = trendsData.revenueTrend || []
+  if (trendsData.year === now.getFullYear() && rows[now.getMonth()]) {
+    const r = rows[now.getMonth()]
+    return `Omset ${MONTH_LABEL[now.getMonth()]} ${formatCompactRupiah((r.EO || 0) + (r.PH || 0))}`
+  }
+  const total = rows.reduce((sum, r) => sum + (r.EO || 0) + (r.PH || 0), 0)
+  return `Omset ${trendsData.year} ${formatCompactRupiah(total)}`
+}
+
+function Sparkline({ values }) {
+  const max = Math.max(0, ...values)
+  if (!(max > 0) || values.length < 2) return null
+  const w = 56, h = 20
+  const points = values.map((v, i) => `${((i / (values.length - 1)) * w).toFixed(1)},${(h - 2 - (v / max) * (h - 4)).toFixed(1)}`).join(' ')
   return (
-    <div className="card border-t-4 border-brand-400 overflow-hidden">
-      <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
-        <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          Posisi Kas
-          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
-        </h3>
-        <div className="flex items-center gap-3">
-          <Link href="/cashflow" onClick={e => e.stopPropagation()} className="text-xs font-medium text-brand hover:underline">Kelola Kas</Link>
-          <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
-        </div>
-      </button>
-      {open && <div className="px-5 pb-5 pt-4 border-t border-gray-100">
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="shrink-0 text-brand-400" aria-hidden="true">
+      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function CashPositionBody({ data }) {
+  return (
+    <div className="px-5 pb-5 pt-4">
+      <div className="flex justify-end mb-2">
+        <Link href="/cashflow" className="text-xs font-medium text-brand hover:underline">Kelola Kas</Link>
+      </div>
       <div className="mb-4 p-3 rounded-lg bg-gray-50 border border-gray-100">
         <p className="text-xs text-gray-500">Saldo Kas Saat Ini</p>
         <p className={`text-2xl font-bold ${data.cashBalance < 0 ? 'text-red-600' : 'text-gray-900'}`}>{formatRupiah(data.cashBalance)}</p>
@@ -1206,7 +1253,6 @@ function CashPositionCard({ data }) {
           </div>
         </div>
       )}
-      </div>}
     </div>
   )
 }
@@ -1255,22 +1301,9 @@ function DivisionSummaryCard({ title, projects }) {
   )
 }
 
-function CashConditionCard({ data }) {
-  const [open, setOpen] = useState(() => { try { return localStorage.getItem('dash_cashcond_open') === 'true' } catch { return false } })
-  function toggle() { const next = !open; setOpen(next); try { localStorage.setItem('dash_cashcond_open', String(next)) } catch {} }
+function CashConditionBody({ data }) {
   return (
-    <div className="card border-t-4 border-pink-400 overflow-hidden">
-      <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
-        <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          Kondisi Keuangan Watermark
-          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
-        </h3>
-        <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      {open && (
-        <div className="px-5 pb-5 pt-1 border-t border-gray-100">
+    <div className="px-5 pb-5 pt-1">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
             <div className="p-3 rounded-lg bg-gray-50 border border-gray-100">
               <p className="text-xs text-gray-500">Saldo Kas Saat Ini</p>
@@ -1282,8 +1315,6 @@ function CashConditionCard({ data }) {
               <p className="text-xs text-gray-400 mt-0.5">Pengajuan yang sudah disetujui/dalam proses approval</p>
             </div>
           </div>
-        </div>
-      )}
     </div>
   )
 }
@@ -1380,19 +1411,17 @@ function DashboardSkeleton() {
           <SkeletonBox className="h-9 w-28" />
         </div>
 
-        <div className="card p-5 border-t-4 border-brand-200">
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
-            <SkeletonBox className="h-5 w-48" />
-            <SkeletonBox className="h-5 w-36" />
+        <div className="lg:grid lg:grid-cols-3 lg:gap-4 space-y-3 lg:space-y-0">
+          <div className="lg:col-span-2 rounded-2xl bg-ink p-5 sm:p-6 space-y-4">
+            <div className="h-3 w-16 rounded bg-white/10 animate-pulse" />
+            <div className="h-9 w-40 rounded-lg bg-white/10 animate-pulse" />
+            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10">
+              <div className="h-10 rounded-lg bg-white/10 animate-pulse" />
+              <div className="h-10 rounded-lg bg-white/10 animate-pulse" />
+            </div>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="p-3 rounded-xl border-t-4 border-gray-200 bg-gray-50 space-y-2">
-                <SkeletonBox className="h-3 w-24" />
-                <SkeletonBox className="h-6 w-20" />
-                <SkeletonBox className="h-3 w-28" />
-              </div>
-            ))}
+          <div className="card p-4 space-y-3">
+            {[...Array(3)].map((_, i) => <SkeletonBox key={i} className="h-8 w-full" />)}
           </div>
         </div>
 
