@@ -17,6 +17,7 @@ import TeamMultiPicker from '@/components/TeamMultiPicker'
 import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance, isCreativeCoordinator } from '@/lib/projectAccess'
 import { taxonomyKeyFor, categoryLabel, isInvoiceTask } from '@/lib/taskCategories'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { PencilSquareIcon } from '@heroicons/react/24/outline'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -484,9 +485,12 @@ export default function ProjectDetailPage() {
                     {isManager && (
                       <button
                         onClick={() => { setCategoryValue(project.category || ''); setCustomCategory(''); setEditingCategory(true) }}
-                        className="text-gray-300 hover:text-brand-600"
+                        className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-brand-600 min-h-[28px] px-1"
                         title="Ganti kategori"
-                      ></button>
+                      >
+                        <PencilSquareIcon className="w-4 h-4" aria-hidden="true" />
+                        Ganti
+                      </button>
                     )}
                   </span>
                 )}
@@ -510,7 +514,10 @@ export default function ProjectDetailPage() {
                 <h1 className="text-lg font-bold text-gray-900 group flex items-center gap-2">
                   {project.name}
                   {isManager && (
-                    <button onClick={() => { setTitleValue(project.name); setEditingTitle(true) }} className="text-xs text-gray-300 hover:text-brand-600" title="Edit nama project"></button>
+                    <button onClick={() => { setTitleValue(project.name); setEditingTitle(true) }} className="inline-flex items-center gap-1 text-xs font-normal text-gray-500 hover:text-brand-600 min-h-[28px] px-1" title="Edit nama project">
+                      <PencilSquareIcon className="w-4 h-4" aria-hidden="true" />
+                      Edit nama
+                    </button>
                   )}
                 </h1>
               )}
@@ -545,9 +552,12 @@ export default function ProjectDetailPage() {
                         setEditingPic(true)
                         setEditingDates(true)
                       }}
-                      className="text-gray-300 hover:text-brand-600"
+                      className="inline-flex items-center gap-1 text-gray-500 hover:text-brand-600"
                       title="Edit info"
-                    ></button>
+                    >
+                      <PencilSquareIcon className="w-4 h-4" aria-hidden="true" />
+                      Edit info
+                    </button>
                   )}
                 </div>
               )}
