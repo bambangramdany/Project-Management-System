@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { sendEveningReports } from '@/lib/eveningReport'
 import { startWaPacing } from '@/lib/notify'
 import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinRecap'
+import { holidayName } from '@/lib/holidays'
 
 // Cron: setiap hari 21:00 WIB (14:00 UTC) — Senin s/d Jumat, setelah batas laporan sore.
 // Laporan malam tim + rekap final "belum laporan sore" untuk atasan. Atasan yang menerima
@@ -18,6 +19,9 @@ export async function GET(req) {
   const todayDate = nowWIB.toISOString().slice(0, 10)
   if (dayOfWeek === 0 || dayOfWeek === 6) {
     return NextResponse.json({ skipped: true, reason: 'weekend' })
+  }
+  if (holidayName(todayDate)) {
+    return NextResponse.json({ skipped: true, reason: 'holiday', holiday: holidayName(todayDate) })
   }
 
   const { map, total, missing } = await missingBySuperior('evening', todayDate)

@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server'
 import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { loadDayItems, formatPersonalReminder } from '@/lib/eveningReport'
 import { waBold } from '@/lib/teamDigest'
+import { holidayName } from '@/lib/holidays'
 
 // Cron: setiap hari 20:00 WIB (13:00 UTC) — Senin s/d Jumat
 // Pengingat 1 jam sebelum batas laporan sore (21:00 WIB, lihat lib/checkinTime.js),
@@ -24,6 +25,9 @@ export async function GET(req) {
 
   if (dayOfWeek === 0 || dayOfWeek === 6) {
     return NextResponse.json({ skipped: true, reason: 'weekend' })
+  }
+  if (holidayName(todayDate)) {
+    return NextResponse.json({ skipped: true, reason: 'holiday', holiday: holidayName(todayDate) })
   }
 
   const users = await prisma.user.findMany({

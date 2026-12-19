@@ -1,0 +1,88 @@
+// Hari libur untuk check-in pagi & konfirmasi selesai kerja (Disiplin Tim).
+// Sumber: SKB 3 Menteri tentang Hari Libur Nasional dan Cuti Bersama.
+// Tambahkan tahun berikutnya setelah SKB-nya terbit (biasanya sekitar September–Desember).
+
+// Hari libur nasional (tanggal merah)
+const LIBUR_NASIONAL = {
+  // 2026
+  '2026-01-01': 'Tahun Baru 2026 Masehi',
+  '2026-01-16': 'Isra Mikraj Nabi Muhammad SAW',
+  '2026-02-17': 'Tahun Baru Imlek 2577 Kongzili',
+  '2026-03-19': 'Hari Suci Nyepi',
+  '2026-03-21': 'Idulfitri 1447 H',
+  '2026-03-22': 'Idulfitri 1447 H',
+  '2026-04-03': 'Wafat Yesus Kristus',
+  '2026-04-05': 'Paskah',
+  '2026-05-01': 'Hari Buruh Internasional',
+  '2026-05-14': 'Kenaikan Yesus Kristus',
+  '2026-05-27': 'Iduladha 1447 H',
+  '2026-05-31': 'Hari Raya Waisak',
+  '2026-06-01': 'Hari Lahir Pancasila',
+  '2026-06-16': 'Tahun Baru Islam 1448 H',
+  '2026-08-17': 'Hari Kemerdekaan RI',
+  '2026-08-25': 'Maulid Nabi Muhammad SAW',
+  '2026-12-25': 'Hari Natal',
+  // 2027
+  '2027-01-01': 'Tahun Baru 2027 Masehi',
+  '2027-01-05': 'Isra Mikraj Nabi Muhammad SAW',
+  '2027-02-06': 'Tahun Baru Imlek 2578 Kongzili',
+  '2027-03-08': 'Hari Suci Nyepi',
+  '2027-03-10': 'Idulfitri 1448 H',
+  '2027-03-11': 'Idulfitri 1448 H',
+  '2027-03-26': 'Wafat Yesus Kristus',
+  '2027-03-28': 'Paskah',
+  '2027-05-01': 'Hari Buruh Internasional',
+  '2027-05-06': 'Kenaikan Yesus Kristus',
+  '2027-05-17': 'Iduladha 1448 H',
+  '2027-05-20': 'Hari Raya Waisak',
+  '2027-06-01': 'Hari Lahir Pancasila',
+  '2027-06-06': 'Tahun Baru Islam 1449 H',
+  '2027-08-15': 'Maulid Nabi Muhammad SAW',
+  '2027-08-17': 'Hari Kemerdekaan RI',
+  '2027-12-25': 'Hari Natal',
+  '2027-12-26': 'Isra Mikraj Nabi Muhammad SAW',
+}
+
+// Cuti bersama
+const CUTI_BERSAMA = {
+  // 2026
+  '2026-02-16': 'Cuti bersama Imlek',
+  '2026-03-18': 'Cuti bersama Nyepi',
+  '2026-03-20': 'Cuti bersama Idulfitri',
+  '2026-03-23': 'Cuti bersama Idulfitri',
+  '2026-03-24': 'Cuti bersama Idulfitri',
+  '2026-05-15': 'Cuti bersama Kenaikan Yesus Kristus',
+  '2026-05-28': 'Cuti bersama Iduladha',
+  '2026-12-24': 'Cuti bersama Natal',
+  // 2027
+  '2027-02-05': 'Cuti bersama Imlek',
+  '2027-03-09': 'Cuti bersama Idulfitri',
+  '2027-03-12': 'Cuti bersama Idulfitri',
+  '2027-03-15': 'Cuti bersama Idulfitri',
+  '2027-03-25': 'Cuti bersama Wafat Yesus Kristus',
+  '2027-05-18': 'Cuti bersama Iduladha',
+  '2027-05-19': 'Cuti bersama Waisak',
+  '2027-12-24': 'Cuti bersama Natal',
+}
+
+// Kantor tetap masuk saat cuti bersama (keputusan Owner, 19 Des 2026). Ubah ke true bila cuti bersama ikut libur.
+export const CUTI_BERSAMA_LIBUR = false
+
+/** Nama hari libur untuk tanggal YYYY-MM-DD, atau null bila bukan hari libur nasional/cuti bersama. */
+export function holidayName(ymd) {
+  if (!ymd) return null
+  return LIBUR_NASIONAL[ymd] || (CUTI_BERSAMA_LIBUR ? CUTI_BERSAMA[ymd] : null) || null
+}
+
+/** true bila YYYY-MM-DD adalah hari kerja: Senin–Jumat dan bukan hari libur. */
+export function isWorkDay(ymd) {
+  if (!ymd) return false
+  const dow = new Date(ymd + 'T00:00:00Z').getUTCDay()
+  if (dow === 0 || dow === 6) return false
+  return !holidayName(ymd)
+}
+
+/** Tanggal hari ini dalam WIB (YYYY-MM-DD). */
+export function todayWIBStr(now = Date.now()) {
+  return new Date(now + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
+}

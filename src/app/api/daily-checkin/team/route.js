@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { summarizeCheckins } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
+import { isWorkDay } from '@/lib/holidays'
 
 // GET: ringkasan check-in seluruh tim untuk periode tertentu
 // Digunakan di halaman penilaian (scores) untuk menampilkan skor disiplin
@@ -31,8 +32,7 @@ export async function GET(req) {
   const today = new Date().toISOString().slice(0, 10)
   while (d < end) {
     const dateStr = d.toISOString().slice(0, 10)
-    const dow = d.getUTCDay()
-    if (dow >= 1 && dow <= 5 && dateStr <= today) workDays.push(dateStr)
+    if (isWorkDay(dateStr) && dateStr <= today) workDays.push(dateStr) // Senin–Jumat, bukan libur nasional/cuti bersama
     d.setUTCDate(d.getUTCDate() + 1)
   }
 

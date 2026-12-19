@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 import { logAudit } from '@/lib/audit'
+import { isWorkDay, holidayName } from '@/lib/holidays'
 
 // WIB = UTC+7
 function todayWIB() {
@@ -45,13 +46,13 @@ export async function GET(req) {
       where: { userId, date: { gte: startDate, lt: endDate } },
     })
 
-    // Hitung hari kerja dalam periode (Senin-Jumat)
+    // Hitung hari kerja dalam periode (Senin-Jumat, bukan libur nasional/cuti bersama)
     const workDays = []
     const d = new Date(startDate + 'T00:00:00Z')
     const end = new Date(endDate + 'T00:00:00Z')
     while (d < end) {
-      const dow = d.getUTCDay()
-      if (dow >= 1 && dow <= 5) workDays.push(d.toISOString().slice(0, 10))
+      const ymd = d.toISOString().slice(0, 10)
+      if (isWorkDay(ymd)) workDays.push(ymd)
       d.setUTCDate(d.getUTCDate() + 1)
     }
 
@@ -114,6 +115,7 @@ export async function GET(req) {
   }
 
   const currentHour = hourWIB()
+  const workDay = isWorkDay(date)
   const morningLate = today?.morningAckAt
     ? (() => { const wib = new Date(today.morningAckAt.getTime() + 7 * 60 * 60 * 1000); return (wib.getUTCHours() + wib.getUTCMinutes() / 60) > MORNING_DEADLINE_HOUR_WIB })()
     : false
@@ -123,8 +125,11 @@ export async function GET(req) {
     date,
     currentHour,
     morningLate,
-    showEveningForm: !today?.eveningAt,
-    eveningOverdue: currentHour >= EVENING_DEADLINE_HOUR_WIB && !today?.eveningAt,
+    // Hari libur (Sabtu/Minggu, libur nasional, cuti bersama): kartu check-in tidak ditampilkan
+    isWorkDay: workDay,
+    holidayName: holidayName(date),
+    showEveningForm: workDay && !today?.eveningAt,
+    eveningOverdue: workDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !today?.eveningAt,
     periodSummary,
   })
 }
