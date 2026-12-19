@@ -189,7 +189,7 @@ export default function QuotationFromFilePage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
-      <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3">
+      <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3" style={{ top: 'env(safe-area-inset-top)' }}>
         <Link href={projectId ? `/projects/${projectId}` : '/invoice'} className="text-gray-400 hover:text-gray-600 text-lg" aria-label="Kembali">←</Link>
         <div>
           <h1 className="text-base font-bold text-gray-900">Catat quotation dari file PM</h1>

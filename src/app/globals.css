@@ -66,3 +66,27 @@
     bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
   }
 }
+
+/* Mode app (dibuka dari home screen, viewport-fit=cover): layar sampai ke balik status bar, notch, dan garis home.
+   Di browser biasa (potret) semua nilai env() ini 0, jadi tampilan tidak berubah. */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+/* Strip navy di belakang jam dan baterai, supaya teks putih status bar tetap terbaca di semua halaman.
+   z-index di bawah header (z-50) dan dialog (z-50), di atas isi halaman. */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background: #0C2532;
+  z-index: 49;
+  pointer-events: none;
+}
+/* Halaman tanpa header (login, SOP, dll.) didorong turun supaya tidak tertutup status bar. */
+body:not(:has([data-app-header])) {
+  padding-top: env(safe-area-inset-top);
+}

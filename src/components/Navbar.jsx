@@ -102,7 +102,7 @@ export default function Navbar() {
 
   return (
     <>
-    <nav ref={headerRef} aria-label="Menu utama" className="sticky top-0 z-50 bg-ink">
+    <nav ref={headerRef} data-app-header aria-label="Menu utama" className="sticky top-0 z-50 bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
 
       {session?.user.impersonating && (
         <div className="bg-amber-400 text-ink-900 text-xs text-center py-1 px-2 flex items-center justify-center gap-2 font-semibold">
