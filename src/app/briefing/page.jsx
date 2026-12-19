@@ -128,7 +128,7 @@ export default function BriefingPage() {
         startWithVideoMuted: true,
         prejoinConfig: { enabled: false },
         disableDeepLinking: true,
-        subject: 'Briefing Pagi',
+        subject: 'Morning Briefing WTM',
         readOnlyName: true,
         disableInviteFunctions: true,
         toolbarButtons: ['microphone', 'camera', 'desktop', 'chat', 'raisehand', 'participants-pane', 'tileview', 'settings', 'hangup'],
@@ -248,7 +248,7 @@ export default function BriefingPage() {
     return (
       <div className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
         <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-white">
-          <p className="mr-auto min-w-0 truncate text-sm font-semibold">Briefing Pagi</p>
+          <p className="mr-auto min-w-0 truncate text-sm font-semibold">Morning Briefing WTM</p>
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {canPresentState && !presActive && (
               <button type="button" onClick={() => sendPresentasi({ action: 'start' })}
@@ -328,7 +328,7 @@ export default function BriefingPage() {
       <main className="mx-auto max-w-lg space-y-4 px-4 py-6">
         <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
           <p className="text-xs text-brand-200">Uji coba · Zoom tetap dipakai selama tes</p>
-          <h1 className="mt-1 text-lg font-bold">Morning Briefing di app</h1>
+          <h1 className="mt-1 text-lg font-bold">Morning Briefing WTM</h1>
           <p className="mt-1 text-sm text-brand-100">Suara, kamera, share screen, dan chat tanpa pindah ke Zoom.</p>
         </div>
 

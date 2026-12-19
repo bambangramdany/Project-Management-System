@@ -57,7 +57,7 @@ const NAV_ITEMS = [
   // Referensi: semua role
   { href: '/peraturan', label: 'SOP & Peraturan', short: 'SOP', icon: BookOpenIcon, group: 'Lainnya' },
   { href: '/hr',        label: 'HR', icon: IdentificationIcon, group: 'Lainnya' },
-  { href: '/briefing',  label: 'Briefing (uji coba)', short: 'Briefing', icon: VideoCameraIcon, group: 'Lainnya' },
+  { href: '/briefing',  label: 'Morning Briefing WTM', short: 'Briefing', icon: VideoCameraIcon, group: 'Lainnya' },
 
   // Admin
   { href: '/settings', label: 'Pengaturan', icon: Cog6ToothIcon, group: 'Lainnya', settingsOnly: true },
