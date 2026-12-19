@@ -76,11 +76,13 @@ export async function countActiveTasks(userId) {
 
 /** @returns {{ allowed: boolean, reason: string|null, activeTasks: number, direksi: boolean, configured: boolean }} */
 export async function checkBriefingGate(user) {
-  const configured = !!jaasConfig()
+  const cfg = jaasConfig()
+  const configured = !!cfg
   const direksi = isDireksi(user)
   if (user?.impersonating) return { allowed: false, reason: 'IMPERSONATING', activeTasks: 0, direksi, configured }
   const activeTasks = await countActiveTasks(user.id)
   if (!configured) return { allowed: false, reason: 'NOT_CONFIGURED', activeTasks, direksi, configured }
+  if (cfg.error) return { allowed: false, reason: 'KEY_FORMAT', activeTasks, direksi, configured }
   if (!direksi && activeTasks < 1) return { allowed: false, reason: 'NO_TASK', activeTasks, direksi, configured }
   return { allowed: true, reason: null, activeTasks, direksi, configured }
 }
@@ -114,14 +116,32 @@ export async function touchAttendance(id, userId, { leave = false } = {}) {
 }
 
 // ── JaaS ─────────────────────────────────────────────────────────────────────
+// Rapikan private key yang ditempel di Vercel: tanda kutip, "\n" sebagai teks, baris baru yang
+// berubah jadi spasi (sering terjadi saat menempel dari HP), atau tanpa baris BEGIN/END.
+export function normalizePem(raw) {
+  let s = String(raw || '').trim()
+  s = s.replace(/^["']+|["']+$/g, '').replace(/\\n/g, '\n').replace(/\r/g, '')
+  const m = s.match(/-----BEGIN ([A-Z0-9 ]+)-----([\s\S]*?)-----END \1-----/)
+  const label = m ? m[1].trim() : 'PRIVATE KEY'
+  const body = (m ? m[2] : s.replace(/-----[^-]*-----/g, '')).replace(/[^A-Za-z0-9+/=]/g, '')
+  if (!body) return ''
+  const lines = body.match(/.{1,64}/g) || []
+  return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----\n`
+}
+
+// null = kunci belum diisi. { error: 'KEY_FORMAT' } = private key tidak bisa dibaca.
 export function jaasConfig() {
-  const appId = process.env.JAAS_APP_ID?.trim()
-  const keyIdRaw = process.env.JAAS_KEY_ID?.trim()
-  let privateKey = process.env.JAAS_PRIVATE_KEY
-  if (!appId || !keyIdRaw || !privateKey) return null
-  // Vercel env bisa menyimpan baris baru sebagai teks "\n"
-  if (privateKey.includes('\\n')) privateKey = privateKey.replace(/\\n/g, '\n')
-  privateKey = privateKey.trim()
+  const appId = process.env.JAAS_APP_ID?.trim().replace(/^["']+|["']+$/g, '')
+  const keyIdRaw = process.env.JAAS_KEY_ID?.trim().replace(/^["']+|["']+$/g, '')
+  const rawKey = process.env.JAAS_PRIVATE_KEY
+  if (!appId || !keyIdRaw || !rawKey) return null
+  let privateKey
+  try {
+    privateKey = crypto.createPrivateKey(normalizePem(rawKey))
+  } catch (e) {
+    console.error('JAAS_PRIVATE_KEY tidak terbaca:', e.message)
+    return { error: 'KEY_FORMAT', appId }
+  }
   // Key ID di console JaaS biasanya sudah berbentuk "<AppID>/<id>"
   const kid = keyIdRaw.includes('/') ? keyIdRaw : `${appId}/${keyIdRaw}`
   return { appId, kid, privateKey }
