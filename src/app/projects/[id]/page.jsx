@@ -611,6 +611,20 @@ export default function ProjectDetailPage() {
                         <input aria-label="Tgl Selesai (opsional)" type="date" className="input" value={datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
                       </div>
                     </div>
+                    {projectDates.length === 0 && !showAddDate && (
+                      <div className="sm:col-span-2 -mt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAddDate(true)
+                            setTimeout(() => document.getElementById('jadwal-pelaksanaan')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+                          }}
+                          className="text-xs text-brand-700 underline"
+                        >
+                          Ada beberapa jadwal atau kota? Tambah jadwal pelaksanaan
+                        </button>
+                      </div>
+                    )}
                   </div>
                   <div className="flex gap-2 pt-1">
                     <button
@@ -732,10 +746,15 @@ export default function ProjectDetailPage() {
           )}
         </div>
 
-        {/* Tanggal Pelaksanaan (multi-date) */}
-        <div className="card p-4 space-y-3">
+        {/* Tanggal Pelaksanaan (multi-date): hanya tampil kalau sudah ada isinya atau sedang ditambah.
+            Tambah lewat link di form "Edit info". Kalender memakai jadwal ini menggantikan Tgl Mulai–Selesai. */}
+        {(projectDates.length > 0 || showAddDate) && (
+        <div id="jadwal-pelaksanaan" className="card p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-gray-800">Tanggal Pelaksanaan</h3>
+            <div>
+              <h3 className="text-sm font-semibold text-gray-800">Tanggal Pelaksanaan</h3>
+              <p className="text-xs text-gray-500">Jadwal per kota atau per hari. Kalender memakai jadwal ini.</p>
+            </div>
             {isManager && (
               <button onClick={() => setShowAddDate(v => !v)} className="text-xs text-brand-600 hover:text-brand-700 font-medium">
                 {showAddDate ? 'Batal' : '+ Tambah Tanggal'}
@@ -743,9 +762,6 @@ export default function ProjectDetailPage() {
             )}
           </div>
 
-          {projectDates.length === 0 && !showAddDate && (
-            <p className="text-xs text-gray-400 italic">Belum ada tanggal pelaksanaan ditambahkan.</p>
-          )}
           <div className="space-y-2">
             {projectDates.map(pd => (
               <div key={pd.id} className="rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
@@ -885,6 +901,7 @@ export default function ProjectDetailPage() {
             </div>
           )}
         </div>
+        )}
 
         <div className="flex gap-1 border-b border-gray-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
           {[...visibleProjectTabs(session?.user), ...(!limited && canScoreProject(session?.user, project) ? ['bonus'] : [])].map(tab => (
