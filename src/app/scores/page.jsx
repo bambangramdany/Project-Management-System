@@ -3,7 +3,9 @@ import React, { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
-import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod } from '@/lib/constants'
+import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, WON_STATUSES } from '@/lib/constants'
+import { sortByHierarchy } from '@/lib/teamGroups'
+import { seesAllDivisi } from '@/lib/rbac'
 import ProjectBonusTab from '@/components/ProjectBonusTab'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiPanel, { canScoreKpiClient } from '@/components/KpiPanel'
@@ -16,6 +18,18 @@ import LoadError from '@/components/LoadError'
 
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 const RATER_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER', 'PRODUCTION', 'MEMBER']
+
+// Project yang menang: hasil pitching WIN atau sudah masuk tahap eksekusi, kecuali yang kalah/gagal/batal.
+function isWonProject(p) {
+  if (p.pitchResult === 'LOSE' || ['FAILED', 'CANCELED'].includes(p.status)) return false
+  return p.pitchResult === 'WIN' || WON_STATUSES.includes(p.status)
+}
+
+// Tanggal event (mulai, atau selesai bila mulai kosong). Project tanpa tanggal di paling bawah.
+function eventTime(p) {
+  const d = p.startDate || p.endDate
+  return d ? new Date(d).getTime() : -Infinity
+}
 
 function fmt(v) {
   return v == null ? '-' : v.toFixed(1)
@@ -128,7 +142,7 @@ export default function ScoresPage() {
     }
     fetch('/api/projects?light=1').then(r => r.json()).then(data => {
       const projects = Array.isArray(data) ? data : []
-      setMyProjects(projects.filter(p => p.pitchResult === 'WIN' || p.status === 'DONE'))
+      setMyProjects(projects.filter(isWonProject).sort((a, b) => eventTime(b) - eventTime(a)))
       setAllProjects(projects)
     })
     if (!KPI_SUMMARY_ROLES.includes(session.user.role)) {
@@ -144,7 +158,12 @@ export default function ScoresPage() {
     if (status !== 'authenticated') return
     const isAdmin = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF'].includes(session?.user?.role)
     if (isAdmin) {
-      fetch(`/api/daily-checkin/team?period=${checkInPeriod}`).then(r => r.ok ? r.json() : null).then(setCheckInTeam)
+      fetch(`/api/daily-checkin/team?period=${checkInPeriod}`).then(r => r.ok ? r.json() : null).then(d => {
+        if (!d) { setCheckInTeam(null); return }
+        const viewer = session.user
+        const summary = (d.summary || []).filter(s => seesAllDivisi(viewer) || s.divisi === viewer.divisi)
+        setCheckInTeam({ ...d, summary: sortByHierarchy(summary) })
+      })
     }
   }, [status, session, checkInPeriod])
 
@@ -152,7 +171,9 @@ export default function ScoresPage() {
     if (status === 'authenticated' && KPI_SUMMARY_ROLES.includes(session.user.role)) {
       setKpiLoading(true)
       fetch(`/api/kpi?period=${kpiPeriod}`).then(r => r.json()).then(data => {
-        setKpiAssessments(Array.isArray(data) ? data : [])
+        const viewer = session.user
+        const list = Array.isArray(data) ? data : []
+        setKpiAssessments(list.filter(a => seesAllDivisi(viewer) || a.user?.divisi === viewer.divisi))
         setKpiLoading(false)
       })
     }
@@ -208,6 +229,15 @@ export default function ScoresPage() {
 
   const canSubmitNote = !['OWNER', 'DIRECTOR'].includes(session.user.role)
 
+  const deleteNote = async (id) => {
+    if (!window.confirm('Hapus catatan ini? Catatan terhapus permanen dan tidak bisa dikembalikan.')) return
+    const res = await fetch(`/api/director-notes?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
+    if (!res.ok) { window.alert('Catatan gagal dihapus. Coba lagi.'); return }
+    setData(d => ({ ...d, myNotes: (d.myNotes || []).filter(n => n.id !== id) }))
+    setAllNotes(list => Array.isArray(list) ? list.filter(n => n.id !== id) : list)
+  }
+  const teamSorted = sortByHierarchy(data.team || [], t => t.user)
+
   const exportExcel = () => {
     const wb = XLSX.utils.book_new()
     const period = checkInPeriod || kpiPeriod || resolveKpiPeriod()
@@ -215,7 +245,7 @@ export default function ScoresPage() {
     // Sheet 1: Ringkasan Akumulasi
     const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'KPI Bulanan', 'Potongan', 'Gabungan']]
     if (data?.team) {
-      data.team.forEach(({ user, summary }) => {
+      teamSorted.forEach(({ user, summary }) => {
         summaryRows.push([
           user.name,
           user.divisi || '',
@@ -238,7 +268,6 @@ export default function ScoresPage() {
           'Sore – Tepat Waktu', 'Sore – Terlambat', 'Sore – Tidak Hadir', 'Sore – Skor (%)'],
       ]
       checkInTeam.summary
-        .sort((a, b) => (a.divisi || '').localeCompare(b.divisi || '') || a.userName.localeCompare(b.userName))
         .forEach(s => {
           checkinRows.push([
             s.userName,
@@ -261,7 +290,7 @@ export default function ScoresPage() {
         if (!byUser[a.userId]) byUser[a.userId] = { user: a.user, items: [] }
         byUser[a.userId].items.push(a)
       })
-      Object.values(byUser).forEach(({ user, items }) => {
+      sortByHierarchy(Object.values(byUser), x => x.user).forEach(({ user, items }) => {
         items.forEach(a => {
           kpiRows.push([
             user.name,
@@ -478,7 +507,6 @@ export default function ScoresPage() {
                   ) : (
                     <div className="space-y-2 pt-3">
                       {checkInTeam.summary
-                        .sort((a, b) => (a.divisi || '').localeCompare(b.divisi || '') || a.userName.localeCompare(b.userName))
                         .map(s => (
                         <div key={s.userId} className="rounded-lg border border-gray-100 bg-white p-3">
                           <div className="flex items-center justify-between gap-2 mb-2">
@@ -529,7 +557,7 @@ export default function ScoresPage() {
                 "Gabungan" = rata-rata keduanya.
               </p>
               <div className="sm:hidden space-y-3">
-                {data.team.map(({ user, summary }) => (
+                {teamSorted.map(({ user, summary }) => (
                   <div key={user.id} className="border border-gray-100 rounded-lg p-3">
                     <p className="font-medium text-ink-800">{user.name}</p>
                     <p className="text-xs text-gray-400 mb-2">{user.jobTitle || user.role}</p>
@@ -591,7 +619,7 @@ export default function ScoresPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.team.map(({ user, summary }) => (
+                    {teamSorted.map(({ user, summary }) => (
                       <React.Fragment key={user.id}>
                       <tr className="border-t border-gray-100">
                         <td className="py-2 pr-2">
@@ -649,7 +677,7 @@ export default function ScoresPage() {
               if (!byUser[a.userId]) byUser[a.userId] = { user: a.user, items: [] }
               byUser[a.userId].items.push(a)
             })
-            const users = Object.values(byUser)
+            const users = sortByHierarchy(Object.values(byUser), x => x.user)
             const byEvaluator = {}
             kpiAssessments.forEach(a => {
               if (!byEvaluator[a.evaluatorId]) byEvaluator[a.evaluatorId] = { evaluator: a.evaluator, total: 0, late: 0 }
@@ -775,9 +803,12 @@ export default function ScoresPage() {
               ) : (
                 <ul className="space-y-2">
                   {data.myNotes.map(n => (
-                    <li key={n.id} className="text-sm bg-gray-50 rounded-lg p-2.5 text-gray-700">
-                      {n.message}
-                      <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
+                    <li key={n.id} className="text-sm bg-gray-50 rounded-lg p-2.5 text-gray-700 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        {n.message}
+                        <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
+                      </div>
+                      <button onClick={() => deleteNote(n.id)} className="shrink-0 text-xs font-semibold text-red-600 hover:text-red-700 px-2 py-1">Hapus</button>
                     </li>
                   ))}
                 </ul>
@@ -794,10 +825,13 @@ export default function ScoresPage() {
               ) : (
                 <ul className="space-y-2">
                   {allNotes.map(n => (
-                    <li key={n.id} className="text-sm bg-gray-50 rounded-lg p-2.5 text-gray-700">
-                      <p className="text-xs text-gray-500 mb-1">Untuk <strong>{n.director?.name}</strong> dari <strong>{n.author?.name}</strong> ({n.author?.jobTitle})</p>
-                      {n.message}
-                      <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
+                    <li key={n.id} className="text-sm bg-gray-50 rounded-lg p-2.5 text-gray-700 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs text-gray-500 mb-1">Untuk <strong>{n.director?.name}</strong> dari <strong>{n.author?.name}</strong> ({n.author?.jobTitle})</p>
+                        {n.message}
+                        <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
+                      </div>
+                      <button onClick={() => deleteNote(n.id)} className="shrink-0 text-xs font-semibold text-red-600 hover:text-red-700 px-2 py-1">Hapus</button>
                     </li>
                   ))}
                 </ul>
@@ -882,15 +916,15 @@ export default function ScoresPage() {
         {activeTab === 'review-alasan' && ['OWNER', 'DIRECTOR'].includes(session.user.role) && (
           <div className="space-y-4">
             <div className="card p-4">
-              <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div>
                   <h2 className="text-base font-bold text-gray-900">Review Alasan Keterlambatan</h2>
                   <p className="text-xs text-gray-500 mt-0.5">Tinjau dan berikan keputusan atas alasan keterlambatan/absen tim</p>
                 </div>
-                <div className="flex gap-1">
+                <div className="grid grid-cols-4 gap-1 w-full sm:w-auto sm:flex sm:shrink-0">
                   {['PENDING', 'APPROVED', 'REJECTED', 'all'].map(s => (
                     <button key={s} onClick={() => setExcuseFilter(s)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${excuseFilter === s ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                      className={`min-w-0 px-1 sm:px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${excuseFilter === s ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                       {s === 'PENDING' ? 'Pending' : s === 'APPROVED' ? '✓ Diterima' : s === 'REJECTED' ? '✗ Ditolak' : 'Semua'}
                     </button>
                   ))}

@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { getKpiByRole, MASUKAN_PREFIX, resolveKpiPeriod } from '@/lib/constants'
 import KpiEvaluationCard from '@/components/KpiEvaluationCard'
+import { seesAllDivisi } from '@/lib/rbac'
+import { sortByHierarchy } from '@/lib/teamGroups'
 
 function calcPriority(selfMap, supMap, kpiDefs) {
   const gaps = []
@@ -30,7 +32,11 @@ export default function KpiGapSummary({ session, period: periodProp }) {
 
   async function fetchPeriod(p) {
     const r = await fetch(`/api/kpi?period=${p}`)
-    return r.ok ? r.json() : []
+    const list = r.ok ? await r.json() : []
+    if (!Array.isArray(list)) return []
+    // Hanya divisi sendiri, kecuali Owner, Direktur Finance & HRGA, dan tim Finance/HR
+    const viewer = session?.user
+    return list.filter(a => seesAllDivisi(viewer) || a.user?.divisi === viewer?.divisi)
   }
 
   useEffect(() => {
@@ -104,12 +110,14 @@ export default function KpiGapSummary({ session, period: periodProp }) {
           return { user, priority, criteriaGaps, selfOverall, supOverall, supNames: [...supNames], masukan, rawRecords: byUser[user.id]?.rawRecords || [], hasSelf: Object.keys(self).length > 0, hasSup: Object.keys(supAvg).length > 0 }
         })
 
-        result.sort((a, b) => {
-          const order = { 'Tinggi': 0, 'Sedang': 1, 'Rendah': 2 }
-          return (order[a.priority.level] ?? 9) - (order[b.priority.level] ?? 9) || a.user.name.localeCompare(b.user.name)
-        })
+        // Prioritas gap dulu, lalu urutan hierarki (PM sampai internship) di dalam tiap prioritas
+        const order = { 'Tinggi': 0, 'Sedang': 1, 'Rendah': 2 }
+        const sorted = sortByHierarchy(result, x => x.user)
+          .map((item, i) => ({ item, i }))
+          .sort((a, b) => (order[a.item.priority.level] ?? 9) - (order[b.item.priority.level] ?? 9) || a.i - b.i)
+          .map(x => x.item)
 
-        setData(result); setLoading(false)
+        setData(sorted); setLoading(false)
       })
   }, [period]) // eslint-disable-line react-hooks/exhaustive-deps
 

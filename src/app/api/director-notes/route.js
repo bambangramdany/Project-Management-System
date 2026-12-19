@@ -72,3 +72,23 @@ export async function POST(req) {
 
   return NextResponse.json({ id: note.id }, { status: 201 })
 }
+
+// DELETE ?id= : penerima catatan (direktur yang dituju) atau Owner bisa menghapus permanen.
+export async function DELETE(req) {
+  const session = await getServerSession(authOptions)
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  const id = new URL(req.url).searchParams.get('id')
+  if (!id) return NextResponse.json({ error: 'id wajib diisi' }, { status: 400 })
+
+  const note = await prisma.directorNote.findUnique({ where: { id }, select: { id: true, directorId: true } })
+  if (!note) return NextResponse.json({ error: 'Catatan tidak ditemukan' }, { status: 404 })
+
+  const me = session.user
+  if (me.role !== 'OWNER' && note.directorId !== me.id) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
+  await prisma.directorNote.delete({ where: { id } })
+  return NextResponse.json({ ok: true })
+}
