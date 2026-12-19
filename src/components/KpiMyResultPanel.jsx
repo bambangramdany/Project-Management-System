@@ -248,9 +248,9 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
 
       {/* Evaluation & recommendations — visible to member for their own data */}
       {hasSup && (
-        <div className="border border-indigo-100 rounded-xl overflow-hidden">
-          <div className="px-3 py-2 bg-indigo-50 border-b border-indigo-100">
-            <p className="text-xs font-bold text-indigo-700 uppercase tracking-wide">📋 Evaluasi & Rekomendasi Pengembangan</p>
+        <div className="border border-brand-100 rounded-xl overflow-hidden">
+          <div className="px-3 py-2 bg-brand-50 border-b border-brand-100">
+            <p className="text-xs font-bold text-brand-700 uppercase tracking-wide">📋 Evaluasi & Rekomendasi Pengembangan</p>
           </div>
           <div className="px-3 py-3">
             <KpiEvaluationCard

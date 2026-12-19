@@ -46,7 +46,7 @@ export default function SopPage() {
     <div className="h-screen bg-gray-50 flex flex-col overflow-hidden">
       {/* Header */}
       <div className="bg-brand-900 text-white px-6 py-4 flex items-center gap-3 shrink-0 shadow z-10">
-        <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center font-bold text-sm">W</div>
+        <div className="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center font-bold text-sm">W</div>
         <div>
           <div className="font-bold text-sm">Watermark PM</div>
           <div className="text-xs text-white/60">Persetujuan SOP & Kontrak Kerja</div>
@@ -90,8 +90,8 @@ export default function SopPage() {
               />
               <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
                 checked
-                  ? 'bg-purple-700 border-purple-700'
-                  : 'border-gray-400 bg-white group-hover:border-purple-500'
+                  ? 'bg-brand-700 border-brand-700'
+                  : 'border-gray-400 bg-white group-hover:border-brand-500'
               }`}>
                 {checked && (
                   <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12">
@@ -117,7 +117,7 @@ export default function SopPage() {
                 agreed
                   ? 'bg-green-700 text-white cursor-default'
                   : checked
-                  ? 'bg-purple-700 hover:bg-purple-800 text-white cursor-pointer shadow-md'
+                  ? 'bg-brand-700 hover:bg-brand-800 text-white cursor-pointer shadow-md'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed'
               }`}
             >

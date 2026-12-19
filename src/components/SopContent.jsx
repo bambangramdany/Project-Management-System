@@ -6,7 +6,7 @@ export default function SopContent() {
       <div className="text-center mb-8 pb-6 border-b-2 border-gray-200">
         <div className="text-xs text-gray-400 uppercase tracking-widest mb-2">PT Sinematik Anak Bangsa</div>
         <h1 className="text-2xl font-bold text-gray-900 mb-1">Pedoman & Standard Operating Procedure</h1>
-        <p className="text-lg font-semibold text-purple-700">Watermark Indonesia</p>
+        <p className="text-lg font-semibold text-brand-700">Watermark Indonesia</p>
         <div className="mt-4 inline-flex gap-6 text-xs text-gray-500">
           <span>Dokumen: WM-SOP-000 s.d. WM-GA-SOP-01</span>
           <span>Versi: 1.0</span>

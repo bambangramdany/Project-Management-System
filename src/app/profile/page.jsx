@@ -263,7 +263,7 @@ export default function ProfilePage() {
 
   if (status !== 'authenticated') {
     return (
-      <div className="min-h-screen bg-brand-50">
+      <div className="min-h-screen bg-surface">
         <Navbar />
         <main className="max-w-md mx-auto px-4 sm:px-6 py-6">
           <p className="text-sm text-gray-400 text-center py-8">Memuat...</p>
@@ -273,7 +273,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-md mx-auto px-4 sm:px-6 py-6 space-y-5">
         <BackButton />
@@ -283,18 +283,18 @@ export default function ProfilePage() {
           <div className="flex items-center gap-4">
             {/* Avatar */}
             <div className="relative shrink-0">
-              <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-violet-200 bg-violet-100 flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-brand-200 bg-brand-100 flex items-center justify-center">
                 {profile?.avatarUrl ? (
                   <img src={profile.avatarUrl} alt="Foto profil" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-2xl font-bold text-violet-600">{session.user.name?.[0]?.toUpperCase()}</span>
+                  <span className="text-2xl font-bold text-brand-600">{session.user.name?.[0]?.toUpperCase()}</span>
                 )}
               </div>
               {/* Upload trigger */}
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={avatarUploading}
-                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-violet-600 hover:bg-violet-700 text-white flex items-center justify-center shadow-md transition-colors disabled:opacity-50"
+                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md transition-colors disabled:opacity-50"
                 title="Ganti foto"
               >
                 {avatarUploading ? (

@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 
-function StatBar({ value, color = 'bg-violet-500' }) {
+function StatBar({ value, color = 'bg-brand-500' }) {
   return (
     <div className="w-full h-1.5 rounded-full bg-gray-100 overflow-hidden">
       <div className={`h-full rounded-full ${color} transition-all duration-700`} style={{ width: `${Math.min(value, 100)}%` }} />
@@ -81,7 +81,7 @@ export default function PersonalStatsWidget() {
                     <p className="text-[10px] text-gray-400 font-medium">Update Tugas</p>
                     <p className="text-xl font-black text-gray-900">{stats.updateRate}<span className="text-xs text-gray-400">%</span></p>
                     <StatBar value={stats.updateRate}
-                      color={stats.updateRate >= 80 ? 'bg-violet-500' : stats.updateRate >= 50 ? 'bg-amber-500' : 'bg-red-400'} />
+                      color={stats.updateRate >= 80 ? 'bg-brand-500' : stats.updateRate >= 50 ? 'bg-amber-500' : 'bg-red-400'} />
                     <p className="text-[10px] text-gray-400 mt-1">{stats.totalUpdatesThisMonth} hari aktif</p>
                   </div>
                 </div>

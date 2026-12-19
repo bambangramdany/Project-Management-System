@@ -832,7 +832,7 @@ export default function FinancePage() {
   ].filter(t => t.show)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-2 sm:px-6 lg:px-8 py-6 space-y-5 overflow-x-hidden">
 
@@ -842,7 +842,7 @@ export default function FinancePage() {
           <BackButton />
             <h1 className="text-xl font-bold text-gray-900">Finance</h1>
             {isAnalyticsRole && (
-              <Link href="/finance/pnl" className="text-xs text-indigo-600 hover:text-indigo-800 font-medium">
+              <Link href="/finance/pnl" className="text-xs text-brand-600 hover:text-brand-800 font-medium">
                 📊 Lihat Laporan P&L →
               </Link>
             )}
@@ -1011,10 +1011,10 @@ export default function FinancePage() {
         {activeTab === 'finance' && <>
 
         {/* ── 2. PENGAJUAN PEMBAYARAN ── */}
-        <div id="payment-section" className="card p-4 space-y-3 border-t-4 border-purple-400">
+        <div id="payment-section" className="card p-4 space-y-3 border-t-4 border-brand-400">
           <div className="flex items-center justify-between gap-3 flex-wrap pb-2 border-b border-gray-100">
             <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center text-xs">🧾</span>
+              <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">🧾</span>
               Pengajuan Pembayaran
             </h2>
             <div className="flex items-center gap-3">
@@ -1045,7 +1045,7 @@ export default function FinancePage() {
           <div className="flex gap-1 bg-gray-100 rounded-lg p-1 w-fit">
             <button
               onClick={() => setPaymentTab('urgent')}
-              className={`text-xs px-3 py-1.5 rounded-md font-medium transition-all ${paymentTab === 'urgent' ? 'bg-white text-purple-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`text-xs px-3 py-1.5 rounded-md font-medium transition-all ${paymentTab === 'urgent' ? 'bg-white text-brand-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
             >
               🔴 Perlu Ditindaki
               {urgentPayments.length > 0 && (
@@ -1188,16 +1188,16 @@ export default function FinancePage() {
             </div>
 
             {pendingSummary && pendingSummary.pendingCount > 0 && (
-              <Link href="/invoice" className="block p-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-100">
+              <Link href="/invoice" className="block p-3 rounded-lg bg-brand-50 hover:bg-brand-100 border border-brand-100">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="text-xs text-gray-500">Belum ditagih (estimasi), project selesai {pendingSummary.windowDays} hari terakhir, belum ada invoice</p>
-                    <p className="text-lg font-bold text-indigo-700">{formatRupiah(pendingSummary.pendingValue)}</p>
+                    <p className="text-lg font-bold text-brand-700">{formatRupiah(pendingSummary.pendingValue)}</p>
                     <p className="text-xs text-gray-400">
                       {pendingSummary.pendingCount} project{pendingSummary.pendingNoValue > 0 && ` · ${pendingSummary.pendingNoValue} belum ada nilainya`} · belum termasuk piutang di bawah
                     </p>
                   </div>
-                  <span className="text-xs font-medium text-indigo-700 shrink-0">Buka Invoice →</span>
+                  <span className="text-xs font-medium text-brand-700 shrink-0">Buka Invoice →</span>
                 </div>
               </Link>
             )}
@@ -1322,7 +1322,7 @@ export default function FinancePage() {
                             {r.invoiceNumber && <span className="text-[11px] text-gray-500">Invoice: <span className="font-medium">{r.invoiceNumber}</span></span>}
                             {r.poNumber && <span className="text-[11px] text-gray-500">PO: <span className="font-medium">{r.poNumber}</span></span>}
                             {r.taxInvoiceNumber && <span className="text-[11px] text-gray-500">Faktur Pajak: <span className="font-medium">{r.taxInvoiceNumber}</span></span>}
-                            {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-indigo-600 hover:underline">📎 {r.fileName || 'Lampiran'}</a>}
+                            {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-brand-600 hover:underline">📎 {r.fileName || 'Lampiran'}</a>}
                           </div>
                           <p className="text-[11px] text-gray-400 mt-0.5">
                             {r.dueDate ? `Jatuh tempo ${new Date(r.dueDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}` : ''}
@@ -1525,11 +1525,11 @@ export default function FinancePage() {
                 <button
                   key={key}
                   onClick={() => setBudgetActiveTab(key)}
-                  className={`px-4 py-2 text-xs font-semibold transition-colors ${budgetActiveTab === key ? 'bg-violet-600 text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                  className={`px-4 py-2 text-xs font-semibold transition-colors ${budgetActiveTab === key ? 'bg-brand-600 text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
                 >
                   {label}
                   {key === 'expenses' && directExpenses.length > 0 && (
-                    <span className="ml-1.5 bg-violet-100 text-violet-700 rounded-full px-1.5 py-0.5 text-[10px]">{directExpenses.length}</span>
+                    <span className="ml-1.5 bg-brand-100 text-brand-700 rounded-full px-1.5 py-0.5 text-[10px]">{directExpenses.length}</span>
                   )}
                 </button>
               ))}
@@ -1555,9 +1555,9 @@ export default function FinancePage() {
                       <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Dibayar via PR</p>
                       <p className="text-lg font-bold text-amber-700 mt-0.5">{formatRupiah(totalPaid)}</p>
                     </div>
-                    <div className="rounded-xl bg-purple-50 border border-purple-100 p-3">
+                    <div className="rounded-xl bg-brand-50 border border-brand-100 p-3">
                       <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Input Manual / Import</p>
-                      <p className="text-lg font-bold text-purple-700 mt-0.5">{formatRupiah(totalDE)}</p>
+                      <p className="text-lg font-bold text-brand-700 mt-0.5">{formatRupiah(totalDE)}</p>
                     </div>
                   </div>
                 )
@@ -1684,7 +1684,7 @@ export default function FinancePage() {
                   ))}
                   <div className="flex justify-between items-center pt-2 border-t border-gray-200 font-bold text-sm">
                     <span className="text-gray-700">Total Pengeluaran Manual/Import</span>
-                    <span className="text-purple-700">{formatRupiah(directExpenses.reduce((s,e) => s + e.amount, 0))}</span>
+                    <span className="text-brand-700">{formatRupiah(directExpenses.reduce((s,e) => s + e.amount, 0))}</span>
                   </div>
                 </div>
               )}
@@ -1706,22 +1706,22 @@ export default function FinancePage() {
           {/* Banner: Quotation WON ditemukan → tawarkan auto-import */}
           {budgetProjectId && !budgetLoading && budgetActiveTab === 'forecast' && linkedQuotation && budgetMeta.canEditBudget && !budgetMeta.budgetLockedAt && !forecastLocked && (
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-violet-50 border border-violet-200 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-50 border border-brand-200 px-4 py-3">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-lg shrink-0">📄</span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-violet-900">Quotation terhubung ditemukan</p>
-                  <p className="text-xs text-violet-600 truncate">
+                  <p className="text-sm font-semibold text-brand-900">Quotation terhubung ditemukan</p>
+                  <p className="text-xs text-brand-600 truncate">
                     {linkedQuotation.quotationNumber} · {linkedQuotation.clientName} · {linkedQuotation.eventName}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Link href={`/quotation/${linkedQuotation.id}`} target="_blank" className="text-xs text-violet-600 hover:text-violet-800 underline">Buka Quotation ↗</Link>
+                <Link href={`/quotation/${linkedQuotation.id}`} target="_blank" className="text-xs text-brand-600 hover:text-brand-800 underline">Buka Quotation ↗</Link>
                 <button
                   onClick={importFromQuotation}
                   disabled={importingQuotation}
-                  className="text-xs px-3 py-1.5 rounded-lg bg-violet-600 text-white hover:bg-violet-700 font-semibold disabled:opacity-60"
+                  className="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 font-semibold disabled:opacity-60"
                 >
                   {importingQuotation ? 'Mengimpor...' : '📥 Import Item dari Quotation'}
                 </button>
@@ -2434,7 +2434,7 @@ function ApprovalTimeline({ payment: p }) {
                 )}
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 ring-2 transition-all ${
                   isDone ? 'bg-emerald-700 ring-emerald-200 text-white' :
-                  isActive ? 'bg-violet-600 ring-violet-200 text-white animate-pulse' :
+                  isActive ? 'bg-brand-600 ring-brand-200 text-white animate-pulse' :
                   isRej ? 'bg-red-600 ring-red-200 text-white' :
                   'bg-white ring-gray-200 text-gray-300'
                 }`}>
@@ -2446,7 +2446,7 @@ function ApprovalTimeline({ payment: p }) {
               </div>
               {/* Labels below node */}
               <div className="text-center mt-1.5 px-0.5 min-w-0 w-full">
-                <p className={`text-[10px] font-semibold leading-tight truncate ${isActive ? 'text-violet-700' : isDone ? 'text-emerald-700' : 'text-gray-400'}`}>
+                <p className={`text-[10px] font-semibold leading-tight truncate ${isActive ? 'text-brand-700' : isDone ? 'text-emerald-700' : 'text-gray-400'}`}>
                   {step.role}
                 </p>
                 {step.person && (
@@ -2459,7 +2459,7 @@ function ApprovalTimeline({ payment: p }) {
                   <p className="text-[10px] text-amber-600 leading-tight mt-0.5 italic">"{step.note}"</p>
                 )}
                 {isActive && !step.person && (
-                  <p className="text-[10px] text-violet-500 font-medium">Menunggu…</p>
+                  <p className="text-[10px] text-brand-500 font-medium">Menunggu…</p>
                 )}
               </div>
             </div>
@@ -2522,8 +2522,8 @@ function ProfitabilityCard({ title, rows, labelMap }) {
       ) : (
         <div className="space-y-2">
           {top.map((r, i) => (
-            <div key={r.id} className="flex items-center gap-3 px-3 py-3 rounded-xl border border-gray-100 hover:border-violet-200 hover:bg-violet-50/30 transition-all group">
-              <span className="w-7 h-7 rounded-lg bg-gray-100 text-gray-400 text-xs font-black flex items-center justify-center shrink-0 group-hover:bg-violet-100 group-hover:text-violet-600 transition-colors">
+            <div key={r.id} className="flex items-center gap-3 px-3 py-3 rounded-xl border border-gray-100 hover:border-brand-200 hover:bg-brand-50/30 transition-all group">
+              <span className="w-7 h-7 rounded-lg bg-gray-100 text-gray-400 text-xs font-black flex items-center justify-center shrink-0 group-hover:bg-brand-100 group-hover:text-brand-600 transition-colors">
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1">
@@ -2630,8 +2630,8 @@ function RevenuePerClientCard({ rows, rowsByDivision }) {
       </div>
 
       {/* Semua Divisi */}
-      <details className="rounded-xl border border-violet-100 bg-gradient-to-r from-violet-50/50 to-white overflow-hidden shadow-sm">
-        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-violet-600 to-purple-700 text-white list-none">
+      <details className="rounded-xl border border-brand-100 bg-gradient-to-r from-brand-50/50 to-white overflow-hidden shadow-sm">
+        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-brand-600 to-brand-700 text-white list-none">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-md bg-white/20 flex items-center justify-center text-xs">📊</span>
             <span className="text-sm font-bold tracking-tight">Semua Divisi (Total)</span>
@@ -2715,10 +2715,10 @@ function ProfitabilityByProjectCard({ rows }) {
             </thead>
             <tbody>
               {rows.map(r => (
-                <tr key={r.projectId} className="border-b border-gray-100 hover:bg-violet-50/30 transition-colors">
+                <tr key={r.projectId} className="border-b border-gray-100 hover:bg-brand-50/30 transition-colors">
                   <td className="py-3 px-4">
-                    <Link href={`/projects/${r.projectId}`} className="hover:text-violet-700 transition-colors">
-                      <span className="text-[10px] font-bold text-violet-500 bg-violet-50 rounded px-1.5 py-0.5 mr-1.5 font-mono">{r.projectCode}</span>
+                    <Link href={`/projects/${r.projectId}`} className="hover:text-brand-700 transition-colors">
+                      <span className="text-[10px] font-bold text-brand-500 bg-brand-50 rounded px-1.5 py-0.5 mr-1.5 font-mono">{r.projectCode}</span>
                       <span className="text-sm font-semibold text-gray-800">{r.projectName}</span>
                     </Link>
                   </td>
@@ -2764,7 +2764,7 @@ function ProfitabilityByProjectCard({ rows }) {
 
 function LoadingScreen() {
   return (
-    <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
       <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
     </div>
   )

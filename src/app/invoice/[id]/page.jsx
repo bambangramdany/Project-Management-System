@@ -160,13 +160,13 @@ export default function InvoiceDetailPage() {
   }
 
   if (loading || status !== 'authenticated') {
-    return <div className="min-h-screen bg-brand-50"><Navbar /><div className="flex justify-center py-24 text-gray-400 text-sm">Memuat...</div></div>
+    return <div className="min-h-screen bg-surface"><Navbar /><div className="flex justify-center py-24 text-gray-400 text-sm">Memuat...</div></div>
   }
   if (loadError) {
-    return <div className="min-h-screen bg-brand-50"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12"><div className="card"><LoadError what="invoice" onRetry={load} /></div></div></div>
+    return <div className="min-h-screen bg-surface"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12"><div className="card"><LoadError what="invoice" onRetry={load} /></div></div></div>
   }
   if (!inv || inv.error) {
-    return <div className="min-h-screen bg-brand-50"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Invoice tidak ditemukan. <Link href="/finance" className="text-brand underline">Kembali</Link></div></div>
+    return <div className="min-h-screen bg-surface"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Invoice tidak ditemukan. <Link href="/finance" className="text-brand underline">Kembali</Link></div></div>
   }
 
   const canEdit    = ['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role)
@@ -177,7 +177,7 @@ export default function InvoiceDetailPage() {
   const itemDetail = form?.items ? Object.fromEntries(form.items.map(it => [it.id, it.showInDetail])) : {}
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
@@ -300,7 +300,7 @@ export default function InvoiceDetailPage() {
 
         {/* Edit form */}
         {editing && isDraft && (
-          <div className="card p-5 space-y-4 border-t-4 border-indigo-300">
+          <div className="card p-5 space-y-4 border-t-4 border-brand-300">
             <h3 className="font-semibold text-gray-800">Edit Detail Invoice</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -506,7 +506,7 @@ export default function InvoiceDetailPage() {
                         <td className="px-4 py-2.5 align-top">
                           <p className="font-medium text-gray-800">{item.description}</p>
                           {item.detailText && <p className="text-xs text-gray-400 whitespace-pre-line mt-0.5">{item.detailText}</p>}
-                          {item.includeAgencyFee && <span className="text-[10px] text-purple-500 mt-0.5 block">AF</span>}
+                          {item.includeAgencyFee && <span className="text-[10px] text-brand-500 mt-0.5 block">AF</span>}
                         </td>
                         <td className="px-2 py-2.5 text-right text-gray-600 align-top hidden md:table-cell">
                           {item.rate == null ? <span className="text-amber-500 text-xs">by client</span> : fmt(item.rate)}

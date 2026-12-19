@@ -227,7 +227,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
         const totals = calcTotals(q)
 
         return (
-          <div key={q.id} className="card border-t-4 border-indigo-300 overflow-hidden">
+          <div key={q.id} className="card border-t-4 border-brand-300 overflow-hidden">
             {/* Header */}
             <div className="px-5 py-4 flex items-start justify-between gap-4">
               <div>
@@ -255,7 +255,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                 return (
                   <div key={sec.id} className="px-5 py-2.5 flex items-center justify-between text-sm">
                     <span className="text-gray-600">
-                      <span className="font-semibold text-indigo-600 mr-1">{sec.letter}.</span>
+                      <span className="font-semibold text-brand-600 mr-1">{sec.letter}.</span>
                       {sec.name}
                       <span className="text-gray-400 text-xs ml-1">({(sec.items || []).length} item)</span>
                     </span>
@@ -292,7 +292,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
             <div className="px-5 py-3 border-t border-gray-100 flex flex-wrap gap-2 items-center">
               {q.status === 'DRAFT' && canManage && (
                 <button onClick={() => approveAction(q.id, 'submit')}
-                  className="text-sm px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+                  className="text-sm px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700">
                   Ajukan Approval →
                 </button>
               )}

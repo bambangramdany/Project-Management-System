@@ -113,7 +113,7 @@ export default function ClientsPage() {
       <div className="max-w-screen-xl mx-auto px-4 py-6">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
-          <Link href="/" className="hover:text-violet-600">← Dashboard</Link>
+          <Link href="/" className="hover:text-brand-600">← Dashboard</Link>
           <span>/</span>
           <span className="text-gray-700 font-medium">Client Database</span>
         </div>
@@ -167,7 +167,7 @@ export default function ClientsPage() {
                     className="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-50 transition-colors text-left"
                   >
                     {/* Avatar */}
-                    <div className="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-sm shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm shrink-0">
                       {c.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -179,11 +179,11 @@ export default function ClientsPage() {
                       <div className="flex gap-3 mt-0.5 text-xs text-gray-400 flex-wrap">
                         <span>{c._count?.projects ?? c.projects?.length ?? 0} project</span>
                         {c.wonProjects > 0 && <span className="text-green-600">{c.wonProjects} deal</span>}
-                        {c.totalRevenue > 0 && <span className="text-violet-600 font-semibold">{fmtRp(c.totalRevenue)}</span>}
+                        {c.totalRevenue > 0 && <span className="text-brand-600 font-semibold">{fmtRp(c.totalRevenue)}</span>}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <button onClick={e => { e.stopPropagation(); openEdit(c) }} className="text-xs px-2 py-1 rounded-lg border border-violet-200 text-violet-600 hover:bg-violet-50">Edit</button>
+                      <button onClick={e => { e.stopPropagation(); openEdit(c) }} className="text-xs px-2 py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50">Edit</button>
                       <svg className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg>
                     </div>
                   </button>
@@ -195,7 +195,7 @@ export default function ClientsPage() {
                       <div className="flex border-b border-gray-100 px-4 bg-gray-50">
                         {['info', 'projects', 'contacts'].map(t => (
                           <button key={t} onClick={() => setActiveTab(p => ({ ...p, [c.id]: t }))}
-                            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${tab === t ? 'border-violet-500 text-violet-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+                            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${tab === t ? 'border-brand-500 text-brand-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
                             {t === 'info' ? 'Info' : t === 'projects' ? `Projects (${c.projects?.length ?? 0})` : `Kontak (${c.contacts?.length ?? 0})`}
                           </button>
                         ))}
@@ -256,7 +256,7 @@ export default function ClientsPage() {
                                   {c.projects.map(p => (
                                     <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50">
                                       <td className="py-2 pr-3">
-                                        <Link href={`/projects/${p.id}`} className="font-semibold text-violet-700 hover:underline">{p.code}</Link>
+                                        <Link href={`/projects/${p.id}`} className="font-semibold text-brand-700 hover:underline">{p.code}</Link>
                                         <p className="text-gray-600 truncate max-w-[200px]">{p.name}</p>
                                       </td>
                                       <td className="py-2 pr-3">
@@ -277,7 +277,7 @@ export default function ClientsPage() {
                                   <tfoot>
                                     <tr className="border-t-2 border-gray-200">
                                       <td colSpan={3} className="py-2 text-gray-500 font-semibold">Total Revenue (Won)</td>
-                                      <td className="py-2 text-right font-bold text-violet-700 tabular-nums">
+                                      <td className="py-2 text-right font-bold text-brand-700 tabular-nums">
                                         {fmtRp(wonProjects.reduce((s, p) => s + (p.projectValue || 0), 0))}
                                       </td>
                                     </tr>
@@ -308,7 +308,7 @@ export default function ClientsPage() {
                                 </div>
                                 <div className="flex gap-1 shrink-0">
                                   <button onClick={() => setContactForm({ clientId: c.id, contactId: contact.id, name: contact.name, jobTitle: contact.jobTitle || '', email: contact.email || '', phone: contact.phone || '', address: contact.address || '', religion: contact.religion || '', notes: contact.notes || '' })}
-                                    className="text-[11px] px-2 py-1 rounded-lg border border-violet-200 text-violet-600 hover:bg-violet-50">Edit</button>
+                                    className="text-[11px] px-2 py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50">Edit</button>
                                   <button aria-label="Hapus" onClick={() => deleteContact(contact.id)}
                                     className="text-[11px] px-2 py-1 rounded-lg border border-red-100 text-red-400 hover:bg-red-50">✕</button>
                                 </div>
@@ -317,7 +317,7 @@ export default function ClientsPage() {
                           ))}
                           {!contactForm && (
                             <button onClick={() => setContactForm({ clientId: c.id, contactId: null, ...EMPTY_CONTACT })}
-                              className="w-full text-xs py-2 rounded-xl border border-dashed border-violet-300 text-violet-500 hover:bg-violet-50 transition-colors">
+                              className="w-full text-xs py-2 rounded-xl border border-dashed border-brand-300 text-brand-500 hover:bg-brand-50 transition-colors">
                               + Tambah PIC / Kontak
                             </button>
                           )}
@@ -396,8 +396,8 @@ export default function ClientsPage() {
 function ContactFormBlock({ form, setForm, onSave, onCancel, saving }) {
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }))
   return (
-    <div className="rounded-xl border-2 border-violet-200 bg-violet-50/50 p-3 space-y-2">
-      <p className="text-xs font-bold text-violet-700">{form.contactId ? 'Edit Kontak' : 'Tambah Kontak Baru'}</p>
+    <div className="rounded-xl border-2 border-brand-200 bg-brand-50/50 p-3 space-y-2">
+      <p className="text-xs font-bold text-brand-700">{form.contactId ? 'Edit Kontak' : 'Tambah Kontak Baru'}</p>
       <div className="grid grid-cols-2 gap-2">
         <div className="col-span-2">
           <label className="label">Nama *</label>

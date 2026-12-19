@@ -78,7 +78,7 @@ function ProgressRing({ done, total }) {
   const pct = total > 0 ? done / total : 0
   const r = 28, circ = 2 * Math.PI * r
   const dash = circ * pct
-  const color = pct === 1 ? '#22c55e' : pct > 0.5 ? '#f59e0b' : '#6366f1'
+  const color = pct === 1 ? '#22c55e' : pct > 0.5 ? '#f59e0b' : '#3A6B86'
 
   return (
     <div className="relative flex items-center justify-center w-16 h-16 shrink-0">
@@ -144,11 +144,11 @@ function ReadOnlyTaskCard({ item }) {
       {/* Baris utama task */}
       <div className="flex items-start gap-3 px-3 py-3">
         <div className="flex-1 min-w-0">
-          {item.assignee && <p className="text-[11px] font-semibold text-violet-600 mb-0.5">{item.assignee.name}</p>}
+          {item.assignee && <p className="text-[11px] font-semibold text-brand-600 mb-0.5">{item.assignee.name}</p>}
           <p className="text-sm font-medium text-gray-900 leading-tight">{item.title}</p>
           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
             {item.project && (
-              <Link href={`/projects/${item.project.id}`} className="text-[11px] text-violet-500 hover:underline">
+              <Link href={`/projects/${item.project.id}`} className="text-[11px] text-brand-500 hover:underline">
                 {item.project.code} · {item.project.name}
               </Link>
             )}
@@ -199,7 +199,7 @@ function ReadOnlyTaskCard({ item }) {
       {/* Tombol komentar */}
       <button
         onClick={toggleComments}
-        className="w-full flex items-center gap-1.5 px-3 py-1.5 border-t border-gray-50 text-[11px] text-gray-400 hover:text-violet-500 hover:bg-gray-50 transition-colors rounded-b-xl"
+        className="w-full flex items-center gap-1.5 px-3 py-1.5 border-t border-gray-50 text-[11px] text-gray-400 hover:text-brand-500 hover:bg-gray-50 transition-colors rounded-b-xl"
       >
         <span>💬</span>
         <span>{showComments ? 'Tutup komentar' : `Komentar${comments?.length ? ` (${comments.length})` : ''}`}</span>
@@ -216,8 +216,8 @@ function ReadOnlyTaskCard({ item }) {
             <div className="space-y-2">
               {comments.map(c => (
                 <div key={c.id} className="flex gap-2">
-                  <div className="w-5 h-5 rounded-full bg-violet-100 flex items-center justify-center shrink-0 mt-0.5">
-                    <span className="text-[9px] font-bold text-violet-600">{c.author.name.charAt(0)}</span>
+                  <div className="w-5 h-5 rounded-full bg-brand-100 flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="text-[9px] font-bold text-brand-600">{c.author.name.charAt(0)}</span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] font-semibold text-gray-700">{c.author.name}
@@ -238,12 +238,12 @@ function ReadOnlyTaskCard({ item }) {
               value={commentText}
               onChange={e => setCommentText(e.target.value)}
               placeholder="Tulis komentar..."
-              className="flex-1 text-[12px] px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-violet-300"
+              className="flex-1 text-[12px] px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-brand-300"
             />
             <button
               type="submit"
               disabled={sending || !commentText.trim()}
-              className="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-[11px] font-semibold disabled:opacity-40 hover:bg-violet-700 transition-colors shrink-0"
+              className="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-[11px] font-semibold disabled:opacity-40 hover:bg-brand-700 transition-colors shrink-0"
             >
               {sending ? '...' : 'Kirim'}
             </button>
@@ -327,7 +327,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-gray-900 leading-tight">{item.title}</p>
             {item.project ? (
-              <Link href={`/projects/${item.project.id}`} className="text-xs text-violet-500 hover:underline mt-0.5 block">
+              <Link href={`/projects/${item.project.id}`} className="text-xs text-brand-500 hover:underline mt-0.5 block">
                 {item.project.code} · {item.project.name}
                 {item.clientName ? ` · ${item.clientName}` : ''}
               </Link>
@@ -338,12 +338,12 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
             {categoryApplies && (
               <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                 {hasCategory ? (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-100">{categoryLabel(item)}</span>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">{categoryLabel(item)}</span>
                 ) : (
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Kategori belum diisi</span>
                 )}
                 {hasCategory && !editingCat && (
-                  <button type="button" onClick={() => setEditingCat(true)} className="text-[11px] text-violet-600 underline">ubah</button>
+                  <button type="button" onClick={() => setEditingCat(true)} className="text-[11px] text-brand-600 underline">ubah</button>
                 )}
               </div>
             )}
@@ -417,7 +417,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
       {(showNote || needNote) && (
         <div className="px-4 pb-2">
           <textarea
-            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 resize-none placeholder-gray-300"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 resize-none placeholder-gray-300"
             rows={needNote ? 3 : 2}
             placeholder={needNote ? '⚠ Wajib, jelaskan kendalanya (apa yang ditunggu, dari siapa, kapan dijanjikan)...' : 'Catatan tambahan (opsional)...'}
             value={note}
@@ -450,8 +450,8 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
         <button onClick={save} disabled={saving || !statusVal}
           className={`px-5 py-2 rounded-xl text-sm font-bold transition-all duration-150 active:scale-95 ${
             !statusVal ? 'bg-gray-100 text-gray-400 cursor-not-allowed' :
-            saving ? 'bg-violet-600 text-white' :
-            'bg-violet-600 text-white hover:bg-violet-700 shadow-md shadow-violet-200'
+            saving ? 'bg-brand-600 text-white' :
+            'bg-brand-600 text-white hover:bg-brand-700 shadow-md shadow-brand-200'
           }`}>
           {saving ? 'Menyimpan...' : 'Simpan'}
         </button>
@@ -574,7 +574,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
       {!isWeekend && (
         !hasMorning ? (
           <div className={`rounded-2xl p-4 flex items-center justify-between gap-4 shadow-lg ${
-            isOnTime ? 'bg-gradient-to-r from-violet-600 to-indigo-600 shadow-violet-100'
+            isOnTime ? 'bg-gradient-to-r from-brand-600 to-brand-600 shadow-brand-100'
             : 'bg-gradient-to-r from-amber-700 to-orange-700 shadow-amber-100'
           }`}>
             <div>
@@ -842,7 +842,7 @@ function DisciplineLeaderboard({ currentUserId }) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {myRank >= 0 && (
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">
               #{myRank + 1}
             </span>
           )}
@@ -865,7 +865,7 @@ function DisciplineLeaderboard({ currentUserId }) {
               <div className="flex items-center px-4 py-1.5 text-[10px] text-gray-400 font-semibold uppercase tracking-wide border-b border-gray-50">
                 <span className="w-6 shrink-0">#</span>
                 <span className="flex-1">Nama</span>
-                <span className="w-8 text-center text-indigo-400">Pagi</span>
+                <span className="w-8 text-center text-brand-500">Pagi</span>
                 <span className="w-8 text-center text-amber-400">Sore</span>
                 <span className="w-8 text-right font-bold text-gray-500">Skor</span>
               </div>
@@ -877,18 +877,18 @@ function DisciplineLeaderboard({ currentUserId }) {
                   const scoreColor = row.avgScore >= 75 ? 'text-green-600' : row.avgScore >= 50 ? 'text-amber-500' : 'text-red-400'
                   return (
                     <div key={row.userId}
-                      className={`flex items-center px-4 py-2 ${isMe ? 'bg-violet-50' : ''}`}>
+                      className={`flex items-center px-4 py-2 ${isMe ? 'bg-brand-50' : ''}`}>
                       <span className="w-6 shrink-0 text-sm">
                         {medal || <span className="text-xs text-gray-400">{i + 1}</span>}
                       </span>
                       <div className="flex-1 min-w-0 flex items-center gap-1.5">
-                        <span className={`text-sm font-medium truncate ${isMe ? 'text-violet-700 font-semibold' : 'text-gray-800'}`}>
+                        <span className={`text-sm font-medium truncate ${isMe ? 'text-brand-700 font-semibold' : 'text-gray-800'}`}>
                           {row.name.split(' ')[0]}
                         </span>
                         <span className={`text-[9px] font-bold px-1 py-0.5 rounded ${div.color} shrink-0`}>{div.label}</span>
-                        {isMe && <span className="text-[9px] text-violet-400 shrink-0">kamu</span>}
+                        {isMe && <span className="text-[9px] text-brand-500 shrink-0">kamu</span>}
                       </div>
-                      <span className="w-8 text-center text-xs tabular-nums text-indigo-500">{row.morningScore}</span>
+                      <span className="w-8 text-center text-xs tabular-nums text-brand-500">{row.morningScore}</span>
                       <span className="w-8 text-center text-xs tabular-nums text-amber-500">{row.eveningScore}</span>
                       <span className={`w-8 text-right text-sm font-black tabular-nums ${scoreColor}`}>{row.avgScore}</span>
                     </div>
@@ -1181,7 +1181,7 @@ function FinanceMeetingSection({ show, onSaved }) {
                   <div className="flex-1 text-center">
                     <p className="text-xs font-semibold text-gray-700">Jumat, {displayDate}</p>
                     {isThisWeek && <p className="text-[10px] text-emerald-600 font-medium">Minggu ini</p>}
-                    {!isThisWeek && <button onClick={goThisWeek} className="text-[10px] text-violet-500 hover:underline">↩ Kembali ke minggu ini</button>}
+                    {!isThisWeek && <button onClick={goThisWeek} className="text-[10px] text-brand-500 hover:underline">↩ Kembali ke minggu ini</button>}
                   </div>
                   <button onClick={() => navigate(1)} disabled={isFuture}
                     className="w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors text-sm font-bold shrink-0 disabled:opacity-30">›</button>
@@ -1257,15 +1257,15 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
 
   if (!open) return (
     <button onClick={() => setOpen(true)}
-      className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl border-2 border-dashed border-violet-200 text-violet-500 hover:bg-violet-50 hover:border-violet-400 transition-all font-medium text-sm">
-      <span className="w-7 h-7 rounded-full bg-violet-100 flex items-center justify-center text-violet-600 font-bold text-lg leading-none">+</span>
+      className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl border-2 border-dashed border-brand-200 text-brand-500 hover:bg-brand-50 hover:border-brand-400 transition-all font-medium text-sm">
+      <span className="w-7 h-7 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 font-bold text-lg leading-none">+</span>
       Tambah tugas personal
     </button>
   )
 
   return (
-    <div className="rounded-2xl border-2 border-violet-300 bg-violet-50/40 p-4 space-y-3">
-      <p className="text-sm font-bold text-violet-700">Tugas Baru</p>
+    <div className="rounded-2xl border-2 border-brand-300 bg-brand-50/40 p-4 space-y-3">
+      <p className="text-sm font-bold text-brand-700">Tugas Baru</p>
 
       {/* Timing selector — pill buttons */}
       <div>
@@ -1372,17 +1372,17 @@ function FilterSort({ items, children }) {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Cari nama tugas..."
-          className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 placeholder-gray-300"
+          className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-300 placeholder-gray-300"
         />
         {projectOptions.length > 1 && (
           <select value={projectFilter} onChange={e => setProjectFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-violet-300">
+            className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-300">
             <option value="">Semua project</option>
             {projectOptions.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
           </select>
         )}
         <select value={sort} onChange={e => setSort(e.target.value)}
-          className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-violet-300">
+          className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-brand-300">
           <option value="default">Urutan default</option>
           <option value="name_asc">Nama A–Z</option>
           <option value="name_desc">Nama Z–A</option>
@@ -1552,12 +1552,12 @@ function DivisionGroup({ group, onSave }) {
           {/* Search bar — selalu tampil di atas */}
           <div className="flex gap-2 flex-wrap">
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari nama anggota / tugas / project..."
-              className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs focus:outline-none focus:ring-2 focus:ring-violet-200 placeholder-gray-300" />
+              className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs focus:outline-none focus:ring-2 focus:ring-brand-200 placeholder-gray-300" />
             <div className="flex gap-1">
               {[['all','Semua'],['updated','Sudah update'],['pending','Belum update']].map(([val, label]) => (
                 <button key={val} onClick={() => setStatusFilter(val)}
                   className={`text-[11px] px-2.5 py-1.5 rounded-xl font-semibold border transition-colors ${
-                    statusFilter === val ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
+                    statusFilter === val ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
                   }`}>{label}</button>
               ))}
             </div>
@@ -1634,7 +1634,7 @@ function MyProjectTaskList({ items, onSave, title }) {
   if (!items.length) return null
   return (
     <div>
-      {title && <SectionHeader label={title} count={items.length} accent="bg-violet-500" />}
+      {title && <SectionHeader label={title} count={items.length} accent="bg-brand-500" />}
       <FilterSort items={items}>
           {(filtered) => {
             const todayFs = new Date(); todayFs.setHours(0,0,0,0)
@@ -1658,7 +1658,7 @@ function MyProjectTaskList({ items, onSave, title }) {
                 )}
                 {fOngoing.length > 0 && (
                   <div>
-                    <SectionHeader label="Task Berjalan" count={fOngoing.length} accent="bg-violet-400" />
+                    <SectionHeader label="Task Berjalan" count={fOngoing.length} accent="bg-brand-400" />
                     <div className="space-y-3">{fOngoing.map(item => <TaskCard key={item.id} item={item} onSave={onSave} />)}</div>
                   </div>
                 )}
@@ -1963,17 +1963,17 @@ function MyTasksPageBody() {
         <Navbar />
         <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
           {/* Header */}
-          <div className="rounded-2xl bg-gradient-to-br from-violet-600 to-violet-700 p-5 text-white shadow-lg shadow-violet-200">
-            <p className="text-sm text-violet-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
-            <p className="text-xs text-violet-300 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <div className="rounded-2xl bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white shadow-lg shadow-brand-200">
+            <p className="text-sm text-brand-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
+            <p className="text-xs text-brand-200 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             <div className="flex items-center justify-between mt-4">
               <div>
-                <p className="text-2xl font-black">{myDone}<span className="text-lg text-violet-300">/{myItems.length}</span></p>
-                <p className="text-xs text-violet-200 mt-0.5">tugasmu sudah diupdate</p>
+                <p className="text-2xl font-black">{myDone}<span className="text-lg text-brand-200">/{myItems.length}</span></p>
+                <p className="text-xs text-brand-200 mt-0.5">tugasmu sudah diupdate</p>
               </div>
               <div className="text-right">
                 <p className="text-lg font-bold">{teamDone}/{teamItems.length}</p>
-                <p className="text-xs text-violet-200">tim sudah update</p>
+                <p className="text-xs text-brand-200">tim sudah update</p>
               </div>
             </div>
             {myItems.length > 0 && (
@@ -2144,17 +2144,17 @@ function MyTasksPageBody() {
         <Navbar />
         <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
           {/* Header */}
-          <div className="rounded-2xl bg-gradient-to-br from-violet-600 to-violet-700 p-5 text-white shadow-lg shadow-violet-200">
-            <p className="text-sm text-violet-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
-            <p className="text-xs text-violet-300 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <div className="rounded-2xl bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white shadow-lg shadow-brand-200">
+            <p className="text-sm text-brand-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
+            <p className="text-xs text-brand-200 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             <div className="flex items-center justify-between mt-4">
               <div>
-                <p className="text-2xl font-black">{myDone}<span className="text-lg text-violet-300">/{myItems.length}</span></p>
-                <p className="text-xs text-violet-200 mt-0.5">tugasmu sudah diupdate</p>
+                <p className="text-2xl font-black">{myDone}<span className="text-lg text-brand-200">/{myItems.length}</span></p>
+                <p className="text-xs text-brand-200 mt-0.5">tugasmu sudah diupdate</p>
               </div>
               <div className="text-right">
                 <p className="text-lg font-bold">{teamDone}/{teamItems.length}</p>
-                <p className="text-xs text-violet-200">tim sudah update</p>
+                <p className="text-xs text-brand-200">tim sudah update</p>
               </div>
             </div>
             {myItems.length > 0 && (
@@ -2266,13 +2266,13 @@ function MyTasksPageBody() {
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-5">
 
         {/* ── Hero header ── */}
-        <div className="rounded-2xl bg-gradient-to-br from-violet-600 via-violet-600 to-indigo-700 p-5 text-white shadow-lg shadow-violet-200/50">
+        <div className="rounded-2xl bg-gradient-to-br from-brand-600 via-brand-600 to-brand-700 p-5 text-white shadow-lg shadow-brand-200/50">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
-              <p className="text-sm text-violet-200 font-medium">
+              <p className="text-sm text-brand-200 font-medium">
                 Halo, {session?.user?.name?.split(' ')[0]}
               </p>
-              <p className="text-xs text-violet-300 mt-0.5">
+              <p className="text-xs text-brand-200 mt-0.5">
                 {new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
               </p>
               <div className="mt-4">
@@ -2282,8 +2282,8 @@ function MyTasksPageBody() {
                   <p className="text-lg font-bold">Tidak ada tugas hari ini.</p>
                 ) : (
                   <>
-                    <p className="text-2xl font-black">{pendingCount} <span className="text-lg font-bold text-violet-200">tugas perlu update</span></p>
-                    <p className="text-xs text-violet-300 mt-0.5">Update sebelum pukul 21:00 WIB</p>
+                    <p className="text-2xl font-black">{pendingCount} <span className="text-lg font-bold text-brand-200">tugas perlu update</span></p>
+                    <p className="text-xs text-brand-200 mt-0.5">Update sebelum pukul 21:00 WIB</p>
                   </>
                 )}
               </div>

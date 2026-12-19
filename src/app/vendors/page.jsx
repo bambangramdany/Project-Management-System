@@ -84,7 +84,7 @@ function VendorCard({ vendor, onEdit, onRate }) {
       <div className="px-3 pb-2 flex gap-1.5">
         <button
           onClick={() => onEdit(vendor)}
-          className="flex-1 text-[11px] py-1 rounded-lg border border-violet-200 text-violet-600 hover:bg-violet-50 transition-colors"
+          className="flex-1 text-[11px] py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50 transition-colors"
         >
           Edit
         </button>
@@ -248,8 +248,8 @@ function RatingModal({ vendor, onClose, onSaved }) {
           <div className="relative">
             <label className="label">Project <span className="text-gray-400 font-normal">(opsional)</span></label>
             {selectedProject ? (
-              <div className="flex items-center gap-2 p-2.5 border border-violet-300 bg-violet-50 rounded-lg">
-                <span className="text-xs font-mono text-violet-600 bg-violet-100 px-1.5 py-0.5 rounded">{selectedProject.code}</span>
+              <div className="flex items-center gap-2 p-2.5 border border-brand-300 bg-brand-50 rounded-lg">
+                <span className="text-xs font-mono text-brand-600 bg-brand-100 px-1.5 py-0.5 rounded">{selectedProject.code}</span>
                 <span className="text-sm font-medium text-gray-800 flex-1 truncate">{selectedProject.name}</span>
                 <button aria-label="Hapus pilihan project" onClick={() => { setSelectedProject(null); setProjectSearch('') }} className="text-gray-400 hover:text-red-500 text-xs">✕</button>
               </div>
@@ -269,9 +269,9 @@ function RatingModal({ vendor, onClose, onSaved }) {
                       <button
                         key={p.id}
                         onMouseDown={() => { setSelectedProject({ id: p.id, name: p.name, code: p.code }); setProjectSearch(''); setShowProjectDrop(false) }}
-                        className="w-full text-left px-3 py-2 hover:bg-violet-50 flex items-center gap-2 border-b border-gray-50 last:border-0"
+                        className="w-full text-left px-3 py-2 hover:bg-brand-50 flex items-center gap-2 border-b border-gray-50 last:border-0"
                       >
-                        <span className="text-xs font-mono text-violet-600 bg-violet-50 px-1.5 py-0.5 rounded shrink-0">{p.code}</span>
+                        <span className="text-xs font-mono text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded shrink-0">{p.code}</span>
                         <span className="text-sm text-gray-800 truncate">{p.name}</span>
                       </button>
                     ))}
@@ -287,7 +287,7 @@ function RatingModal({ vendor, onClose, onSaved }) {
           <div className="border border-gray-200 rounded-xl p-3 space-y-3">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold text-gray-700 uppercase tracking-wide">Penilaian Dimensi</p>
-              <span className="text-sm font-bold text-violet-700">Overall: ★ {weighted}</span>
+              <span className="text-sm font-bold text-brand-700">Overall: ★ {weighted}</span>
             </div>
             {SCORECARD_DIMENSIONS.map(d => (
               <div key={d.key}>
@@ -300,7 +300,7 @@ function RatingModal({ vendor, onClose, onSaved }) {
                     <button
                       key={n}
                       onClick={() => setDims(p => ({ ...p, [d.key]: n }))}
-                      className={`flex-1 h-8 rounded-lg text-sm font-bold border transition-all ${dims[d.key] === n ? 'bg-violet-600 border-violet-600 text-white' : 'border-gray-200 text-gray-400 hover:border-violet-300 hover:text-violet-500'}`}
+                      className={`flex-1 h-8 rounded-lg text-sm font-bold border transition-all ${dims[d.key] === n ? 'bg-brand-600 border-brand-600 text-white' : 'border-gray-200 text-gray-400 hover:border-brand-300 hover:text-brand-500'}`}
                     >
                       {n}
                     </button>
@@ -531,7 +531,7 @@ export default function VendorsPage() {
       <div className="max-w-screen-xl mx-auto px-4 py-6">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
-          <Link href="/" className="hover:text-violet-600 transition-colors">← Dashboard</Link>
+          <Link href="/" className="hover:text-brand-600 transition-colors">← Dashboard</Link>
           <span>/</span>
           <span className="text-gray-700 font-medium">Vendor Management</span>
         </div>
@@ -586,7 +586,7 @@ export default function VendorsPage() {
           <div className="flex rounded-xl border border-gray-200 overflow-hidden ml-auto">
             {[{ key: 'scm', label: 'SCM View' }, { key: 'table', label: 'Tabel' }].map(v => (
               <button key={v.key} onClick={() => setView(v.key)}
-                className={`px-3 py-1.5 text-xs font-semibold transition-colors ${view === v.key ? 'bg-violet-600 text-white' : 'text-gray-500 hover:bg-gray-100'}`}>
+                className={`px-3 py-1.5 text-xs font-semibold transition-colors ${view === v.key ? 'bg-brand-600 text-white' : 'text-gray-500 hover:bg-gray-100'}`}>
                 {v.label}
               </button>
             ))}
@@ -603,7 +603,7 @@ export default function VendorsPage() {
             )}
             {scmGroups.map(({ vt, sections }) => (
               <div key={vt} className="card overflow-hidden">
-                <div className="px-4 py-3 bg-gradient-to-r from-violet-50 to-purple-50 border-b border-violet-100">
+                <div className="px-4 py-3 bg-gradient-to-r from-brand-50 to-brand-50 border-b border-brand-100">
                   <h2 className="font-bold text-gray-900">{vt}</h2>
                   <p className="text-xs text-gray-500">{sections.reduce((s, sec) => s + sec.vendors.length, 0)} vendor</p>
                 </div>
@@ -658,7 +658,7 @@ export default function VendorsPage() {
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex gap-1">
-                        <button onClick={() => setEditVendor(v)} className="text-[11px] px-2 py-1 rounded-lg border border-violet-200 text-violet-600 hover:bg-violet-50">Edit</button>
+                        <button onClick={() => setEditVendor(v)} className="text-[11px] px-2 py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50">Edit</button>
                         <button onClick={() => setRateVendor(v)} className="text-[11px] px-2 py-1 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50">Nilai</button>
                       </div>
                     </td>

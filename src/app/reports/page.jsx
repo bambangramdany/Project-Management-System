@@ -57,7 +57,7 @@ function ScoreBadge({ value, suffix = '%', dim }) {
   )
 }
 
-function MiniBar({ value, color = 'bg-violet-400' }) {
+function MiniBar({ value, color = 'bg-brand-400' }) {
   if (value === null || value === undefined) return null
   return (
     <div className="w-full h-1 rounded-full bg-gray-100 overflow-hidden mt-0.5">
@@ -83,7 +83,7 @@ function UserRow({ user, expanded, onToggle, canSeeHistory }) {
 
   return (
     <>
-      <tr className={`border-b border-gray-100 hover:bg-gray-50/60 transition-colors cursor-pointer ${expanded ? 'bg-violet-50/30' : ''}`}
+      <tr className={`border-b border-gray-100 hover:bg-gray-50/60 transition-colors cursor-pointer ${expanded ? 'bg-brand-50/30' : ''}`}
         onClick={onToggle}>
         <td className="px-4 py-3">
           <p className="text-sm font-semibold text-gray-900">{user.name}</p>
@@ -96,7 +96,7 @@ function UserRow({ user, expanded, onToggle, canSeeHistory }) {
         </td>
         <td className="px-4 py-3 text-center">
           <ScoreBadge value={user.updateRate} dim={user.updateRate} />
-          <MiniBar value={user.updateRate} color="bg-violet-400" />
+          <MiniBar value={user.updateRate} color="bg-brand-400" />
         </td>
         <td className="px-4 py-3 text-center">
           <ScoreBadge value={user.onTimeRate} dim={user.onTimeRate} />
@@ -119,7 +119,7 @@ function UserRow({ user, expanded, onToggle, canSeeHistory }) {
         </td>
       </tr>
       {expanded && (
-        <tr className="bg-violet-50/20 border-b border-violet-100">
+        <tr className="bg-brand-50/20 border-b border-brand-100">
           <td colSpan={8} className="px-4 py-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div className="bg-white rounded-xl px-3 py-2.5">
@@ -159,7 +159,7 @@ function UserRow({ user, expanded, onToggle, canSeeHistory }) {
             </div>
             {canSeeHistory && (
               <Link href={`/reports/riwayat-kerja?userId=${user.id}`} onClick={e => e.stopPropagation()}
-                className="inline-block mt-3 text-xs font-semibold text-violet-600 hover:text-violet-800">
+                className="inline-block mt-3 text-xs font-semibold text-brand-600 hover:text-brand-800">
                 Lihat riwayat kerja per tugas →
               </Link>
             )}
@@ -234,7 +234,7 @@ export default function ReportsPage() {
   })
 
   const SortTh = ({ col, label }) => (
-    <th className={`px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wide cursor-pointer select-none hover:text-violet-600 transition-colors ${sortCol === col ? 'text-violet-600' : 'text-gray-400'}`}
+    <th className={`px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wide cursor-pointer select-none hover:text-brand-600 transition-colors ${sortCol === col ? 'text-brand-600' : 'text-gray-400'}`}
       onClick={() => toggleSort(col)}>
       {label} {sortCol === col ? (sortDir === 'desc' ? '↓' : '↑') : ''}
     </th>
@@ -295,7 +295,7 @@ export default function ReportsPage() {
             <div className="bg-white rounded-2xl px-5 py-4 border border-gray-100">
               <p className="text-xs text-gray-400 font-medium">Rata-rata Update Tugas</p>
               <p className={`text-2xl font-black mt-1 ${pctColor(avgUpdate)}`}>{avgUpdate}%</p>
-              <MiniBar value={avgUpdate} color="bg-violet-400" />
+              <MiniBar value={avgUpdate} color="bg-brand-400" />
             </div>
             <div className="bg-white rounded-2xl px-5 py-4 border border-gray-100">
               <p className="text-xs text-gray-400 font-medium">Rata-rata Total Skor</p>
@@ -346,7 +346,7 @@ export default function ReportsPage() {
           Object.entries(grouped).map(([div, divUsers]) => (
             <details key={div} className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
               <summary className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 flex items-center gap-2 cursor-pointer select-none list-none hover:bg-gray-100 transition-colors">
-                <div className="w-1 h-4 rounded-full bg-violet-400" />
+                <div className="w-1 h-4 rounded-full bg-brand-400" />
                 <span className="text-xs font-bold text-gray-600 uppercase tracking-wide">{DIVISI_LABEL[div] || div}</span>
                 <span className="text-[11px] text-gray-400">{divUsers.length} orang</span>
               </summary>

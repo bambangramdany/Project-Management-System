@@ -369,7 +369,7 @@ export default function ProjectDetailPage() {
   const currentStageIndex = divPipeline.indexOf(project.status)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
@@ -436,13 +436,13 @@ export default function ProjectDetailPage() {
         {project && !(project.quotations || []).some(q => q.status === 'WON') &&
          ['PREPARATION','EVENT_DAY','POST_PRODUCTION','REPORTING','INVOICING','DONE'].includes(project.status) &&
          (['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-indigo-900 flex-1 min-w-0">
+          <div className="rounded-xl border border-brand-200 bg-brand-50 p-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-brand-900 flex-1 min-w-0">
               Project ini belum punya quotation <strong>WON</strong> di aplikasi, jadi invoice belum bisa dibuat dari sini.
               Kalau PM sudah membuat quotation di Excel, catat dari PDF-nya.
             </p>
             <Link href={`/quotation/from-file?projectId=${id}`}
-              className="shrink-0 text-xs px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">
+              className="shrink-0 text-xs px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 font-medium">
               📄 Catat quotation dari PDF →
             </Link>
           </div>
@@ -580,7 +580,7 @@ export default function ProjectDetailPage() {
                       <label className="label">Tgl Submit Proposal {showRound2 ? '(Round 1)' : ''}</label>
                       <input type="date" className="input" value={datesForm.submitDate} onChange={e => setDatesForm(f => ({ ...f, submitDate: e.target.value }))} />
                       {!showRound2 && (
-                        <button type="button" onClick={() => setShowRound2(true)} className="text-[11px] text-violet-700 underline mt-1">+ Ada second round</button>
+                        <button type="button" onClick={() => setShowRound2(true)} className="text-[11px] text-brand-700 underline mt-1">+ Ada second round</button>
                       )}
                     </div>
                     {showRound2 && (
@@ -919,7 +919,7 @@ export default function ProjectDetailPage() {
                   </p>
                   <div className="flex flex-wrap gap-2 mt-0.5">
                     {task.assignee && <span className="text-xs text-gray-400">{task.assignee.name}</span>}
-                    {categoryLabel(task) && <span className="text-[10px] bg-violet-50 text-violet-700 border border-violet-100 px-1.5 py-0.5 rounded-full">{categoryLabel(task)}</span>}
+                    {categoryLabel(task) && <span className="text-[10px] bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{categoryLabel(task)}</span>}
                     {task.dueDate && !task.openEnded && (
                       <span className="text-xs text-gray-400">{new Date(task.dueDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span>
                     )}
@@ -1019,9 +1019,9 @@ export default function ProjectDetailPage() {
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm ${pt.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-800'}`}>{pt.title}</p>
                         <div className="flex flex-wrap gap-2 mt-0.5">
-                          <span className="text-xs text-violet-500">{pt.user?.name}</span>
-                          {isInvoiceTask(pt) && <span className="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-1.5 py-0.5 rounded-full">Invoicing{pt.status === 'DONE' && pt.completedAt ? ` · selesai ${fmtD(pt.completedAt)}` : ''}</span>}
-                          {categoryLabel(pt) && <span className="text-[10px] bg-violet-50 text-violet-700 border border-violet-100 px-1.5 py-0.5 rounded-full">{categoryLabel(pt)}</span>}
+                          <span className="text-xs text-brand-500">{pt.user?.name}</span>
+                          {isInvoiceTask(pt) && <span className="text-[10px] bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">Invoicing{pt.status === 'DONE' && pt.completedAt ? ` · selesai ${fmtD(pt.completedAt)}` : ''}</span>}
+                          {categoryLabel(pt) && <span className="text-[10px] bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{categoryLabel(pt)}</span>}
                           {pt.timing && <span className="text-[10px] bg-orange-50 text-orange-500 border border-orange-100 px-1.5 py-0.5 rounded-full">{{'daily':'Harian','weekly':'Mingguan','monthly':'Bulanan'}[pt.timing] || pt.timing}</span>}
                           {pt.dueDate && <span className={`text-xs ${overdue ? 'text-red-500 font-medium' : 'text-gray-400'}`}>{overdue ? '⚠ Terlambat · ' : ''}{fmtD(pt.dueDate)}</span>}
                         </div>
@@ -2073,7 +2073,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
 
 function LoadingScreen() {
   return (
-    <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
       <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
     </div>
   )

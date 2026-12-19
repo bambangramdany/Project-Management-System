@@ -41,14 +41,14 @@ export default function FileDrop({ value, onChange, accept, types, maxBytes, lab
         aria-label={label}
         onChange={e => { take(e.target.files?.[0] || null); e.target.value = '' }} />
       {value ? (
-        <div className="flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50/50 px-3 py-2">
+        <div className="flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50/50 px-3 py-2">
           <span className="text-lg" aria-hidden>📎</span>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-gray-800 truncate">{value.name}</p>
             <p className="text-[11px] text-gray-500">{fmtSize(value.size)}</p>
           </div>
           <button type="button" disabled={disabled} onClick={() => inputRef.current?.click()}
-            className="text-xs text-indigo-600 hover:underline shrink-0">Ganti</button>
+            className="text-xs text-brand-600 hover:underline shrink-0">Ganti</button>
           <button type="button" disabled={disabled} onClick={clear}
             className="text-xs px-2 py-1 rounded-md border border-red-200 text-red-600 hover:bg-red-50 shrink-0">✕ Hapus</button>
         </div>
@@ -59,8 +59,8 @@ export default function FileDrop({ value, onChange, accept, types, maxBytes, lab
           onDragEnter={e => { e.preventDefault(); if (!disabled) setOver(true) }}
           onDragLeave={() => setOver(false)}
           onDrop={e => { e.preventDefault(); setOver(false); if (!disabled) take(e.dataTransfer.files?.[0] || null) }}
-          className={`w-full rounded-lg border-2 border-dashed px-3 py-4 text-center transition-colors ${over ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'} disabled:opacity-50`}>
-          <p className="text-xs font-medium text-gray-700">{over ? 'Lepaskan file di sini' : <>Tarik file ke sini atau <span className="text-indigo-600 underline">{label.toLowerCase()}</span></>}</p>
+          className={`w-full rounded-lg border-2 border-dashed px-3 py-4 text-center transition-colors ${over ? 'border-brand-500 bg-brand-50' : 'border-gray-200 hover:border-brand-300 hover:bg-gray-50'} disabled:opacity-50`}>
+          <p className="text-xs font-medium text-gray-700">{over ? 'Lepaskan file di sini' : <>Tarik file ke sini atau <span className="text-brand-600 underline">{label.toLowerCase()}</span></>}</p>
           {hint && <p className="text-[11px] text-gray-400 mt-0.5">{hint}</p>}
         </button>
       )}

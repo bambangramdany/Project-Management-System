@@ -156,7 +156,7 @@ export default function BulkCreateInvoicePage() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
@@ -230,7 +230,7 @@ export default function BulkCreateInvoicePage() {
                   </select>
                 </div>
                 <button onClick={applyGlobal}
-                  className="px-4 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+                  className="px-4 py-1.5 text-sm rounded-lg bg-brand-600 text-white hover:bg-brand-700">
                   Terapkan ke Semua yang Dipilih
                 </button>
                 {/* Division filter */}
@@ -282,7 +282,7 @@ export default function BulkCreateInvoicePage() {
                               onChange={e => setRow(q.id, { invoiceNumber: e.target.value })}
                               disabled={!row.checked}
                               placeholder="No. Invoice"
-                              className="border rounded px-2 py-1 text-xs font-mono w-52 disabled:bg-gray-50 disabled:text-gray-400 focus:border-indigo-400 focus:outline-none"
+                              className="border rounded px-2 py-1 text-xs font-mono w-52 disabled:bg-gray-50 disabled:text-gray-400 focus:border-brand-400 focus:outline-none"
                             />
                           </td>
                           <td className="px-4 py-2.5 font-medium text-gray-900 max-w-[160px] truncate" title={q.clientName}>{q.clientName}</td>
@@ -331,7 +331,7 @@ export default function BulkCreateInvoicePage() {
                     {selectedIds.length} quotation dipilih
                   </span>
                   <span className="text-xs text-gray-500 ml-2">
-                    Total: <span className="font-semibold text-indigo-600">{fmt(totalSelected)}</span>
+                    Total: <span className="font-semibold text-brand-600">{fmt(totalSelected)}</span>
                   </span>
                 </div>
                 <div className="flex gap-3">
@@ -341,7 +341,7 @@ export default function BulkCreateInvoicePage() {
                   <button
                     onClick={handleCreate}
                     disabled={creating || selectedIds.length === 0}
-                    className="px-6 py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                    className="px-6 py-2 text-sm font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50 transition-colors"
                   >
                     {creating
                       ? `Membuat ${selectedIds.length} invoice...`

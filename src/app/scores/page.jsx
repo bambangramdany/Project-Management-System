@@ -194,7 +194,7 @@ export default function ScoresPage() {
 
   if (status === 'authenticated' && !loading && loadError) {
     return (
-      <div className="min-h-screen bg-brand-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-surface flex items-center justify-center p-4">
         <div className="card w-full max-w-md"><LoadError what="data penilaian" onRetry={() => setReloadKey(k => k + 1)} /></div>
       </div>
     )
@@ -202,7 +202,7 @@ export default function ScoresPage() {
 
   if (status !== 'authenticated' || loading || !data) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -324,7 +324,7 @@ export default function ScoresPage() {
   // Owner punya tab Nilai Tim saja (+ Semua Catatan), tidak ada tab diri sendiri
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
@@ -757,7 +757,7 @@ export default function ScoresPage() {
 
           {/* Analisis Gap (Director/Owner only) */}
           {KPI_SUMMARY_ROLES.includes(session.user.role) && (
-            <div className="card p-4 border-t-4 border-indigo-400">
+            <div className="card p-4 border-t-4 border-brand-400">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-gray-100">
                 <div>
                   <p className="text-sm font-semibold text-ink-800">🔍 Analisis Gap · Self vs Atasan</p>
@@ -776,7 +776,7 @@ export default function ScoresPage() {
 
           {/* Catatan dari tim untuk direktur */}
           {['DIRECTOR', 'OWNER'].includes(session.user.role) && (
-            <div className="card p-4 border-t-4 border-purple-400">
+            <div className="card p-4 border-t-4 border-brand-400">
               <p className="text-sm font-semibold text-ink-800 mb-2">💬 Catatan dari Tim (Anonim)</p>
               {(!data.myNotes || data.myNotes.length === 0) ? (
                 <p className="text-sm text-gray-400">Belum ada catatan.</p>
@@ -795,7 +795,7 @@ export default function ScoresPage() {
 
           {/* Owner: semua catatan dengan nama pengirim */}
           {allNotes && (
-            <div className="card p-4 border-t-4 border-indigo-400">
+            <div className="card p-4 border-t-4 border-brand-400">
               <p className="text-sm font-semibold text-ink-800 mb-2">📩 Semua Catatan Tim untuk Direktur</p>
               {allNotes.length === 0 ? (
                 <p className="text-sm text-gray-400">Belum ada catatan.</p>
@@ -933,7 +933,7 @@ export default function ScoresPage() {
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-semibold text-sm text-gray-900">{c.user?.name}</span>
                                 <span className="text-xs text-gray-500">{c.user?.divisi}</span>
-                                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${item.type === 'morning' ? 'bg-violet-100 text-violet-700' : 'bg-blue-100 text-blue-700'}`}>
+                                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${item.type === 'morning' ? 'bg-brand-100 text-brand-700' : 'bg-blue-100 text-blue-700'}`}>
                                   {item.type === 'morning' ? '☀️ Pagi' : '🌆 Sore'}
                                 </span>
                                 <span className="text-xs text-gray-400">{c.date}</span>

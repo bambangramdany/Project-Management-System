@@ -84,7 +84,7 @@ export default function AuditPage() {
 
   if (loading || status !== 'authenticated') {
     return (
-      <div className="min-h-screen bg-brand-50">
+      <div className="min-h-screen bg-surface">
         <Navbar />
         <div className="flex items-center justify-center py-24 text-gray-400 text-sm">Memuat data audit...</div>
       </div>
@@ -94,7 +94,7 @@ export default function AuditPage() {
   const tabs = [
     { id: 'mismatch',  label: '⚠ Nilai Tidak Sesuai',  count: data?.summary.projectsWithMismatch, color: 'text-orange-600' },
     { id: 'noquot',    label: '📋 Tanpa Quotation',     count: data?.summary.projectsNoQuotation,  color: 'text-blue-600' },
-    { id: 'orphan',    label: '🔗 Quotation Tak Tertaut', count: data?.summary.orphanQuotations,   color: 'text-purple-600' },
+    { id: 'orphan',    label: '🔗 Quotation Tak Tertaut', count: data?.summary.orphanQuotations,   color: 'text-brand-600' },
     { id: 'clean',     label: '✅ Data Bersih',          count: data?.summary.projectsClean,       color: 'text-green-600' },
   ]
 
@@ -104,7 +104,7 @@ export default function AuditPage() {
              : data?.projectsClean
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
@@ -168,7 +168,7 @@ export default function AuditPage() {
                         </div>
                         <div>
                           <span className="text-gray-400 text-xs">Total Quotation WON</span>
-                          <p className="font-semibold text-indigo-700">{fmtShort(p.quotGrandTotal)}</p>
+                          <p className="font-semibold text-brand-700">{fmtShort(p.quotGrandTotal)}</p>
                         </div>
                         <div className="flex items-end">
                           <DiffBadge a={p.projectValue} b={p.quotGrandTotal} />
@@ -179,7 +179,7 @@ export default function AuditPage() {
                       <button
                         onClick={() => fixValue(p.id, p.quotGrandTotal, p.name)}
                         disabled={fixing === p.id}
-                        className="text-sm px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50">
+                        className="text-sm px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50">
                         {fixing === p.id ? 'Menyimpan...' : '🔄 Sinkronkan ke Quotation'}
                       </button>
                     </div>
@@ -240,7 +240,7 @@ export default function AuditPage() {
                     </div>
                     <div className="shrink-0 flex gap-2">
                       <Link href={`/quotation/new?projectId=${p.id}`}
-                        className="text-xs px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+                        className="text-xs px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700">
                         + Buat Quotation
                       </Link>
                       <Link href={`/projects/${p.id}`}
@@ -257,7 +257,7 @@ export default function AuditPage() {
           {/* ── ORPHAN QUOTATIONS tab ── */}
           {tab === 'orphan' && (
             <>
-              <div className="px-5 py-3 bg-purple-50 text-xs text-purple-700">
+              <div className="px-5 py-3 bg-brand-50 text-xs text-brand-700">
                 Quotation WON/Approved berikut tidak tertaut ke project manapun. Kemungkinan merupakan project baru yang belum dibuat, atau perlu dihubungkan ke project yang sudah ada.
               </div>
               {(!rows || rows.length === 0) && (
@@ -274,7 +274,7 @@ export default function AuditPage() {
                     <p className="font-semibold text-gray-800 mt-0.5">{q.eventName}</p>
                     <p className="text-sm text-gray-500">{q.clientName}</p>
                     <div className="text-sm mt-0.5">
-                      <span className="font-medium text-indigo-700">{fmtShort(q.grandTotal)}</span>
+                      <span className="font-medium text-brand-700">{fmtShort(q.grandTotal)}</span>
                       {q.invoiceCount > 0 && <span className="ml-3 text-green-600 text-xs">📄 {q.invoiceCount} invoice · {fmtShort(q.invoiceTotal)}</span>}
                     </div>
                   </div>
@@ -323,9 +323,9 @@ export default function AuditPage() {
               <p className="font-medium text-blue-800">📋 Project Tanpa Quotation</p>
               <p className="text-blue-700 text-xs">Cek apakah ada quotation untuk project ini dengan nama berbeda. Jika ya: buka quotation → edit → hubungkan ke project ini. Jika tidak ada → data ini input manual, verifikasi nilai-nya.</p>
             </div>
-            <div className="bg-purple-50 rounded-lg p-3 space-y-1">
-              <p className="font-medium text-purple-800">🔗 Quotation Tak Tertaut</p>
-              <p className="text-purple-700 text-xs">Quotation WON yang belum punya project. Pertimbangkan untuk buat project baru dari quotation ini, atau hubungkan ke project yang sudah ada.</p>
+            <div className="bg-brand-50 rounded-lg p-3 space-y-1">
+              <p className="font-medium text-brand-800">🔗 Quotation Tak Tertaut</p>
+              <p className="text-brand-700 text-xs">Quotation WON yang belum punya project. Pertimbangkan untuk buat project baru dari quotation ini, atau hubungkan ke project yang sudah ada.</p>
             </div>
             <div className="bg-red-50 rounded-lg p-3 space-y-1">
               <p className="font-medium text-red-800">🗑 Jika Ada Project Ganda</p>

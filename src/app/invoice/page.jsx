@@ -89,7 +89,7 @@ export default function InvoiceListPage() {
   const totalPaid   = invoices.filter(i => i.status === 'PAID').reduce((s,i) => s + i.totalAmount, 0)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-4">
 
@@ -104,7 +104,7 @@ export default function InvoiceListPage() {
           </div>
           {session?.user && ['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session.user.role) && (
             <Link href="/invoice/bulk-create"
-              className="text-sm px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 font-medium">
+              className="text-sm px-4 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700 font-medium">
               ⚡ Generate Invoice Massal
             </Link>
           )}
@@ -114,9 +114,9 @@ export default function InvoiceListPage() {
         {sumRec ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {sumPending && (
-            <div className="card p-4 border-t-4 border-indigo-400 col-span-2 sm:col-span-1">
+            <div className="card p-4 border-t-4 border-brand-400 col-span-2 sm:col-span-1">
               <p className="text-xs text-gray-500">Belum ditagih (estimasi)</p>
-              <p className="text-xl font-bold text-indigo-700 mt-0.5">{fmt(sumPending.pendingValue)}</p>
+              <p className="text-xl font-bold text-brand-700 mt-0.5">{fmt(sumPending.pendingValue)}</p>
               <p className="text-[11px] text-gray-400">
                 {sumPending.pendingCount} project selesai, belum ada invoice
                 {sumPending.pendingNoValue > 0 && ` · ${sumPending.pendingNoValue} belum ada nilainya`}

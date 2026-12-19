@@ -162,7 +162,7 @@ export default function WorkloadPage() {
   const totalActive = workload.reduce((sum, w) => sum + w.activeCount, 0)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
@@ -802,7 +802,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
         <div className="flex gap-1 ml-auto">
           {[{k:'person',l:'Per Orang'},{k:'division',l:'Per Divisi'}].map(g => (
             <button key={g.k} onClick={() => setGroupBy(g.k)}
-              className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${groupBy === g.k ? 'bg-violet-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+              className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${groupBy === g.k ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
               {g.l}
             </button>
           ))}

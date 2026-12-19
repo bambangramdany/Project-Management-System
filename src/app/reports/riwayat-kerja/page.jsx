@@ -47,7 +47,7 @@ function ItemCard({ a }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-gray-900 break-words">{a.title}</p>
-            {a.category && <span className="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-100">{a.category}</span>}
+            {a.category && <span className="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">{a.category}</span>}
             <p className="text-[11px] text-gray-400 mt-0.5">
               {a.projectName || (a.kind === 'personal' ? 'Tugas pribadi' : 'Tanpa project')}
               {' · '}{a.isDone ? `Selesai ${fmtDate(a.doneDate)}${a.doneApprox ? ' (perkiraan)' : ''}` : 'Masih berjalan'}
@@ -195,7 +195,7 @@ function RiwayatKerja() {
               {overview.others.length === 0
                 ? <p className="text-xs text-gray-500">Belum ada.</p>
                 : overview.others.map(o => (
-                  <p key={o.group + o.text} className="text-xs text-gray-700 py-0.5">{o.group} › “{o.text}” <span className={o.count >= 3 ? 'font-semibold text-violet-700' : 'text-gray-500'}> · {o.count}×{o.count >= 3 ? ' · usulkan jadi kategori resmi' : ''}</span></p>
+                  <p key={o.group + o.text} className="text-xs text-gray-700 py-0.5">{o.group} › “{o.text}” <span className={o.count >= 3 ? 'font-semibold text-brand-700' : 'text-gray-500'}> · {o.count}×{o.count >= 3 ? ' · usulkan jadi kategori resmi' : ''}</span></p>
                 ))}
             </div>
           </div>
@@ -225,12 +225,12 @@ function RiwayatKerja() {
 
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setFilter('all')}
-                className={`text-xs px-3 py-1.5 rounded-full border ${filter === 'all' ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-gray-600 border-gray-200'}`}>
+                className={`text-xs px-3 py-1.5 rounded-full border ${filter === 'all' ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200'}`}>
                 Semua ({s.total})
               </button>
               {Object.entries(FLAG).map(([k, f]) => (
                 <button key={k} onClick={() => setFilter(k)} disabled={!s.flags[k]}
-                  className={`text-xs px-3 py-1.5 rounded-full border flex items-center gap-1.5 disabled:opacity-40 ${filter === k ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-gray-600 border-gray-200'}`}>
+                  className={`text-xs px-3 py-1.5 rounded-full border flex items-center gap-1.5 disabled:opacity-40 ${filter === k ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200'}`}>
                   <span className={`w-2 h-2 rounded-full ${f.dot}`} />{f.short} ({s.flags[k]})
                 </button>
               ))}

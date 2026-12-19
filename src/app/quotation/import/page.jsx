@@ -132,7 +132,7 @@ export default function QuotationImportPage() {
         <div className="text-center space-y-2">
           <p className="text-lg font-semibold text-gray-700">Akses ditolak</p>
           <p className="text-sm text-gray-400">Halaman ini hanya untuk Project Manager, Direktur, dan Owner.</p>
-          <Link href="/quotation" className="text-sm text-violet-600 hover:underline">← Kembali</Link>
+          <Link href="/quotation" className="text-sm text-brand-600 hover:underline">← Kembali</Link>
         </div>
       </div>
     )
@@ -158,7 +158,7 @@ export default function QuotationImportPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button
                 onClick={() => setMode('bulk')}
-                className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'bulk' ? 'border-violet-500 bg-violet-50' : 'border-gray-200 hover:border-violet-300 bg-white'}`}
+                className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'bulk' ? 'border-brand-500 bg-brand-50' : 'border-gray-200 hover:border-brand-300 bg-white'}`}
               >
                 <div className="text-2xl mb-2">📊</div>
                 <p className="font-bold text-gray-900 text-sm">Import Massal via Template</p>
@@ -166,7 +166,7 @@ export default function QuotationImportPage() {
                 {mode === 'bulk' && (
                   <button
                     onClick={e => { e.stopPropagation(); downloadBulkTemplate() }}
-                    className="mt-3 text-xs px-3 py-1.5 rounded-lg bg-violet-600 text-white hover:bg-violet-700 font-medium"
+                    className="mt-3 text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 font-medium"
                   >
                     ⬇ Unduh Template Excel
                   </button>
@@ -175,13 +175,13 @@ export default function QuotationImportPage() {
 
               <button
                 onClick={() => setMode('template')}
-                className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'template' ? 'border-violet-500 bg-violet-50' : 'border-gray-200 hover:border-violet-300 bg-white'}`}
+                className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'template' ? 'border-brand-500 bg-brand-50' : 'border-gray-200 hover:border-brand-300 bg-white'}`}
               >
                 <div className="text-2xl mb-2">📄</div>
                 <p className="font-bold text-gray-900 text-sm">Import dari Template Watermark</p>
                 <p className="text-xs text-gray-500 mt-1">Upload langsung file Excel quotation format Watermark yang sudah ada. Sistem akan baca otomatis nama klien, event, dan semua item rincian.</p>
                 {mode === 'template' && (
-                  <p className="mt-2 text-xs text-violet-700 font-medium">Upload satu file per quotation ↓</p>
+                  <p className="mt-2 text-xs text-brand-700 font-medium">Upload satu file per quotation ↓</p>
                 )}
               </button>
             </div>
@@ -191,12 +191,12 @@ export default function QuotationImportPage() {
               onDragOver={e => { e.preventDefault(); setDragOver(true) }}
               onDragLeave={() => setDragOver(false)}
               onDrop={handleDrop}
-              className={`rounded-2xl border-2 border-dashed transition-all p-12 text-center cursor-pointer ${dragOver ? 'border-violet-400 bg-violet-50' : 'border-gray-300 hover:border-violet-400 hover:bg-violet-50/40 bg-white'}`}
+              className={`rounded-2xl border-2 border-dashed transition-all p-12 text-center cursor-pointer ${dragOver ? 'border-brand-400 bg-brand-50' : 'border-gray-300 hover:border-brand-400 hover:bg-brand-50/40 bg-white'}`}
               onClick={() => (mode === 'bulk' ? fileInputBulk : fileInputTemplate).current?.click()}
             >
               {parsing ? (
                 <div className="flex flex-col items-center gap-3">
-                  <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
                   <p className="text-sm text-gray-500">Membaca file...</p>
                 </div>
               ) : (
@@ -261,19 +261,19 @@ export default function QuotationImportPage() {
 
             {/* Select all / deselect all */}
             <div className="flex items-center gap-3">
-              <button onClick={() => setRows(r => r.map(q => ({ ...q, _include: true })))} className="text-xs text-violet-600 hover:underline">Pilih Semua</button>
+              <button onClick={() => setRows(r => r.map(q => ({ ...q, _include: true })))} className="text-xs text-brand-600 hover:underline">Pilih Semua</button>
               <button onClick={() => setRows(r => r.map(q => ({ ...q, _include: false })))} className="text-xs text-gray-400 hover:underline">Batal Semua</button>
             </div>
 
             <div className="space-y-4">
               {rows.map((q, idx) => (
-                <div key={q._key} className={`rounded-2xl border-2 p-4 transition-all ${q._include ? 'border-violet-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
+                <div key={q._key} className={`rounded-2xl border-2 p-4 transition-all ${q._include ? 'border-brand-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
                   <div className="flex items-start gap-3">
                     <input
                       type="checkbox"
                       checked={!!q._include}
                       onChange={e => updateRow(idx, { _include: e.target.checked })}
-                      className="mt-1 w-4 h-4 accent-violet-600 shrink-0"
+                      className="mt-1 w-4 h-4 accent-brand-600 shrink-0"
                     />
                     <div className="flex-1 space-y-3">
                       {/* Row 1: quotation number + division + status */}
@@ -349,7 +349,7 @@ export default function QuotationImportPage() {
                         </div>
                         <div className="flex flex-col justify-end">
                           <label className="flex items-center gap-2 text-xs cursor-pointer pb-1">
-                            <input type="checkbox" checked={!!q.includesPpn} onChange={e => updateRow(idx, { includesPpn: e.target.checked })} className="accent-violet-600" />
+                            <input type="checkbox" checked={!!q.includesPpn} onChange={e => updateRow(idx, { includesPpn: e.target.checked })} className="accent-brand-600" />
                             <span className="text-gray-700 font-medium">Include PPN 11%</span>
                           </label>
                         </div>
@@ -364,7 +364,7 @@ export default function QuotationImportPage() {
                           <div className="space-y-2 max-h-48 overflow-y-auto">
                             {q.sections.map((sec, si) => (
                               <div key={si}>
-                                <p className="text-[11px] font-bold text-violet-700">{sec.letter}. {sec.name}</p>
+                                <p className="text-[11px] font-bold text-brand-700">{sec.letter}. {sec.name}</p>
                                 {sec.items.map((item, ii) => (
                                   <div key={ii} className="flex justify-between text-xs text-gray-600 py-0.5 pl-3">
                                     <span className="truncate flex-1 pr-2">{item.description}</span>
@@ -460,10 +460,10 @@ export default function QuotationImportPage() {
                 {result.records.map(r => (
                   <div key={r.id} className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50/40 px-4 py-2.5">
                     <div>
-                      <span className="text-xs font-mono text-violet-600 font-bold mr-2">{r.quotationNumber}</span>
+                      <span className="text-xs font-mono text-brand-600 font-bold mr-2">{r.quotationNumber}</span>
                       <span className="text-sm text-gray-800">{r.clientName} · {r.eventName}</span>
                     </div>
-                    <Link href={`/quotation/${r.id}`} className="text-xs text-violet-600 hover:underline shrink-0">Buka ↗</Link>
+                    <Link href={`/quotation/${r.id}`} className="text-xs text-brand-600 hover:underline shrink-0">Buka ↗</Link>
                   </div>
                 ))}
               </div>

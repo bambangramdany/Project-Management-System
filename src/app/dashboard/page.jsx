@@ -143,14 +143,14 @@ function AnnouncementBanner() {
       textColor: '#fef3c7',
     },
     INFO: {
-      gradient: 'linear-gradient(120deg, #1e1b4b 0%, #312e81 50%, #3730a3 100%)',
-      rail: '#818cf8',
-      ring: 'linear-gradient(135deg, #6366f1, #818cf8)',
+      gradient: 'linear-gradient(120deg, #0C2532 0%, #163646 50%, #1D4457 100%)',
+      rail: '#5F8BA4',
+      ring: 'linear-gradient(135deg, #3A6B86, #5F8BA4)',
       tag: 'Informasi',
-      tagBg: 'rgba(129,140,248,.2)',
-      tagColor: '#c7d2fe',
+      tagBg: 'rgba(150,182,200,.2)',
+      tagColor: '#C2D5E0',
       icon: 'ℹ️',
-      textColor: '#e0e7ff',
+      textColor: '#E0EAF0',
     },
     EVENT: {
       gradient: 'linear-gradient(120deg, #0c4a6e 0%, #075985 50%, #0369a1 100%)',
@@ -488,7 +488,7 @@ export default function DashboardPage() {
     (role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
@@ -527,11 +527,11 @@ export default function DashboardPage() {
 
         {/* ── Overview panels — company-wide stats from dedicated endpoint ── */}
         {teamStats && (
-          <div className="card border-t-4 border-indigo-300">
+          <div className="card border-t-4 border-brand-300">
             <button onClick={() => toggleSection('dash_stats_open', setStatsOpen)}
               className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">📊</span>
+                <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">📊</span>
                 Statistik Tim
                 {!statsOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
               </h3>
@@ -546,8 +546,8 @@ export default function DashboardPage() {
               <OverviewCard
                 title="Watermark Keseluruhan"
                 icon="🏢"
-                gradient="linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)"
-                labelColor="text-violet-300"
+                gradient="linear-gradient(135deg, #0C2532 0%, #163646 100%)"
+                labelColor="text-brand-200"
                 data={teamStats.all}
                 linkBase="/projects"
               />
@@ -582,7 +582,7 @@ export default function DashboardPage() {
                   <div className="p-6 text-center">
                     <p className="text-sm text-gray-400">Belum terlibat di project manapun tahun ini</p>
                     {isLeadRole && (
-                      <Link href="/projects/new" className="text-xs text-violet-500 hover:underline mt-1 block">+ Buat project baru</Link>
+                      <Link href="/projects/new" className="text-xs text-brand-500 hover:underline mt-1 block">+ Buat project baru</Link>
                     )}
                   </div>
                 ) : (
@@ -628,13 +628,13 @@ export default function DashboardPage() {
                         <div className="flex flex-wrap gap-2">
                           {myActive.slice(0, 5).map(p => (
                             <Link key={p.id} href={`/projects/${p.id}`}
-                              className="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-violet-300 hover:text-violet-700 transition-colors">
+                              className="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300 hover:text-brand-700 transition-colors">
                               <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${p.health?.level === 'red' ? 'bg-red-400' : p.health?.level === 'yellow' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
                               <span className="truncate max-w-[160px]">{p.name}</span>
                             </Link>
                           ))}
                           {myActive.length > 5 && (
-                            <Link href="/my-tasks" className="text-[11px] text-violet-500 hover:underline self-center">+{myActive.length - 5} lainnya →</Link>
+                            <Link href="/my-tasks" className="text-[11px] text-brand-500 hover:underline self-center">+{myActive.length - 5} lainnya →</Link>
                           )}
                         </div>
                       </div>
@@ -818,8 +818,8 @@ function OverviewCard({ title, icon, gradient, labelColor, data, linkBase }) {
             if (cnt === 0) return null
             return (
               <Link key={key} href={`${linkBase}${linkBase.includes('?') ? '&' : '?'}status=${key}`}
-                className="flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:border-violet-300 hover:text-violet-700 transition-colors">
-                <span className="w-3.5 h-3.5 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-[8px]">{cnt}</span>
+                className="flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:border-brand-300 hover:text-brand-700 transition-colors">
+                <span className="w-3.5 h-3.5 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-[8px]">{cnt}</span>
                 {STAGE_LABEL[key]}
               </Link>
             )
@@ -1123,10 +1123,10 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
     rose: { border: 'border-rose-400', bg: 'bg-rose-100', text: 'text-rose-600' },
   }
   return (
-    <div className="card border-t-4 border-indigo-400">
+    <div className="card border-t-4 border-brand-400">
       <button onClick={toggle} className="w-full flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">💼</span>
+          <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">💼</span>
           Overview Keuangan Perusahaan
           {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
@@ -1180,10 +1180,10 @@ function TrendChartsCollapsible({ trendsData, trendsYear, setTrendsYear }) {
     try { localStorage.setItem('dash_trends_open', String(next)) } catch {}
   }
   return (
-    <div className="card border-t-4 border-violet-500">
+    <div className="card border-t-4 border-brand-500">
       <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <span className="w-6 h-6 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center text-xs">📈</span>
+          <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">📈</span>
           Tren Revenue &amp; Profit
           {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
@@ -1204,10 +1204,10 @@ function CashPositionCard({ data }) {
   const [open, setOpen] = useState(() => { try { return localStorage.getItem('dash_cashpos_open') === 'true' } catch { return false } })
   function toggle() { const next = !open; setOpen(next); try { localStorage.setItem('dash_cashpos_open', String(next)) } catch {} }
   return (
-    <div className="card border-t-4 border-purple-400 overflow-hidden">
+    <div className="card border-t-4 border-brand-400 overflow-hidden">
       <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <span className="w-6 h-6 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center text-xs">💰</span>
+          <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">💰</span>
           Posisi Kas
           {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
@@ -1430,8 +1430,8 @@ function SkeletonBox({ className }) {
 
 function DashboardSkeleton() {
   return (
-    <div className="min-h-screen bg-brand-50">
-      <div className="h-12 sticky top-0 z-50" style={{ background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #1E1B4B 100%)' }} />
+    <div className="min-h-screen bg-surface">
+      <div className="h-12 sticky top-0 z-50" style={{ background: 'linear-gradient(135deg, #0C2532 0%, #163646 50%, #0C2532 100%)' }} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {/* Header skeleton */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1443,7 +1443,7 @@ function DashboardSkeleton() {
         </div>
 
         {/* Finance overview skeleton */}
-        <div className="card p-5 border-t-4 border-indigo-200">
+        <div className="card p-5 border-t-4 border-brand-200">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
             <SkeletonBox className="h-5 w-48" />
             <SkeletonBox className="h-5 w-36" />
@@ -1501,7 +1501,7 @@ function DashboardSkeleton() {
 
 function LoadingScreen() {
   return (
-    <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
       <div className="text-center">
         <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto" />
         <p className="text-sm text-gray-500 mt-3">Memuat...</p>

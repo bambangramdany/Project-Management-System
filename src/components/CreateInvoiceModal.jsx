@@ -156,7 +156,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
 
           {/* Add Cost: gabung ke invoice ini atau ditagih terpisah */}
           {(billing.addCosts.length > 0 || billing.carried.length > 0) && (
-            <div className="border border-indigo-100 bg-indigo-50/40 rounded-lg p-3 space-y-2">
+            <div className="border border-brand-100 bg-brand-50/40 rounded-lg p-3 space-y-2">
               <p className="text-sm font-medium text-gray-800">Add Cost project ini</p>
               {billing.carried.map(a => (
                 <p key={a.id} className="text-xs text-gray-600">✓ <span className="font-mono">{a.quotationNumber}</span>, sudah digabung di termin sebelumnya, ikut di invoice ini</p>

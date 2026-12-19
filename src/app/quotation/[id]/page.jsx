@@ -202,7 +202,7 @@ export default function QuotationDetailPage() {
 
   if (loading || status !== 'authenticated') {
     return (
-      <div className="min-h-screen bg-brand-50">
+      <div className="min-h-screen bg-surface">
         <Navbar />
         <div className="flex items-center justify-center py-24 text-gray-400 text-sm">Memuat...</div>
       </div>
@@ -211,7 +211,7 @@ export default function QuotationDetailPage() {
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-brand-50">
+      <div className="min-h-screen bg-surface">
         <Navbar />
         <div className="max-w-3xl mx-auto px-4 py-12"><div className="card"><LoadError what="quotation" onRetry={load} /></div></div>
       </div>
@@ -220,7 +220,7 @@ export default function QuotationDetailPage() {
 
   if (!q || q.error) {
     return (
-      <div className="min-h-screen bg-brand-50">
+      <div className="min-h-screen bg-surface">
         <Navbar />
         <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">
           Quotation tidak ditemukan. <Link href="/quotation" className="text-brand underline">Kembali</Link>
@@ -245,7 +245,7 @@ export default function QuotationDetailPage() {
   const canSeeHpp = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'].includes(user?.role)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
@@ -266,7 +266,7 @@ export default function QuotationDetailPage() {
               {/* Relasi parent / sub */}
               {q.parent && (
                 <Link href={`/quotation/${q.parent.id}`}
-                  className="inline-flex items-center gap-1 mt-1 text-xs text-violet-600 hover:underline">
+                  className="inline-flex items-center gap-1 mt-1 text-xs text-brand-600 hover:underline">
                   ↑ Sub dari: <span className="font-mono">{q.parent.quotationNumber}</span> · {q.parent.eventName}
                 </Link>
               )}
@@ -274,7 +274,7 @@ export default function QuotationDetailPage() {
                 <div className="mt-1 space-y-0.5">
                   {q.subQuotations.map(sub => (
                     <Link key={sub.id} href={`/quotation/${sub.id}`}
-                      className="flex items-center gap-1 text-xs text-violet-600 hover:underline">
+                      className="flex items-center gap-1 text-xs text-brand-600 hover:underline">
                       ↳ <span className="font-mono">{sub.quotationNumber}</span>
                       {sub.location && ` · ${sub.location}`}
                       {sub.eventDate && ` · ${sub.eventDate}`}
@@ -474,8 +474,8 @@ export default function QuotationDetailPage() {
           {(q.sections || []).map(sec => (
             <div key={sec.id}>
               {/* Section header */}
-              <div className="px-5 py-2.5 bg-indigo-50/50">
-                <span className="text-sm font-bold text-indigo-700">{sec.letter}. {sec.name}</span>
+              <div className="px-5 py-2.5 bg-brand-50/50">
+                <span className="text-sm font-bold text-brand-700">{sec.letter}. {sec.name}</span>
               </div>
               {/* Items */}
               <div className="overflow-x-auto">
@@ -505,7 +505,7 @@ export default function QuotationDetailPage() {
                             )}
                             <div className="flex gap-2 mt-0.5">
                               {item.includeAgencyFee && q.agencyFeePercent > 0 && (
-                                <span className="text-[10px] text-purple-500">AF</span>
+                                <span className="text-[10px] text-brand-500">AF</span>
                               )}
                             </div>
                           </td>

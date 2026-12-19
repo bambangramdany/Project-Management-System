@@ -73,14 +73,14 @@ export default function CashflowPage() {
 
   if (status !== 'authenticated' || !allowed) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-4">
         <div className="flex items-center gap-3">

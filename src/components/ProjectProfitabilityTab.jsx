@@ -5,7 +5,7 @@ const fmtRp = n => n == null || n === 0 ? '–' : `Rp ${(n / 1_000_000).toFixed(
 const pct = (n, d) => d > 0 ? ((n / d) * 100).toFixed(1) + '%' : '–'
 const cls = v => v >= 0 ? 'text-green-600' : 'text-red-500'
 
-function Bar({ value, max, color = 'bg-violet-500' }) {
+function Bar({ value, max, color = 'bg-brand-500' }) {
   const w = max > 0 ? Math.min(100, (value / max) * 100) : 0
   return (
     <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">

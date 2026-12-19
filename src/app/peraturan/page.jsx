@@ -24,7 +24,7 @@ export default function PeraturanPage() {
         <div className="flex items-center gap-2 text-xs text-gray-400 mb-2">
           <span>Watermark PM</span>
           <span>/</span>
-          <span className="text-purple-600 font-medium">SOP & Peraturan</span>
+          <span className="text-brand-600 font-medium">SOP & Peraturan</span>
         </div>
         <h1 className="text-2xl font-bold text-gray-900">SOP & Peraturan Perusahaan</h1>
         <p className="mt-1 text-sm text-gray-500">
@@ -32,8 +32,8 @@ export default function PeraturanPage() {
           PT Sinematik Anak Bangsa · Watermark Indonesia.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-medium border border-purple-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-purple-500 inline-block" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-medium border border-brand-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-500 inline-block" />
             Versi 1.0 · 2026
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-medium border border-green-200">

@@ -181,7 +181,7 @@ export default function QuotationFromFilePage() {
         <div className="text-center space-y-2">
           <p className="text-lg font-semibold text-gray-700">Akses ditolak</p>
           <p className="text-sm text-gray-400">Halaman ini untuk tim Finance dan Owner.</p>
-          <Link href="/invoice" className="text-sm text-violet-600 hover:underline">← Kembali</Link>
+          <Link href="/invoice" className="text-sm text-brand-600 hover:underline">← Kembali</Link>
         </div>
       </div>
     )
@@ -216,7 +216,7 @@ export default function QuotationFromFilePage() {
               <div className="grid grid-cols-2 gap-2">
                 {COMPANIES.map(c => (
                   <button key={c.code} type="button" onClick={() => setCompany(c.code)}
-                    className={`text-left rounded-lg border px-3 py-2 ${company === c.code ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-300' : 'border-gray-200 bg-white hover:bg-gray-50'}`}>
+                    className={`text-left rounded-lg border px-3 py-2 ${company === c.code ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-300' : 'border-gray-200 bg-white hover:bg-gray-50'}`}>
                     <span className="block text-sm font-semibold text-gray-800">{c.label}</span>
                     <span className="block text-[11px] text-gray-500">{c.sub}</span>
                   </button>
@@ -237,7 +237,7 @@ export default function QuotationFromFilePage() {
             )}
             {projectLink && (
               <p className="mb-3 text-xs text-gray-600">
-                Link quotation dari PM: <a href={projectLink} target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">🔗 buka</a>, unduh sebagai PDF, lalu pilih di bawah.
+                Link quotation dari PM: <a href={projectLink} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">🔗 buka</a>, unduh sebagai PDF, lalu pilih di bawah.
               </p>
             )}
             <label className="block text-xs font-medium text-gray-600 mb-1">PDF quotation dari PM</label>
@@ -360,11 +360,11 @@ export default function QuotationFromFilePage() {
                     </table>
                   </div>
                   <div className="px-3 py-1.5 bg-white">
-                    <button type="button" onClick={() => addItem(si)} className="text-xs text-indigo-600 hover:underline">+ Tambah item</button>
+                    <button type="button" onClick={() => addItem(si)} className="text-xs text-brand-600 hover:underline">+ Tambah item</button>
                   </div>
                 </div>
               ))}
-              <button type="button" onClick={addSec} className="text-xs text-indigo-600 hover:underline">+ Tambah bagian</button>
+              <button type="button" onClick={addSec} className="text-xs text-brand-600 hover:underline">+ Tambah bagian</button>
             </div>
 
             {/* ── Total & cek ── */}

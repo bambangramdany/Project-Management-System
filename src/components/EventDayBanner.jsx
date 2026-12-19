@@ -289,12 +289,12 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                       <p className="text-xs text-gray-400 text-center py-4">Tidak ada data crew</p>
                     ) : (
                       crew.map(c => (
-                        <div key={c.id} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl ${c.isMe ? 'bg-violet-50 ring-1 ring-violet-200' : 'bg-white'}`}>
+                        <div key={c.id} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl ${c.isMe ? 'bg-brand-50 ring-1 ring-brand-200' : 'bg-white'}`}>
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${c.checkedIn ? 'bg-green-700 text-white' : 'bg-gray-200 text-gray-500'}`}>
                             {c.checkedIn ? '✓' : c.name.charAt(0)}
                           </div>
                           <div className="flex-1">
-                            <p className="text-sm font-semibold text-gray-900">{c.name} {c.isMe && <span className="text-[10px] text-violet-500">(Kamu)</span>} {c.isPic && <span className="text-[10px] text-orange-500">PIC</span>}</p>
+                            <p className="text-sm font-semibold text-gray-900">{c.name} {c.isMe && <span className="text-[10px] text-brand-500">(Kamu)</span>} {c.isPic && <span className="text-[10px] text-orange-500">PIC</span>}</p>
                             {c.checkedIn ? (
                               <p className="text-[11px] text-green-600">✓ Check-in {c.checkedInAt ? new Date(c.checkedInAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : ''}</p>
                             ) : (

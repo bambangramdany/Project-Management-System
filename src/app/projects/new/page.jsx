@@ -91,7 +91,7 @@ export default function NewProjectPage() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-6">
         <div className="flex items-center gap-3 mb-6">
@@ -113,8 +113,8 @@ export default function NewProjectPage() {
           </div>
 
           {/* ── Estimasi Nilai & Status Quotation ── */}
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
-            <p className="text-sm font-semibold text-indigo-800">📄 Informasi Quotation</p>
+          <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-4 space-y-3">
+            <p className="text-sm font-semibold text-brand-800">📄 Informasi Quotation</p>
 
             <div>
               <label className="label">Status Quotation *</label>

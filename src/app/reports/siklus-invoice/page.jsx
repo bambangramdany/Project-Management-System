@@ -109,7 +109,7 @@ export default function SiklusInvoicePage() {
                       <tr key={r.quotationId} className="border-b border-gray-50 text-center align-top">
                         <td className="text-left px-4 py-2">
                           {r.projectId
-                            ? <Link href={`/projects/${r.projectId}`} className="font-semibold text-gray-900 hover:text-violet-700">{r.project}</Link>
+                            ? <Link href={`/projects/${r.projectId}`} className="font-semibold text-gray-900 hover:text-brand-700">{r.project}</Link>
                             : <span className="font-semibold text-gray-900">{r.project}</span>}
                           <span className="block text-[11px] text-gray-500">{r.clientName} · {r.quotationNumber}{r.isAddCost ? ' · add cost' : ''}</span>
                         </td>

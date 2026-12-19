@@ -106,7 +106,7 @@ function VendorPickerPopup({ budgetItem, projectId, onClose, onLinked }) {
               key={v.id}
               onClick={() => handleLink(v)}
               disabled={linking}
-              className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-violet-50 border border-transparent hover:border-violet-200 transition-all group"
+              className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-brand-50 border border-transparent hover:border-brand-200 transition-all group"
             >
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
@@ -195,7 +195,7 @@ export default function VendorShortlistTab({ project, readOnly = false }) {
       ) : items.length === 0 ? (
         <div className="card p-8 text-center text-gray-400">
           <p>{readOnly ? 'Belum ada vendor untuk project ini.' : 'Belum ada budget item. Buat budget terlebih dahulu di halaman Finance.'}</p>
-          {!readOnly && <Link href="/finance" className="text-violet-600 text-sm hover:underline mt-2 inline-block">→ Buka Finance</Link>}
+          {!readOnly && <Link href="/finance" className="text-brand-600 text-sm hover:underline mt-2 inline-block">→ Buka Finance</Link>}
         </div>
       ) : (
         <div className="card overflow-hidden">
@@ -245,7 +245,7 @@ export default function VendorShortlistTab({ project, readOnly = false }) {
                     <td className="px-3 py-2.5 text-right">
                       <button
                         onClick={() => setPickerFor(b)}
-                        className={`text-[11px] px-2.5 py-1 rounded-lg border transition-colors ${b.vendorId ? 'border-violet-200 text-violet-600 hover:bg-violet-50' : 'border-orange-200 text-orange-600 hover:bg-orange-50'}`}
+                        className={`text-[11px] px-2.5 py-1 rounded-lg border transition-colors ${b.vendorId ? 'border-brand-200 text-brand-600 hover:bg-brand-50' : 'border-orange-200 text-orange-600 hover:bg-orange-50'}`}
                       >
                         {b.vendorId ? 'Ganti' : 'Pilih Vendor'}
                       </button>

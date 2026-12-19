@@ -83,7 +83,7 @@ function InterestRow({ p, debtId, canManage, onAction, now }) {
             </button>
           ) : (
             <button onClick={() => onAction(debtId, p.id, 'mark_interest_paid')}
-              className="text-xs px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100">
+              className="text-xs px-2 py-1 rounded-md bg-brand-50 text-brand-700 hover:bg-brand-100">
               Bayar Bunga
             </button>
           )}
@@ -258,7 +258,7 @@ export default function DebtsPage() {
 
   if (status !== 'authenticated' || !canView) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -278,7 +278,7 @@ export default function DebtsPage() {
   }, { totalHutang: 0, sisaHutang: 0, totalBunga: 0, bungaSudahDibayar: 0 })
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-4">
 
@@ -318,7 +318,7 @@ export default function DebtsPage() {
 
         {/* Summary table */}
         {!loading && debts.length > 0 && (
-          <div className="card p-4 border-t-4 border-indigo-400">
+          <div className="card p-4 border-t-4 border-brand-400">
             <h2 className="text-sm font-bold text-gray-900 mb-3">Ringkasan Hutang</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[700px]">
@@ -343,7 +343,7 @@ export default function DebtsPage() {
                       <tr key={debt.id} className="border-b border-gray-50 hover:bg-gray-50">
                         <td className="py-2 pr-3 font-medium text-gray-800">{debt.lenderName}</td>
                         <td className="py-2 pr-3 text-right text-gray-700">{fmt(debt.principal)}</td>
-                        <td className="py-2 pr-3 text-right text-indigo-600">{fmt(t.totalBunga)}</td>
+                        <td className="py-2 pr-3 text-right text-brand-600">{fmt(t.totalBunga)}</td>
                         <td className="py-2 pr-3 text-right font-semibold text-red-700">{fmt(t.totalHutang)}</td>
                         <td className="py-2 pr-3 text-right font-semibold text-orange-700">{fmt(t.sisaHutang)}</td>
                         <td className="py-2 pr-3 text-gray-600 whitespace-nowrap text-xs">
@@ -512,9 +512,9 @@ export default function DebtsPage() {
                   <p className="text-sm font-bold text-orange-700">{fmt(t.sisaHutang)}</p>
                   <p className="text-[10px] text-gray-400">Total − Bunga Terbayar</p>
                 </div>
-                <div className="p-2.5 rounded-lg bg-indigo-50">
+                <div className="p-2.5 rounded-lg bg-brand-50">
                   <p className="text-[11px] text-gray-500">Bunga Sudah Dibayar</p>
-                  <p className="text-sm font-bold text-indigo-700">{fmt(t.bungaSudahDibayar)}</p>
+                  <p className="text-sm font-bold text-brand-700">{fmt(t.bungaSudahDibayar)}</p>
                   <p className="text-[10px] text-gray-400">{paidInterestCount}/{interestPayments.length} cicilan</p>
                 </div>
                 <div className="p-2.5 rounded-lg bg-gray-50">
@@ -533,7 +533,7 @@ export default function DebtsPage() {
                 <div className="mt-3 border-t border-gray-100">
                   {/* Cicilan Bunga */}
                   <div className="mt-2">
-                    <p className="text-xs font-semibold text-indigo-700 mb-1 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-brand-700 mb-1 uppercase tracking-wide">
                       Cicilan Bunga ({paidInterestCount}/{interestPayments.length} lunas)
                     </p>
                     {interestPayments.map(p => (
@@ -590,7 +590,7 @@ export default function DebtsPage() {
                   <input aria-label="Bunga per Siklus (%)" type="number" step="0.01" className="input" value={editForm.interestRate}
                     onChange={e => setEditForm(f => ({ ...f, interestRate: e.target.value }))} />
                   {editForm.interestRate && (
-                    <p className="text-xs text-indigo-600 mt-1">
+                    <p className="text-xs text-brand-600 mt-1">
                       ≈ {fmt(Math.round(editDebt.principal * (parseFloat(editForm.interestRate)||0) / 100))} / siklus
                       {parseFloat(editForm.interestRate) !== editDebt.interestRate && (
                         <span className="text-amber-600 ml-1">(akan update semua cicilan belum bayar)</span>

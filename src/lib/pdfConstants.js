@@ -52,8 +52,8 @@ export const COMPANY = COMPANIES.WATERMARK
 
 // ── Brand colours ─────────────────────────────────────────────────────────────
 export const COLOR = {
-  brand:   '#1E1B4B',   // dark indigo
-  accent:  '#6D28D9',   // purple
+  brand:   '#0C2532',   // navy logo Watermark
+  accent:  '#25536A',   // biru tua logo Watermark
   text:    '#1F2937',
   muted:   '#6B7280',
   light:   '#F9FAFB',

@@ -400,7 +400,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
 
       {/* ── Sticky Summary Panel (desktop: fixed kanan, mobile: bottom bar) ── */}
@@ -538,7 +538,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
         </div>
 
         {/* ── Section 2: PIC & Approver ── */}
-        <div className="card p-5 space-y-4 border-t-4 border-purple-400">
+        <div className="card p-5 space-y-4 border-t-4 border-brand-400">
           <h2 className="font-semibold text-gray-800">PIC & Tanda Tangan Dokumen</h2>
           <p className="text-xs text-gray-500">Nama yang tampil di dokumen quotation (bisa berbeda dari pembuat).</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -623,10 +623,10 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
 
           {sections.map((sec, si) => (
-            <div key={sec._key} className="card border-t-4 border-indigo-300">
+            <div key={sec._key} className="card border-t-4 border-brand-300">
               {/* Category header */}
-              <div className="flex items-center gap-3 p-4 border-b border-gray-100 bg-indigo-50/40">
-                <span className="font-bold text-indigo-700 w-6 shrink-0">{sec.letter}.</span>
+              <div className="flex items-center gap-3 p-4 border-b border-gray-100 bg-brand-50/40">
+                <span className="font-bold text-brand-700 w-6 shrink-0">{sec.letter}.</span>
                 <input
                   className="input flex-1 font-semibold"
                   value={sec.name}
@@ -665,7 +665,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
               </div>
 
               <div className="p-3 border-t border-gray-100">
-                <button onClick={() => addItem(si)} className="text-sm text-indigo-600 hover:underline">+ Tambah Item</button>
+                <button onClick={() => addItem(si)} className="text-sm text-brand-600 hover:underline">+ Tambah Item</button>
               </div>
             </div>
           ))}
@@ -793,7 +793,7 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
   const desktopPanel = (
     <div className="hidden xl:flex fixed top-24 right-4 z-40 flex-col w-56 rounded-2xl shadow-xl border border-gray-200 bg-white overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-brand to-indigo-600 px-4 py-3">
+      <div className="bg-gradient-to-r from-brand to-brand-600 px-4 py-3">
         <p className="text-white text-xs font-semibold uppercase tracking-wide">Ringkasan Live</p>
       </div>
 
@@ -876,7 +876,7 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
       {/* Always-visible summary bar */}
       <button
         onClick={() => setExpanded(e => !e)}
-        className="w-full bg-gradient-to-r from-brand to-indigo-600 px-4 py-3 flex items-center justify-between"
+        className="w-full bg-gradient-to-r from-brand to-brand-600 px-4 py-3 flex items-center justify-between"
       >
         <div className="flex items-center gap-3 text-white text-sm">
           <span className="opacity-70 text-xs">Grand Total</span>
@@ -1081,21 +1081,21 @@ const ItemRow = forwardRef(function ItemRow(
                   />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-violet-500 mb-0.5">Margin % 🔒</span>
+                  <span className="text-[10px] text-brand-500 mb-0.5">Margin % 🔒</span>
                   <div className="relative">
                     <input
                       ref={marginRef}
                       type="text"
-                      className="input w-20 text-sm text-right border-violet-200 focus:border-violet-400 bg-violet-50/30 placeholder-violet-200 pr-5"
+                      className="input w-20 text-sm text-right border-brand-200 focus:border-brand-400 bg-brand-50/30 placeholder-brand-200 pr-5"
                       value={item.marginPct}
                       onChange={e => handleMarginPctChange(e.target.value)}
                       placeholder="0"
                       onKeyDown={e => handleKey(e, titipanRef)}
                     />
-                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-violet-400">%</span>
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-brand-500">%</span>
                   </div>
                   {item.marginPct && parseNum(item.hppRate) > 0 && (
-                    <span className="text-[9px] text-violet-400 mt-0.5 text-right">
+                    <span className="text-[9px] text-brand-500 mt-0.5 text-right">
                       +Rp {formatRp(Math.round(parseNum(item.hppRate) * (parseFloat(item.marginPct) || 0) / 100))}
                     </span>
                   )}
@@ -1122,7 +1122,7 @@ const ItemRow = forwardRef(function ItemRow(
       <div className="ml-8 mt-1">
         {item.vendorId ? (
           <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded px-2 py-1 w-fit">
-            {(() => { const v = vendors.find(x => x.id === item.vendorId); return v?.qualityTier ? <span className={`text-[9px] font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-violet-100 text-violet-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>{v.qualityTier}</span> : null })()}
+            {(() => { const v = vendors.find(x => x.id === item.vendorId); return v?.qualityTier ? <span className={`text-[9px] font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-brand-100 text-brand-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>{v.qualityTier}</span> : null })()}
             <span className="text-[11px] text-emerald-700">🏢 {item.vendorName}</span>
             <button aria-label="Hapus vendor" onClick={clearVendor} className="text-emerald-400 hover:text-red-500 text-[11px] ml-1">✕</button>
           </div>
@@ -1146,7 +1146,7 @@ const ItemRow = forwardRef(function ItemRow(
                     onMouseDown={() => selectVendor(v)}>
                     <div className="flex items-center gap-1.5">
                       {v.qualityTier && (
-                        <span className={`text-[9px] font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-violet-100 text-violet-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>
+                        <span className={`text-[9px] font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-brand-100 text-brand-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>
                           {v.qualityTier}
                         </span>
                       )}
@@ -1174,7 +1174,7 @@ const ItemRow = forwardRef(function ItemRow(
           <input type="checkbox" checked={item.showInInvoiceDetail} onChange={e => onUpdate({ showInInvoiceDetail: e.target.checked })} className="w-3.5 h-3.5" />
           <span className="text-[11px] text-gray-500">Tampil di Invoice Detail</span>
         </label>
-        <button onClick={() => setShowDetail(d => !d)} className="text-[11px] text-indigo-500 hover:underline">
+        <button onClick={() => setShowDetail(d => !d)} className="text-[11px] text-brand-500 hover:underline">
           {showDetail ? '↑ sembunyikan detail' : '+ detail teks'}
         </button>
         <button onClick={onDuplicate} className="text-[11px] text-gray-400 hover:text-gray-600 hover:underline" title="Duplikasi baris ini">

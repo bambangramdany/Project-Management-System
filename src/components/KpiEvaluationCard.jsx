@@ -128,9 +128,9 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
       </div>
 
       {/* Role & divisi profile */}
-      <div className="rounded-xl bg-indigo-50 border border-indigo-100 px-3 py-3 space-y-1.5">
-        <p className="text-xs text-indigo-800 leading-relaxed">{roleProfile}</p>
-        {divisiContext && <p className="text-xs text-indigo-600 leading-relaxed">{divisiContext}</p>}
+      <div className="rounded-xl bg-brand-50 border border-brand-100 px-3 py-3 space-y-1.5">
+        <p className="text-xs text-brand-800 leading-relaxed">{roleProfile}</p>
+        {divisiContext && <p className="text-xs text-brand-600 leading-relaxed">{divisiContext}</p>}
       </div>
 
       {/* Strengths */}

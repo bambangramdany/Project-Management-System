@@ -56,7 +56,7 @@ const s = StyleSheet.create({
   cSub:  { width: 72, textAlign: 'right' },
 
   // ── Section subtotal row ──
-  secTotalRow: { flexDirection: 'row', paddingVertical: 3.5, paddingHorizontal: 4, backgroundColor: '#F5F3FF' },
+  secTotalRow: { flexDirection: 'row', paddingVertical: 3.5, paddingHorizontal: 4, backgroundColor: '#F1F6F8' },
   secTotalLbl: { flex: 1, fontSize: 7.5, color: COLOR.accent, textAlign: 'right', fontFamily: 'Helvetica-Bold', paddingRight: 4 },
   secTotalVal: { width: 72, fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: COLOR.accent, textAlign: 'right' },
 

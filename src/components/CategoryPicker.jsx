@@ -46,12 +46,12 @@ export default function CategoryPicker({ taxonomyKey, value, onChange, recent = 
   const set = patch => onChange({ ...v, ...patch })
 
   return (
-    <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-3 space-y-2.5">
+    <div className="rounded-xl border border-brand-200 bg-brand-50/60 p-3 space-y-2.5">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <p className="text-xs font-bold text-violet-800">
-          {title || 'Kategori tugas'} <span className="font-medium text-violet-600">· {tax.label}</span>
+        <p className="text-xs font-bold text-brand-800">
+          {title || 'Kategori tugas'} <span className="font-medium text-brand-600">· {tax.label}</span>
         </p>
-        <button type="button" onClick={() => setShowLists(s => !s)} className="text-[11px] text-violet-700 underline">
+        <button type="button" onClick={() => setShowLists(s => !s)} className="text-[11px] text-brand-700 underline">
           {showLists ? 'tutup' : 'daftar lain'}
         </button>
       </div>
@@ -61,7 +61,7 @@ export default function CategoryPicker({ taxonomyKey, value, onChange, recent = 
           {Object.entries(TAXONOMIES).map(([k, t]) => (
             <button key={k} type="button"
               onClick={() => { setListKey(k); setShowLists(false); if (k !== listKey) onChange({ ...EMPTY }) }}
-              className={`text-[11px] px-2.5 py-1 rounded-full border ${k === listKey ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-gray-700 border-gray-200'}`}>
+              className={`text-[11px] px-2.5 py-1 rounded-full border ${k === listKey ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-700 border-gray-200'}`}>
               {t.label}
             </button>
           ))}
@@ -76,7 +76,7 @@ export default function CategoryPicker({ taxonomyKey, value, onChange, recent = 
             return (
               <button key={g + d} type="button"
                 onClick={() => { const k = keyOfGroup(g); if (k) setListKey(k); set({ categoryGroup: g, categoryDetail: d, categoryOther: '' }) }}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${on ? 'bg-violet-100 border-violet-500 text-violet-800 font-semibold' : 'bg-white border-violet-200 text-violet-700 hover:border-violet-400'}`}>
+                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${on ? 'bg-brand-100 border-brand-500 text-brand-800 font-semibold' : 'bg-white border-brand-200 text-brand-700 hover:border-brand-400'}`}>
                 {g} › {d}
               </button>
             )

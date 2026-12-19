@@ -428,7 +428,7 @@ function OpexTab() {
         </div>
       </details>
 
-      <div className="card divide-y divide-gray-50 border-t-4 border-purple-400">
+      <div className="card divide-y divide-gray-50 border-t-4 border-brand-400">
         <h3 className="text-sm font-semibold text-gray-700 px-5 py-3">Daftar Opex</h3>
         {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat...</div>}
         {!loading && data?.entries.length === 0 && (
@@ -437,7 +437,7 @@ function OpexTab() {
         {!loading && data?.entries.map(e => {
           const isAuto = e.isAutoSalary === true
           return (
-            <div key={e.id} className={`px-5 py-3.5 flex items-start gap-3 transition-colors ${isAuto ? 'bg-violet-50 hover:bg-violet-100/60' : 'hover:bg-gray-50'}`}>
+            <div key={e.id} className={`px-5 py-3.5 flex items-start gap-3 transition-colors ${isAuto ? 'bg-brand-50 hover:bg-brand-100/60' : 'hover:bg-gray-50'}`}>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-800">{e.description}</p>
                 <p className="text-xs text-gray-400 mt-0.5">
@@ -447,7 +447,7 @@ function OpexTab() {
                 </p>
               </div>
               <div className="text-right shrink-0">
-                <p className={`text-sm font-semibold ${isAuto ? 'text-violet-700' : 'text-red-600'}`}>
+                <p className={`text-sm font-semibold ${isAuto ? 'text-brand-700' : 'text-red-600'}`}>
                   -{fmt(e.amount)}
                 </p>
                 {!isAuto && (
@@ -519,7 +519,7 @@ function InterestRow({ p, debtId, canManage, onAction, now }) {
           {paid ? (
             <button onClick={() => onAction(debtId, p.id, 'unmark')} className="text-xs px-2 py-1 rounded-md bg-green-100 text-green-700 hover:bg-green-200">Lunas ✓</button>
           ) : (
-            <button onClick={() => onAction(debtId, p.id, 'mark_interest_paid')} className="text-xs px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Bayar Bunga</button>
+            <button onClick={() => onAction(debtId, p.id, 'mark_interest_paid')} className="text-xs px-2 py-1 rounded-md bg-brand-50 text-brand-700 hover:bg-brand-100">Bayar Bunga</button>
           )}
         </div>
       )}
@@ -661,7 +661,7 @@ function HutangTab({ canManage }) {
       )}
 
       {!loading && debts.length > 0 && (
-        <div className="card p-4 border-t-4 border-indigo-400">
+        <div className="card p-4 border-t-4 border-brand-400">
           <h2 className="text-sm font-bold text-gray-900 mb-3">Ringkasan Hutang</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[700px]">
@@ -686,7 +686,7 @@ function HutangTab({ canManage }) {
                     <tr key={debt.id} className="border-b border-gray-50 hover:bg-gray-50">
                       <td className="py-2 pr-3 font-medium text-gray-800">{debt.lenderName}</td>
                       <td className="py-2 pr-3 text-right text-gray-700">{fmt(debt.principal)}</td>
-                      <td className="py-2 pr-3 text-right text-indigo-600">{fmt(t.totalBunga)}</td>
+                      <td className="py-2 pr-3 text-right text-brand-600">{fmt(t.totalBunga)}</td>
                       <td className="py-2 pr-3 text-right font-semibold text-red-700">{fmt(t.totalHutang)}</td>
                       <td className="py-2 pr-3 text-right font-semibold text-orange-700">{fmt(t.sisaHutang)}</td>
                       <td className="py-2 pr-3 text-gray-600 whitespace-nowrap text-xs">
@@ -816,7 +816,7 @@ function HutangTab({ canManage }) {
               {[
                 { label: 'Total Hutang', val: t.totalHutang, bg: 'bg-red-50', text: 'text-red-700', sub: 'Pokok + Semua Bunga' },
                 { label: 'Sisa Hutang', val: t.sisaHutang, bg: 'bg-orange-50', text: 'text-orange-700', sub: 'Total − Bunga Terbayar' },
-                { label: 'Bunga Sudah Dibayar', val: t.bungaSudahDibayar, bg: 'bg-indigo-50', text: 'text-indigo-700', sub: `${paidInterestCount}/${interestPayments.length} cicilan` },
+                { label: 'Bunga Sudah Dibayar', val: t.bungaSudahDibayar, bg: 'bg-brand-50', text: 'text-brand-700', sub: `${paidInterestCount}/${interestPayments.length} cicilan` },
                 { label: 'Bunga per Siklus', val: debt.monthlyInterest, bg: 'bg-gray-50', text: 'text-gray-900', sub: `${debt.interestRate}% × pokok` },
               ].map(({ label, val, bg, text, sub }) => (
                 <div key={label} className={`p-2.5 rounded-lg ${bg}`}>
@@ -834,7 +834,7 @@ function HutangTab({ canManage }) {
             {isExpanded && (
               <div className="mt-3 border-t border-gray-100">
                 <div className="mt-2">
-                  <p className="text-xs font-semibold text-indigo-700 mb-1 uppercase tracking-wide">Cicilan Bunga ({paidInterestCount}/{interestPayments.length} lunas)</p>
+                  <p className="text-xs font-semibold text-brand-700 mb-1 uppercase tracking-wide">Cicilan Bunga ({paidInterestCount}/{interestPayments.length} lunas)</p>
                   {interestPayments.map(p => (
                     <InterestRow key={p.id} p={p} debtId={debt.id} canManage={canManage} onAction={doAction} now={now} />
                   ))}
@@ -1102,7 +1102,7 @@ export default function FinanceOpsPage() {
 
   if (status !== 'authenticated' || !canView) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -1118,7 +1118,7 @@ export default function FinanceOpsPage() {
   })
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-4">
         <div>
@@ -1137,7 +1137,7 @@ export default function FinanceOpsPage() {
                   ? 'text-white shadow-md'
                   : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}
-              style={activeTab === tab.key ? { background: 'linear-gradient(135deg, #7C3AED, #8B5CF6)' } : {}}
+              style={activeTab === tab.key ? { background: 'linear-gradient(135deg, #25536A, #3A6B86)' } : {}}
             >
               {tab.label}
             </button>
