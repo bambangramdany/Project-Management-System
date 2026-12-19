@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { sortByHierarchy } from '@/lib/teamGroups'
+import { isWorkDay } from '@/lib/holidays'
 
 // Meeting Morning Briefing di dalam app, lewat JaaS (Jitsi as a Service dari 8x8).
 // Kunci JaaS diisi di Vercel env: JAAS_APP_ID, JAAS_KEY_ID, JAAS_PRIVATE_KEY.
@@ -319,18 +320,79 @@ export async function savePresentasi(date, next) {
   return next
 }
 
-// Isi papan: hanya nama, klien, PIC, tanggal, dan tahap. Tanpa angka uang.
+// ── Info tanggal per tahap di papan presentasi ──
+const ymdOf = d => (d ? new Date(new Date(d).getTime() + 7 * 3600000).toISOString().slice(0, 10) : null)
+const dayDiff = (from, to) => Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000)
+const fmtShort = ymd => new Date(ymd + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+/** Jumlah hari kerja sesudah `from` sampai dengan `to` (Sabtu, Minggu, libur nasional tidak dihitung). */
+export function workDaysAfter(from, to) {
+  let n = 0
+  const d = new Date(from + 'T00:00:00Z')
+  for (let i = 0; i < 400; i++) {
+    d.setUTCDate(d.getUTCDate() + 1)
+    const ymd = d.toISOString().slice(0, 10)
+    if (ymd > to) break
+    if (isWorkDay(ymd)) n++
+  }
+  return n
+}
+
+/**
+ * Satu baris info yang disorot di papan, sesuai tahap project. Tanpa nominal uang.
+ * - Pitching: tanggal submit proposal (dan round 2 bila ada)
+ * - Menunggu hasil, Persiapan, Hari event: tanggal event dengan H-x
+ * - Reporting: H+x hari kerja sejak event selesai
+ * - Invoicing: invoice masih di Finance, atau sudah dikirim H+x (dari Tracking Invoice, "Tgl dikirim")
+ */
+export function boardInfo(p, today) {
+  const dates = [p.startDate, p.endDate, ...(p.projectDates || []).flatMap(d => [d.startDate, d.endDate])].map(ymdOf).filter(Boolean).sort()
+  const start = dates[0] || null
+  const end = dates.at(-1) || null
+
+  if (p.status === 'PITCHING') {
+    const s1 = ymdOf(p.submitDate)
+    const s2 = ymdOf(p.submitDate2)
+    if (!s1 && !s2) return { text: 'Tanggal submit belum diisi', tone: 'muted' }
+    return { text: [s1 && `Submit ${fmtShort(s1)}`, s2 && `Submit R2 ${fmtShort(s2)}`].filter(Boolean).join(' · '), tone: 'strong' }
+  }
+  if (['WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY'].includes(p.status)) {
+    if (!start) return { text: 'Tanggal event belum diisi', tone: 'muted' }
+    const label = start === end ? fmtShort(start) : `${fmtShort(start)} – ${fmtShort(end)}`
+    if (today < start) return { text: `Event ${label} · H-${dayDiff(today, start)}`, tone: 'strong' }
+    if (today <= end) return { text: `Event ${label} · berlangsung hari ini`, tone: 'strong' }
+    return { text: `Event ${label} · sudah lewat H+${dayDiff(end, today)}`, tone: 'warn' }
+  }
+  if (p.status === 'REPORTING') {
+    if (!end) return { text: 'Tanggal event belum diisi', tone: 'muted' }
+    if (today <= end) return { text: `Event selesai ${fmtShort(end)}`, tone: 'strong' }
+    return { text: `Event selesai ${fmtShort(end)} · H+${workDaysAfter(end, today)} hari kerja`, tone: 'strong' }
+  }
+  if (p.status === 'INVOICING') {
+    const last = p.receivables?.[0]
+    const sent = ymdOf(last?.sentAt)
+    if (!sent) return { text: 'Invoice masih di Finance', tone: 'warn' }
+    return { text: `Invoice dikirim ${fmtShort(sent)} · H+${Math.max(0, dayDiff(sent, today))}`, tone: 'strong' }
+  }
+  return null
+}
+
+// Isi papan: hanya nama, klien, PIC, tanggal, tahap, dan info tanggal. Tanpa angka uang.
 export async function getBoardProjects() {
   const projects = await prisma.project.findMany({
     where: { status: { in: BOARD_STAGES } },
     select: {
       id: true, code: true, name: true, status: true, division: true, startDate: true, endDate: true,
+      submitDate: true, submitDate2: true,
+      projectDates: { select: { startDate: true, endDate: true } },
+      receivables: { select: { sentAt: true }, orderBy: { createdAt: 'desc' }, take: 1 },
       client: { select: { name: true } },
       pic: { select: { name: true } },
     },
     orderBy: [{ startDate: 'asc' }, { createdAt: 'asc' }],
     take: 300,
   })
+  const today = todayWIB()
   return projects.map(p => ({
     id: p.id,
     code: p.code,
@@ -341,5 +403,6 @@ export async function getBoardProjects() {
     endDate: p.endDate,
     client: p.client?.name || null,
     pic: p.pic?.name || null,
+    info: boardInfo(p, today),
   }))
 }
