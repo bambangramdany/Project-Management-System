@@ -73,6 +73,23 @@ export default function BriefingPage() {
 
   useEffect(() => { if (authStatus === 'authenticated') loadStatus() }, [authStatus, loadStatus])
 
+  const [waitingBusy, setWaitingBusy] = useState(false)
+  const [waitingError, setWaitingError] = useState('')
+  const markWaiting = useCallback(async () => {
+    if (waitingBusy) return
+    setWaitingBusy(true)
+    setWaitingError('')
+    try {
+      const r = await fetch('/api/briefing/waiting-brief', { method: 'POST' })
+      if (!r.ok) throw new Error()
+      await loadStatus()
+    } catch {
+      setWaitingError('Gagal menyimpan. Coba lagi.')
+    } finally {
+      setWaitingBusy(false)
+    }
+  }, [waitingBusy, loadStatus])
+
   const stopPing = () => { if (pingRef.current) { clearInterval(pingRef.current); pingRef.current = null } }
 
   const leaveMeeting = useCallback(({ beacon = false } = {}) => {
@@ -300,9 +317,16 @@ export default function BriefingPage() {
   const reasonBox = info && !info.allowed && (
     info.reason === 'NO_TASK' ? (
       <div className="rounded-2xl border border-orange-300 bg-orange-50 p-4">
-        <p className="text-sm font-bold text-orange-800">Isi task hari ini dulu</p>
-        <p className="mt-1 text-sm text-orange-800">Tulis minimal 1 task harian di halaman Tugas. Setelah itu tombol masuk briefing langsung aktif.</p>
-        <Link href="/my-tasks" className="mt-3 inline-block rounded-xl border border-brand-600 bg-white px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">Buka halaman Tugas</Link>
+        <p className="text-sm font-bold text-orange-800">Isi tugas hari ini dulu</p>
+        <p className="mt-1 text-sm text-orange-800">Tulis tugas baru, atau update status minimal 1 tugas di halaman Tugas. Setelah itu tombol masuk briefing langsung aktif.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/my-tasks" className="inline-block rounded-xl border border-brand-600 bg-white px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">Buka halaman Tugas</Link>
+          <button type="button" onClick={markWaiting} disabled={waitingBusy}
+            className="rounded-xl border border-orange-300 bg-white px-4 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-100">
+            {waitingBusy ? 'Menyimpan…' : 'Tugas habis, menunggu brief'}
+          </button>
+        </div>
+        {waitingError && <p className="mt-2 text-sm text-red-700">{waitingError}</p>}
       </div>
     ) : info.reason === 'NOT_CONFIGURED' ? (
       <div className="rounded-2xl border border-gray-300 bg-white p-4">
@@ -353,7 +377,7 @@ export default function BriefingPage() {
               <div className="flex items-center gap-2 rounded-2xl border border-green-300 bg-green-50 px-4 py-3">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-green-600" aria-hidden="true" />
                 <p className="text-sm font-semibold text-green-800">
-                  {info.direksi ? 'Direksi bisa langsung masuk' : `${info.activeTasks} task aktif, kamu bisa masuk`}
+                  {info.direksi ? 'Direksi bisa langsung masuk' : 'Tugas hari ini sudah terisi, kamu bisa masuk'}
                 </p>
               </div>
             )}
