@@ -75,6 +75,7 @@ export default function BriefingPage() {
 
   const [waitingBusy, setWaitingBusy] = useState(false)
   const [waitingError, setWaitingError] = useState('')
+  const [confirmWaiting, setConfirmWaiting] = useState(false)
   const markWaiting = useCallback(async () => {
     if (waitingBusy) return
     setWaitingBusy(true)
@@ -82,6 +83,7 @@ export default function BriefingPage() {
     try {
       const r = await fetch('/api/briefing/waiting-brief', { method: 'POST' })
       if (!r.ok) throw new Error()
+      setConfirmWaiting(false)
       await loadStatus()
     } catch {
       setWaitingError('Gagal menyimpan. Coba lagi.')
@@ -321,11 +323,29 @@ export default function BriefingPage() {
         <p className="mt-1 text-sm text-orange-800">Tulis tugas baru, atau update status minimal 1 tugas di halaman Tugas. Setelah itu tombol masuk briefing langsung aktif.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/my-tasks" className="inline-block rounded-xl border border-brand-600 bg-white px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">Buka halaman Tugas</Link>
-          <button type="button" onClick={markWaiting} disabled={waitingBusy}
-            className="rounded-xl border border-orange-300 bg-white px-4 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-100">
-            {waitingBusy ? 'Menyimpan…' : 'Tugas habis, menunggu brief'}
-          </button>
+          {!confirmWaiting && (
+            <button type="button" onClick={() => setConfirmWaiting(true)}
+              className="rounded-xl border border-orange-300 bg-white px-4 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-100">
+              Tugas habis, menunggu brief
+            </button>
+          )}
         </div>
+        {confirmWaiting && (
+          <div className="mt-3 rounded-xl border border-orange-300 bg-white p-3">
+            <p className="text-sm font-bold text-gray-900">Semua tugasmu sudah selesai?</p>
+            <p className="mt-1 text-sm text-gray-700">Hari ini kamu akan tercatat &quot;Menunggu brief&quot; di halaman Tugas, dan PM bisa melihatnya.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={markWaiting} disabled={waitingBusy}
+                className="rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
+                {waitingBusy ? 'Menyimpan…' : 'Ya, menunggu brief'}
+              </button>
+              <button type="button" onClick={() => setConfirmWaiting(false)} disabled={waitingBusy}
+                className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                Batal
+              </button>
+            </div>
+          </div>
+        )}
         {waitingError && <p className="mt-2 text-sm text-red-700">{waitingError}</p>}
       </div>
     ) : info.reason === 'NOT_CONFIGURED' ? (
