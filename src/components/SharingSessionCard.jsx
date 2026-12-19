@@ -12,7 +12,7 @@ export function fmtDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// ── Card kecil di Tugas Saya: jadwal milik user sendiri ────────────────────
+// Card kecil di Tugas Saya: jadwal milik user sendiri
 export function MySharingSessionCard({ sessions, onUpdate }) {
   const upcoming = sessions.filter(s => s.status === 'UPCOMING')
   const past = sessions.filter(s => s.status !== 'UPCOMING')
@@ -109,7 +109,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
   )
 }
 
-// ── Tabel semua jadwal (tampil di Tugas Saya — read-only, hanya info) ───────
+// Tabel semua jadwal (tampil di Tugas Saya — read-only, hanya info)
 export function AllSharingSessionsTable({ sessions }) {
   const [sortBy, setSortBy] = useState('date')
   const [filterStatus, setFilterStatus] = useState('UPCOMING')
@@ -122,7 +122,6 @@ export function AllSharingSessionsTable({ sessions }) {
 
   return (
     <div className="space-y-3">
-      {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
           {['UPCOMING', 'DONE', 'ALL'].map(s => (
@@ -142,7 +141,6 @@ export function AllSharingSessionsTable({ sessions }) {
         </div>
       </div>
 
-      {/* Tabel */}
       {sorted.length === 0 ? (
         <div className="text-center py-8 text-gray-400">
           <p className="text-sm">Belum ada jadwal sharing session</p>

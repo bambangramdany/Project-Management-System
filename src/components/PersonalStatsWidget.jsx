@@ -31,7 +31,6 @@ export default function PersonalStatsWidget() {
 
   return (
     <div className="space-y-3">
-      {/* Kinerja bulan ini */}
       <div className="rounded-2xl overflow-hidden border border-gray-100 bg-white shadow-sm">
         <button onClick={() => setOpen(v => !v)}
           className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50/60 transition-colors">
@@ -47,7 +46,6 @@ export default function PersonalStatsWidget() {
               </div>
             ) : (
               <>
-                {/* Streak */}
                 <div className="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-xl">
                   <div>
                     <p className="text-xs font-semibold text-gray-700">Streak check-in</p>
@@ -58,7 +56,6 @@ export default function PersonalStatsWidget() {
                   </p>
                 </div>
 
-                {/* Rate cards */}
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-gray-50 rounded-xl px-3 py-2.5">
                     <p className="text-xs text-gray-400 font-medium">Morning Briefing</p>
@@ -86,7 +83,6 @@ export default function PersonalStatsWidget() {
                   </div>
                 </div>
 
-                {/* Finance Meeting KPI */}
                 {stats.needsFinance && stats.financeMeetingRate !== null && (
                   <div className="flex items-center justify-between px-3 py-2.5 bg-emerald-50 rounded-xl border border-emerald-100">
                     <div>
@@ -101,7 +97,6 @@ export default function PersonalStatsWidget() {
                   </div>
                 )}
 
-                {/* On-time */}
                 <div className="flex items-center justify-between px-3 py-2.5 bg-gray-50 rounded-xl">
                   <div>
                     <p className="text-xs font-semibold text-gray-700">Update tepat waktu</p>
@@ -115,7 +110,6 @@ export default function PersonalStatsWidget() {
         )}
       </div>
 
-      {/* Pengumuman */}
       {announcements.length > 0 && (
         <div className="rounded-2xl overflow-hidden border border-gray-100 bg-white shadow-sm">
           <button onClick={() => setAnnOpen(v => !v)}

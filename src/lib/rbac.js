@@ -38,7 +38,7 @@ export function canDeleteProject(role) {
   return role === 'OWNER'
 }
 
-// ── Finance / Budget RBAC ────────────────────────────────────────────────
+// Finance / Budget RBAC
 
 // Anung — the Finance & HRGA Director — has full finance visibility/control
 // equivalent to the Owner, since he runs approval & payment execution.
@@ -132,7 +132,7 @@ export function canLockBudget(user, project) {
   return false
 }
 
-// ── KPI RBAC ─────────────────────────────────────────────────────────────
+// KPI RBAC
 
 // Wulan has cross-team scoring privilege (can score other PMs and any team member)
 export const CROSS_TEAM_PM_EMAIL = 'wulan@watermark.co.id'
@@ -164,7 +164,7 @@ export function canScoreKpi(evaluator, target) {
     return evaluator.divisi === target.divisi
   }
 
-  // ── Event division ──────────────────────────────────────────────────
+  // Event division
   // Wulan (PM Event): nilai tim EVENT + CREATIVE saja, tidak termasuk Finance/PH/GA
   if (eEmail === CROSS_TEAM_PM_EMAIL) {
     if (['OWNER', 'DIRECTOR'].includes(target.role)) return false
@@ -179,7 +179,7 @@ export function canScoreKpi(evaluator, target) {
     return target.role !== 'PROJECT_MANAGER'
   }
 
-  // ── Pairing peer review ─────────────────────────────────────────────
+  // Pairing peer review
   // Putra -> Eca + Boni (Project Officer)
   if (eEmail === 'putra@watermark.co.id') return ['eca@watermark.co.id', 'boni@watermark.co.id'].includes(tEmail)
   // Eca <-> Boni, keduanya juga nilai Putra (timbal balik)
@@ -190,18 +190,18 @@ export function canScoreKpi(evaluator, target) {
   if (eEmail === 'doddi@watermark.co.id') return tEmail === 'reghy@watermark.co.id'
   if (eEmail === 'reghy@watermark.co.id') return tEmail === 'doddi@watermark.co.id'
 
-  // ── PH division ──────────────────────────────────────────────────────
+  // PH division
   // Bastya <-> Jamal
   if (eEmail === 'bastya@watermark.co.id') return tEmail === 'jamal@watermark.co.id'
   if (eEmail === 'jamal@watermark.co.id') return tEmail === 'bastya@watermark.co.id'
 
-  // ── Creative division ───────────────────────────────────────────────
+  // Creative division
   // Kres/Saffira/Noval/Kukuh saling nilai sesama Creative
   if (CREATIVE_PEER_EMAILS.includes(eEmail)) {
     return target.divisi === 'CREATIVE' && !['OWNER', 'DIRECTOR'].includes(target.role)
   }
 
-  // ── Finance / HR / GA division ──────────────────────────────────────
+  // Finance / HR / GA division
   // Antoni <-> Bima (dua arah); Henri & Sutrisna hanya self-assessment
   if (eEmail === 'antoni@watermark.co.id') return tEmail === 'bima@watermark.co.id'
   if (eEmail === 'bima@watermark.co.id') return tEmail === 'antoni@watermark.co.id'
@@ -214,7 +214,7 @@ export function canViewKpiSummary(user) {
   return ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF'].includes(user?.role)
 }
 
-// ── Project bonus scoring RBAC ──────────────────────────────────────────
+// Project bonus scoring RBAC
 
 // Can the user open the bonus-scoring tab at all for this project?
 export function canScoreProject(user, project) {
@@ -260,7 +260,7 @@ export function canScoreProjectMember(evaluator, target, project) {
   return target.role !== 'PROJECT_MANAGER'
 }
 
-// ── Anonymous notes to directors ────────────────────────────────────────
+// Anonymous notes to directors
 
 // Anyone below Director/Owner can leave an anonymous note for a director
 export function canSubmitDirectorNote(user) {

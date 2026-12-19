@@ -349,7 +349,6 @@ function ProjectsContent() {
           </div>
         )}
 
-        {/* Filters */}
         <div className="card p-4 border-t-4 border-blue-400">
           <div className="flex flex-col sm:flex-row gap-3">
             <input
@@ -418,10 +417,8 @@ function ProjectsContent() {
           </div>
         </div>
 
-        {/* Project count */}
         <p className="text-xs text-gray-500">{visibleProjects.length} project ditemukan</p>
 
-        {/* Project list */}
         <div className="space-y-2">
           {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat project...</div>}
           {!loading && loadError && <div className="card"><LoadError what="daftar project" onRetry={fetchProjects} /></div>}
@@ -576,7 +573,6 @@ function ProjectsContent() {
                       ))}
                     </div>
                   </div>
-                  {/* Tombol aksi */}
                   <div className="flex items-center gap-2 pt-1">
                     <button onClick={(e) => saveQuickEdit(e, p.id)} disabled={savingEdit} className="btn-primary text-sm">
                       {savingEdit ? 'Menyimpan...' : 'Simpan'}

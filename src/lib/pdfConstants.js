@@ -3,7 +3,7 @@
 
 import path from 'path'
 
-// ── Company ───────────────────────────────────────────────────────────────────
+// Company
 // Dokumen (quotation & invoice) bisa diterbitkan atas nama salah satu perusahaan grup.
 // Quotation.company menyimpan kodenya; invoice mengikuti quotation-nya.
 export const COMPANIES = {
@@ -50,7 +50,7 @@ export function getCompany(code) {
 // Kompatibilitas: kode lama yang belum tahu soal multi-perusahaan
 export const COMPANY = COMPANIES.WATERMARK
 
-// ── Brand colours ─────────────────────────────────────────────────────────────
+// Brand colours
 export const COLOR = {
   brand:   '#0C2532',   // navy logo Watermark
   accent:  '#25536A',   // biru tua logo Watermark
@@ -65,7 +65,7 @@ export const COLOR = {
   red:     '#DC2626',
 }
 
-// ── Default Terms & Conditions per division ───────────────────────────────────
+// Default Terms & Conditions per division
 export function defaultTerms(division, isDP) {
   const bankLine = `Pembayaran dapat ditransfer ke:\n  Bank Central Asia (BCA)\n  No. Rekening: 7061111011 a/n PT SINEMATIK ANAK BANGSA\n  Harap kirim bukti transfer ke: ${COMPANY.email}`
 

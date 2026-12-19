@@ -75,7 +75,7 @@ export function eventTitle(ev) {
   return [name, ev.location].filter(Boolean).join(' ')
 }
 
-// ── Potensi Event (klien baru sounding, project belum dibuat) ──
+// Potensi Event (klien baru sounding, project belum dibuat)
 export const PROSPECT_EDITOR_ROLES = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER']
 export const canEditProspects = user => !!user && PROSPECT_EDITOR_ROLES.includes(user.role)
 export const PROSPECT_STYLE = { fill: '#f3f4f6', border: '#6b7280', text: '#374151' }

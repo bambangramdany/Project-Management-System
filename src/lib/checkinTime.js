@@ -11,7 +11,7 @@ export const EVENING_DEADLINE_HOUR_UTC = EVENING_DEADLINE_HOUR_WIB - 7
 export const MORNING_DEADLINE_HOUR_WIB = 8 + 10 / 60
 export const MORNING_DEADLINE_LABEL = '08:10'
 
-// ── Penilaian harian check-in ────────────────────────────────────────────────
+// Penilaian harian check-in
 // Aturan:
 //   tepat waktu                         → 100
 //   terlambat                           → 50

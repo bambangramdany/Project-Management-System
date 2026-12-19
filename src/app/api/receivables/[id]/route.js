@@ -55,7 +55,7 @@ export async function PATCH(req, { params }) {
     data.pphAmount   = pphAmount
     data.isDraft     = false
 
-    // ── Buat Kas Masuk (nominal diterima) + Kas Keluar PPh ──
+    // Buat Kas Masuk (nominal diterima) + Kas Keluar PPh
     const kas = await createPaymentKas({
       clientName: receivable.clientName, invoiceNumber: receivable.invoiceNumber,
       paidAmount, pphAmount, paidDate, userId: session.user.id,

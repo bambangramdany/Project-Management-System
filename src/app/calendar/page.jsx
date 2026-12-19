@@ -280,7 +280,6 @@ export default function CalendarPage() {
           </div>
         </div>
 
-        {/* Legenda */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-600">
           {['EVENT', 'PH', 'CREATIVE'].map(d => (
             <span key={d} className="inline-flex items-center gap-1.5"><span className="w-5 h-3 rounded-sm" style={{ background: DIVISION_STYLE[d].fill }} />{DIVISION_STYLE[d].label}</span>

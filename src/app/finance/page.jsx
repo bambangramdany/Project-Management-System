@@ -771,7 +771,7 @@ export default function FinancePage() {
     ? forecastProjects.filter(p => p.pic?.id === session.user.id || p.picId === session.user.id || p.members?.some(m => (m.user?.id || m.userId) === session.user.id))
     : forecastProjects
 
-  // ── Computed values for alert strip ────────────────────────────────────────
+  // Computed values for alert strip
   const urgentPayments = payments.filter(p => {
     if (p.status === 'PENDING_OWNER')          return role === 'OWNER'
     if (p.status === 'PENDING_DIRECTOR')       return role === 'OWNER' || (role === 'DIRECTOR' && session.user.divisi === p.project?.division)
@@ -836,7 +836,6 @@ export default function FinancePage() {
       <Navbar />
       <main className="max-w-5xl mx-auto px-2 sm:px-6 lg:px-8 py-6 space-y-5 overflow-x-hidden">
 
-        {/* ── Header ── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
           <BackButton />
@@ -854,7 +853,7 @@ export default function FinancePage() {
           )}
         </div>
 
-        {/* ── Alert Strip (selalu tampil di semua tab) ── */}
+        {/* Alert Strip (selalu tampil di semua tab) */}
         {(urgentPayments.length > 0 || overdueReceivables.length > 0) && (
           <div className="flex flex-wrap gap-2">
             {urgentPayments.length > 0 && (
@@ -884,7 +883,6 @@ export default function FinancePage() {
           </div>
         )}
 
-        {/* ── Tab Navigation ── */}
         <div className="flex gap-1 bg-white rounded-xl p-1 shadow-sm border border-gray-100">
           {tabs.map(t => (
             <button
@@ -912,7 +910,7 @@ export default function FinancePage() {
         ══════════════════════════════════════════════════════════════ */}
         {activeTab === 'pm' && <>
 
-        {/* ── 1. Form Ajukan Pembayaran ── */}
+        {/* 1. Form Ajukan Pembayaran */}
         {showForm && canCreate && (
           <form onSubmit={submitRequest} className="card p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1010,7 +1008,7 @@ export default function FinancePage() {
         ══════════════════════════════════════════════════════════════ */}
         {activeTab === 'finance' && <>
 
-        {/* ── 2. PENGAJUAN PEMBAYARAN ── */}
+        {/* 2. PENGAJUAN PEMBAYARAN */}
         <div id="payment-section" className="card p-4 space-y-3 border-t-4 border-brand-400">
           <div className="flex items-center justify-between gap-3 flex-wrap pb-2 border-b border-gray-100">
             <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
@@ -1059,7 +1057,6 @@ export default function FinancePage() {
             </button>
           </div>
 
-          {/* Invoice aging alert */}
           {(() => {
             const noInvoice = payments.filter(p => ['APPROVED_BY_DIRECTOR','PAID'].includes(p.status) && !p.invoiceNumber)
             const overdue = noInvoice.filter(p => {
@@ -1167,7 +1164,7 @@ export default function FinancePage() {
           </div>
         </div>
 
-        {/* ── 3. PIUTANG / INVOICE KLIEN ── */}
+        {/* 3. PIUTANG / INVOICE KLIEN */}
         {receivables && (
           <div id="receivable-section" className="card p-4 space-y-3 border-t-4 border-cyan-400">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
@@ -1211,7 +1208,6 @@ export default function FinancePage() {
               </div>
             </div>
 
-            {/* Search & Filter */}
             <div className="flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1">
                 <input
@@ -1370,7 +1366,7 @@ export default function FinancePage() {
         ══════════════════════════════════════════════════════════════ */}
         {activeTab === 'laporan' && <>
 
-        {/* ── 4. FORECAST KEBUTUHAN DANA VENDOR ── */}
+        {/* 4. FORECAST KEBUTUHAN DANA VENDOR */}
         {cashflow && (
           <div className="card p-4 space-y-3 border-t-4 border-orange-400">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
@@ -1413,7 +1409,7 @@ export default function FinancePage() {
           </div>
         )}
 
-        {/* ── 5. ANALYTICS: Revenue, Margin, Profitabilitas ── */}
+        {/* 5. ANALYTICS: Revenue, Margin, Profitabilitas */}
         {/* Hanya OWNER, FINANCE (Antoni), dan DIRECTOR (termasuk Direktur Finance) */}
         {(role === 'OWNER' || role === 'FINANCE' || role === 'DIRECTOR' || isFinanceDirector(session.user)) && profitability && profitability.byClient.length > 0 && (
           <RevenuePerClientCard rows={profitability.byClient} rowsByDivision={profitability.byClientDivision} />
@@ -1479,7 +1475,7 @@ export default function FinancePage() {
         ══════════════════════════════════════════════════════════════ */}
         {activeTab === 'pm' && <>
 
-        {/* ── 6. FORECAST BUDGET per PROJECT ── */}
+        {/* 6. FORECAST BUDGET per PROJECT */}
         <div className="card p-4 space-y-3 border-t-4 border-blue-400">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
             <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
@@ -1511,7 +1507,7 @@ export default function FinancePage() {
 
           {budgetProjectId && budgetLoading && <p className="text-sm text-gray-400">Memuat...</p>}
 
-          {/* ── Tab selector: Forecast | Pengeluaran Aktual ── */}
+          {/* Tab selector: Forecast | Pengeluaran Aktual */}
           {budgetProjectId && !budgetLoading && (
             <div className="flex rounded-xl overflow-hidden border border-gray-200 w-fit">
               {[['forecast','Forecast Budget'], ['expenses','Pengeluaran Aktual']].map(([key, label]) => (
@@ -1529,7 +1525,7 @@ export default function FinancePage() {
             </div>
           )}
 
-          {/* ── PANEL: Pengeluaran Aktual (Direct Expenses) ── */}
+          {/* PANEL: Pengeluaran Aktual (Direct Expenses) */}
           {budgetProjectId && !budgetLoading && budgetActiveTab === 'expenses' && (
             <div className="space-y-3">
               {/* Summary: total pengeluaran vs forecast */}
@@ -1556,7 +1552,6 @@ export default function FinancePage() {
                 )
               })()}
 
-              {/* Action bar */}
               <div className="flex flex-wrap items-center gap-2">
                 <button onClick={() => setShowExpenseForm(v => !v)} className="btn-secondary text-xs">
                   {showExpenseForm ? 'Tutup Form' : '+ Tambah Pengeluaran'}
@@ -1584,7 +1579,6 @@ export default function FinancePage() {
                 )}
               </div>
 
-              {/* Form tambah pengeluaran */}
               {showExpenseForm && (
                 <form onSubmit={saveExpense} className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-gray-50 border border-gray-200 p-4">
                   <div className="sm:col-span-2">
@@ -1620,7 +1614,6 @@ export default function FinancePage() {
                 </form>
               )}
 
-              {/* List pengeluaran */}
               {expenseLoading && <p className="text-sm text-gray-400">Memuat...</p>}
               {!expenseLoading && directExpenses.length === 0 && !showExpenseForm && (
                 <div className="rounded-xl border-2 border-dashed border-gray-200 p-8 text-center">
@@ -1630,7 +1623,6 @@ export default function FinancePage() {
               )}
               {directExpenses.length > 0 && (
                 <div className="space-y-1.5">
-                  {/* Group by category */}
                   {Object.entries(
                     directExpenses.reduce((acc, e) => {
                       const cat = e.category || 'OPERATIONAL_OTHER'
@@ -1869,7 +1861,7 @@ export default function FinancePage() {
               </div>
               {budgetItems.map((item, idx) => (
                 <div key={item.id || idx} className="border-b border-gray-50 py-1 last:border-0">
-                  {/* ── Baris input utama ── */}
+                  {/* Baris input utama */}
                   <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-2 items-center">
                     <input
                       className="input col-span-2"
@@ -1955,7 +1947,7 @@ export default function FinancePage() {
                     </div>
                   </div>
 
-                  {/* ── Status pembayaran (di bawah baris input, full width) ── */}
+                  {/* Status pembayaran (di bawah baris input, full width) */}
                   {item.id && (
                     <div className="flex items-center gap-2 flex-wrap text-xs text-gray-500 mt-1 px-0.5">
                       <span className={clsx('px-2 py-0.5 rounded-full font-medium', BUDGET_ITEM_STATUS_COLOR[item.paymentStatus] || 'bg-gray-100 text-gray-600')}>
@@ -1970,7 +1962,7 @@ export default function FinancePage() {
                     </div>
                   )}
 
-                  {/* ── Panel titipan — hanya visible untuk role yang berhak ── */}
+                  {/* Panel titipan — hanya visible untuk role yang berhak */}
                   {budgetMeta.canSeeTitipan && (
                     <div className="mt-1 px-0.5">
                       <label className="inline-flex items-center gap-1.5 text-xs text-gray-500 cursor-pointer select-none">
@@ -1992,7 +1984,6 @@ export default function FinancePage() {
                             placeholder="Catatan umum titipan (mis: hutang klien ke vendor lama)"
                             disabled={!budgetMeta.canEditBudget || !!budgetMeta.budgetLockedAt || forecastLocked}
                           />
-                          {/* Daftar vendor titipan */}
                           <div className="space-y-1">
                             {(item.titipanEntries || []).map((te, tIdx) => (
                               <div key={te.id || tIdx} className="flex gap-2 items-center flex-wrap">
@@ -2169,8 +2160,7 @@ export default function FinancePage() {
 
         </> /* end TAB PM — Section 6 */}
 
-        {/* ── Modals (selalu di-render, tidak di dalam tab) ── */}
-        {/* Modal Pembayaran */}
+        {/* Modals (selalu di-render, tidak di dalam tab) */}
         {payModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
             <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
@@ -2206,7 +2196,7 @@ export default function FinancePage() {
 
       </main>
 
-      {/* ── Modal Konfirmasi Pembayaran ── */}
+      {/* Modal Konfirmasi Pembayaran */}
       {markPaidModal && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setMarkPaidModal(null)}>
           <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4" onClick={e => e.stopPropagation()}>
@@ -2349,7 +2339,7 @@ function ApprovalTimeline({ payment: p }) {
   // Build timeline steps from payment data
   const steps = []
 
-  // Step 0: Submission
+  // Submission
   steps.push({
     role: 'Pengajuan',
     person: p.requestedBy?.name,
@@ -2358,7 +2348,7 @@ function ApprovalTimeline({ payment: p }) {
     state: 'done',
   })
 
-  // Step 1: Owner (legacy)
+  // Owner (legacy)
   if (p.owner || p.status === 'PENDING_OWNER') {
     steps.push({
       role: 'Direktur Utama',
@@ -2369,7 +2359,7 @@ function ApprovalTimeline({ payment: p }) {
     })
   }
 
-  // Step 2: Division director (if applicable)
+  // Division director (if applicable)
   if (p.director || p.status === 'PENDING_DIRECTOR') {
     steps.push({
       role: 'Direktur Divisi',
@@ -2380,7 +2370,7 @@ function ApprovalTimeline({ payment: p }) {
     })
   }
 
-  // Step 3: Finance Director
+  // Finance Director
   steps.push({
     role: 'Direktur Finance',
     person: p.financeDirector?.name,
@@ -2389,7 +2379,7 @@ function ApprovalTimeline({ payment: p }) {
     state: p.financeDirector ? 'done' : isRejected ? 'rejected' : p.status === 'PENDING_FINANCE_DIRECTOR' ? 'active' : ['APPROVED_BY_DIRECTOR','PAID'].includes(p.status) ? 'done' : 'pending',
   })
 
-  // Step 4: Payment execution
+  // Payment execution
   steps.push({
     role: 'Pembayaran',
     person: p.financeBy?.name,
@@ -2414,7 +2404,6 @@ function ApprovalTimeline({ payment: p }) {
           const isRej = step.state === 'rejected'
           return (
             <div key={idx} className="flex flex-col items-center flex-1 last:flex-none min-w-0 group">
-              {/* Connector + node row */}
               <div className="flex items-center w-full">
                 {idx > 0 && (
                   <div className={`h-0.5 flex-1 transition-colors ${isDone || (isActive && idx > 0) ? 'bg-emerald-400' : 'bg-gray-200'}`} />
@@ -2431,7 +2420,6 @@ function ApprovalTimeline({ payment: p }) {
                   <div className={`h-0.5 flex-1 transition-colors ${isDone ? 'bg-emerald-400' : 'bg-gray-200'}`} />
                 )}
               </div>
-              {/* Labels below node */}
               <div className="text-center mt-1.5 px-0.5 min-w-0 w-full">
                 <p className={`text-xs font-semibold leading-tight truncate ${isActive ? 'text-brand-700' : isDone ? 'text-emerald-700' : 'text-gray-400'}`}>
                   {step.role}
@@ -2616,7 +2604,6 @@ function RevenuePerClientCard({ rows, rowsByDivision }) {
         <p className="text-xs text-gray-400 mt-0.5">Akumulasi nilai project (yang sudah/sedang berjalan) dari seluruh klien yang masuk ke Watermark.</p>
       </div>
 
-      {/* Semua Divisi */}
       <details className="rounded-xl border border-brand-100 bg-brand-50/50 overflow-hidden shadow-sm">
         <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-brand-700 text-white list-none">
           <div className="flex items-center gap-2">
@@ -2684,7 +2671,6 @@ function ProfitabilityByProjectCard({ rows }) {
         </div>
       </div>
 
-      {/* Expandable table */}
       {expanded && (
         <div className="overflow-x-auto rounded-xl border border-gray-100 mt-4">
           <table className="w-full text-sm">
@@ -2726,7 +2712,6 @@ function ProfitabilityByProjectCard({ rows }) {
                 </tr>
               ))}
             </tbody>
-            {/* Footer totals */}
             <tfoot>
               <tr className="bg-gray-50 border-t-2 border-gray-200 font-bold">
                 <td className="py-2.5 px-4 text-xs text-gray-600" colSpan={2}>Total ({rows.length} project)</td>

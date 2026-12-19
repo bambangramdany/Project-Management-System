@@ -249,7 +249,6 @@ export default function QuotationDetailPage() {
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-        {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <Link href="/quotation" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
@@ -263,7 +262,6 @@ export default function QuotationDetailPage() {
               <h1 className="text-xl font-bold text-gray-900 mt-0.5">{q.eventName}</h1>
               <p className="text-sm text-gray-600">{q.clientName}</p>
 
-              {/* Relasi parent / sub */}
               {q.parent && (
                 <Link href={`/quotation/${q.parent.id}`}
                   className="inline-flex items-center gap-1 mt-1 text-xs text-brand-600 hover:underline">
@@ -404,7 +402,6 @@ export default function QuotationDetailPage() {
           </div>
         </div>
 
-        {/* Info cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="card p-4 space-y-2">
             <p className="text-xs text-gray-400 font-medium">Info Event</p>
@@ -466,18 +463,15 @@ export default function QuotationDetailPage() {
           </div>
         </div>
 
-        {/* Budget sections */}
         <div className="card divide-y divide-gray-100">
           <div className="px-5 py-3 bg-gray-50">
             <p className="text-sm font-semibold text-gray-700">Rincian Budget</p>
           </div>
           {(q.sections || []).map(sec => (
             <div key={sec.id}>
-              {/* Section header */}
               <div className="px-5 py-2.5 bg-brand-50/50">
                 <span className="text-sm font-bold text-brand-700">{sec.letter}. {sec.name}</span>
               </div>
-              {/* Items */}
               <div className="overflow-x-auto">
                 <div className={canSeeHpp ? 'min-w-[880px]' : 'min-w-[640px]'}>
                   <table className="w-full text-sm">
@@ -542,7 +536,6 @@ export default function QuotationDetailPage() {
             </div>
           ))}
 
-          {/* Totals */}
           <div className="px-5 py-4 space-y-1.5">
             <div className="flex justify-between text-sm">
               <span className="text-gray-500">Sub Total</span>
@@ -604,7 +597,6 @@ export default function QuotationDetailPage() {
           )}
         </div>
 
-        {/* Notes */}
         {q.notes && (
           <div className="card p-4">
             <p className="text-xs text-gray-400 font-medium mb-1">Catatan Internal</p>
@@ -612,7 +604,6 @@ export default function QuotationDetailPage() {
           </div>
         )}
 
-        {/* Terms & Conditions */}
         {q.termsConditions && (
           <div className="card p-4">
             <p className="text-xs font-semibold text-gray-500 mb-2">Terms &amp; Conditions (PDF)</p>

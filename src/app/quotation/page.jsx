@@ -68,7 +68,6 @@ export default function QuotationListPage() {
     <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-4">
-        {/* Header */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link href="/dashboard" className="text-gray-400 hover:text-gray-600">←</Link>
@@ -89,7 +88,6 @@ export default function QuotationListPage() {
           )}
         </div>
 
-        {/* Search + Filter bar */}
         <div className="card p-3 flex flex-wrap gap-3 items-center">
           <div className="flex-1 min-w-[200px]">
             <input
@@ -120,7 +118,6 @@ export default function QuotationListPage() {
           )}
         </div>
 
-        {/* List */}
         <div className="card divide-y divide-gray-100">
           {loading && <div className="py-12 text-center text-sm text-gray-400">Memuat quotation...</div>}
           {!loading && loadError && <LoadError what="daftar quotation" onRetry={load} className="py-12" />}

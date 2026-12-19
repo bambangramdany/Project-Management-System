@@ -154,7 +154,6 @@ export default function InvoiceListPage() {
         {/* Tracking Invoice — dilihat direksi, diisi Finance */}
         {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && <InvoiceTracking refreshKey={trackKey} onChanged={() => { load(); setQueueKey(k => k + 1) }} />}
 
-        {/* Antrian Invoice */}
         {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && (
           <div className="card border-t-4 border-amber-400 overflow-hidden">
             <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-gray-100">
@@ -197,7 +196,6 @@ export default function InvoiceListPage() {
           </div>
         )}
 
-        {/* Modal Tandai Terkirim */}
         {markModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setMarkModal(null)}>
             <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
@@ -228,7 +226,6 @@ export default function InvoiceListPage() {
           </div>
         )}
 
-        {/* Filter */}
         <div className="flex gap-2 flex-wrap">
           {['all','DRAFT','ISSUED','PAID','CANCELLED'].map(s => (
             <button key={s} onClick={() => setFilter(s)}
@@ -240,7 +237,6 @@ export default function InvoiceListPage() {
           ))}
         </div>
 
-        {/* List */}
         <div className="card divide-y divide-gray-100">
           {loading && <div className="py-10 text-center text-sm text-gray-400">Memuat invoice...</div>}
           {!loading && loadError && <LoadError what="daftar invoice" onRetry={load} />}

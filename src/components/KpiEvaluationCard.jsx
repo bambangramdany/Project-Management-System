@@ -113,7 +113,6 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
   return (
     <div className="space-y-4">
 
-      {/* Header */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-bold text-gray-700">Evaluasi & Rekomendasi Pengembangan</span>
         <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${levelStyle}`}>
@@ -127,13 +126,11 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
         )}
       </div>
 
-      {/* Role & divisi profile */}
       <div className="rounded-xl bg-brand-50 border border-brand-100 px-3 py-3 space-y-1.5">
         <p className="text-xs text-brand-800 leading-relaxed">{roleProfile}</p>
         {divisiContext && <p className="text-xs text-brand-600 leading-relaxed">{divisiContext}</p>}
       </div>
 
-      {/* Strengths */}
       {strengths.length > 0 && (
         <Section title="Kekuatan yang Perlu Dipertahankan" color="emerald">
           <div className="space-y-2">
@@ -154,7 +151,6 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
         </Section>
       )}
 
-      {/* Priority development areas */}
       {priorityAreas.length > 0 && (
         <Section title="Area Prioritas Pengembangan" color="red">
           <div className="space-y-4">
@@ -169,7 +165,6 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
                   </div>
                   <p className="text-xs text-gray-500 italic">{c.issue}</p>
 
-                  {/* Gap insight */}
                   {gi && gi.type !== 'aligned' && (
                     <div className={`flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-xs ${giStyle.color}`}>
                       <span className="shrink-0">{giStyle.icon}</span>
@@ -180,7 +175,6 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
                     </div>
                   )}
 
-                  {/* Action items */}
                   <ul className="space-y-1">
                     {c.actions.map((act, i) => (
                       <li key={i} className="flex items-start gap-1.5 text-xs text-gray-700">
@@ -254,7 +248,6 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
         </div>
       )}
 
-      {/* Next level */}
       {nextLevel && (
         <div className="rounded-xl bg-brand-50 border border-brand-100 px-3 py-2.5">
           <p className="text-xs font-bold text-brand-700 mb-1">Arah Pengembangan Berikutnya</p>
@@ -262,7 +255,6 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
         </div>
       )}
 
-      {/* Supervisor note */}
       <div className="rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 bg-gray-50 border-b border-gray-100">
           <p className="text-xs font-bold text-gray-600">Catatan Atasan</p>

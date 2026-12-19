@@ -19,7 +19,7 @@ function formatRupiah(n) {
   return 'Rp ' + Number(n).toLocaleString('id-ID')
 }
 
-// ── Generate bulk template Excel ──────────────────────────────────────────────
+// Generate bulk template Excel
 function downloadBulkTemplate() {
   const headers = [
     'No. Quotation',
@@ -140,7 +140,6 @@ export default function QuotationImportPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
-      {/* Header */}
       <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3">
         <Link href="/quotation" className="text-gray-400 hover:text-gray-600 text-lg">←</Link>
         <div>
@@ -151,10 +150,9 @@ export default function QuotationImportPage() {
 
       <div className="max-w-4xl mx-auto px-4 pt-6 space-y-6">
 
-        {/* ── Step: Upload ────────────────────────────────────────────────── */}
+        {/* Step: Upload */}
         {step === 'upload' && (
           <>
-            {/* Mode selector */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button
                 onClick={() => setMode('bulk')}
@@ -184,7 +182,6 @@ export default function QuotationImportPage() {
               </button>
             </div>
 
-            {/* Drop zone */}
             <div
               onDragOver={e => { e.preventDefault(); setDragOver(true) }}
               onDragLeave={() => setDragOver(false)}
@@ -207,7 +204,6 @@ export default function QuotationImportPage() {
               <input ref={fileInputTemplate} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleFileChange} />
             </div>
 
-            {/* Tips */}
             <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 space-y-2">
               <p className="text-xs font-bold text-blue-800">Tips sebelum upload</p>
               {mode === 'bulk' ? (
@@ -229,7 +225,7 @@ export default function QuotationImportPage() {
           </>
         )}
 
-        {/* ── Step: Preview ────────────────────────────────────────────────── */}
+        {/* Step: Preview */}
         {step === 'preview' && (
           <>
             {warnings.length > 0 && (
@@ -406,7 +402,6 @@ export default function QuotationImportPage() {
                         </div>
                       )}
 
-                      {/* Notes */}
                       <div>
                         <label className="text-xs font-bold text-gray-400">Catatan</label>
                         <input aria-label="Catatan" className="input mt-0.5 text-xs" value={q.notes || ''} onChange={e => updateRow(idx, { notes: e.target.value })} placeholder="opsional" />
@@ -417,7 +412,6 @@ export default function QuotationImportPage() {
               ))}
             </div>
 
-            {/* Bottom action bar */}
             <div className="sticky bottom-4 flex justify-end">
               <button
                 onClick={doImport}
@@ -435,7 +429,7 @@ export default function QuotationImportPage() {
           </>
         )}
 
-        {/* ── Step: Done ───────────────────────────────────────────────────── */}
+        {/* Step: Done */}
         {step === 'done' && result && (
           <div className="space-y-6">
             <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-6 text-center space-y-3">
@@ -449,7 +443,6 @@ export default function QuotationImportPage() {
               </div>
             </div>
 
-            {/* Success list */}
             {result.records.length > 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-bold text-gray-700">✓ Berhasil diimport:</p>
@@ -465,7 +458,6 @@ export default function QuotationImportPage() {
               </div>
             )}
 
-            {/* Failed list */}
             {result.failed.length > 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-bold text-red-700">✗ Gagal:</p>

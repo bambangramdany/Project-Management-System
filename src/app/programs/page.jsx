@@ -119,7 +119,7 @@ export default function ProgramsPage() {
   )
 }
 
-// ── BRIEFING SECTION ─────────────────────────────────────────────────────────
+// BRIEFING SECTION
 function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUsers, today }) {
   const [log, setLog] = useState(initialLog ?? null)
   const [allLogs, setAllLogs] = useState(initialAllLogs ?? null)
@@ -237,7 +237,7 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
   )
 }
 
-// ── JUMAT FINANCE MEETING ─────────────────────────────────────────────────────
+// JUMAT FINANCE MEETING
 function FinanceMeetingSection({ session, finOffset, finDate, onChangeWeek, initialLog }) {
   const [log, setLog] = useState(initialLog ?? null)
   const [history, setHistory] = useState([])

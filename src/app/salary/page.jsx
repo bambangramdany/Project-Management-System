@@ -62,7 +62,7 @@ function RupiahInput({ value, onChange, disabled }) {
   )
 }
 
-// ── Inline editor (expand di dalam tabel) ───────────────────────────────────
+// Inline editor (expand di dalam tabel)
 function EditPanel({ row, period, onSaved, onCancel }) {
   const [form, setForm] = useState({ ...row })
   const [saving, setSaving] = useState(false)
@@ -112,7 +112,6 @@ function EditPanel({ row, period, onSaved, onCancel }) {
               <input aria-label="No. Rekening" className="input text-sm" value={form.nomorRekening||''} onChange={e=>set('nomorRekening',e.target.value)} placeholder="0123456789" /></div>
           </div>
 
-          {/* Tunjangan */}
           <div>
             <p className="text-xs font-semibold text-emerald-700 mb-2">＋ Tunjangan &amp; Bonus</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -123,7 +122,6 @@ function EditPanel({ row, period, onSaved, onCancel }) {
             </div>
           </div>
 
-          {/* Potongan */}
           <div>
             <p className="text-xs font-semibold text-red-600 mb-2">－ Potongan</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -147,7 +145,7 @@ function EditPanel({ row, period, onSaved, onCancel }) {
   )
 }
 
-// ── Bonus Project Panel ──────────────────────────────────────────────────────
+// Bonus Project Panel
 function BonusProjectPanel({ period }) {
   const [projects, setProjects] = useState(null)
   const [open, setOpen] = useState(false)
@@ -202,7 +200,7 @@ function BonusProjectPanel({ period }) {
   )
 }
 
-// ── Main Page ────────────────────────────────────────────────────────────────
+// Main Page
 export default function SalaryPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
@@ -292,14 +290,12 @@ export default function SalaryPage() {
       <Navbar />
       <main className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
           <BackButton />
             <h1 className="text-xl font-bold text-gray-900">Penggajian &amp; Bonus Tim</h1>
             <p className="text-sm text-gray-500 mt-0.5">Slip gaji bulanan · tunjangan · bonus project · analisis kontribusi tim</p>
           </div>
-          {/* Import Excel */}
           {canEditSalary && (
             <div className="flex items-center gap-2">
               <input ref={importRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImport} />
@@ -309,7 +305,6 @@ export default function SalaryPage() {
               </button>
             </div>
           )}
-          {/* Period selector */}
           <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 shadow-sm">
             <button onClick={()=>changePeriod(-1)} className="text-gray-400 hover:text-gray-700 w-6 text-center">◀</button>
             <select className="text-sm font-semibold text-gray-800 bg-transparent border-none outline-none cursor-pointer"
@@ -324,7 +319,6 @@ export default function SalaryPage() {
           </div>
         </div>
 
-        {/* Import result banner */}
         {importResult && (
           <div className={`rounded-lg px-4 py-3 text-sm border ${importResult.imported > 0 || importResult.updated > 0 ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
             <div className="flex items-start justify-between gap-3">
@@ -348,7 +342,6 @@ export default function SalaryPage() {
           </div>
         )}
 
-        {/* Summary Cards */}
         {summary && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
@@ -375,10 +368,9 @@ export default function SalaryPage() {
           </div>
         )}
 
-        {/* Bonus Project Panel */}
         {!loading && <BonusProjectPanel period={period} />}
 
-        {/* ── TABEL KONSOLIDASI BESAR ── */}
+        {/* TABEL KONSOLIDASI BESAR */}
         {!loading && allRows.length > 0 && (
           <div className="card overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
@@ -513,7 +505,6 @@ export default function SalaryPage() {
                     return rows
                   })()}
 
-                  {/* GRAND TOTAL */}
                   {summary && (
                     <tr className="bg-brand-900 text-white text-xs font-bold border-t-4 border-brand-600">
                       <td colSpan={3} className="px-4 py-3 text-brand-200">
@@ -551,7 +542,6 @@ export default function SalaryPage() {
           </div>
         )}
 
-        {/* Legend */}
         {!loading && (
           <div className="card p-4 text-xs text-gray-500 space-y-1">
             <p className="font-semibold text-gray-700 mb-2">Keterangan Kolom Kontribusi (rata-rata score 3 bulan terakhir)</p>

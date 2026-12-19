@@ -172,7 +172,6 @@ export default function VendorShortlistTab({ project, readOnly = false }) {
 
   return (
     <div className="space-y-4">
-      {/* Stats */}
       <div className="grid grid-cols-3 gap-3">
         <div className="card p-3">
           <p className="text-xs text-gray-500">Total Budget Items</p>

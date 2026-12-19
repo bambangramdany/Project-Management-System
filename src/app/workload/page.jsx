@@ -231,12 +231,12 @@ export default function WorkloadPage() {
           )}
         </div>
 
-        {/* ── GANTT / TIMELINE TAB ── */}
+        {/* GANTT / TIMELINE TAB */}
         {activeTab === 'gantt' && isManager && (
           <GanttView workload={workload} dateFrom={dateFrom} dateTo={dateTo} />
         )}
 
-        {/* ── REKAP BULANAN TAB ── */}
+        {/* REKAP BULANAN TAB */}
         {activeTab === 'recap' && isManager && (
           <div className="space-y-4">
             <div className="card p-4 flex flex-wrap items-end gap-3">
@@ -343,7 +343,6 @@ export default function WorkloadPage() {
 
         {activeTab === 'workload' && !loading && !loadError && isManager && (
           <>
-            {/* Summary heatmap */}
             <details className="card border-t-4 border-blue-400 overflow-hidden">
               <summary className="px-5 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors border-b border-gray-100">
                 <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2">Distribusi Beban Kerja</h2>
@@ -388,7 +387,6 @@ export default function WorkloadPage() {
                 ))}
               </div>
 
-              {/* Legend */}
               <div className="flex flex-wrap gap-3 mt-4 text-xs text-gray-500">
                 <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-gray-200 inline-block" /> Kosong (0)</span>
                 <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-green-200 inline-block" /> Ringan (&le;2)</span>
@@ -403,7 +401,6 @@ export default function WorkloadPage() {
               <WorkloadWeightsEditor />
             )}
 
-            {/* Team comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <TeamColumn title="Divisi Event" members={eventTeam} onSelect={setSelectedUser} selectedId={selectedUser?.user.id} accentClass="border-emerald-400" />
               <TeamColumn title="Divisi Creative" members={creativeTeam} onSelect={setSelectedUser} selectedId={selectedUser?.user.id} accentClass="border-purple-400" />
@@ -417,7 +414,7 @@ export default function WorkloadPage() {
           <UserDetail data={selectedUser || workload[0]} session={session} teamList={teamList} canReassign={isManager} />
         )}
 
-        {/* ── TAB: NILAI KPI TIM ── */}
+        {/* TAB: NILAI KPI TIM */}
         {activeTab === 'kpi' && isManager && (
           <div className="space-y-4">
             <div className="card p-4 flex flex-wrap items-end gap-3">
@@ -710,7 +707,7 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
   )
 }
 
-// ── Gantt / Timeline view ────────────────────────────────────────────────
+// Gantt / Timeline view
 const STATUS_GANTT_COLOR = {
   HOLD: 'bg-gray-300',
   PITCHING: 'bg-blue-400',
@@ -817,7 +814,6 @@ function GanttView({ workload, dateFrom, dateTo }) {
         <p className="text-sm text-gray-400 text-center py-8">Tidak ada project dengan tanggal dalam rentang ini.</p>
       ) : (
         <div className="overflow-x-auto">
-          {/* Timeline header */}
           <div className="relative h-6 border-b border-gray-200 mb-1" style={{ minWidth: '600px' }}>
             {monthTicks.map((t, i) => (
               <div key={i} className="absolute top-0 flex flex-col items-start" style={{ left: `${t.pct}%` }}>
@@ -832,22 +828,17 @@ function GanttView({ workload, dateFrom, dateTo }) {
             )}
           </div>
 
-          {/* Rows */}
           <div className="space-y-1" style={{ minWidth: '600px' }}>
             {rows.map((row, ri) => (
               <div key={ri} className="flex items-start gap-2">
-                {/* Person label */}
                 <div className="w-36 shrink-0 pt-1">
                   <p className="text-xs font-semibold text-gray-800 truncate">{row.label}</p>
                   <p className="text-xs text-gray-400 truncate">{row.sub}</p>
                 </div>
-                {/* Bars track */}
                 <div className="flex-1 relative h-8 rounded bg-gray-50 border border-gray-100" style={{ minHeight: `${Math.max(32, row.projects.length * 20)}px` }}>
-                  {/* Today line */}
                   {todayPct >= 0 && todayPct <= 100 && (
                     <div className="absolute top-0 bottom-0 w-px bg-red-300 opacity-50 z-10" style={{ left: `${todayPct}%` }} />
                   )}
-                  {/* Project bars */}
                   {row.projects.map((p, pi) => {
                     const style = barStyle(p)
                     const color = STATUS_GANTT_COLOR[p.status] || 'bg-gray-300'
@@ -865,7 +856,6 @@ function GanttView({ workload, dateFrom, dateTo }) {
                     )
                   })}
                 </div>
-                {/* Load badge */}
                 <div className={`shrink-0 text-xs font-bold px-1.5 py-0.5 rounded mt-1 ${LOAD_COLOR(row.loadScore)}`}>
                   {formatScore(row.loadScore)}
                 </div>
@@ -873,7 +863,6 @@ function GanttView({ workload, dateFrom, dateTo }) {
             ))}
           </div>
 
-          {/* Legend */}
           <div className="flex flex-wrap gap-3 mt-3 text-xs text-gray-500">
             {Object.entries(STATUS_GANTT_COLOR).map(([s, c]) => (
               <span key={s} className="flex items-center gap-1">

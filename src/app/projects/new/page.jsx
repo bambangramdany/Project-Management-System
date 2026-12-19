@@ -112,7 +112,7 @@ export default function NewProjectPage() {
             <input aria-label="Nama Project" className="input" value={form.name} onChange={e => set('name', e.target.value)} required placeholder="Nama event / project" />
           </div>
 
-          {/* ── Estimasi Nilai & Status Quotation ── */}
+          {/* Estimasi Nilai & Status Quotation */}
           <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-4 space-y-3">
             <p className="text-sm font-semibold text-brand-800">Informasi Quotation</p>
 

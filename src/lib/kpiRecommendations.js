@@ -11,7 +11,7 @@
  *  - Self-awareness / Johari Window principles
  */
 
-// ── Score → performance level ────────────────────────────────────────────────
+// Score → performance level
 export function scoreLevel(score) {
   if (score == null) return null
   if (score >= 4.5) return { label: 'Luar Biasa',       color: 'emerald', rank: 5 }
@@ -22,7 +22,7 @@ export function scoreLevel(score) {
   return               { label: 'Kritis',            color: 'red',     rank: 0 }
 }
 
-// ── Per-KPI recommendation templates (by score bucket) ──────────────────────
+// Per-KPI recommendation templates (by score bucket)
 const KPI_RECO = {
   response_communication: {
     label: 'Komunikasi & Responsivitas',
@@ -265,7 +265,7 @@ const KPI_RECO = {
   },
 }
 
-// ── Gap → self-awareness insight ─────────────────────────────────────────────
+// Gap → self-awareness insight
 function gapInsight(gap) {
   if (gap == null) return null
   if (gap >= 2) return {
@@ -295,7 +295,7 @@ function gapInsight(gap) {
   }
 }
 
-// ── Role & division context ───────────────────────────────────────────────────
+// Role & division context
 const ROLE_CONTEXT = {
   PROJECT_MANAGER: {
     focus: 'Sebagai Project Manager, tiga core competency yang paling menentukan adalah: kepemimpinan tim, kemampuan pengambilan keputusan cepat, dan pendelegasian yang efektif. Kualitas eksekusi tim sangat bergantung pada seberapa baik kamu menjalankan tiga hal ini.',
@@ -324,7 +324,7 @@ const DIVISI_CONTEXT = {
   CREATIVE: 'Di divisi Creative, konsistensi kualitas output, kemampuan iterasi cepat berdasarkan feedback klien, dan pemahaman mendalam terhadap brief adalah differentiator utama. Kreativitas tanpa eksekusi yang disiplin tidak menghasilkan karya terbaik.',
 }
 
-// ── Main export: generate full evaluation ─────────────────────────────────────
+// Main export: generate full evaluation
 export function generateEvaluation({ user, selfMap, supMap, kpiDefs }) {
   const scoredDefs = kpiDefs.filter(def => !def.auto && supMap[def.key] != null)
 

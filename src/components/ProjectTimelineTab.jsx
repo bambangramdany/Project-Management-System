@@ -204,7 +204,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
 
   return (
     <div className="space-y-4">
-      {/* Summary bar */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="card p-3">
           <p className="text-xs text-gray-500">Milestone Tim</p>
@@ -237,7 +236,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         </div>
       </div>
 
-      {/* Add button */}
       <div className="flex justify-between items-center">
         <p className="text-sm font-semibold text-gray-700">Timeline Project</p>
         {canManage && (
@@ -248,7 +246,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         )}
       </div>
 
-      {/* Add/Edit form */}
       {showAdd && (
         <div className="card p-4 border-brand-200 border-2 space-y-3">
           <p className="text-sm font-semibold text-gray-800">{editItem ? 'Edit Milestone' : 'Tambah Milestone Baru'}</p>
@@ -302,7 +299,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         </div>
       )}
 
-      {/* Timeline */}
       <div className="card overflow-hidden">
         {loading ? (
           <div className="py-10 text-center text-gray-400 text-sm">Memuat timeline…</div>
@@ -310,7 +306,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
           <div className="py-10 text-center text-gray-400 text-sm">Belum ada milestone. Tambahkan milestone pertama untuk mulai tracking progress.</div>
         ) : (
           <div className="relative">
-            {/* Vertical line */}
             <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200" />
             <div className="py-4 space-y-0">
               {allItems.map((item, idx) => {
@@ -320,13 +315,11 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                 const isNext = item === nextItem
                 return (
                   <div key={item.id} className={`relative flex items-start gap-4 px-4 py-3 ${idx % 2 === 0 ? '' : 'bg-gray-50/50'} ${isNext ? 'ring-1 ring-brand-200 rounded-xl mx-2 bg-brand-50/50' : ''}`}>
-                    {/* Dot */}
                     <div className={`relative z-10 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ml-1 ${item.done ? 'bg-green-500' : past ? 'bg-red-400' : c.bg}`}>
                       {item.done && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/></svg>}
                       {!item.done && isToday && <span className="w-2 h-2 bg-white rounded-full" />}
                     </div>
 
-                    {/* Content */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -369,7 +362,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         )}
       </div>
 
-      {/* ── Minutes of Meeting ── */}
+      {/* Minutes of Meeting */}
       <div className="card border-t-4 border-sky-400">
         <div className="px-4 py-3 flex items-center justify-between">
           <div>
@@ -433,7 +426,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
               </div>
             </div>
 
-            {/* Action Items */}
             <div>
               {editingNote?.actionItems?.length > 0 && (
                 <div className="mb-2">
@@ -479,7 +471,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
           </div>
         )}
 
-        {/* MoM List */}
         {!momLoaded && <p className="text-sm text-gray-400 text-center py-6">Memuat...</p>}
         {momLoaded && meetingNotes.length === 0 && !showMomForm && (
           <p className="text-sm text-gray-400 text-center py-6">Belum ada catatan meeting</p>

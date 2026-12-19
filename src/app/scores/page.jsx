@@ -28,7 +28,6 @@ function CheckInScoreCard({ title, data }) {
     <div className="card p-4 border-t-4 border-teal-400">
       <p className="text-sm font-semibold text-ink-800 mb-3">{title}</p>
       <div className="grid sm:grid-cols-2 gap-3">
-        {/* Morning */}
         <div className="rounded-lg bg-teal-50 border border-teal-100 p-3">
           <p className="text-xs text-gray-500 mb-1">Check-in Pagi (batas 08:10)</p>
           <p className={`text-2xl font-bold ${scoreColor(data.morning.pct)}`}>{data.morning.pct}%</p>
@@ -39,7 +38,6 @@ function CheckInScoreCard({ title, data }) {
             <p>Tidak hadir: {data.morning.missed} hari (0%)</p>
           </div>
         </div>
-        {/* Evening */}
         <div className="rounded-lg bg-teal-50 border border-teal-100 p-3">
           <p className="text-xs text-gray-500 mb-1">Laporan Progress Sore (17:00–21:00)</p>
           <p className={`text-2xl font-bold ${scoreColor(data.evening.pct)}`}>{data.evening.pct}%</p>
@@ -328,7 +326,6 @@ export default function ScoresPage() {
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-        {/* Header + Tab Nav */}
         <div className="space-y-3">
           <BackButton />
           <div className="flex items-start justify-between gap-3">
@@ -377,7 +374,6 @@ export default function ScoresPage() {
         {(activeTab === 'nilai-tim' || tabs.length === 1) && (
         <div className="space-y-5">
 
-          {/* Context helper untuk PM/Producer */}
           {RATER_ROLES.includes(session.user.role) && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-sm text-emerald-700">
               <span className="font-semibold">Cara memberi penilaian:</span>{' '}
@@ -385,7 +381,6 @@ export default function ScoresPage() {
             </div>
           )}
 
-          {/* Berikan penilaian per project */}
           <details className="card border-t-4 border-emerald-400 overflow-hidden">
             <summary className="px-4 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
               <div>
@@ -443,7 +438,6 @@ export default function ScoresPage() {
                 </div>
               ))}
 
-              {/* Penilaian Tim */}
               {team.filter(m => m.id !== session.user.id).length > 0 && (
                 <div className="space-y-3">
                   <p className="text-xs font-bold text-gray-400 pt-1">Penilaian Tim</p>
@@ -534,7 +528,6 @@ export default function ScoresPage() {
                 "KPI Bulanan" = akumulasi dari penilaian KPI.
                 "Gabungan" = rata-rata keduanya.
               </p>
-              {/* Mobile */}
               <div className="sm:hidden space-y-3">
                 {data.team.map(({ user, summary }) => (
                   <div key={user.id} className="border border-gray-100 rounded-lg p-3">
@@ -583,7 +576,6 @@ export default function ScoresPage() {
                   </div>
                 ))}
               </div>
-              {/* Desktop */}
               <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -830,7 +822,6 @@ export default function ScoresPage() {
         {activeTab === 'penilaian-saya' && !['OWNER', 'DIRECTOR'].includes(session.user.role) && (
         <div className="space-y-5">
 
-          {/* Skor per project */}
           <div className="card p-4 border-t-4 border-blue-400">
             <p className="text-sm font-semibold text-ink-800 mb-3">Penilaian Saya (Per Project)</p>
             {data.mine.count === 0 ? (
@@ -872,7 +863,6 @@ export default function ScoresPage() {
             </div>
           )}
 
-          {/* Disiplin Harian Saya */}
           {!KPI_SUMMARY_ROLES.includes(session.user.role) && myCheckIn && (
             <CheckInScoreCard title="Disiplin Harian Saya" data={myCheckIn} />
           )}
@@ -1009,7 +999,7 @@ export default function ScoresPage() {
   )
 }
 
-// ── Akumulasi Tab ────────────────────────────────────────────────────────────
+// Akumulasi Tab
 function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
   const today = new Date()
   const [viewType, setViewType] = useState('monthly') // monthly | quarterly | yearly
@@ -1050,7 +1040,6 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
 
   return (
     <div className="space-y-4">
-      {/* Filter bar */}
       <div className="card p-3 flex flex-wrap gap-3 items-center">
         <div className="flex gap-1">
           {[['monthly', 'Per Bulan'], ['quarterly', 'Per 3 Bulan'], ['yearly', 'Per Tahun']].map(([v, l]) => (
@@ -1085,7 +1074,6 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
 
       {!loading && result && (
         <>
-          {/* Score summary card */}
           <div className="card p-5 border-t-4 border-orange-400">
             <div className="text-center mb-4">
               <p className="text-xs text-gray-500 mb-1">Nilai Akhir Tertimbang</p>
@@ -1098,7 +1086,6 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
               <p className="text-xs text-gray-400 mt-1">{result.periodLabel}</p>
             </div>
 
-            {/* Component breakdown */}
             <div className="space-y-2">
               {[
                 { label: 'KPI', score: result.components?.kpi, weight: result.weights?.kpi },
@@ -1122,7 +1109,6 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
             </div>
           </div>
 
-          {/* Notes */}
           {result.notes?.length > 0 && (
             <div className="card p-4 space-y-2">
               <p className="text-xs font-semibold text-gray-600">Catatan HRD</p>

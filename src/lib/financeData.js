@@ -154,7 +154,7 @@ export async function getProfitability() {
     const titipanTotal = p.budgetItems.filter(b => b.isTitipan).reduce((s, b) => s + (b.quotedAmount || 0), 0)
     const revenueRiil = (p.projectValue || 0) - titipanTotal
 
-    // ── Actual cost: 3 sources, no double-counting ──────────────────────────
+    // Actual cost: 3 sources, no double-counting
     // 1. Paid PaymentRequests (confirmed approved expenditures)
     const paidPRTotal = p.payments.reduce((s, pr) => s + pr.amount, 0)
     // Budget items that have linked paid PRs — their budgetItemId is already counted above

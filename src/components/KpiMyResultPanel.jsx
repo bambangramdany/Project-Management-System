@@ -121,7 +121,6 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
 
   return (
     <div className="space-y-4">
-      {/* Header strip */}
       <div className="flex flex-wrap items-center gap-3">
         <div className={`text-xs font-bold px-2.5 py-1 rounded-full border ${priority.color}`}>
           Prioritas {priority.level}
@@ -147,7 +146,6 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
         )}
       </div>
 
-      {/* Legend */}
       {hasSelf && hasSup && (
         <div className="flex gap-4 text-xs text-gray-400 flex-wrap">
           <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-brand-100 inline-block" />Self</span>
@@ -157,7 +155,6 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
         </div>
       )}
 
-      {/* Per-group breakdown */}
       {GROUP_ORDER.filter(g => grouped[g]).map(groupKey => {
         const meta = KPI_GROUPS[groupKey]
         const groupDefs = grouped[groupKey]
@@ -187,7 +184,6 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
                       </div>
                     </div>
 
-                    {/* Comments from supervisor */}
                     {(() => {
                       const supComments = supRecords.filter(a => a.kpiKey === def.key && a.comment)
                       if (!supComments.length) return null
@@ -206,7 +202,6 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
               })}
             </div>
 
-            {/* Group masukan from supervisor */}
             {masukanList.length > 0 && (
               <div className="px-3 py-2.5 bg-brand-50 border-t border-brand-100">
                 <p className="text-xs font-semibold text-brand-700 mb-1">Masukan Atasan</p>
@@ -222,7 +217,6 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
         )
       })}
 
-      {/* Self masukan */}
       {(() => {
         const selfMasukan = selfRecords.filter(a => a.kpiKey.startsWith(MASUKAN_PREFIX) && a.comment)
         if (!selfMasukan.length) return null

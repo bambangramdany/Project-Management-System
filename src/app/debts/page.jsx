@@ -266,7 +266,7 @@ export default function DebtsPage() {
 
   const now = new Date()
 
-  // ── Grand summary across all active debts ──────────────────────────────────
+  // Grand summary across all active debts
   const grandTotals = debts.reduce((acc, debt) => {
     const t = computeDebtTotals(debt)
     return {
@@ -282,7 +282,6 @@ export default function DebtsPage() {
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-4">
 
-        {/* Header */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link href="/dashboard" className="text-gray-400 hover:text-gray-600">←</Link>
@@ -299,7 +298,6 @@ export default function DebtsPage() {
           )}
         </div>
 
-        {/* Grand summary cards */}
         {!loading && debts.some(d => d.status !== 'PAID_OFF') && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
@@ -316,7 +314,6 @@ export default function DebtsPage() {
           </div>
         )}
 
-        {/* Summary table */}
         {!loading && debts.length > 0 && (
           <div className="card p-4 border-t-4 border-brand-400">
             <h2 className="text-sm font-bold text-gray-900 mb-3">Ringkasan Hutang</h2>
@@ -387,7 +384,6 @@ export default function DebtsPage() {
           </div>
         )}
 
-        {/* Form tambah hutang */}
         {showForm && canManage && (
           <div className="card p-5">
             <h3 className="text-sm font-semibold text-gray-700 mb-3">Tambah Hutang Baru</h3>
@@ -462,7 +458,6 @@ export default function DebtsPage() {
           <div className="text-center py-12 text-gray-400 text-sm">Belum ada catatan hutang</div>
         )}
 
-        {/* Detail per hutang */}
         {!loading && debts.map(debt => {
           const t = computeDebtTotals(debt)
           const isExpanded = expanded === debt.id
@@ -472,7 +467,6 @@ export default function DebtsPage() {
 
           return (
             <div key={debt.id} className="card p-5">
-              {/* Header kartu */}
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
@@ -531,7 +525,6 @@ export default function DebtsPage() {
 
               {isExpanded && (
                 <div className="mt-3 border-t border-gray-100">
-                  {/* Cicilan Bunga */}
                   <div className="mt-2">
                     <p className="text-xs font-semibold text-brand-700 mb-1">
                       Cicilan Bunga ({paidInterestCount}/{interestPayments.length} lunas)
@@ -541,7 +534,6 @@ export default function DebtsPage() {
                     ))}
                   </div>
 
-                  {/* Pelunasan Pokok */}
                   {principalPayment && (
                     <div className="mt-4 pt-3 border-t-2 border-dashed border-amber-200">
                       <p className="text-xs font-semibold text-amber-700 mb-1">
@@ -564,7 +556,7 @@ export default function DebtsPage() {
         })}
       </main>
 
-      {/* ── Edit Hutang Modal ──────────────────────────────────────────────── */}
+      {/* Edit Hutang Modal */}
       {editDebt && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-2xl w-full max-w-lg">

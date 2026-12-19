@@ -170,7 +170,7 @@ export const ACTIVE_STATUSES = ['HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PRE
 export const CLOSED_STATUSES = ['DONE', 'FAILED', 'CANCELED']
 export const WON_STATUSES = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
 
-// ── Workload scoring ─────────────────────────────────────────────────────
+// Workload scoring
 // Default weight each project stage contributes to a person's workload score —
 // separate weights for the PIC (PM/owner of the project) vs. other members,
 // since not every stage requires every team member's involvement.
@@ -224,7 +224,7 @@ export const CLIENT_BRIEF_TEMPLATES = {
   ],
 }
 
-// ── Finance ──────────────────────────────────────────────────────────────
+// Finance
 
 export const DIVISION_LABEL = {
   EVENT: 'Event',
@@ -281,7 +281,7 @@ export const PAYMENT_STAGES_WITH_OWNER = [
   { key: 'PAID', label: 'Selesai' },
 ]
 
-// ── KPI ──────────────────────────────────────────────────────────────────
+// KPI
 
 // Prefix for group-level masukan (text feedback) KPI keys — filtered from score averages.
 export const MASUKAN_PREFIX = '_masukan_'
@@ -436,7 +436,7 @@ export function resolveKpiPeriod(date = new Date()) {
   return `${y}-${String(m + 1).padStart(2, '0')}`
 }
 
-// ── Lose-reason options for project evaluation notes (FAILED status) ──
+// Lose-reason options for project evaluation notes (FAILED status)
 export const LOSE_REASON_OPTIONS = [
   'Proposal kurang detail',
   'Creative kurang menarik',
@@ -445,7 +445,7 @@ export const LOSE_REASON_OPTIONS = [
   'Relasi/koneksi klien dengan kompetitor lebih kuat',
 ]
 
-// ── Project bonus scoring (per-project, independent of monthly KPI cycle) ──
+// Project bonus scoring (per-project, independent of monthly KPI cycle)
 export const PROJECT_SCORE_CRITERIA = [
   { key: 'contribution', label: 'Kontribusi terhadap keberhasilan project' },
   { key: 'quality', label: 'Kualitas eksekusi pekerjaan' },
@@ -495,7 +495,7 @@ export const PAYMENT_STATUS_COLOR = {
   PAID: 'bg-green-100 text-green-700',
 }
 
-// ── Opex (operational expenses) ─────────────────────────────────────────
+// Opex (operational expenses)
 export const OPEX_CATEGORIES = [
   'Sewa & Utilitas',
   'Gaji & Tunjangan',
@@ -508,7 +508,7 @@ export const OPEX_CATEGORIES = [
   'Lainnya',
 ]
 
-// ── Asset register ───────────────────────────────────────────────────────
+// Asset register
 export const ASSET_CATEGORY_LABEL = {
   VEHICLE: 'Kendaraan',
   ELECTRONICS: 'Elektronik',
@@ -542,7 +542,7 @@ export const VENDOR_TYPES = [
 
 export const VENDOR_STATUSES = ['Active', 'Inactive', 'Blacklist']
 
-// ── SCM Tier System ──────────────────────────────────────────────────────
+// SCM Tier System
 export const VENDOR_TIERS = ['A', 'B', 'C']
 
 export const VENDOR_TIER_LABEL = {

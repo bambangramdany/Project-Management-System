@@ -168,7 +168,6 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
 
         return (
           <div key={event.id} className="rounded-2xl overflow-hidden shadow-sm">
-            {/* Header */}
             <div className="bg-red-700 px-5 py-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -190,7 +189,6 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   style={{ transform: expanded ? 'rotate(180deg)' : 'none' }}>⌄</button>
               </div>
 
-              {/* Quick stats row */}
               <div className="flex gap-3 mt-3">
                 <div className="flex-1 bg-white/15 rounded-xl px-3 py-2 text-center">
                   <p className="text-lg font-black text-white">{checkedInCount}/{crew.length}</p>
@@ -207,10 +205,8 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
               </div>
             </div>
 
-            {/* Body */}
             {expanded && (
               <div className="bg-amber-50/50 border-x-2 border-b-2 border-amber-200">
-                {/* Tab buttons */}
                 <div className="flex border-b border-amber-200">
                   {[
                     { key: 'rundown', label: 'Rundown', active: showRundown, toggle: () => { setShowRundown(true); setShowCrew(false); setShowIssues(false) } },
@@ -224,7 +220,6 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   ))}
                 </div>
 
-                {/* Rundown tab */}
                 {showRundown && (
                   <div className="p-3 space-y-1">
                     {rundown.length === 0 ? (
@@ -281,7 +276,6 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   </div>
                 )}
 
-                {/* Crew tab */}
                 {showCrew && (
                   <div className="p-3 space-y-2">
                     {crew.length === 0 ? (
@@ -306,7 +300,6 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   </div>
                 )}
 
-                {/* Issues tab */}
                 {showIssues && (
                   <div className="p-3 space-y-2">
                     {issues.length === 0 ? (
@@ -333,7 +326,6 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   </div>
                 )}
 
-                {/* Report issue button */}
                 <div className="px-3 pb-3">
                   <button onClick={() => setReportModal(event)}
                     className="w-full py-3 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition-colors">

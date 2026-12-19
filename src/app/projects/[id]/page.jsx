@@ -373,14 +373,13 @@ export default function ProjectDetailPage() {
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-        {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm">
           <Link href="/projects" className="text-gray-400 hover:text-gray-600">Projects</Link>
           <span className="text-gray-300">/</span>
           <span className="text-gray-600 truncate">{project.name}</span>
         </div>
 
-        {/* ── "Langkah Selanjutnya" banner — muncul setelah buat project baru ── */}
+        {/* "Langkah Selanjutnya" banner — muncul setelah buat project baru */}
         {isNewProject && !nextStepsDismissed && project && (
           <div className="rounded-xl border border-green-300 bg-green-50 p-4">
             <div className="flex items-start justify-between gap-3">
@@ -408,7 +407,7 @@ export default function ProjectDetailPage() {
           </div>
         )}
 
-        {/* ── Reminder: project lama tanpa quotation sama sekali ── */}
+        {/* Reminder: project lama tanpa quotation sama sekali */}
         {!isNewProject && project && !(project.quotations?.length > 0) &&
          ['ACTIVE','PITCHING','HOLD','WAITING_PITCH_RESULT','PREPARATION'].includes(project.status) &&
          ['OWNER','DIRECTOR','PROJECT_MANAGER','PRODUCER'].includes(session?.user?.role) && (
@@ -432,7 +431,7 @@ export default function ProjectDetailPage() {
           </div>
         )}
 
-        {/* ── Finance: quotation dibuat PM di Excel → catat dari PDF-nya ── */}
+        {/* Finance: quotation dibuat PM di Excel → catat dari PDF-nya */}
         {project && !(project.quotations || []).some(q => q.status === 'WON') &&
          ['PREPARATION','EVENT_DAY','POST_PRODUCTION','REPORTING','INVOICING','DONE'].includes(project.status) &&
          (['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
@@ -448,7 +447,6 @@ export default function ProjectDetailPage() {
           </div>
         )}
 
-        {/* Project header */}
         <div className="card p-5 border-t-4 border-blue-400">
           <div className="flex flex-col sm:flex-row sm:items-start gap-4">
             <div className="flex-1 min-w-0">
@@ -633,7 +631,6 @@ export default function ProjectDetailPage() {
             </div>
           </div>
 
-          {/* Progress bar */}
           {totalTasks > 0 && (
             <div className="mt-4">
               <div className="flex justify-between text-xs text-gray-500 mb-1">
@@ -646,7 +643,6 @@ export default function ProjectDetailPage() {
             </div>
           )}
 
-          {/* Pipeline stepper */}
           {isManager && !['FAILED', 'CANCELED'].includes(project.status) && (
             <div className="mt-4 pt-4 border-t border-gray-100">
               <p className="text-xs text-gray-500 mb-2">Pindah stage:</p>
@@ -667,7 +663,6 @@ export default function ProjectDetailPage() {
                     {STATUS_LABEL[s]}
                   </button>
                 ))}
-                {/* Divider + terminal states */}
                 <span className="self-center text-gray-300 select-none">|</span>
                 <span className="self-center text-xs text-gray-400 font-medium">Tutup:</span>
                 <button onClick={() => setConfirmStatusChange('FAILED')} disabled={saving} className="px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-500 hover:bg-red-100 border border-red-100">Failed</button>
@@ -733,7 +728,6 @@ export default function ProjectDetailPage() {
             )}
           </div>
 
-          {/* Daftar tanggal */}
           {projectDates.length === 0 && !showAddDate && (
             <p className="text-xs text-gray-400 italic">Belum ada tanggal pelaksanaan ditambahkan.</p>
           )}
@@ -823,7 +817,6 @@ export default function ProjectDetailPage() {
             ))}
           </div>
 
-          {/* Form tambah tanggal baru */}
           {showAddDate && (
             <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-3 space-y-2">
               <p className="text-xs font-semibold text-brand-700">Tanggal Baru</p>
@@ -878,7 +871,6 @@ export default function ProjectDetailPage() {
           )}
         </div>
 
-        {/* Tabs */}
         <div className="flex gap-1 border-b border-gray-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
           {[...visibleProjectTabs(session?.user), ...(!limited && canScoreProject(session?.user, project) ? ['bonus'] : [])].map(tab => (
             <button
@@ -950,7 +942,6 @@ export default function ProjectDetailPage() {
                 </div>
               </div>
 
-              {/* Comments / discussion */}
               <div className="mt-2 pl-8">
                 <button onClick={() => toggleComments(task.id)} className="text-xs text-gray-400 hover:text-brand-500">
                   {openCommentsTaskId === task.id ? 'Tutup diskusi' : `Diskusi${task._count?.comments ? ` (${task._count.comments})` : ''}`}
@@ -1126,7 +1117,6 @@ export default function ProjectDetailPage() {
         {/* TAB: Team */}
         {activeTab === 'team' && (
           <div className="space-y-2">
-            {/* PIC */}
             {project.pic && (
               <div className="card px-4 py-3 flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold text-sm shrink-0">
@@ -1660,10 +1650,10 @@ function InfoRow({ label, value }) {
   )
 }
 
-// ── Quotation & Invoice tracking section (editable, shown in Info tab) ────────
+// Quotation & Invoice tracking section (editable, shown in Info tab)
 // Shows the legacy quotation/invoice numbers from pre-system data,
 // and lets Finance/Manager update them + fix pitchResult for DONE projects.
-// ── Catat Nilai Final — quick entry untuk PM saat project WON ───────────────
+// Catat Nilai Final — quick entry untuk PM saat project WON
 // Muncul sebagai prompt di atas QuotationInvoiceInfoSection selama projectValue
 // belum diisi. Setelah diisi, hilang dan nilai langsung masuk ke dashboard.
 function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }) {

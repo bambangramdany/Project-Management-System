@@ -8,7 +8,7 @@ import {
 } from '@/lib/constants'
 import DialogKeyboard from '@/components/DialogKeyboard'
 
-// ── helpers ──────────────────────────────────────────────────────────────────
+// helpers
 const fmt = n => n == null ? '–' : `${(n / 1_000_000).toFixed(0)} jt`
 const star = n => n == null ? '–' : `★ ${n.toFixed(1)}`
 const tierStyle = t => VENDOR_TIER_COLOR[t] ?? { bg: 'bg-gray-100', text: 'text-gray-600', border: 'border-gray-200', badge: 'bg-gray-500 text-white' }
@@ -56,7 +56,7 @@ function SlotProgress({ filled, min = VENDOR_TIER_MIN_SLOTS, tier }) {
   )
 }
 
-// ── Vendor card (compact) ─────────────────────────────────────────────────────
+// Vendor card (compact)
 function VendorCard({ vendor, onEdit, onRate }) {
   const tier = vendor.qualityTier
   const s = tierStyle(tier)
@@ -99,7 +99,7 @@ function VendorCard({ vendor, onEdit, onRate }) {
   )
 }
 
-// ── Tier column (inside sub-category grid) ───────────────────────────────────
+// Tier column (inside sub-category grid)
 function TierColumn({ tier, vendors, onEdit, onRate }) {
   const s = tierStyle(tier)
   const label = VENDOR_TIER_SHORT[tier]
@@ -122,7 +122,7 @@ function TierColumn({ tier, vendors, onEdit, onRate }) {
   )
 }
 
-// ── Sub-category section ──────────────────────────────────────────────────────
+// Sub-category section
 function SubCategorySection({ subCat, vendorType, vendors, onEdit, onRate, isOpen, onToggle }) {
   const byTier = {}
   for (const t of VENDOR_TIERS) byTier[t] = vendors.filter(v => v.qualityTier === t)
@@ -179,7 +179,7 @@ function SubCategorySection({ subCat, vendorType, vendors, onEdit, onRate, isOpe
   )
 }
 
-// ── Rating modal (5-dimension scorecard) ─────────────────────────────────────
+// Rating modal (5-dimension scorecard)
 function RatingModal({ vendor, onClose, onSaved }) {
   const [dims, setDims] = useState({ ratingQuality: 3, ratingTimeliness: 3, ratingCommunication: 3, ratingValue: 3, ratingFlexibility: 3 })
   const [selectedProject, setSelectedProject] = useState(null) // { id, name, code }
@@ -244,7 +244,6 @@ function RatingModal({ vendor, onClose, onSaved }) {
           <button aria-label="Tutup" onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
         </div>
         <div className="px-5 py-4 space-y-4">
-          {/* Project selector */}
           <div className="relative">
             <label className="label">Project <span className="text-gray-400 font-normal">(opsional)</span></label>
             {selectedProject ? (
@@ -323,7 +322,7 @@ function RatingModal({ vendor, onClose, onSaved }) {
   )
 }
 
-// ── Vendor form field helper (must be outside VendorFormModal to avoid remount on every keystroke) ──
+// Vendor form field helper (must be outside VendorFormModal to avoid remount on every keystroke)
 function VendorField({ label, k, type = 'text', placeholder = '', form, set }) {
   return (
     <div>
@@ -333,7 +332,7 @@ function VendorField({ label, k, type = 'text', placeholder = '', form, set }) {
   )
 }
 
-// ── Vendor form modal (add / edit) ────────────────────────────────────────────
+// Vendor form modal (add / edit)
 const EMPTY_FORM = {
   name: '', vendorType: '', subCategory: '', qualityTier: '',
   province: '', city: '', address: '', area: '',
@@ -443,7 +442,7 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
   )
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+// Main page
 export default function VendorsPage() {
   const [vendors, setVendors] = useState([])
   const [loading, setLoading] = useState(true)
@@ -529,14 +528,12 @@ export default function VendorsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-screen-xl mx-auto px-4 py-6">
-        {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
           <Link href="/" className="hover:text-brand-600 transition-colors">← Dashboard</Link>
           <span>/</span>
           <span className="text-gray-700 font-medium">Vendor Management</span>
         </div>
 
-        {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Vendor Management</h1>
@@ -547,7 +544,6 @@ export default function VendorsPage() {
           </button>
         </div>
 
-        {/* Stats strip */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
           {[
             { label: 'Total Vendor', value: totalVendors, color: 'blue' },
@@ -562,7 +558,6 @@ export default function VendorsPage() {
           ))}
         </div>
 
-        {/* Filters */}
         <div className="card p-3 mb-4 flex flex-wrap gap-2 items-center">
           <input
             className="input w-48"
@@ -670,7 +665,6 @@ export default function VendorsPage() {
         )}
       </div>
 
-      {/* Tier legend */}
       <div className="max-w-screen-xl mx-auto px-4 pb-6">
         <div className="card p-4 mt-4">
           <p className="text-xs font-bold text-gray-500 mb-3">Panduan Tier SCM</p>
@@ -693,7 +687,6 @@ export default function VendorsPage() {
         </div>
       </div>
 
-      {/* Modals */}
       {(showAdd || editVendor) && (
         <VendorFormModal
           vendor={editVendor}

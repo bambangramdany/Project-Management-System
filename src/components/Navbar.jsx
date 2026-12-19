@@ -8,7 +8,7 @@ import NotificationBell from './NotificationBell'
 import { isFinanceDirector } from '@/lib/rbac'
 import { useProfile } from '@/hooks/useProfile'
 
-// ── Menu order: Daily → PM → Network → Commercial → Finance → Admin ──────────
+// Menu order: Daily → PM → Network → Commercial → Finance → Admin
 //
 // Kelompok akses:
 //   Direksi      : OWNER, DIRECTOR
@@ -17,40 +17,40 @@ import { useProfile } from '@/hooks/useProfile'
 //   Tim Finance  : FINANCE, FINANCE_STAFF
 //
 const NAV_ITEMS = [
-  // ── Semua role ──
+  // Semua role
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/my-tasks',  label: 'Tugas Saya' },
   { href: '/calendar',  label: 'Kalender' },
 
-  // ── Direksi + PM/Produser + Tim Ops ──
+  // Direksi + PM/Produser + Tim Ops
   { href: '/projects',  label: 'Projects' }, // semua jabatan; isi tersaring di server (lib/projectAccess)
 
-  // ── Direksi + PM/Produser + Finance ──
+  // Direksi + PM/Produser + Finance
   { href: '/workload',  label: 'Workload Tim', group: 'Tim', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
 
-  // ── Direksi saja ──
+  // Direksi saja
   { href: '/reports',   label: 'Laporan Kinerja', group: 'Tim', roles: ['OWNER', 'DIRECTOR'] },
 
-  // ── Direksi + PM/Produser + Tim Ops + Finance (self-assessment & pairing) ──
+  // Direksi + PM/Produser + Tim Ops + Finance (self-assessment & pairing)
   { href: '/scores',    label: 'Penilaian', group: 'Tim', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'MEMBER', 'PRODUCTION', 'FINANCE', 'FINANCE_STAFF', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER'] },
 
-  // ── Network: Direksi + PM/Produser + Finance (Tim Ops tidak perlu Klien) ──
+  // Network: Direksi + PM/Produser + Finance (Tim Ops tidak perlu Klien)
   { href: '/vendors', label: 'Vendor', group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'MEMBER', 'PRODUCTION', 'FINANCE', 'PROJECT_OFFICER', 'INTERNSHIP'] },
   { href: '/clients', label: 'Klien',  group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE'] },
 
-  // ── Commercial ──
+  // Commercial
   { href: '/quotation', label: 'Quotation', group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
   { href: '/invoice',   label: 'Invoice',   group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
 
-  // ── Finance: Direksi + PM/Produser + Finance ──
+  // Finance: Direksi + PM/Produser + Finance
   { href: '/finance',     label: 'Finance',      group: 'Keuangan', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE'] },
   { href: '/finance-ops', label: 'Keuangan Ops', group: 'Keuangan', roles: ['OWNER', 'DIRECTOR', 'FINANCE'], financeOpsOk: true },
 
-  // ── Referensi: semua role ──
+  // Referensi: semua role
   { href: '/peraturan', label: 'SOP & Peraturan', group: 'Lainnya' },
   { href: '/hr',        label: 'HR', group: 'Lainnya' },
 
-  // ── Admin ──
+  // Admin
   { href: '/settings', label: 'Pengaturan', group: 'Lainnya', settingsOnly: true },
 ]
 

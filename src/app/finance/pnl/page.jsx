@@ -108,7 +108,6 @@ export default function PnLPage() {
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link href="/finance" className="text-xs text-gray-400 hover:text-gray-600">← Kembali ke Keuangan</Link>
@@ -129,7 +128,6 @@ export default function PnLPage() {
           <div className="card"><LoadError what="laporan P&L" onRetry={() => setReloadKey(k => k + 1)} /></div>
         ) : (
           <>
-            {/* Summary Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <SummaryCard label="Total Revenue" value={fmtRp(totals.revenue)}
                 sub={`Terkumpul: ${fmtRp(totals.revenueCollected)}`} colorKey="blue" />
@@ -145,7 +143,6 @@ export default function PnLPage() {
                 colorKey={totals.netProfit >= 0 ? 'emerald' : 'red'} />
             </div>
 
-            {/* Monthly Breakdown Table */}
             <div className="card">
               <div className="px-5 py-4 border-b border-gray-100">
                 <h3 className="text-sm font-semibold text-gray-700">Rincian Per Bulan</h3>
@@ -217,7 +214,6 @@ export default function PnLPage() {
               </div>
             </div>
 
-            {/* Opex Breakdown */}
             {Object.keys(opexByCategory).length > 0 && (
               <div className="card p-5">
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">Rincian Opex per Kategori</h3>
@@ -234,7 +230,6 @@ export default function PnLPage() {
               </div>
             )}
 
-            {/* Methodology note */}
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-700 space-y-1">
               <p className="font-semibold">Catatan Metodologi</p>
               <p>• <strong>Revenue</strong>: Nilai Receivable (invoice/piutang) yang dibuat dalam periode ini, terlepas dari status pembayaran.</p>

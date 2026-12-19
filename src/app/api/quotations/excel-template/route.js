@@ -9,7 +9,7 @@ import * as XLSX            from 'xlsx'
 
 const ALLOWED = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER']
 
-// ─── Kolom sheet ITEMS ────────────────────────────────────────────────────────
+// Kolom sheet ITEMS
 // Urutan harus sama antara template & parser
 const ITEM_COLS = [
   'Kategori (huruf)',      // A  → section.letter
@@ -27,7 +27,7 @@ const ITEM_COLS = [
   'Tampil di Invoice (Y/N)', // M → item.showInInvoiceDetail
 ]
 
-// ─── GET: download template ───────────────────────────────────────────────────
+// GET: download template
 export async function GET(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -35,7 +35,7 @@ export async function GET(req) {
 
   const wb = XLSX.utils.book_new()
 
-  // ── Sheet 1: INFO ──
+  // Sheet 1: INFO
   const infoData = [
     ['Field', 'Nilai', 'Keterangan'],
     ['Divisi', 'EVENT', 'Isi: EVENT atau PH'],
@@ -56,7 +56,7 @@ export async function GET(req) {
   // Style header row
   XLSX.utils.book_append_sheet(wb, wsInfo, 'INFO')
 
-  // ── Sheet 2: ITEMS ──
+  // Sheet 2: ITEMS
   const itemsData = [
     ITEM_COLS,
     // Contoh baris
@@ -73,7 +73,7 @@ export async function GET(req) {
   ]
   XLSX.utils.book_append_sheet(wb, wsItems, 'ITEMS')
 
-  // ── Sheet 3: PETUNJUK ──
+  // Sheet 3: PETUNJUK
   const helpData = [
     ['PETUNJUK PENGISIAN TEMPLATE QUOTATION'],
     [''],
@@ -114,7 +114,7 @@ export async function GET(req) {
   })
 }
 
-// ─── POST: parse Excel → create quotation draft ───────────────────────────────
+// POST: parse Excel → create quotation draft
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -130,7 +130,7 @@ export async function POST(req) {
   const buf  = Buffer.from(await file.arrayBuffer())
   const wb   = XLSX.read(buf, { type: 'buffer' })
 
-  // ── Parse sheet INFO ──
+  // Parse sheet INFO
   const wsInfo = wb.Sheets['INFO']
   if (!wsInfo) return NextResponse.json({ error: 'Sheet INFO tidak ditemukan' }, { status: 400 })
 
@@ -156,7 +156,7 @@ export async function POST(req) {
   const eventDate       = infoVal('Tanggal Event') || null
   const location        = infoVal('Kota / Lokasi') || null
 
-  // ── Parse sheet ITEMS ──
+  // Parse sheet ITEMS
   const wsItems = wb.Sheets['ITEMS']
   if (!wsItems) return NextResponse.json({ error: 'Sheet ITEMS tidak ditemukan' }, { status: 400 })
 

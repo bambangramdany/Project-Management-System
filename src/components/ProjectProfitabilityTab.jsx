@@ -63,7 +63,6 @@ export default function ProjectProfitabilityTab({ project }) {
 
   return (
     <div className="p-4 space-y-5">
-      {/* Summary cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: 'Nilai Project', value: fmtRp(revenue), sub: 'Project value', color: 'text-gray-900' },
@@ -79,7 +78,6 @@ export default function ProjectProfitabilityTab({ project }) {
         ))}
       </div>
 
-      {/* Margin actual */}
       {actualMargin !== null && (
         <div className={`rounded-xl border-2 px-4 py-3 flex items-center justify-between ${actualMargin >= 0 ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
           <div>
@@ -95,7 +93,6 @@ export default function ProjectProfitabilityTab({ project }) {
         </div>
       )}
 
-      {/* Cost breakdown */}
       <div className="card p-4">
         <p className="text-sm font-bold text-gray-800 mb-3">Rincian Biaya</p>
         <div className="space-y-3">
@@ -119,7 +116,6 @@ export default function ProjectProfitabilityTab({ project }) {
         </div>
       </div>
 
-      {/* Budget items detail */}
       {budget.filter(i => !i.isTitipan).length > 0 && (
         <div className="card overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100">

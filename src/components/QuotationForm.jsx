@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import Navbar from './Navbar'
 
-// ── helpers ──────────────────────────────────────────────────────────────────
+// helpers
 
 const formatRp = (n) => {
   if (n == null || n === '' || isNaN(n)) return ''
@@ -121,7 +121,7 @@ function calcTotals(sections, agencyFeePercent, includesPpn, ppnPercent) {
   }
 }
 
-// ── Main component ────────────────────────────────────────────────────────────
+// Main component
 
 export default function QuotationForm({ initial = null, onSaved, onCancel }) {
   const { data: session } = useSession()
@@ -233,7 +233,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
     })
   }, [])
 
-  // ── Section helpers ────────────────────────────────────────────────────────
+  // Section helpers
   function addSection() {
     setSections(prev => [...prev, emptySection(prev.length)])
   }
@@ -312,10 +312,10 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
     }))
   }
 
-  // ── Totals ────────────────────────────────────────────────────────────────
+  // Totals
   const totals = calcTotals(sections, agencyFeePercent, includesPpn, ppnPercent)
 
-  // ── Save ──────────────────────────────────────────────────────────────────
+  // Save
   async function save() {
     setError('')
     if (!clientName.trim()) { setError('Nama klien wajib diisi'); return }
@@ -398,16 +398,15 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
     ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'].includes(u.role)
   )
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // Render
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
 
-      {/* ── Sticky Summary Panel (desktop: fixed kanan, mobile: bottom bar) ── */}
+      {/* Sticky Summary Panel (desktop: fixed kanan, mobile: bottom bar) */}
       <StickyTotals totals={totals} agencyFeePercent={agencyFeePercent} includesPpn={includesPpn} ppnPercent={ppnPercent} />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-24 xl:pb-6 space-y-5">
-        {/* Page header */}
         <div className="flex items-center gap-3">
           <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">←</button>
           <div>
@@ -416,7 +415,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 1: Info dasar ── */}
+        {/* Section 1: Info dasar */}
         <div className="card p-5 space-y-4 border-t-4 border-brand">
           <h2 className="font-semibold text-gray-800">Informasi Dasar</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -516,7 +515,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Add Cost Flag ── */}
+        {/* Add Cost Flag */}
         <div className="flex items-start gap-3 px-1">
           <input
             type="checkbox"
@@ -537,7 +536,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 2: PIC & Approver ── */}
+        {/* Section 2: PIC & Approver */}
         <div className="card p-5 space-y-4 border-t-4 border-brand-400">
           <h2 className="font-semibold text-gray-800">PIC & Tanda Tangan Dokumen</h2>
           <p className="text-xs text-gray-500">Nama yang tampil di dokumen quotation (bisa berbeda dari pembuat).</p>
@@ -572,7 +571,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 3: Keuangan ── */}
+        {/* Section 3: Keuangan */}
         <div className="card p-5 space-y-4 border-t-4 border-emerald-400">
           <h2 className="font-semibold text-gray-800">Pengaturan Keuangan</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -615,7 +614,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 4: Budget Items ── */}
+        {/* Section 4: Budget Items */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-gray-800">Rincian Budget</h2>
@@ -624,7 +623,6 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
 
           {sections.map((sec, si) => (
             <div key={sec._key} className="card border-t-4 border-brand-300">
-              {/* Category header */}
               <div className="flex items-center gap-3 p-4 border-b border-gray-100 bg-brand-50/40">
                 <span className="font-bold text-brand-700 w-6 shrink-0">{sec.letter}.</span>
                 <input
@@ -644,7 +642,6 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
                 </div>
               </div>
 
-              {/* Items */}
               <div className="divide-y divide-gray-50">
                 {sec.items.map((item, ii) => (
                   <ItemRow key={item._key}
@@ -671,11 +668,10 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           ))}
         </div>
 
-        {/* ── Section 5: Totals ── */}
+        {/* Section 5: Totals */}
         <div className="card p-5 border-t-4 border-orange-400">
           <h2 className="font-semibold text-gray-800 mb-3">Ringkasan Harga</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* Price summary */}
             <div className="space-y-2 sm:col-start-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Sub Total</span>
@@ -743,7 +739,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 6: Catatan ── */}
+        {/* Section 6: Catatan */}
         <div className="card p-5 border-t-4 border-gray-300 space-y-4">
           <div>
             <label className="label">Catatan Internal <span className="text-gray-400 font-normal">(tidak tampil di dokumen PDF)</span></label>
@@ -751,7 +747,6 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
               placeholder="Catatan untuk tim internal..." />
           </div>
 
-          {/* Terms & Conditions */}
           <div>
             <label className="label">
               Terms &amp; Conditions
@@ -768,7 +763,6 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Actions ── */}
         {error && <p className="text-sm text-red-600 font-medium">{error}</p>}
         <div className="flex justify-end gap-3 pb-8">
           <button onClick={onCancel} className="btn-secondary text-sm">Batal</button>
@@ -781,7 +775,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
   )
 }
 
-// ── Sticky totals panel ───────────────────────────────────────────────────────
+// Sticky totals panel
 
 function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
   const [expanded, setExpanded] = useState(false)
@@ -789,10 +783,9 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
   const hasInternal = totals.hppFilled > 0 || totals.titipanTotal > 0
   const exclPpn     = totals.baseSubtotal + totals.agencyFeeAmt
 
-  // ── Desktop: fixed panel di kanan layar ──────────────────────────────────
+  // Desktop: fixed panel di kanan layar
   const desktopPanel = (
     <div className="hidden xl:flex fixed top-24 right-4 z-40 flex-col w-56 rounded-2xl shadow-xl border border-gray-200 bg-white overflow-hidden">
-      {/* Header */}
       <div className="bg-brand-600 px-4 py-3">
         <p className="text-white text-xs font-semibold">Ringkasan Live</p>
       </div>
@@ -839,10 +832,9 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
     </div>
   )
 
-  // ── Mobile: sticky bottom bar ─────────────────────────────────────────────
+  // Mobile: sticky bottom bar
   const mobileBar = (
     <div className="xl:hidden fixed bottom-0 left-0 right-0 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
-      {/* Expanded detail */}
       {expanded && (
         <div className="bg-white border-t border-gray-200 px-4 py-3 space-y-1.5 text-xs">
           <Row label="Sub Total" value={totals.baseSubtotal} />
@@ -873,7 +865,6 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
         </div>
       )}
 
-      {/* Always-visible summary bar */}
       <button
         onClick={() => setExpanded(e => !e)}
         className="w-full bg-brand-600 px-4 py-3 flex items-center justify-between"
@@ -909,7 +900,7 @@ function Row({ label, value, cls = 'text-gray-700', bold = false, large = false,
   )
 }
 
-// ── Item row component ────────────────────────────────────────────────────────
+// Item row component
 
 const ItemRow = forwardRef(function ItemRow(
   { item, secIdx, itemIdx, totalItems, onUpdate, onRemove, onMoveUp, onMoveDown, onDuplicate, onAddNext, agencyFeePercent, vendors = [] },
@@ -1021,7 +1012,6 @@ const ItemRow = forwardRef(function ItemRow(
 
       {/* Row 2: Pricing */}
       <div className="ml-0 sm:ml-8 mt-1">
-        {/* By client toggle */}
         <label className="flex items-center gap-1.5 cursor-pointer mb-2">
           <input type="checkbox" checked={item.byClient} onChange={e => onUpdate({ byClient: e.target.checked, rate: '' })} className="w-3.5 h-3.5" />
           <span className="text-xs text-gray-500">By Client (tidak dikenakan biaya)</span>

@@ -12,7 +12,7 @@ import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL, EVENING_DEADLINE_HOU
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 
-// ── Kategori tugas: context untuk semua TaskCard di halaman ini ──────────────
+// Kategori tugas: context untuk semua TaskCard di halaman ini
 const CategoryCtx = createContext({ categoryKey: null, recent: [], saveCategory: async () => ({ ok: false }) })
 
 function topCategories(items) {
@@ -42,7 +42,7 @@ function CategoryProvider({ children }) {
   return <CategoryCtx.Provider value={value}>{children}</CategoryCtx.Provider>
 }
 
-// ── Constants ────────────────────────────────────────────────────────────────
+// Constants
 
 const STATUS_OPTIONS = [
   { value: 'ON_TRACK',  label: 'Berjalan',   color: 'bg-green-500',  text: 'text-green-700',  bg: 'bg-green-50',  border: 'border-green-300' },
@@ -72,7 +72,7 @@ function fmtDate(d) {
   return { label: dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }), urgent: false }
 }
 
-// ── ProgressRing ─────────────────────────────────────────────────────────────
+// ProgressRing
 
 function ProgressRing({ done, total }) {
   const pct = total > 0 ? done / total : 0
@@ -96,7 +96,7 @@ function ProgressRing({ done, total }) {
   )
 }
 
-// ── ReadOnlyTaskCard (monitoring — dengan panel komentar) ─────────────────────
+// ReadOnlyTaskCard (monitoring — dengan panel komentar)
 
 function ReadOnlyTaskCard({ item }) {
   const lastStatus = STATUS_MAP[item.latestUpdate?.status]
@@ -141,7 +141,6 @@ function ReadOnlyTaskCard({ item }) {
 
   return (
     <div className={`rounded-xl border transition-colors ${item.hasTodayUpdate ? 'bg-white border-green-100' : 'bg-white border-gray-100'}`}>
-      {/* Baris utama task */}
       <div className="flex items-start gap-3 px-3 py-3">
         <div className="flex-1 min-w-0">
           {item.assignee && <p className="text-xs font-semibold text-brand-600 mb-0.5">{item.assignee.name}</p>}
@@ -196,7 +195,6 @@ function ReadOnlyTaskCard({ item }) {
         )}
       </div>
 
-      {/* Tombol komentar */}
       <button
         onClick={toggleComments}
         className="w-full flex items-center gap-1.5 px-3 py-1.5 border-t border-gray-50 text-xs text-gray-400 hover:text-brand-500 hover:bg-gray-50 transition-colors rounded-b-xl"
@@ -204,7 +202,6 @@ function ReadOnlyTaskCard({ item }) {
         <span>{showComments ? 'Tutup komentar' : `Komentar${comments?.length ? ` (${comments.length})` : ''}`}</span>
       </button>
 
-      {/* Panel komentar */}
       {showComments && (
         <div className="border-t border-gray-100 px-3 pt-2 pb-3 space-y-2 bg-gray-50/50 rounded-b-xl">
           {comments === null ? (
@@ -230,7 +227,6 @@ function ReadOnlyTaskCard({ item }) {
               ))}
             </div>
           )}
-          {/* Form komentar baru */}
           <form onSubmit={sendComment} className="flex gap-2 pt-1">
             <input
               type="text"
@@ -253,7 +249,7 @@ function ReadOnlyTaskCard({ item }) {
   )
 }
 
-// ── TaskCard ──────────────────────────────────────────────────────────────────
+// TaskCard
 
 function TaskCard({ item, onSave, readOnly = false, onDelete }) {
   const { categoryKey, recent, saveCategory } = useContext(CategoryCtx)
@@ -320,7 +316,6 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
       dateInfo?.urgent ? 'border-red-200 bg-red-50/20' :
       'border-gray-100 bg-white'
     }`}>
-      {/* Card header */}
       <div className="px-4 pt-4 pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
@@ -372,7 +367,6 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
         </div>
       </div>
 
-      {/* Status chips */}
       <div className="px-4 pb-2">
         <div className="flex gap-1.5 flex-wrap">
           {STATUS_OPTIONS.map(opt => (
@@ -459,7 +453,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
   )
 }
 
-// ── CheckInCard (Morning Briefing terintegrasi) ───────────────────────────────
+// CheckInCard (Morning Briefing terintegrasi)
 
 
 function hourWIBNow() {
@@ -569,7 +563,6 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
 
   return (
     <div className="space-y-2">
-      {/* Morning Briefing Check-in */}
       {!isWeekend && (
         !hasMorning ? (
           <div className={`rounded-2xl p-4 flex items-center justify-between gap-4 shadow-sm ${
@@ -650,7 +643,6 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                 )}
               </div>
             )}
-            {/* Morning excuse form */}
             {showMorningExcuse && !excuseStatus.morning && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
                 <p className="text-sm font-semibold text-amber-800">Alasan terlambat check-in pagi</p>
@@ -754,7 +746,6 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
               {submitting ? 'Mengirim...' : !eveningOpen ? `Dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` : !allTasksDone ? 'Update semua task dulu...' : '✓ Konfirmasi Selesai Kerja'}
             </button>
           </div>
-          {/* Evening excuse form */}
           {showEveningExcuse && !excuseStatus.evening && (
             <div className="rounded-xl border border-orange-200 bg-orange-50 p-3 space-y-2">
               <p className="text-sm font-semibold text-orange-800">Alasan terlambat laporan sore</p>
@@ -794,7 +785,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
 
 
 
-// ── Discipline Leaderboard ───────────────────────────────────────────────────
+// Discipline Leaderboard
 
 const DIV_BADGE = {
   EVENT:        { label: 'EO',  color: 'bg-blue-100 text-blue-700' },
@@ -858,7 +849,6 @@ function DisciplineLeaderboard({ currentUserId }) {
           {loading && <p className="text-xs text-gray-400 text-center py-3">Memuat...</p>}
           {data && (
             <>
-              {/* Header tabel */}
               <div className="flex items-center px-4 py-1.5 text-xs text-gray-400 font-semibold border-b border-gray-50">
                 <span className="w-6 shrink-0">#</span>
                 <span className="flex-1">Nama</span>
@@ -903,7 +893,7 @@ function DisciplineLeaderboard({ currentUserId }) {
   )
 }
 
-// ── Finance Meeting Card ──────────────────────────────────────────────────────
+// Finance Meeting Card
 
 const MEETING_LABEL = {
   FINANCE_EVENT: { title: 'Finance × Event', color: 'border-emerald-200 bg-emerald-50', header: 'text-emerald-800', sub: 'text-emerald-600', btn: 'bg-emerald-600 hover:bg-emerald-700' },
@@ -999,7 +989,6 @@ function FinanceMeetingCard({ meetingType, weekDate, log: initialLog, potentialA
 
       {log && !editing ? (
         <div className="space-y-2">
-          {/* Attendees chip list */}
           {attendees.length > 0 && (
             <div className="bg-white/70 rounded-xl px-3 py-2">
               <p className={`text-xs font-semibold mb-1.5 ${cfg.sub}`}>Yang Hadir ({attendees.length})</p>
@@ -1148,7 +1137,6 @@ function FinanceMeetingSection({ show, onSaved }) {
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
-      {/* Header toggle */}
       <button onClick={handleOpen}
         className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
         <div className="flex items-center gap-2">
@@ -1170,7 +1158,6 @@ function FinanceMeetingSection({ show, onSaved }) {
             <div className="rounded-2xl bg-white border border-gray-100 p-6 text-center text-sm text-gray-400 animate-pulse">Memuat data...</div>
           ) : (
             <>
-              {/* Export + Week navigator */}
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2 bg-gray-50 rounded-2xl px-3 py-2 border border-gray-100 flex-1">
                   <button onClick={() => navigate(-1)}
@@ -1211,7 +1198,7 @@ function FinanceMeetingSection({ show, onSaved }) {
   )
 }
 
-// ── AddTaskForm ───────────────────────────────────────────────────────────────
+// AddTaskForm
 
 const TIMING_OPTIONS = [
   { value: 'daily',    label: 'Harian',   color: 'bg-orange-100 text-orange-700 border-orange-300' },
@@ -1319,7 +1306,7 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
   )
 }
 
-// ── SectionHeader ─────────────────────────────────────────────────────────────
+// SectionHeader
 
 function SectionHeader({ label, count, accent = 'bg-gray-400', color = 'text-gray-700' }) {
   return (
@@ -1333,7 +1320,7 @@ function SectionHeader({ label, count, accent = 'bg-gray-400', color = 'text-gra
   )
 }
 
-// ── FilterSort ────────────────────────────────────────────────────────────────
+// FilterSort
 
 function FilterSort({ items, children }) {
   const [search, setSearch] = useState('')
@@ -1401,7 +1388,7 @@ function FilterSort({ items, children }) {
   )
 }
 
-// ── DivisionGroup (director view) — grouped by project ───────────────────────
+// DivisionGroup (director view) — grouped by project
 
 function ProjectSubGroup({ projectKey, items, onSave }) {
   const [open, setOpen] = useState(false)
@@ -1559,7 +1546,6 @@ function DivisionGroup({ group, onSave }) {
             </div>
           </div>
 
-          {/* Task project */}
           {projectItems.length > 0 && (
             <div>
               <p className="text-xs font-bold text-gray-400 mb-2">Task Project</p>
@@ -1619,7 +1605,7 @@ function CollapsibleSection({ title, count, defaultOpen = false, accent, childre
   )
 }
 
-// ── Personal task tab panel (shared across all render modes) ──────────────────
+// Personal task tab panel (shared across all render modes)
 /**
  * Task project milik user (task project + tugas personal yang terhubung project) — selalu terbuka,
  * dikelompokkan: Terlambat · Deadline Hari Ini · Task Berjalan · Sudah Di-update Hari Ini.
@@ -1710,7 +1696,6 @@ function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
 
   return (
     <div className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-      {/* Tab bar */}
       <div className="flex overflow-x-auto border-b border-gray-100 bg-gray-50/50">
         {tabDefs.map(tab => {
           const isActive = tab.key === resolvedTab
@@ -1744,7 +1729,6 @@ function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
         />
       </div>
 
-      {/* Task list */}
       <div className="px-4 pb-4 pt-3">
         {items.length > 0 ? (
           <div className="space-y-2">
@@ -1785,7 +1769,7 @@ function markItemUpdated(data, target, latestUpdate, extra = {}) {
   return walk(data)
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+// Main page
 
 export default function MyTasksPage() {
   return (
@@ -1935,7 +1919,7 @@ function MyTasksPageBody() {
     )
   }
 
-  // ── OWNER VIEW: task sendiri (editable) + monitoring tim (read-only) ────────
+  // OWNER VIEW: task sendiri (editable) + monitoring tim (read-only)
   if (data.mode === 'owner') {
     const myItems        = data.myItems || []
     const myProjectTasks = myItems.filter(i => i.kind === 'task' || (i.kind === 'personal' && i.project))
@@ -1956,7 +1940,6 @@ function MyTasksPageBody() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-          {/* Header */}
           <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
             <p className="text-sm text-brand-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
             <p className="text-xs text-brand-200 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
@@ -1998,7 +1981,7 @@ function MyTasksPageBody() {
             </div>
           )}
 
-          {/* ── Overdue task alert (owner) ── */}
+          {/* Overdue task alert (owner) */}
           {(() => {
             const today2 = new Date(); today2.setHours(0,0,0,0)
             const od = myItems.filter(t => !t.hasTodayUpdate && t.dueDate && new Date(t.dueDate) < today2)
@@ -2025,7 +2008,6 @@ function MyTasksPageBody() {
           {/* Task project yang di-assign ke OWNER */}
           <MyProjectTaskList items={myProjectTasks} onSave={saveProgress} title="Task Project Saya" />
 
-          {/* Personal task OWNER */}
           <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
 
           {/* Monitoring tim — read-only, selalu tampil */}
@@ -2062,7 +2044,7 @@ function MyTasksPageBody() {
     )
   }
 
-  // ── DIRECTOR VIEW ───────────────────────────────────────────────────────────
+  // DIRECTOR VIEW
   if (data.mode === 'director') {
     const allItems   = data.groups.flatMap(g => g.items)
     const totalDone  = allItems.filter(i => i.hasTodayUpdate).length
@@ -2120,7 +2102,7 @@ function MyTasksPageBody() {
     )
   }
 
-  // ── TEAM LEAD VIEW ──────────────────────────────────────────────────────────
+  // TEAM LEAD VIEW
   if (data.mode === 'team_lead') {
     const myItems      = data.myItems || []
     const teamItems    = data.groups.flatMap(g => g.items)
@@ -2137,7 +2119,6 @@ function MyTasksPageBody() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-          {/* Header */}
           <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
             <p className="text-sm text-brand-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
             <p className="text-xs text-brand-200 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
@@ -2174,14 +2155,13 @@ function MyTasksPageBody() {
             <EventDayBanner events={todayEvents} canManageRundown={true} />
           )}
 
-          {/* Overdue alert */}
           {data.deadlinePassed && myPending.length > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
               <p className="text-sm font-bold text-red-700">Sudah lewat 21:00 · {myPending.length} tugasmu belum di-update</p>
             </div>
           )}
 
-          {/* ── Overdue task alert (team_lead) ── */}
+          {/* Overdue task alert (team_lead) */}
           {(() => {
             const today2 = new Date(); today2.setHours(0,0,0,0)
             const od = myItems.filter(t => !t.hasTodayUpdate && t.dueDate && new Date(t.dueDate) < today2)
@@ -2206,13 +2186,11 @@ function MyTasksPageBody() {
             )
           })()}
 
-          {/* My tasks */}
           <MyProjectTaskList items={myProjectTasks} onSave={saveProgress} title="Task Project Saya" />
 
           {/* Personal tasks — team_lead */}
           <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
 
-          {/* Team sections */}
           {data.groups.length > 0 && (
             <div>
               <SectionHeader label="Update Tim" accent="bg-blue-400" />
@@ -2232,7 +2210,7 @@ function MyTasksPageBody() {
     )
   }
 
-  // ── PERSONAL VIEW (operational staff) ──────────────────────────────────────
+  // PERSONAL VIEW (operational staff)
   const allItems    = data.items || []
   // Personal task yg ada project-nya → ikut grup project tasks
   // Personal task tanpa project → tetap di "Catatan & To-Do"
@@ -2259,7 +2237,6 @@ function MyTasksPageBody() {
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-5">
 
-        {/* ── Hero header ── */}
         <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
@@ -2292,10 +2269,10 @@ function MyTasksPageBody() {
           )}
         </div>
 
-        {/* ── Check-in + Briefing ── */}
+        {/* Check-in + Briefing */}
         <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={personalAllTasksDone} />
 
-        {/* ── Finance Meeting Mingguan ── */}
+        {/* Finance Meeting Mingguan */}
         <FinanceMeetingSection show={hasFinanceMeeting} />
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
@@ -2303,7 +2280,7 @@ function MyTasksPageBody() {
           <DisciplineLeaderboard currentUserId={session?.user?.id} />
         </div>
 
-        {/* ── Event Day Mode ── */}
+        {/* Event Day Mode */}
         {todayEvents.length > 0 && (
           <EventDayBanner
             events={todayEvents}
@@ -2311,7 +2288,6 @@ function MyTasksPageBody() {
           />
         )}
 
-        {/* ── Deadline alert ── */}
         {data.deadlinePassed && pendingCount > 0 && (
           <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
             <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00</p>
@@ -2319,7 +2295,7 @@ function MyTasksPageBody() {
           </div>
         )}
 
-        {/* ── Overdue task alert ── */}
+        {/* Overdue task alert */}
         {overdueTasks.length > 0 && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 space-y-1.5">
             <p className="text-sm font-bold text-amber-800">⚠ {overdueTasks.length} tugas sudah melewati tenggat waktu</p>
@@ -2339,26 +2315,23 @@ function MyTasksPageBody() {
           </div>
         )}
 
-        {/* ── Sharing session ── */}
         {mySharing.length > 0 && (
           <MySharingSessionCard sessions={mySharing}
             onUpdate={() => fetch('/api/sharing-sessions').then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setSharingSessions(d))} />
         )}
 
-        {/* ── Task Project (terbuka, dikelompokkan per urgensi) ── */}
+        {/* Task Project (terbuka, dikelompokkan per urgensi) */}
         <MyProjectTaskList items={projectTasks} onSave={saveProgress} />
 
-        {/* ── Personal tasks — personal mode ── */}
+        {/* Personal tasks — personal mode */}
         <PersonalTaskTabs tasks={personalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
 
-        {/* ── Sharing sessions ── */}
         {sharingSessions.filter(s => s.status === 'UPCOMING').length > 0 && (
           <CollapsibleSection title="Jadwal Sharing Session" count={sharingSessions.filter(s => s.status === 'UPCOMING').length}>
             <AllSharingSessionsTable sessions={sharingSessions} />
           </CollapsibleSection>
         )}
 
-        {/* Empty state */}
         {allItems.length === 0 && personalTasks.length === 0 && (
           <div className="text-center py-12 text-gray-400">
             <p className="font-semibold text-gray-500">Tidak ada tugas aktif</p>

@@ -178,9 +178,7 @@ function AnnouncementBanner() {
         return (
           <div key={u.id} className="relative overflow-hidden rounded-2xl flex items-stretch"
             style={{ background: cfg.gradient }}>
-            {/* Left rail */}
             <div className="w-1.5 flex-shrink-0" style={{ background: cfg.rail }} />
-            {/* Content */}
             <div className="flex-1 min-w-0 py-3 pr-3">
               <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
                 style={{ background: cfg.tagBg, color: cfg.tagColor }}>{cfg.tag}</div>
@@ -198,7 +196,6 @@ function AnnouncementBanner() {
                 <span className="text-sm tracking-wider select-none" style={{ letterSpacing: '4px' }}></span>
               </div>
             </div>
-            {/* Confetti overlay */}
             <div className="absolute top-1.5 right-10 text-sm opacity-20 pointer-events-none select-none tracking-widest">
             </div>
           </div>
@@ -209,16 +206,13 @@ function AnnouncementBanner() {
         return (
           <div key={ann.id} className="relative overflow-hidden rounded-2xl flex items-stretch"
             style={{ background: cfg.gradient }}>
-            {/* Left rail */}
             <div className="w-1.5 flex-shrink-0" style={{ background: cfg.rail }} />
-            {/* Content */}
             <div className="flex-1 min-w-0 py-3 pr-2">
               <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
                 style={{ background: cfg.tagBg, color: cfg.tagColor }}>{cfg.tag}</div>
               <p className="text-sm font-extrabold leading-snug" style={{ color: cfg.textColor }}>{ann.title}</p>
               {ann.content && <p className="text-xs mt-0.5 leading-relaxed line-clamp-2 opacity-85" style={{ color: cfg.textColor }}>{ann.content}</p>}
             </div>
-            {/* Dismiss */}
             <div className="flex-shrink-0 flex items-start pt-3 pr-3">
               <button onClick={() => setDismissed(d => new Set([...d, ann.id]))}
                 className="w-6 h-6 rounded-full flex items-center justify-center text-xs transition-all"
@@ -470,7 +464,6 @@ export default function DashboardPage() {
         <DisciplinaryBanner />
         <ProgramReminderBanner session={session} />
 
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
@@ -499,7 +492,7 @@ export default function DashboardPage() {
         {/* Trend Charts — Owner / Finance / Directors only */}
         {trendsData && <TrendChartsCollapsible trendsData={trendsData} trendsYear={trendsYear} setTrendsYear={setTrendsYear} />}
 
-        {/* ── Overview panels — company-wide stats from dedicated endpoint ── */}
+        {/* Overview panels — company-wide stats from dedicated endpoint */}
         {teamStats && (
           <div className="card border-t-4 border-brand-300">
             <button onClick={() => toggleSection('dash_stats_open', setStatsOpen)}
@@ -673,7 +666,6 @@ export default function DashboardPage() {
         {/* Debt obligations — Owner / Finance / Directors */}
         {debtSummary && debtSummary.activeDebtCount > 0 && <DebtSummaryCard data={debtSummary} />}
 
-        {/* Projects needing attention */}
         {attentionProjects.length > 0 && (
           <div className="card border-t-4 border-blue-400">
             <div className="px-5 py-4 border-b border-gray-100">
@@ -696,7 +688,6 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* EO / Event division */}
         <div className="card border-t-4 border-orange-400 overflow-hidden">
           <button onClick={() => toggleSection('dash_eo_open', setEoOpen)}
             className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
@@ -717,7 +708,6 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Production House division */}
         <div className="card border-t-4 border-blue-400 overflow-hidden">
           <button onClick={() => toggleSection('dash_ph_open', setPhOpen)}
             className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
@@ -1005,7 +995,6 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
               </div>
             </div>
           )}
-          {/* Catatan */}
           <div>
             <label className="label">Catatan Tambahan</label>
             <textarea aria-label="Catatan Tambahan" className="input text-sm" rows={2} value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Opsional, catatan update ini" />
@@ -1332,7 +1321,6 @@ function DebtSummaryCard({ data }) {
         </div>
       </button>
 
-      {/* Expandable body */}
       {expanded && (
         <div className="px-5 pb-5 border-t border-gray-100">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 mb-4">
@@ -1390,7 +1378,6 @@ function DashboardSkeleton() {
     <div className="min-h-screen bg-surface">
       <div className="h-12 sticky top-0 z-50" style={{ background: '#0C2532' }} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Header skeleton */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-2">
             <SkeletonBox className="h-6 w-32" />
@@ -1399,7 +1386,6 @@ function DashboardSkeleton() {
           <SkeletonBox className="h-9 w-28" />
         </div>
 
-        {/* Finance overview skeleton */}
         <div className="card p-5 border-t-4 border-brand-200">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
             <SkeletonBox className="h-5 w-48" />
@@ -1416,7 +1402,6 @@ function DashboardSkeleton() {
           </div>
         </div>
 
-        {/* Stats row skeleton */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="card overflow-hidden">
@@ -1435,7 +1420,6 @@ function DashboardSkeleton() {
           ))}
         </div>
 
-        {/* Project list skeleton */}
         <div className="card divide-y divide-gray-100">
           <div className="px-5 py-3 flex items-center gap-2">
             <SkeletonBox className="h-5 w-48" />

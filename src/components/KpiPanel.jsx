@@ -171,7 +171,6 @@ export default function KpiPanel({ user, session, defaultOpen = false, period: p
 
               return (
                 <div key={groupKey}>
-                  {/* Group header */}
                   <div className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border mb-2 ${colors.header}`}>
                     <span className="text-xs font-bold">{meta?.label || groupKey}</span>
                   </div>

@@ -19,7 +19,6 @@ export default function PeraturanPage() {
     <div className="max-w-4xl mx-auto px-4 md:px-8 py-8">
       <BackButton />
 
-      {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-2 text-xs text-gray-400 mb-2">
           <span>Watermark PM</span>
@@ -48,7 +47,6 @@ export default function PeraturanPage() {
         {session && <AgreementBadge />}
       </div>
 
-      {/* Konten SOP */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm px-6 md:px-10 py-8">
         <SopContent />
         <div className="mt-6 text-center text-xs text-gray-400 py-4 border-t border-dashed border-gray-200">

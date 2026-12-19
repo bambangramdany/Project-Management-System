@@ -60,7 +60,6 @@ export default function RevenueTrendCharts({ data, year, onYearChange }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-      {/* === Tren Revenue === */}
       <div className="card p-5" style={{ background: '#163646' }}>
         <div className="flex items-center justify-between mb-1">
           <div>
@@ -103,7 +102,6 @@ export default function RevenueTrendCharts({ data, year, onYearChange }) {
         </ResponsiveContainer>
       </div>
 
-      {/* === Tren Aktual Profit === */}
       <div className="card p-5" style={{ background: '#163646' }}>
         <div className="flex items-center justify-between mb-1">
           <div>

@@ -108,7 +108,6 @@ export default function AuditPage() {
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-        {/* Header */}
         <div className="flex items-start gap-3">
           <Link href="/dashboard" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
           <div>
@@ -117,7 +116,6 @@ export default function AuditPage() {
           </div>
         </div>
 
-        {/* Explanation box */}
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 space-y-1.5">
           <p className="font-semibold">Cara membaca halaman ini:</p>
           <ul className="space-y-1 list-disc pl-4 text-amber-700">
@@ -127,7 +125,6 @@ export default function AuditPage() {
           </ul>
         </div>
 
-        {/* Summary cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {tabs.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
@@ -138,13 +135,11 @@ export default function AuditPage() {
           ))}
         </div>
 
-        {/* Tab content */}
         <div className="card divide-y divide-gray-100">
           <div className="px-5 py-3 bg-gray-50">
             <p className="text-sm font-semibold text-gray-700">{tabs.find(t => t.id === tab)?.label}</p>
           </div>
 
-          {/* ── MISMATCH tab ── */}
           {tab === 'mismatch' && (
             <>
               {(!rows || rows.length === 0) && (
@@ -184,7 +179,6 @@ export default function AuditPage() {
                       </button>
                     </div>
                   </div>
-                  {/* Quotation list */}
                   {p.quotations?.map(q => (
                     <div key={q.id} className="ml-4 flex items-center gap-3 text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">
                       <Badge status={q.status} />
@@ -199,7 +193,7 @@ export default function AuditPage() {
             </>
           )}
 
-          {/* ── NO QUOTATION tab ── */}
+          {/* NO QUOTATION tab */}
           {tab === 'noquot' && (
             <>
               <div className="px-5 py-3 bg-blue-50 text-xs text-blue-700">
@@ -254,7 +248,7 @@ export default function AuditPage() {
             </>
           )}
 
-          {/* ── ORPHAN QUOTATIONS tab ── */}
+          {/* ORPHAN QUOTATIONS tab */}
           {tab === 'orphan' && (
             <>
               <div className="px-5 py-3 bg-brand-50 text-xs text-brand-700">
@@ -287,7 +281,6 @@ export default function AuditPage() {
             </>
           )}
 
-          {/* ── CLEAN tab ── */}
           {tab === 'clean' && (
             <>
               {(!rows || rows.length === 0) && (
@@ -311,7 +304,6 @@ export default function AuditPage() {
           )}
         </div>
 
-        {/* Action guide */}
         <div className="card p-5 space-y-3">
           <h3 className="font-semibold text-gray-800 text-sm">Panduan Tindakan</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">

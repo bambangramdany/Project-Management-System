@@ -30,7 +30,7 @@ export const THRESHOLDS = {
   onTrackOverdue: 2,     // ≥2 kali lapor "Berjalan" padahal sudah lewat deadline
 }
 
-// ── Tanggal ────────────────────────────────────────────────────────────────
+// Tanggal
 
 /** DateTime → 'YYYY-MM-DD' dalam WIB */
 export function wibDate(dt) {
@@ -68,7 +68,7 @@ export function workDaysAfter(a, b) {
   return workDaysBetween(addDays(a, 1), b).length
 }
 
-// ── Analisis satu tugas ────────────────────────────────────────────────────
+// Analisis satu tugas
 
 /**
  * @param {object} item  { id, kind: 'task'|'personal', title, projectName, createdAt,
@@ -121,7 +121,7 @@ export function analyzeItem(item, today, fromDate = null) {
   const lateUpdates = updates.filter(u => u.late).length
   const onTrackOverdue = dueDate ? updates.filter(u => u.status === 'ON_TRACK' && u.date > dueDate).length : 0
 
-  // ── Klasifikasi + alasan yang bisa dibaca ──
+  // Klasifikasi + alasan yang bisa dibaca
   const unresponsive = []
   if (!updatesInWindow.length && trackedDays.length >= 2) {
     unresponsive.push(`Tidak ada update selama ${trackedDays.length} hari kerja`)
@@ -170,7 +170,7 @@ export function analyzeItem(item, today, fromDate = null) {
   }
 }
 
-// ── Ringkasan per orang ────────────────────────────────────────────────────
+// Ringkasan per orang
 
 function avg(arr) {
   return arr.length ? Math.round((arr.reduce((s, x) => s + x, 0) / arr.length) * 10) / 10 : null

@@ -20,7 +20,7 @@ function currentPeriod() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 }
 
-// ── Target Tab ────────────────────────────────────────────────────────────────
+// Target Tab
 function TargetTab({ session }) {
   const [year, setYear] = useState(new Date().getFullYear())
   const [data, setData] = useState(null)
@@ -136,7 +136,7 @@ function TargetTab({ session }) {
   )
 }
 
-// ── Kas Tab ───────────────────────────────────────────────────────────────────
+// Kas Tab
 function KasTab() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -289,7 +289,7 @@ function KasTab() {
   )
 }
 
-// ── Opex Tab ──────────────────────────────────────────────────────────────────
+// Opex Tab
 function OpexTab() {
   const [period, setPeriod] = useState(currentPeriod())
   const [data, setData] = useState(null)
@@ -469,7 +469,7 @@ function OpexTab() {
   )
 }
 
-// ── Hutang Tab ────────────────────────────────────────────────────────────────
+// Hutang Tab
 function formatThousands(value) {
   const digits = String(value ?? '').replace(/\D/g, '')
   if (!digits) return ''
@@ -892,7 +892,7 @@ function HutangTab({ canManage }) {
   )
 }
 
-// ── Aset Tab ──────────────────────────────────────────────────────────────────
+// Aset Tab
 const CONDITION_COLOR = {
   BAIK: 'bg-green-100 text-green-700',
   RUSAK_RINGAN: 'bg-yellow-100 text-yellow-700',
@@ -1074,7 +1074,7 @@ function AsetTab() {
   )
 }
 
-// ── Main Page ─────────────────────────────────────────────────────────────────
+// Main Page
 const TABS = [
   { key: 'target', label: 'Target' },
   { key: 'kas',    label: 'Kas' },
@@ -1126,7 +1126,6 @@ export default function FinanceOpsPage() {
           <p className="text-sm text-gray-500">Target · Kas · Opex · Hutang · Aset</p>
         </div>
 
-        {/* Tab switcher */}
         <div className="flex gap-1 bg-white rounded-xl p-1 shadow-sm border border-gray-100 overflow-x-auto scrollbar-hide">
           {visibleTabs.map(tab => (
             <button
@@ -1144,7 +1143,6 @@ export default function FinanceOpsPage() {
           ))}
         </div>
 
-        {/* Tab content */}
         <div>
           {activeTab === 'target' && <TargetTab session={session} />}
           {activeTab === 'kas'    && <KasTab />}

@@ -278,10 +278,8 @@ export default function ProfilePage() {
       <main className="max-w-md mx-auto px-4 sm:px-6 py-6 space-y-5">
         <BackButton />
 
-        {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-4">
-            {/* Avatar */}
             <div className="relative shrink-0">
               <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-brand-200 bg-brand-100 flex items-center justify-center">
                 {profile?.avatarUrl ? (
@@ -290,7 +288,6 @@ export default function ProfilePage() {
                   <span className="text-2xl font-bold text-brand-600">{session.user.name?.[0]?.toUpperCase()}</span>
                 )}
               </div>
-              {/* Upload trigger */}
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={avatarUploading}
@@ -327,7 +324,6 @@ export default function ProfilePage() {
           )}
         </div>
 
-        {/* Save message */}
         {saveMsg.text && !editing && (
           <p className={`text-sm rounded-lg px-3 py-2 ${saveMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
             {saveMsg.text}
@@ -347,7 +343,6 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {/* View mode */}
         {profile && !editing && (
           <>
             <div className="card p-5 space-y-1">
@@ -390,10 +385,8 @@ export default function ProfilePage() {
           </>
         )}
 
-        {/* Edit mode */}
         {editing && (
           <form onSubmit={saveEdit} className="space-y-5">
-            {/* Data Pribadi */}
             <div className="card p-5 space-y-1">
               <h2 className="text-sm font-semibold text-ink-800 mb-1">Data Pribadi</h2>
               <FieldInput label="Tempat Lahir" name="birthPlace" value={form.birthPlace} onChange={handleChange} />
@@ -405,7 +398,6 @@ export default function ProfilePage() {
               <FieldInput label="Hobi" name="hobby" value={form.hobby} onChange={handleChange} placeholder="Contoh: Membaca, Fotografi" />
             </div>
 
-            {/* Kontak */}
             <div className="card p-5 space-y-1">
               <h2 className="text-sm font-semibold text-ink-800 mb-1">Kontak</h2>
               <FieldInput label="No. HP / WhatsApp" name="phone" value={form.phone} onChange={handleChange} type="tel" placeholder="08xx-xxxx-xxxx" />
@@ -414,14 +406,12 @@ export default function ProfilePage() {
               <FieldInput label="Hubungan Kontak Darurat" name="emergencyContactRel" value={form.emergencyContactRel} onChange={handleChange} placeholder="Contoh: Ibu, Suami, Kakak" />
             </div>
 
-            {/* Alamat */}
             <div className="card p-5 space-y-1">
               <h2 className="text-sm font-semibold text-ink-800 mb-1">Alamat</h2>
               <FieldTextarea label="Alamat KTP" name="addressKtp" value={form.addressKtp} onChange={handleChange} placeholder="Sesuai KTP" />
               <FieldTextarea label="Alamat Domisili" name="addressDomicili" value={form.addressDomicili} onChange={handleChange} placeholder="Alamat tempat tinggal sekarang" />
             </div>
 
-            {/* Dokumen & Bank */}
             <div className="card p-5 space-y-1">
               <h2 className="text-sm font-semibold text-ink-800 mb-1">Data Dokumen & Bank</h2>
               <FieldInput label="No. KTP" name="ktpNumber" value={form.ktpNumber} onChange={handleChange} placeholder="16 digit NIK" />
@@ -430,7 +420,6 @@ export default function ProfilePage() {
               <FieldInput label="No. Rekening" name="bankAccount" value={form.bankAccount} onChange={handleChange} placeholder="Nomor rekening aktif" />
             </div>
 
-            {/* Keluarga */}
             <div className="card p-5 space-y-1">
               <h2 className="text-sm font-semibold text-ink-800 mb-1">Keluarga</h2>
               <FieldInput label="Nama Ibu" name="motherName" value={form.motherName} onChange={handleChange} />
@@ -453,7 +442,6 @@ export default function ProfilePage() {
           </form>
         )}
 
-        {/* Ubah Password */}
         <form onSubmit={submitPassword} className="card p-5 space-y-3">
           <h2 className="text-sm font-semibold text-ink-800">Ubah Password</h2>
           <div>

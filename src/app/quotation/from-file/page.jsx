@@ -108,7 +108,7 @@ export default function QuotationFromFilePage() {
     } finally { setParsing(false) }
   }
 
-  // ── Hitung total live ──
+  // Hitung total live
   const calc = useMemo(() => {
     if (!form) return null
     let base = 0, agencyBase = 0
@@ -198,7 +198,7 @@ export default function QuotationFromFilePage() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 pt-5 space-y-5">
-        {/* ── Langkah 1 ── */}
+        {/* Langkah 1 */}
         <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
@@ -262,7 +262,6 @@ export default function QuotationFromFilePage() {
 
         {form && (
           <>
-            {/* ── Data quotation ── */}
             <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
               <h2 className="text-sm font-semibold text-gray-800">Data quotation</h2>
               <div className="grid sm:grid-cols-3 gap-3">
@@ -287,7 +286,6 @@ export default function QuotationFromFilePage() {
               </label>
             </div>
 
-            {/* ── Item ── */}
             <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-gray-800">Rincian item</h2>
@@ -367,7 +365,7 @@ export default function QuotationFromFilePage() {
               <button type="button" onClick={addSec} className="text-xs text-brand-600 hover:underline">+ Tambah bagian</button>
             </div>
 
-            {/* ── Total & cek ── */}
+            {/* Total & cek */}
             <div className="bg-white rounded-xl border border-gray-200 p-4 grid sm:grid-cols-2 gap-4">
               <div className="space-y-1 text-sm">
                 <Row l="Sub Total" v={rp(calc.base)} />

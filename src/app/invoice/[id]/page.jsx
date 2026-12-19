@@ -181,7 +181,6 @@ export default function InvoiceDetailPage() {
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-        {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-3">
             <Link href="/finance" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
@@ -238,7 +237,6 @@ export default function InvoiceDetailPage() {
           </div>
         </div>
 
-        {/* Mode toggle + totals */}
         <div className="card p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-600 font-medium">Mode PDF:</span>
@@ -298,7 +296,6 @@ export default function InvoiceDetailPage() {
           </div>
         </div>
 
-        {/* Edit form */}
         {editing && isDraft && (
           <div className="card p-5 space-y-4 border-t-4 border-brand-300">
             <h3 className="font-semibold text-gray-800">Edit Detail Invoice</h3>
@@ -397,7 +394,6 @@ export default function InvoiceDetailPage() {
           </div>
         )}
 
-        {/* Invoice info summary */}
         {!editing && (
           <div className="card p-4 space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -476,7 +472,6 @@ export default function InvoiceDetailPage() {
           </div>
         )}
 
-        {/* Items table */}
         <div className="card overflow-hidden">
           <div className="px-5 py-3 bg-gray-50 flex items-center justify-between border-b border-gray-100">
             <p className="text-sm font-semibold text-gray-700">Rincian Item</p>
@@ -537,7 +532,6 @@ export default function InvoiceDetailPage() {
               </table>
             </div>
           </div>
-          {/* Totals footer */}
           <div className="px-5 py-3 border-t border-gray-100 space-y-1 max-w-xs ml-auto">
             <div className="flex justify-between text-sm"><span className="text-gray-500">Sub Total</span><span>{fmt(inv.subtotal)}</span></div>
             {inv.agencyFeeAmount > 0 && <div className="flex justify-between text-sm"><span className="text-gray-500">Agency Fee</span><span>{fmt(inv.agencyFeeAmount)}</span></div>}
@@ -556,7 +550,6 @@ export default function InvoiceDetailPage() {
           </div>
         )}
 
-        {/* Receivable status */}
         {inv.receivables?.length > 0 && (
           <div className="card divide-y divide-gray-100">
             <p className="px-5 py-3 text-sm font-semibold text-gray-700">Status Pembayaran (Piutang)</p>
@@ -581,7 +574,6 @@ export default function InvoiceDetailPage() {
 
       </main>
 
-      {/* PDF Preview Modal */}
       {showPreview && (
         <PDFPreviewModal
           url={`/api/invoices/${id}/pdf`}

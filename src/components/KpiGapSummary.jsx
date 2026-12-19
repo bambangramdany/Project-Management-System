@@ -128,14 +128,12 @@ export default function KpiGapSummary({ session, period: periodProp }) {
 
   return (
     <div className="space-y-3">
-      {/* Auto-fallback period notice */}
       {!loading && data.length > 0 && effectivePeriod !== period && (
         <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
           Tidak ada data untuk periode {period} · Menampilkan periode terakhir yang tersedia: <strong>{effectivePeriod}</strong>
         </div>
       )}
 
-      {/* Summary strip */}
       {!loading && data.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {[
@@ -209,7 +207,6 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                     </p>
                   )}
 
-                  {/* Criteria gap table */}
                   <div className="space-y-1.5">
                     {criteriaGaps.filter(c => c.selfScore != null || c.supScore != null).map(c => {
                       const absGap = c.gap != null ? Math.abs(c.gap) : 0
@@ -236,7 +233,6 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                     })}
                   </div>
 
-                  {/* Masukan per group */}
                   {Object.entries(masukan).some(([, list]) => list.length) && (
                     <div className="space-y-2 pt-1 border-t border-gray-100">
                       <p className="text-xs font-semibold text-gray-500">Masukan Atasan</p>
@@ -260,7 +256,6 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                     Self = self-assessment · Atasan = rata-rata penilaian supervisor · Gap = Self − Atasan
                   </div>
 
-                  {/* Evaluation & recommendations card */}
                   <div className="pt-3 border-t border-gray-100">
                     <KpiEvaluationCard
                       user={user}

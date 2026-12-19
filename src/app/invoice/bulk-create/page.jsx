@@ -160,7 +160,6 @@ export default function BulkCreateInvoicePage() {
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link href="/invoice" className="text-xs text-gray-400 hover:text-gray-600">← Kembali ke Invoice</Link>
@@ -169,7 +168,6 @@ export default function BulkCreateInvoicePage() {
           </div>
         </div>
 
-        {/* Result banner */}
         {result && (
           <div className={`rounded-xl p-4 text-sm flex items-start gap-3 ${
             result.failed?.length > 0 ? 'bg-yellow-50 border border-yellow-200' : 'bg-green-50 border border-green-200'
@@ -205,7 +203,6 @@ export default function BulkCreateInvoicePage() {
           </div>
         ) : (
           <>
-            {/* Global settings */}
             <div className="card p-4 space-y-3">
               <h3 className="text-sm font-semibold text-gray-700">Atur Semua Sekaligus</h3>
               <div className="flex flex-wrap items-end gap-3">
@@ -232,7 +229,6 @@ export default function BulkCreateInvoicePage() {
                   className="px-4 py-1.5 text-sm rounded-lg bg-brand-600 text-white hover:bg-brand-700">
                   Terapkan ke Semua yang Dipilih
                 </button>
-                {/* Division filter */}
                 <div className="flex gap-2 flex-wrap">
                   <label className="text-xs text-gray-500 self-center">Filter:</label>
                   {['', 'EVENT', 'CREATIVE', 'PH'].map(d => (
@@ -245,7 +241,6 @@ export default function BulkCreateInvoicePage() {
               </div>
             </div>
 
-            {/* Table */}
             <div className="card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[900px]">
@@ -322,7 +317,6 @@ export default function BulkCreateInvoicePage() {
               </div>
             </div>
 
-            {/* Footer action bar */}
             <div className="sticky bottom-4 z-10">
               <div className="bg-white border border-gray-200 rounded-xl shadow-sm px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div>

@@ -76,7 +76,7 @@ export async function PATCH(req, { params }) {
 
   const body = await req.json()
 
-  // ── Status transitions ──────────────────────────────────────────────────
+  // Status transitions
   if (body.action === 'submit') {
     // PH langsung ke PENDING_DIRECTOR (skip Wulan), EO tetap ke PENDING_WULAN
     if (!['DRAFT'].includes(quotation.status)) {
@@ -226,7 +226,7 @@ export async function PATCH(req, { params }) {
     return NextResponse.json(updated)
   }
 
-  // ── Update signature fields only (any status) ─────────────────────────
+  // Update signature fields only (any status)
   if (body.action === 'update_sig') {
     const data = {}
     if (body.picQuotationId !== undefined) data.picQuotationId = body.picQuotationId || null
@@ -244,7 +244,7 @@ export async function PATCH(req, { params }) {
     return NextResponse.json(updated)
   }
 
-  // ── Link / unlink project (any status) ───────────────────────────────
+  // Link / unlink project (any status)
   if (body.action === 'link_project') {
     const updated = await prisma.quotation.update({
       where: { id: params.id },
@@ -253,7 +253,7 @@ export async function PATCH(req, { params }) {
     return NextResponse.json(updated)
   }
 
-  // ── Full content update (DRAFT only) ──────────────────────────────────
+  // Full content update (DRAFT only)
   if (body.action === 'update_content' || !body.action) {
     if (!['DRAFT'].includes(quotation.status)) {
       return NextResponse.json({ error: 'Hanya quotation berstatus Draft yang bisa diedit' }, { status: 400 })

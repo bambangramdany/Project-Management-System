@@ -111,14 +111,12 @@ export default function ClientsPage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="max-w-screen-xl mx-auto px-4 py-6">
-        {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
           <Link href="/" className="hover:text-brand-600">← Dashboard</Link>
           <span>/</span>
           <span className="text-gray-700 font-medium">Client Database</span>
         </div>
 
-        {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-5">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Client Database</h1>
@@ -127,7 +125,6 @@ export default function ClientsPage() {
           <button onClick={openAdd} className="btn-primary">+ Tambah Klien</button>
         </div>
 
-        {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
           {[
             { label: 'Total Klien', value: clients.length },
@@ -142,12 +139,10 @@ export default function ClientsPage() {
           ))}
         </div>
 
-        {/* Search */}
         <div className="card p-3 mb-4">
           <input className="input w-full sm:w-80" placeholder="Cari nama klien, industri, PIC…" value={q} onChange={e => setQ(e.target.value)} />
         </div>
 
-        {/* Client list */}
         {loading ? (
           <div className="text-center py-16 text-gray-400">Memuat data klien…</div>
         ) : filtered.length === 0 ? (
@@ -161,12 +156,10 @@ export default function ClientsPage() {
 
               return (
                 <div key={c.id} className="card overflow-hidden">
-                  {/* Row header */}
                   <button
                     onClick={() => setExpanded(p => ({ ...p, [c.id]: !p[c.id] }))}
                     className="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-50 transition-colors text-left"
                   >
-                    {/* Avatar */}
                     <div className="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm shrink-0">
                       {c.name.charAt(0).toUpperCase()}
                     </div>
@@ -188,10 +181,8 @@ export default function ClientsPage() {
                     </div>
                   </button>
 
-                  {/* Expanded detail */}
                   {isOpen && (
                     <div className="border-t border-gray-100">
-                      {/* Sub-tabs */}
                       <div className="flex border-b border-gray-100 px-4 bg-gray-50">
                         {['info', 'projects', 'contacts'].map(t => (
                           <button key={t} onClick={() => setActiveTab(p => ({ ...p, [c.id]: t }))}
@@ -335,7 +326,6 @@ export default function ClientsPage() {
         )}
       </div>
 
-      {/* Add/Edit Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">

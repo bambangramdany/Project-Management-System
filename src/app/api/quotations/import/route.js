@@ -11,14 +11,14 @@ function canManage(user) {
   return ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER'].includes(user.role)
 }
 
-// ─── Watermark template parser ────────────────────────────────────────────────
+// Watermark template parser
 // Parses the actual Watermark quotation Excel template:
 //   - Scans for header row (contains No/Deskripsi/Qty/Harga/Total keywords)
 //   - Extracts client info from cells above the table
 //   - Identifies section rows (letter prefix like "A.", "B.") vs item rows
 // Returns a single quotation object with sections + items.
 function parseWatermarkTemplate(rows) {
-  // ── 1. Find table header row ──────────────────────────────────────────────
+  // 1. Find table header row
   let headerRowIdx = -1
   let colNo = -1, colDesc = -1, colQty = -1, colUnit = -1, colPrice = -1, colTotal = -1
 
@@ -40,7 +40,7 @@ function parseWatermarkTemplate(rows) {
     }
   }
 
-  // ── 2. Extract meta from rows ABOVE the table ─────────────────────────────
+  // 2. Extract meta from rows ABOVE the table
   let quotationNumber = null
   let clientName = null
   let eventName = null
@@ -100,7 +100,7 @@ function parseWatermarkTemplate(rows) {
     }
   }
 
-  // ── 3. Parse items + sections below header row ────────────────────────────
+  // 3. Parse items + sections below header row
   const sections = []
   let currentSection = null
   let grandTotal = 0
@@ -190,7 +190,7 @@ function parseWatermarkTemplate(rows) {
   }
 }
 
-// ─── Bulk template parser ─────────────────────────────────────────────────────
+// Bulk template parser
 // Columns: No. Quotation | Klien | Event | Divisi | Status | Tgl | Tgl Event |
 //          Venue | Nilai Dasar (Rp) | Agency Fee % | Include PPN? | Catatan
 //
@@ -283,7 +283,7 @@ function parseBulkTemplate(rows) {
   }).filter(Boolean)
 }
 
-// ─── POST — parse an uploaded Excel file ─────────────────────────────────────
+// POST — parse an uploaded Excel file
 // Body: multipart/form-data with `file` (Excel) and `mode` ('bulk' | 'template')
 // Returns { quotations: [...], warnings: [...] } — does NOT write to DB.
 export async function POST(req) {

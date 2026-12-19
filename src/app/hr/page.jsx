@@ -6,7 +6,7 @@ import Navbar from '@/components/Navbar'
 import { isFinanceDirector } from '@/lib/rbac'
 import DialogKeyboard from '@/components/DialogKeyboard'
 
-// ── Shared helpers ────────────────────────────────────────────────────────────
+// Shared helpers
 function Spinner() {
   return <div className="flex justify-center py-10"><div className="w-6 h-6 border-2 border-brand border-t-transparent rounded-full animate-spin" /></div>
 }
@@ -368,7 +368,6 @@ function EmployeeView({ session }) {
 
   return (
     <div className="space-y-6">
-      {/* Pengumuman */}
       <div>
         <h2 className="text-sm font-semibold text-gray-700 mb-3">
           Pengumuman
@@ -405,7 +404,6 @@ function EmployeeView({ session }) {
         </div>
       </div>
 
-      {/* Jadwal Sharing Session */}
       <div>
         <h2 className="text-sm font-semibold text-gray-700 mb-3">Jadwal Sharing Session Mendatang</h2>
         {jadwalMendatang.length === 0
@@ -1506,7 +1504,6 @@ export default function HrPage() {
           <p className="text-sm text-gray-500 mt-1">Pengumuman perusahaan, pembinaan karyawan, dan data HRD</p>
         </div>
 
-        {/* Tab switcher */}
         {TABS.length > 1 && (
           <div className="flex gap-1 border-b border-gray-200">
             {TABS.map(t => (

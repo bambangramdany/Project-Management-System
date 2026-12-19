@@ -253,7 +253,6 @@ export default function ReportsPage() {
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 py-6 space-y-5">
 
-        {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -284,7 +283,6 @@ export default function ReportsPage() {
           </div>
         </div>
 
-        {/* Summary cards */}
         {!loading && hasData && (
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-white rounded-2xl px-5 py-4 border border-gray-100">
@@ -307,7 +305,6 @@ export default function ReportsPage() {
           </div>
         )}
 
-        {/* Weight legend */}
         {data?.weights && (
           <div className="flex items-center gap-3 flex-wrap text-xs text-gray-400">
             <span className="font-semibold text-gray-500">Bobot skor:</span>
@@ -323,7 +320,6 @@ export default function ReportsPage() {
           </div>
         )}
 
-        {/* Table */}
         {loading ? (
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
             {[1,2,3,4,5].map(i => (
@@ -377,7 +373,6 @@ export default function ReportsPage() {
           ))
         )}
 
-        {/* Footnote */}
         <p className="text-xs text-gray-400 text-center pb-4">
           Data real-time · {data?.workDays ?? 0} hari kerja dihitung sampai hari ini · Skor total dihitung berdasarkan bobot yang dikonfigurasi di pengaturan evaluasi
         </p>

@@ -2,7 +2,6 @@ export default function SopContent() {
   return (
     <div className="prose prose-sm max-w-none text-gray-800">
 
-      {/* ── Cover ─────────────────────────────────────────────────────── */}
       <div className="text-center mb-8 pb-6 border-b-2 border-gray-200">
         <div className="text-xs text-gray-400 mb-2">PT Sinematik Anak Bangsa</div>
         <h1 className="text-2xl font-bold text-gray-900 mb-1">Pedoman & Standard Operating Procedure</h1>
@@ -349,7 +348,7 @@ export default function SopContent() {
   )
 }
 
-// ── Sub-components ──────────────────────────────────────────────────────────
+// Sub-components
 
 function Section({ title, color, children }) {
   const colors = {

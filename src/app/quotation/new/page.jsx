@@ -107,7 +107,7 @@ function NewQuotationContent() {
     }
   }
 
-  // ── Mode: pilih cara buat ──
+  // Mode: pilih cara buat
   if (mode === 'choose') {
     return (
       <div className="min-h-screen bg-surface flex flex-col">
@@ -164,7 +164,6 @@ function NewQuotationContent() {
             </div>
           </div>
 
-          {/* Download template */}
           <div className="border-t border-gray-200 pt-6">
             <p className="text-sm text-gray-500 mb-3">Belum punya template Excel? Unduh dulu:</p>
             <button
@@ -179,7 +178,7 @@ function NewQuotationContent() {
     )
   }
 
-  // ── Mode: pilih quotation sumber ──
+  // Mode: pilih quotation sumber
   if (mode === 'copy') {
     const filtered = quotations.filter(q =>
       !search.trim() ||
@@ -244,7 +243,7 @@ function NewQuotationContent() {
     )
   }
 
-  // ── Mode: form (baru atau hasil copy) ──
+  // Mode: form (baru atau hasil copy)
   return (
     <QuotationForm
       initial={copyInitial || (projectId ? { projectId } : null)}
