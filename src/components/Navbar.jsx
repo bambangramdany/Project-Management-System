@@ -112,7 +112,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center h-12 gap-3">
           <Link href="/dashboard" className="flex items-center gap-2 font-bold text-white shrink-0">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black shadow-lg"
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black shadow-sm"
                  style={{ background: '#25536A' }}>W</div>
             <span className="hidden sm:block text-sm font-bold tracking-wide">Watermark PM</span>
           </Link>
@@ -125,7 +125,7 @@ export default function Navbar() {
                   aria-current={isActive(entry.item.href) ? 'page' : undefined}
                   className={clsx(
                     'block px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap',
-                    isActive(entry.item.href) ? 'text-white shadow-md' : 'text-brand-200 hover:text-white hover:bg-white/10'
+                    isActive(entry.item.href) ? 'text-white shadow-sm' : 'text-brand-200 hover:text-white hover:bg-white/10'
                   )}
                   style={isActive(entry.item.href) ? { background: '#25536A' } : {}}
                 >
@@ -260,7 +260,7 @@ function NavGroup({ label, items, isActive, pathname }) {
         onClick={() => setOpen(o => !o)}
         className={clsx(
           'flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap',
-          groupActive ? 'text-white shadow-md' : 'text-brand-200 hover:text-white hover:bg-white/10',
+          groupActive ? 'text-white shadow-sm' : 'text-brand-200 hover:text-white hover:bg-white/10',
           open && !groupActive && 'bg-white/10 text-white'
         )}
         style={groupActive ? { background: '#25536A' } : {}}

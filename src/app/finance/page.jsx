@@ -1441,7 +1441,7 @@ export default function FinancePage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {marginReport.divisions.map(d => (
-                <div key={d.division} className="rounded-2xl bg-gradient-to-br from-brand-50 to-orange-50 border border-brand-100 p-4 space-y-3 shadow-sm hover:shadow-md transition-shadow">
+                <div key={d.division} className="rounded-2xl bg-brand-50 border border-brand-100 p-4 space-y-3 shadow-sm hover:shadow-sm transition-shadow">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-gray-900">{DIVISION_LABEL[d.division] || d.division}</h3>
                     <span className="text-xs text-gray-500">{d.projects.length} project</span>
@@ -2603,11 +2603,11 @@ function RevenueClientTable({ rows, accentColor = 'violet' }) {
 }
 
 const DIV_STYLE = {
-  EVENT:   { gradient: 'from-blue-600 to-cyan-700',   border: 'border-blue-100',   bg: 'from-blue-50/50',   accent: 'blue',   icon: '🎪' },
-  PH:      { gradient: 'from-amber-700 to-orange-700', border: 'border-amber-100',  bg: 'from-amber-50/50',  accent: 'amber',  icon: '🎬' },
-  CREATIVE:{ gradient: 'from-purple-600 to-pink-700',  border: 'border-purple-100', bg: 'from-purple-50/50', accent: 'violet', icon: '🎨' },
+  EVENT:   { gradient: 'bg-cyan-700',   border: 'border-blue-100',   bg: 'bg-blue-50/50',   accent: 'blue',   icon: '🎪' },
+  PH:      { gradient: 'bg-orange-700', border: 'border-amber-100',  bg: 'bg-amber-50/50',  accent: 'amber',  icon: '🎬' },
+  CREATIVE:{ gradient: 'bg-purple-700',  border: 'border-purple-100', bg: 'bg-purple-50/50', accent: 'violet', icon: '🎨' },
 }
-const DIV_DEFAULT_STYLE = { gradient: 'from-gray-600 to-gray-700', border: 'border-gray-100', bg: 'from-gray-50/50', accent: 'violet', icon: '📁' }
+const DIV_DEFAULT_STYLE = { gradient: 'bg-gray-700', border: 'border-gray-100', bg: 'bg-gray-50/50', accent: 'violet', icon: '📁' }
 
 function RevenuePerClientCard({ rows, rowsByDivision }) {
   const grandTotal = rows.reduce((s, r) => s + r.totalValue, 0)
@@ -2630,8 +2630,8 @@ function RevenuePerClientCard({ rows, rowsByDivision }) {
       </div>
 
       {/* Semua Divisi */}
-      <details className="rounded-xl border border-brand-100 bg-gradient-to-r from-brand-50/50 to-white overflow-hidden shadow-sm">
-        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-brand-600 to-brand-700 text-white list-none">
+      <details className="rounded-xl border border-brand-100 bg-brand-50/50 overflow-hidden shadow-sm">
+        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-brand-700 text-white list-none">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-md bg-white/20 flex items-center justify-center text-xs">📊</span>
             <span className="text-sm font-bold tracking-tight">Semua Divisi (Total)</span>
@@ -2649,8 +2649,8 @@ function RevenuePerClientCard({ rows, rowsByDivision }) {
         const divTotal = divRows.reduce((s, r) => s + r.totalValue, 0)
         const s = DIV_STYLE[div] || DIV_DEFAULT_STYLE
         return (
-          <details key={div} className={clsx('rounded-xl border overflow-hidden shadow-sm bg-gradient-to-r to-white', s.border, s.bg)}>
-            <summary className={clsx('cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 text-white list-none bg-gradient-to-r', s.gradient)}>
+          <details key={div} className={clsx('rounded-xl border overflow-hidden shadow-sm', s.border, s.bg)}>
+            <summary className={clsx('cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 text-white list-none', s.gradient)}>
               <div className="flex items-center gap-2">
                 <span className="w-6 h-6 rounded-md bg-white/20 flex items-center justify-center text-xs">{s.icon}</span>
                 <span className="text-sm font-bold tracking-tight">{DIVISION_LABEL[div] || div}</span>

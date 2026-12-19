@@ -1134,10 +1134,10 @@ export default function FinanceOpsPage() {
               onClick={() => setActiveTab(tab.key)}
               className={`flex-1 min-w-[70px] py-2 px-3 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
                 activeTab === tab.key
-                  ? 'text-white shadow-md'
+                  ? 'text-white shadow-sm'
                   : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}
-              style={activeTab === tab.key ? { background: 'linear-gradient(135deg, #25536A, #3A6B86)' } : {}}
+              style={activeTab === tab.key ? { background: '#3A6B86' } : {}}
             >
               {tab.label}
             </button>

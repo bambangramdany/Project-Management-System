@@ -131,7 +131,7 @@ export default function AuditPage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {tabs.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`card p-4 text-left transition-all ${tab === t.id ? 'ring-2 ring-brand shadow-md' : 'hover:shadow-sm'}`}>
+              className={`card p-4 text-left transition-all ${tab === t.id ? 'ring-2 ring-brand shadow-sm' : 'hover:shadow-sm'}`}>
               <p className={`text-2xl font-bold ${t.color}`}>{t.count ?? '-'}</p>
               <p className="text-xs text-gray-500 mt-0.5">{t.label}</p>
             </button>

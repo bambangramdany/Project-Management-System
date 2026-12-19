@@ -356,8 +356,8 @@ export default function WorkloadPage() {
                     key={w.user.id}
                     onClick={() => setSelectedUser(selectedUser?.user.id === w.user.id ? null : w)}
                     className={clsx(
-                      'rounded-xl p-3 text-left transition-all duration-200 border-2 hover:shadow-md hover:-translate-y-0.5',
-                      selectedUser?.user.id === w.user.id ? 'border-brand-500 shadow-md' : 'border-transparent',
+                      'rounded-xl p-3 text-left transition-all duration-200 border-2 hover:shadow-sm hover:-translate-y-0.5',
+                      selectedUser?.user.id === w.user.id ? 'border-brand-500 shadow-sm' : 'border-transparent',
                       LOAD_COLOR(w.loadScore)
                     )}
                   >

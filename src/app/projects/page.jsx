@@ -442,7 +442,7 @@ function ProjectsContent() {
               </summary>
               <div className="space-y-2 p-2 bg-gray-50">
           {group.map(p => (
-            <div key={p.id} className="card flex flex-col gap-3 p-4 hover:shadow-md hover:border-brand-200 transition-all duration-200">
+            <div key={p.id} className="card flex flex-col gap-3 p-4 hover:shadow-sm hover:border-brand-200 transition-all duration-200">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <Link href={`/projects/${p.id}`} className="flex-1 min-w-0 block hover:-translate-y-0.5 transition-transform">
                   <div className="flex items-center gap-2 flex-wrap mb-1">

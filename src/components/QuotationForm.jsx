@@ -793,7 +793,7 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
   const desktopPanel = (
     <div className="hidden xl:flex fixed top-24 right-4 z-40 flex-col w-56 rounded-2xl shadow-xl border border-gray-200 bg-white overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-brand to-brand-600 px-4 py-3">
+      <div className="bg-brand-600 px-4 py-3">
         <p className="text-white text-xs font-semibold uppercase tracking-wide">Ringkasan Live</p>
       </div>
 
@@ -876,7 +876,7 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
       {/* Always-visible summary bar */}
       <button
         onClick={() => setExpanded(e => !e)}
-        className="w-full bg-gradient-to-r from-brand to-brand-600 px-4 py-3 flex items-center justify-between"
+        className="w-full bg-brand-600 px-4 py-3 flex items-center justify-between"
       >
         <div className="flex items-center gap-3 text-white text-sm">
           <span className="opacity-70 text-xs">Grand Total</span>

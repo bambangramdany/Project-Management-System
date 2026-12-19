@@ -425,7 +425,7 @@ export default function QuotationImportPage() {
               <button
                 onClick={doImport}
                 disabled={importing || rows.filter(r => r._include).length === 0}
-                className="btn-primary px-8 py-3 text-sm shadow-xl disabled:opacity-60"
+                className="btn-primary px-8 py-3 text-sm shadow-sm disabled:opacity-60"
               >
                 {importing ? (
                   <span className="flex items-center gap-2">

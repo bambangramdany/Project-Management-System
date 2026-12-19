@@ -56,7 +56,7 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" className="bg-white rounded-2xl w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
         <DialogKeyboard onClose={onClose} />
-        <div className="bg-gradient-to-r from-red-700 to-orange-700 rounded-t-2xl px-5 py-4">
+        <div className="bg-orange-700 rounded-t-2xl px-5 py-4">
           <p className="font-bold text-white">Laporan Masalah</p>
           <p className="text-xs text-red-100">{project.name}</p>
         </div>
@@ -168,9 +168,9 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
         const checkedInCount = crew.filter(c => c.checkedIn).length
 
         return (
-          <div key={event.id} className="rounded-2xl overflow-hidden shadow-lg">
+          <div key={event.id} className="rounded-2xl overflow-hidden shadow-sm">
             {/* Header */}
-            <div className="bg-gradient-to-r from-amber-700 via-orange-700 to-red-700 px-5 py-4">
+            <div className="bg-red-700 px-5 py-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-white font-black text-lg">

@@ -61,7 +61,7 @@ function VendorCard({ vendor, onEdit, onRate }) {
   const tier = vendor.qualityTier
   const s = tierStyle(tier)
   return (
-    <div className={`rounded-xl border ${tier ? s.border : 'border-gray-200'} bg-white shadow-sm hover:shadow-md transition-shadow group`}>
+    <div className={`rounded-xl border ${tier ? s.border : 'border-gray-200'} bg-white shadow-sm hover:shadow-sm transition-shadow group`}>
       <div className={`px-3 py-2 border-b ${tier ? `${s.bg} ${s.border}` : 'border-gray-100 bg-gray-50'} rounded-t-xl flex items-center justify-between`}>
         <TierBadge tier={tier} />
         <span className={`text-[10px] font-semibold ${tier ? s.text : 'text-gray-400'}`}>
@@ -603,7 +603,7 @@ export default function VendorsPage() {
             )}
             {scmGroups.map(({ vt, sections }) => (
               <div key={vt} className="card overflow-hidden">
-                <div className="px-4 py-3 bg-gradient-to-r from-brand-50 to-brand-50 border-b border-brand-100">
+                <div className="px-4 py-3 bg-brand-50 border-b border-brand-100">
                   <h2 className="font-bold text-gray-900">{vt}</h2>
                   <p className="text-xs text-gray-500">{sections.reduce((s, sec) => s + sec.vendors.length, 0)} vendor</p>
                 </div>

@@ -325,7 +325,7 @@ export default function BulkCreateInvoicePage() {
 
             {/* Footer action bar */}
             <div className="sticky bottom-4 z-10">
-              <div className="bg-white border border-gray-200 rounded-xl shadow-lg px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-white border border-gray-200 rounded-xl shadow-sm px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="text-sm font-semibold text-gray-800">
                     {selectedIds.length} quotation dipilih

@@ -37,7 +37,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
   if (!sessions.length) return null
 
   return (
-    <div className="rounded-xl border-2 border-brand-200 bg-gradient-to-br from-brand-50 to-white overflow-hidden">
+    <div className="rounded-xl border-2 border-brand-200 bg-brand-50 overflow-hidden">
       <div className="px-4 py-3 border-b border-brand-100 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-lg">🎤</span>

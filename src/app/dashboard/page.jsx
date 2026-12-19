@@ -133,9 +133,9 @@ function AnnouncementBanner() {
 
   const TYPE_CONFIG = {
     WARNING: {
-      gradient: 'linear-gradient(120deg, #78350f 0%, #92400e 40%, #b45309 100%)',
+      gradient: '#b45309',
       rail: '#fbbf24',
-      ring: 'linear-gradient(135deg, #fbbf24, #f59e0b)',
+      ring: '#fbbf24',
       tag: 'Peringatan',
       tagBg: 'rgba(251,191,36,.22)',
       tagColor: '#fde68a',
@@ -143,9 +143,9 @@ function AnnouncementBanner() {
       textColor: '#fef3c7',
     },
     INFO: {
-      gradient: 'linear-gradient(120deg, #0C2532 0%, #163646 50%, #1D4457 100%)',
+      gradient: '#1D4457',
       rail: '#5F8BA4',
-      ring: 'linear-gradient(135deg, #3A6B86, #5F8BA4)',
+      ring: '#3A6B86',
       tag: 'Informasi',
       tagBg: 'rgba(150,182,200,.2)',
       tagColor: '#C2D5E0',
@@ -153,9 +153,9 @@ function AnnouncementBanner() {
       textColor: '#E0EAF0',
     },
     EVENT: {
-      gradient: 'linear-gradient(120deg, #0c4a6e 0%, #075985 50%, #0369a1 100%)',
+      gradient: '#0369a1',
       rail: '#38bdf8',
-      ring: 'linear-gradient(135deg, #0ea5e9, #38bdf8)',
+      ring: '#0ea5e9',
       tag: 'Event',
       tagBg: 'rgba(56,189,248,.18)',
       tagColor: '#bae6fd',
@@ -163,9 +163,9 @@ function AnnouncementBanner() {
       textColor: '#e0f2fe',
     },
     BIRTHDAY: {
-      gradient: 'linear-gradient(120deg, #831843 0%, #9d174d 30%, #be185d 60%, #a21caf 100%)',
-      rail: 'linear-gradient(180deg, #f9a8d4, #e879f9)',
-      ring: 'linear-gradient(135deg, #ec4899, #d946ef)',
+      gradient: '#a21caf',
+      rail: '#f9a8d4',
+      ring: '#ec4899',
       tag: 'Ulang Tahun Hari Ini 🎉',
       tagBg: 'rgba(249,168,212,.2)',
       tagColor: '#fbcfe8',
@@ -181,13 +181,13 @@ function AnnouncementBanner() {
         const cfg = TYPE_CONFIG.BIRTHDAY
         return (
           <div key={u.id} className="relative overflow-hidden rounded-2xl flex items-stretch"
-            style={{ background: cfg.gradient, boxShadow: '0 4px 20px -4px rgba(0,0,0,.25), 0 1px 4px rgba(0,0,0,.1)' }}>
+            style={{ background: cfg.gradient }}>
             {/* Left rail */}
             <div className="w-1.5 flex-shrink-0" style={{ background: cfg.rail }} />
             {/* Icon */}
             <div className="flex-shrink-0 flex items-center justify-center px-3 py-3.5">
               <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl"
-                style={{ background: cfg.ring, boxShadow: '0 0 0 3px rgba(255,255,255,.22), 0 2px 10px rgba(0,0,0,.18)' }}>
+                style={{ background: cfg.ring }}>
                 {cfg.icon}
               </div>
             </div>
@@ -220,13 +220,13 @@ function AnnouncementBanner() {
         const cfg = TYPE_CONFIG[ann.type] || TYPE_CONFIG.INFO
         return (
           <div key={ann.id} className="relative overflow-hidden rounded-2xl flex items-stretch"
-            style={{ background: cfg.gradient, boxShadow: '0 4px 20px -4px rgba(0,0,0,.22), 0 1px 4px rgba(0,0,0,.08)' }}>
+            style={{ background: cfg.gradient }}>
             {/* Left rail */}
             <div className="w-1.5 flex-shrink-0" style={{ background: cfg.rail }} />
             {/* Icon */}
             <div className="flex-shrink-0 flex items-center justify-center px-3 py-3.5">
               <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl"
-                style={{ background: cfg.ring, boxShadow: '0 0 0 3px rgba(255,255,255,.22), 0 2px 10px rgba(0,0,0,.18)' }}>
+                style={{ background: cfg.ring }}>
                 {cfg.icon}
               </div>
             </div>
@@ -282,7 +282,7 @@ function ProgramReminderBanner({ session }) {
 
   if (!isWeekend && briefingLog === null) {
     banners.push({
-      gradient: 'linear-gradient(120deg, #0c4a6e 0%, #075985 50%, #0369a1 100%)',
+      gradient: '#0369a1',
       rail: '#38bdf8', icon: '☀️',
       tag: 'Morning Briefing 08:00 WIB',
       title: 'Catat kehadiran Morning Briefing hari ini',
@@ -292,7 +292,7 @@ function ProgramReminderBanner({ session }) {
 
   if (needsFin && finLog === null) {
     banners.push({
-      gradient: 'linear-gradient(120deg, #064e3b 0%, #065f46 50%, #047857 100%)',
+      gradient: '#047857',
       rail: '#6ee7b7', icon: '💼',
       tag: 'Meeting Keuangan Jumat',
       title: 'Isi catatan AR/AP meeting keuangan minggu ini',
@@ -306,7 +306,7 @@ function ProgramReminderBanner({ session }) {
     <>
       {banners.map((b, i) => (
         <a key={i} href={b.link} className="block rounded-2xl overflow-hidden no-underline"
-          style={{ background: b.gradient, boxShadow: '0 4px 20px -4px rgba(0,0,0,.25)' }}>
+          style={{ background: b.gradient }}>
           <div className="flex items-stretch">
             <div className="w-1.5 flex-shrink-0" style={{ background: b.rail }} />
             <div className="flex-shrink-0 flex items-center justify-center px-3 py-3.5">
@@ -343,7 +343,7 @@ function DisciplinaryBanner() {
   if (records.length === 0) return null
 
   return (
-    <div className="rounded-2xl overflow-hidden" style={{ background: 'linear-gradient(120deg, #7f1d1d 0%, #991b1b 50%, #b91c1c 100%)', boxShadow: '0 4px 20px -4px rgba(0,0,0,.3)' }}>
+    <div className="rounded-2xl overflow-hidden" style={{ background: '#b91c1c' }}>
       <div className="flex items-stretch">
         <div className="w-1.5 flex-shrink-0" style={{ background: '#fca5a5' }} />
         <div className="flex-shrink-0 flex items-center justify-center px-3 py-3.5">
@@ -546,7 +546,7 @@ export default function DashboardPage() {
               <OverviewCard
                 title="Watermark Keseluruhan"
                 icon="🏢"
-                gradient="linear-gradient(135deg, #0C2532 0%, #163646 100%)"
+                gradient="#163646"
                 labelColor="text-brand-200"
                 data={teamStats.all}
                 linkBase="/projects"
@@ -554,7 +554,7 @@ export default function DashboardPage() {
               <OverviewCard
                 title="Tim Event Organizer"
                 icon="🎪"
-                gradient="linear-gradient(135deg, #7c2d12 0%, #c2410c 100%)"
+                gradient="#c2410c"
                 labelColor="text-orange-200"
                 data={teamStats.eo}
                 linkBase="/projects?division=EVENT"
@@ -562,7 +562,7 @@ export default function DashboardPage() {
               <OverviewCard
                 title="Tim Production House"
                 icon="🎬"
-                gradient="linear-gradient(135deg, #1e3a5f 0%, #1d4ed8 100%)"
+                gradient="#1d4ed8"
                 labelColor="text-blue-200"
                 data={teamStats.ph}
                 linkBase="/projects?division=PH"
@@ -573,7 +573,7 @@ export default function DashboardPage() {
             {!isFinanceHrd && (
               <div className="card overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-gray-100 flex items-center gap-2"
-                  style={{ background: 'linear-gradient(135deg, #065f46 0%, #047857 100%)' }}>
+                  style={{ background: '#047857' }}>
                   <span className="text-base">🙋</span>
                   <h3 className="text-sm font-bold text-white">Pencapaian Saya</h3>
                   <span className="ml-auto text-[10px] font-semibold text-emerald-200 uppercase tracking-wide">{session?.user?.name?.split(' ')[0]}</span>
@@ -1151,7 +1151,7 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
             {cards.map(c => {
               const cm = colorMap[c.color]
               return (
-                <Link key={c.key} href={c.href} className={`block p-3 rounded-xl border-t-4 ${cm.border} bg-gray-50 hover:bg-white hover:shadow-md transition-all duration-150 group`}>
+                <Link key={c.key} href={c.href} className={`block p-3 rounded-xl border-t-4 ${cm.border} bg-gray-50 hover:bg-white hover:shadow-sm transition-all duration-150 group`}>
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-gray-500 group-hover:text-gray-700">{c.label}</p>
                     <span className={`w-5 h-5 rounded-full ${cm.bg} ${cm.text} flex items-center justify-center text-[10px]`}>{c.icon}</span>
@@ -1271,7 +1271,7 @@ function CashPositionCard({ data }) {
 
 function StatCard({ label, value, sub, color }) {
   return (
-    <div className="card p-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+    <div className="card p-4 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200">
       <p className="text-xs text-gray-500">{label}</p>
       <p className={`text-2xl font-bold mt-1 ${color}`}>{value}</p>
       <p className="text-xs text-gray-400 mt-0.5">{sub}</p>
@@ -1431,7 +1431,7 @@ function SkeletonBox({ className }) {
 function DashboardSkeleton() {
   return (
     <div className="min-h-screen bg-surface">
-      <div className="h-12 sticky top-0 z-50" style={{ background: 'linear-gradient(135deg, #0C2532 0%, #163646 50%, #0C2532 100%)' }} />
+      <div className="h-12 sticky top-0 z-50" style={{ background: '#0C2532' }} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {/* Header skeleton */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

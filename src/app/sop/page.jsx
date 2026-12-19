@@ -117,7 +117,7 @@ export default function SopPage() {
                 agreed
                   ? 'bg-green-700 text-white cursor-default'
                   : checked
-                  ? 'bg-brand-700 hover:bg-brand-800 text-white cursor-pointer shadow-md'
+                  ? 'bg-brand-700 hover:bg-brand-800 text-white cursor-pointer shadow-sm'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed'
               }`}
             >

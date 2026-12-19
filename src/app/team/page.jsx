@@ -135,8 +135,8 @@ function PersonCard({ u, canDelete, onDelete }) {
   }
 
   return (
-    <div className="card p-4 flex items-center gap-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 w-full">
-      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-700 to-amber-700 flex items-center justify-center text-white font-bold shrink-0">
+    <div className="card p-4 flex items-center gap-3 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 w-full">
+      <div className="w-10 h-10 rounded-full bg-amber-700 flex items-center justify-center text-white font-bold shrink-0">
         {u.name[0]}
       </div>
       <div className="min-w-0 flex-1">

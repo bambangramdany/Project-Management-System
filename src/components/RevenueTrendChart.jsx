@@ -24,7 +24,7 @@ const TOOLTIP_STYLE = {
 function RevenueTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null
   return (
-    <div style={TOOLTIP_STYLE} className="p-3 shadow-xl">
+    <div style={TOOLTIP_STYLE} className="p-3 shadow-sm">
       <p className="font-bold text-brand-200 mb-1">{label}</p>
       {payload.map(p => (
         <p key={p.name} style={{ color: p.color }} className="text-xs">
@@ -38,7 +38,7 @@ function RevenueTooltip({ active, payload, label }) {
 function ProfitTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null
   return (
-    <div style={TOOLTIP_STYLE} className="p-3 shadow-xl">
+    <div style={TOOLTIP_STYLE} className="p-3 shadow-sm">
       <p className="font-bold text-brand-200 mb-1">{label}</p>
       {payload.map(p => (
         <p key={p.name} style={{ color: p.color }} className="text-xs">
@@ -61,7 +61,7 @@ export default function RevenueTrendCharts({ data, year, onYearChange }) {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
       {/* === Tren Revenue === */}
-      <div className="card p-5" style={{ background: 'linear-gradient(135deg, #0C2532 0%, #163646 100%)' }}>
+      <div className="card p-5" style={{ background: '#163646' }}>
         <div className="flex items-center justify-between mb-1">
           <div>
             <h3 className="text-sm font-bold text-white">Tren Revenue</h3>
@@ -104,7 +104,7 @@ export default function RevenueTrendCharts({ data, year, onYearChange }) {
       </div>
 
       {/* === Tren Aktual Profit === */}
-      <div className="card p-5" style={{ background: 'linear-gradient(135deg, #0C2532 0%, #163646 100%)' }}>
+      <div className="card p-5" style={{ background: '#163646' }}>
         <div className="flex items-center justify-between mb-1">
           <div>
             <h3 className="text-sm font-bold text-white">Tren Aktual Profit</h3>

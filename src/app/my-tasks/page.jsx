@@ -55,10 +55,10 @@ const STATUS_MAP  = Object.fromEntries(STATUS_OPTIONS.map(s => [s.value, s]))
 const NOTE_REQUIRED = ['DELAYED', 'HOLD', 'PROBLEM']
 
 const DIV_STYLE = {
-  EVENT:        { gradient: 'from-blue-600 to-blue-700',      abbr: 'EO' },
-  CREATIVE:     { gradient: 'from-violet-600 to-violet-700',  abbr: 'CR' },
-  PH:           { gradient: 'from-amber-700 to-amber-800',    abbr: 'PH' },
-  FINANCE_HRGA: { gradient: 'from-emerald-700 to-emerald-800', abbr: 'FN' },
+  EVENT:        { gradient: 'bg-blue-700',      abbr: 'EO' },
+  CREATIVE:     { gradient: 'bg-violet-700',  abbr: 'CR' },
+  PH:           { gradient: 'bg-amber-700',    abbr: 'PH' },
+  FINANCE_HRGA: { gradient: 'bg-emerald-700', abbr: 'FN' },
 }
 
 function fmtDate(d) {
@@ -451,7 +451,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
           className={`px-5 py-2 rounded-xl text-sm font-bold transition-all duration-150 active:scale-95 ${
             !statusVal ? 'bg-gray-100 text-gray-400 cursor-not-allowed' :
             saving ? 'bg-brand-600 text-white' :
-            'bg-brand-600 text-white hover:bg-brand-700 shadow-md shadow-brand-200'
+            'bg-brand-600 text-white hover:bg-brand-700 shadow-sm'
           }`}>
           {saving ? 'Menyimpan...' : 'Simpan'}
         </button>
@@ -573,9 +573,9 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
       {/* Morning Briefing Check-in */}
       {!isWeekend && (
         !hasMorning ? (
-          <div className={`rounded-2xl p-4 flex items-center justify-between gap-4 shadow-lg ${
-            isOnTime ? 'bg-gradient-to-r from-brand-600 to-brand-600 shadow-brand-100'
-            : 'bg-gradient-to-r from-amber-700 to-orange-700 shadow-amber-100'
+          <div className={`rounded-2xl p-4 flex items-center justify-between gap-4 shadow-sm ${
+            isOnTime ? 'bg-brand-600'
+            : 'bg-orange-700'
           }`}>
             <div>
               <p className="font-bold text-white text-sm">
@@ -1527,7 +1527,7 @@ function DivisionGroup({ group, onSave }) {
   return (
     <div className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
       <button onClick={() => setOpen(v => !v)}
-        className={`w-full flex items-center justify-between px-5 py-4 text-left bg-gradient-to-r ${style.gradient} hover:opacity-95 transition-opacity`}>
+        className={`w-full flex items-center justify-between px-5 py-4 text-left ${style.gradient} hover:opacity-95 transition-opacity`}>
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center text-white font-black text-xs shrink-0">{style.abbr}</div>
           <div>
@@ -1963,7 +1963,7 @@ function MyTasksPageBody() {
         <Navbar />
         <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
           {/* Header */}
-          <div className="rounded-2xl bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white shadow-lg shadow-brand-200">
+          <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
             <p className="text-sm text-brand-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
             <p className="text-xs text-brand-200 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             <div className="flex items-center justify-between mt-4">
@@ -2144,7 +2144,7 @@ function MyTasksPageBody() {
         <Navbar />
         <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
           {/* Header */}
-          <div className="rounded-2xl bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white shadow-lg shadow-brand-200">
+          <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
             <p className="text-sm text-brand-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
             <p className="text-xs text-brand-200 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             <div className="flex items-center justify-between mt-4">
@@ -2266,7 +2266,7 @@ function MyTasksPageBody() {
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-5">
 
         {/* ── Hero header ── */}
-        <div className="rounded-2xl bg-gradient-to-br from-brand-600 via-brand-600 to-brand-700 p-5 text-white shadow-lg shadow-brand-200/50">
+        <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
               <p className="text-sm text-brand-200 font-medium">

@@ -106,7 +106,7 @@ export default function TargetsPage() {
             const countPct = target.projectCountTarget > 0 ? Math.min(100, (actual.projectCount / target.projectCountTarget) * 100) : 0
             const ACCENTS = ['border-blue-400', 'border-orange-400', 'border-emerald-400', 'border-brand-400']
             return (
-              <div key={d} className={`card p-4 hover:shadow-md transition-all duration-200 border-t-4 ${ACCENTS[i % ACCENTS.length]}`}>
+              <div key={d} className={`card p-4 hover:shadow-sm transition-all duration-200 border-t-4 ${ACCENTS[i % ACCENTS.length]}`}>
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">{DIVISION_LABEL[d]}</h3>
 
                 <div className="mb-3">
