@@ -409,7 +409,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
 
             {/* Tag orang — tanpa harus membuat action item */}
             <div>
-              <label className="label">Tag orang <span className="font-normal text-gray-500">(opsional — mereka dapat notifikasi & ringkasan MoM, tanpa perlu action item)</span></label>
+              <label className="label">Tag orang <span className="font-normal text-gray-500">(opsional, mereka dapat notifikasi & ringkasan MoM, tanpa perlu action item)</span></label>
               <div className="flex flex-wrap gap-1.5">
                 {projectPeople.map(u => {
                   const on = momForm.attendees.includes(u.id)
@@ -440,7 +440,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                   <p className="label">Action item yang sudah ada (tidak berubah)</p>
                   <ul className="space-y-0.5">
                     {editingNote.actionItems.map(a => (
-                      <li key={a.id} className="text-xs text-gray-600">• {a.description}{a.assignee ? ` — ${a.assignee.name}` : ''}</li>
+                      <li key={a.id} className="text-xs text-gray-600">• {a.description}{a.assignee ? ` · ${a.assignee.name}` : ''}</li>
                     ))}
                   </ul>
                 </div>

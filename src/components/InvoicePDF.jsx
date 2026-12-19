@@ -9,11 +9,11 @@ import { existsSync } from 'fs'
 
 // ── Shared helpers ─────────────────────────────────────────────────────────────
 export const rp = (n) => {
-  if (n == null) return '—'
+  if (n == null) return '-'
   return 'Rp ' + Math.round(n).toLocaleString('id-ID')
 }
 export const dateStr = (d) => {
-  if (!d) return '—'
+  if (!d) return '-'
   return new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 const hasLogo = (c) => !!c.logoPath && existsSync(c.logoPath)
@@ -190,7 +190,7 @@ function DetailTable({ invoice, sections }) {
                 <Text style={[s.td, s.cUnit]}>{it.unitType}</Text>
                 <Text style={[s.td, s.cQty]}>{it.qty}</Text>
                 <Text style={[s.td, s.cDay]}>{it.days}</Text>
-                <Text style={[s.td, s.cSub]}>{it.rate == null ? '—' : rp(it.subtotal)}</Text>
+                <Text style={[s.td, s.cSub]}>{it.rate == null ? '-' : rp(it.subtotal)}</Text>
               </View>
             ))}
           </View>
@@ -339,7 +339,7 @@ export function InvoicePDF({ invoice, financeDirector }) {
           </View>
           <View style={s.metaBlock}>
             <Text style={s.metaLabel}>No. Quotation</Text>
-            <Text style={s.metaValueLight}>{q.quotationNumber || '—'}</Text>
+            <Text style={s.metaValueLight}>{q.quotationNumber || '-'}</Text>
           </View>
           {invoice.poNumber && (
             <View style={s.metaBlock}>

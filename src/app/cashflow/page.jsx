@@ -142,7 +142,7 @@ export default function CashflowPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-gray-100">
                 <div>
                   <label className="label">
-                    No. Invoice <span className="text-gray-400 font-normal">(opsional — tulis "-" jika tidak ada)</span>
+                    No. Invoice <span className="text-gray-400 font-normal">(opsional, tulis "-" jika tidak ada)</span>
                   </label>
                   <input className="input font-mono" value={form.invoiceRef}
                     onChange={e => setForm(f => ({ ...f, invoiceRef: e.target.value }))}

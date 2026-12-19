@@ -119,11 +119,11 @@ function TargetTab({ session }) {
                   <div className="space-y-3">
                     <div>
                       <p className="text-xs text-gray-500">Target Revenue</p>
-                      <p className="text-xl font-bold text-gray-900">{t ? fmt(t.revenueTarget) : '—'}</p>
+                      <p className="text-xl font-bold text-gray-900">{t ? fmt(t.revenueTarget) : '-'}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Target Jumlah Project</p>
-                      <p className="text-xl font-bold text-gray-900">{t ? (t.projectCountTarget ?? '—') : '—'}</p>
+                      <p className="text-xl font-bold text-gray-900">{t ? (t.projectCountTarget ?? '-') : '-'}</p>
                     </div>
                   </div>
                 )}
@@ -696,7 +696,7 @@ function HutangTab({ canManage }) {
                               <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium ${countdown.tone === 'overdue' ? 'bg-red-100 text-red-700' : countdown.tone === 'soon' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'}`}>{countdown.text}</span>
                             )}
                           </span>
-                        ) : '—'}
+                        ) : '-'}
                       </td>
                       <td className="py-2 pr-3">
                         <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
@@ -841,7 +841,7 @@ function HutangTab({ canManage }) {
                 </div>
                 {principalPayment && (
                   <div className="mt-4 pt-3 border-t-2 border-dashed border-amber-200">
-                    <p className="text-xs font-semibold text-amber-700 mb-1 uppercase tracking-wide">Pelunasan Pokok — Transfer Terpisah</p>
+                    <p className="text-xs font-semibold text-amber-700 mb-1 uppercase tracking-wide">Pelunasan Pokok · Transfer Terpisah</p>
                     <PrincipalRow p={principalPayment} debtId={debt.id} canManage={canManage} onAction={doAction} now={now} interestPayments={interestPayments} />
                   </div>
                 )}
@@ -856,7 +856,7 @@ function HutangTab({ canManage }) {
           <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
             <DialogKeyboard onClose={() => setEditDebt(null)} />
             <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h2 className="font-bold text-gray-900">Edit Hutang — {editDebt.lenderName}</h2>
+              <h2 className="font-bold text-gray-900">Edit Hutang · {editDebt.lenderName}</h2>
               <button aria-label="Tutup" onClick={() => setEditDebt(null)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
             </div>
             <div className="px-6 py-5 space-y-4">

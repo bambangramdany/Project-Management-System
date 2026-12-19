@@ -24,7 +24,7 @@ export default function FileDrop({ value, onChange, accept, types, maxBytes, lab
       return
     }
     if (maxBytes && file.size > maxBytes) {
-      onError?.(`File terlalu besar (${fmtSize(file.size)}) — maks ${fmtSize(maxBytes)}`)
+      onError?.(`File terlalu besar (${fmtSize(file.size)}), maks ${fmtSize(maxBytes)}`)
       return
     }
     onError?.('')

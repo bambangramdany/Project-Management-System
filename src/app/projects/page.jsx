@@ -194,13 +194,13 @@ function ProjectsContent() {
       ['Nama Project', 'Wajib diisi'],
       ['Client', 'Nama client/perusahaan'],
       ['Divisi', 'EVENT (untuk tim EO) atau PH (untuk Production House)'],
-      ['Kategori', 'Pilih sesuai Divisi — lihat daftar lengkap & valid di sheet "Pilihan"'],
+      ['Kategori', 'Pilih sesuai Divisi, lihat daftar lengkap & valid di sheet "Pilihan"'],
       ['PIC (email)', 'Email akun PIC/Project Manager yang sudah terdaftar di sistem'],
       ['Status', STATUS_PIPELINE.map(s => s).join(', ')],
       ['Hasil Pitch', 'WIN, LOSE, atau NOT_FINAL (kosongkan jika belum ada hasil)'],
       ['Nilai Project', 'Nilai kontrak dalam Rupiah, angka saja tanpa titik/koma (contoh: 250000000)'],
-      ['No. Quotation', 'Format: WTM/[DIVISI]/QUOT/[TAHUN]/[NO. URUT] — contoh: WTM/EVENT/QUOT/2026/021 atau WTM/PH/QUOT/2026/011'],
-      ['No. Invoice', 'Format: WTM/[DIVISI]/INV/[TAHUN]/[NO. URUT QUOTATION]/[NO. URUT INVOICE] — contoh: WTM/EVENT/INV/2026/021/25 atau WTM/PH/INV/2026/011/26'],
+      ['No. Quotation', 'Format: WTM/[DIVISI]/QUOT/[TAHUN]/[NO. URUT], contoh: WTM/EVENT/QUOT/2026/021 atau WTM/PH/QUOT/2026/011'],
+      ['No. Invoice', 'Format: WTM/[DIVISI]/INV/[TAHUN]/[NO. URUT QUOTATION]/[NO. URUT INVOICE], contoh: WTM/EVENT/INV/2026/021/25 atau WTM/PH/INV/2026/011/26'],
       ['Tanggal Brief / Submit / Mulai / Selesai', 'Format tanggal: YYYY-MM-DD (contoh: 2026-02-14)'],
       ['Alasan Menang/Kalah', 'Diisi jika project sudah WIN atau LOSE (opsional)'],
       ['Vendor Pemenang', 'Diisi jika project LOSE dan ada vendor/kompetitor yang menang (opsional)'],
@@ -458,7 +458,7 @@ function ProjectsContent() {
                   <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 flex-wrap">
                     <span>{p.client?.name || 'No client'}</span>
                     <span>·</span>
-                    <span>PIC: {p.pic?.name || '—'}</span>
+                    <span>PIC: {p.pic?.name || '-'}</span>
                     <span>· {p.division === 'PH' ? 'PH' : 'EO'}</span>
                     {p.startDate && <span>· {new Date(p.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
                     {p.members?.length > 0 && <span>· {p.members.length} anggota</span>}
@@ -551,7 +551,7 @@ function ProjectsContent() {
                   <div>
                     <label className="label">PIC / Project Manager</label>
                     <select aria-label="PIC / Project Manager" className="select text-sm" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
-                      <option value="">— Belum ada PIC —</option>
+                      <option value="">Belum ada PIC</option>
                       {allUsers.map(u => (
                         <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>
                       ))}

@@ -28,7 +28,7 @@ export async function POST(req) {
   // Notify PIC + all OWNER/DIRECTOR roles
   const urgencyLabel = { LOW: 'Rendah', MEDIUM: 'Sedang', HIGH: 'Tinggi', CRITICAL: '🚨 KRITIS' }
   const notifTitle = `Laporan Masalah Event: ${project.name}`
-  const notifMsg = `[${urgencyLabel[urgency] || urgency}] ${title} — dilaporkan oleh ${session.user.name}${note ? `. Catatan: ${note}` : ''}`
+  const notifMsg = `[${urgencyLabel[urgency] || urgency}] ${title}, dilaporkan oleh ${session.user.name}${note ? `. Catatan: ${note}` : ''}`
 
   const toNotify = new Set()
   if (project.pic) toNotify.add(project.pic.id)

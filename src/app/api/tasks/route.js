@@ -82,7 +82,7 @@ export async function POST(req) {
         userId: task.assigneeId,
         type: 'TASK_ASSIGNED',
         title: 'Task baru ditugaskan untukmu',
-        message: `${task.title} — ${project?.code} ${project?.name}`,
+        message: `${task.title} · ${project?.code} ${project?.name}`,
         link: `/projects/${body.projectId}`,
       }).catch(() => {})
     }

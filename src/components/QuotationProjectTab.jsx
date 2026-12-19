@@ -337,7 +337,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
               {q.status === 'WON' && canManage && (
                 <div className="flex-1 flex items-center flex-wrap gap-2">
                   <span className="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ✓ {q.isAddCost ? 'Add Cost' : 'Quotation Utama'} — otomatis masuk Forecast Budget
+                    ✓ {q.isAddCost ? 'Add Cost' : 'Quotation Utama'}, otomatis masuk Forecast Budget
                   </span>
                   <button
                     onClick={() => syncToForecast(q.id)}

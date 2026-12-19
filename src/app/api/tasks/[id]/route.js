@@ -94,7 +94,7 @@ export async function PATCH(req, { params }) {
       userId: body.assigneeId,
       type: 'TASK_ASSIGNED',
       title: 'Task baru ditugaskan untukmu',
-      message: `${task.title} — ${project?.code} ${project?.name}`,
+      message: `${task.title} · ${project?.code} ${project?.name}`,
       link: `/projects/${existing.projectId}`,
     })
   }

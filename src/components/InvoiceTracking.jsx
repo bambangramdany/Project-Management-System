@@ -79,7 +79,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
     })
     setSaving(s => { const n = { ...s }; delete n[k]; return n })
     if (!res.ok) { delete lastSaved.current[k]; setMsg('Gagal menyimpan tanggal'); return }
-    changed(row.invoiceId && key === 'issueDate' ? 'Tersimpan ✓ — tanggal di invoice/PDF ikut diperbarui' : 'Tersimpan ✓ — to-do Finance ikut diperbarui')
+    changed(row.invoiceId && key === 'issueDate' ? 'Tersimpan ✓, tanggal di invoice/PDF ikut diperbarui' : 'Tersimpan ✓, to-do Finance ikut diperbarui')
   }
 
   const unskip = async (p) => {
@@ -112,9 +112,9 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
         {canEdit && (
           <div className="mt-2 text-xs text-indigo-800 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2 space-y-0.5">
             <p><strong>Cara mengisi:</strong></p>
-            <p>1. Klik kotak tanggal di tabel di bawah ini (Terbit, Dikirim, Diterima klien, Asumsi bayar), pilih tanggal — tersimpan otomatis. Di HP, geser tabel ke kanan.</p>
+            <p>1. Klik kotak tanggal di tabel di bawah ini (Terbit, Dikirim, Diterima klien, Asumsi bayar), pilih tanggal, tersimpan otomatis. Di HP, geser tabel ke kanan.</p>
             <p>2. Project yang belum ada invoicenya: klik <strong>Catat invoice</strong> dulu, lalu project akan masuk ke tabel.</p>
-            <p>3. Project lama yang sudah ditagih/dibayar di luar aplikasi: klik <strong>Sudah ditagih di luar aplikasi</strong> — isi nilai &amp; tanggal invoicenya agar masuk piutang. Yang sudah lunas tidak dicatat ulang ke Kas Masuk, kecuali dicentang.</p>
+            <p>3. Project lama yang sudah ditagih/dibayar di luar aplikasi: klik <strong>Sudah ditagih di luar aplikasi</strong>, isi nilai &amp; tanggal invoicenya agar masuk piutang. Yang sudah lunas tidak dicatat ulang ke Kas Masuk, kecuali dicentang.</p>
           </div>
         )}
       </div>
@@ -165,7 +165,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                         <td key={c.key} className="py-2 pr-3 whitespace-nowrap">
                           {canEdit && r.stage < 6 ? (
                             <input type="date" defaultValue={v} disabled={busy}
-                              aria-label={`${c.label} — ${r.project?.name || r.clientName}`}
+                              aria-label={`${c.label} · ${r.project?.name || r.clientName}`}
                               onChange={e => { if (completeDate(e.target.value)) saveSoon(r, c.key, e.target.value) }}
                               onBlur={e => save(r, c.key, e.target.value)}
                               className={`border rounded px-1.5 py-1 text-xs ${v ? 'border-gray-200 text-gray-800' : 'border-dashed border-indigo-300 bg-indigo-50/40 text-gray-400'} ${busy ? 'opacity-50' : ''}`} />
@@ -194,7 +194,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
       {/* Project selesai, belum ada invoice */}
       <div className="px-5 py-3">
         <p className="text-xs font-semibold text-gray-600">
-          Project selesai — belum ada invoice ({data.pending.length})
+          Project selesai, belum ada invoice ({data.pending.length})
         </p>
         {data.summary && data.summary.pendingCount > 0 && (
           <p className="text-xs text-gray-500 mt-0.5 mb-2">
@@ -225,7 +225,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                   {(p.quotations || []).length > 0 && (
                     <p className="text-[11px] text-gray-400">
                       {p.addCostOnly ? 'Invoice utama sudah tercatat · ' : ''}Quotation belum ditagih:{' '}
-                      {p.quotations.map(q => `${q.quotationNumber}${q.isAddCost ? ' (Add Cost)' : ''}${q.claimed ? ' — draft invoice' : ''}`).join(', ')}
+                      {p.quotations.map(q => `${q.quotationNumber}${q.isAddCost ? ' (Add Cost)' : ''}${q.claimed ? ' · draft invoice' : ''}`).join(', ')}
                     </p>
                   )}
                 </div>
@@ -264,7 +264,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                       <p className="text-gray-700">{p.name} <span className="text-gray-400">({[p.code, p.client].filter(Boolean).join(' · ')})</span></p>
                       <p className="text-gray-400">
                         {[p.by && `oleh ${p.by}`, p.at && fmtYmd(ymd(p.at))].filter(Boolean).join(' · ')}
-                        {p.note && ` — ${p.note}`}
+                        {p.note && ` · ${p.note}`}
                       </p>
                     </div>
                     {canEdit && (
@@ -280,7 +280,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
 
       {recordFor && (
         <RecordInvoiceModal project={recordFor} onClose={() => setRecordFor(null)}
-          onSaved={() => { setRecordFor(null); changed('Invoice tercatat ✓ — sekarang tampil di tabel di atas') }} />
+          onSaved={() => { setRecordFor(null); changed('Invoice tercatat ✓, sekarang tampil di tabel di atas') }} />
       )}
       {skipFor && (
         <SkipModal project={skipFor} onClose={() => setSkipFor(null)}
@@ -338,7 +338,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   // draft = buka form Buat Invoice di quotation (DRAFT, atur Detail/Bulky); quotation = langsung terbit; manual = piutang saja
   const [mode, setMode] = useState(quots.length ? 'draft' : 'manual')
   const [client, setClient] = useState(p.clientId ? { id: p.clientId, name: p.client } : null)
-  const clientHint = p.clientId ? null : 'Project ini belum punya klien — klien yang dipilih juga dipasang ke project.'
+  const clientHint = p.clientId ? null : 'Project ini belum punya klien, klien yang dipilih juga dipasang ke project.'
   const [form, setForm] = useState({
     quotationId: (free[0] || quots[0])?.id || '',
     invoiceNumber: '',
@@ -387,13 +387,13 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   }
 
   return (
-    <Modal title={p.addCostOnly ? 'Catat invoice Add Cost' : 'Catat invoice'} subtitle={`${p.name}${p.client ? ' — ' + p.client : ''}`} onClose={onClose}>
+    <Modal title={p.addCostOnly ? 'Catat invoice Add Cost' : 'Catat invoice'} subtitle={`${p.name}${p.client ? ' - ' + p.client : ''}`} onClose={onClose}>
       {quots.length > 0 ? (
         <div className="space-y-1.5">
           {[
             ['draft', 'Buat invoice (DRAFT)', 'Disarankan. Pilih tampilan Detail per item atau Bulky, cek dulu PDF-nya (Agency Fee & PPN ikut dari quotation), lalu klik Issue. Add Cost bisa digabung di form itu.'],
             ['quotation', 'Langsung terbit', 'Invoice langsung berstatus Issued dengan nilai dari quotation. Tampilan PDF masih bisa diatur sesudahnya.'],
-            ['manual', 'Catat piutang saja', 'Tanpa dokumen/PDF invoice — untuk invoice yang dibuat di luar aplikasi.'],
+            ['manual', 'Catat piutang saja', 'Tanpa dokumen/PDF invoice, untuk invoice yang dibuat di luar aplikasi.'],
           ].map(([k, l, d]) => (
             <label key={k} className={`flex gap-2 items-start p-2 rounded-lg border cursor-pointer ${mode === k ? 'border-indigo-400 bg-indigo-50/60' : 'border-gray-200'}`}>
               <input type="radio" name="rec-mode" className="mt-0.5" checked={mode === k} onChange={() => setMode(k)} />
@@ -416,7 +416,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
               <select aria-label="Quotation" className="input w-full" value={form.quotationId} onChange={e => { set('quotationId')(e); setCombineIds([]) }}>
                 {quots.map(q => (
                   <option key={q.id} value={q.id} disabled={q.claimed}>
-                    {q.quotationNumber}{q.isAddCost ? ' (Add Cost)' : ''} — {q.eventName || q.clientName}{q.claimed ? ' · sudah ada draft invoice' : ''}
+                    {q.quotationNumber}{q.isAddCost ? ' (Add Cost)' : ''} · {q.eventName || q.clientName}{q.claimed ? ' · sudah ada draft invoice' : ''}
                   </option>
                 ))}
               </select>
@@ -433,7 +433,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
             <ClientPicker value={client} onChange={setClient} hint={clientHint} />
             <QuotationCoverage quotations={quots} value={coverIds} onChange={setCoverIds}
               title="Invoice ini mencakup quotation:"
-              note={coverIds.length ? `Total quotation dicentang ${fmt(coverTotal)}. Quotation yang tidak dicentang tetap tampil sebagai belum ditagih.` : 'Tidak ada yang dicentang — quotation tetap tampil sebagai belum ditagih.'} />
+              note={coverIds.length ? `Total quotation dicentang ${fmt(coverTotal)}. Quotation yang tidak dicentang tetap tampil sebagai belum ditagih.` : 'Tidak ada yang dicentang, quotation tetap tampil sebagai belum ditagih.'} />
             <div>
               <label className="block text-xs text-gray-500 mb-1">No. invoice</label>
               <input aria-label="No. invoice" className="input w-full" value={form.invoiceNumber} onChange={set('invoiceNumber')} placeholder="opsional" />
@@ -495,7 +495,7 @@ function AttachmentCell({ r, canEdit, onChanged, onError }) {
       {canEdit && (
         <div className="flex items-center gap-2 mt-0.5">
           <input ref={inputRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden"
-            aria-label={`Lampiran — ${r.project?.name || r.clientName}`}
+            aria-label={`Lampiran · ${r.project?.name || r.clientName}`}
             onChange={e => { upload(e.target.files?.[0] || null); e.target.value = '' }} />
           {busy ? <span className="text-gray-400">Memproses…</span> : confirmDel ? (
             <>
@@ -523,7 +523,7 @@ function DeleteReceivable({ r, onDeleted, onError }) {
     setBusy(true)
     const res = await fetch(`/api/receivables/${r.id}`, { method: 'DELETE' })
     setBusy(false); setAsking(false)
-    if (res.ok) onDeleted('Catatan piutang dihapus ✓ — project kembali ke daftar belum ada invoice bila belum ada invoice lain')
+    if (res.ok) onDeleted('Catatan piutang dihapus ✓, project kembali ke daftar belum ada invoice bila belum ada invoice lain')
     else { const d = await res.json().catch(() => ({})); onError(d.error || 'Gagal menghapus') }
   }
   if (!asking) return <button onClick={() => setAsking(true)} className="block mt-1 text-[10px] text-gray-400 hover:text-red-600">Hapus catatan</button>
@@ -555,7 +555,7 @@ const moneyValue = (v) => Number(String(v || '').replace(/\D/g, '')) || 0
 function SkipModal({ project: p, onClose, onSaved }) {
   const [mode, setMode] = useState('data')
   const [client, setClient] = useState(p.clientId ? { id: p.clientId, name: p.client } : null)
-  const clientHint = p.clientId ? null : 'Project ini belum punya klien — klien yang dipilih juga dipasang ke project.'
+  const clientHint = p.clientId ? null : 'Project ini belum punya klien, klien yang dipilih juga dipasang ke project.'
   const [form, setForm] = useState({
     invoiceNumber: '',
     amount: p.estValue ? moneyInput(Math.round(p.estValue)) : p.projectValue ? moneyInput(Math.round(p.projectValue)) : '',
@@ -624,8 +624,8 @@ function SkipModal({ project: p, onClose, onSaved }) {
       onSaved(mode === 'skip'
         ? 'Project ditandai sudah ditagih di luar aplikasi ✓'
         : form.isPaid
-          ? `Invoice tercatat sebagai piutang LUNAS ✓ — lihat di Finance → Piutang${form.recordKas ? ' (Kas Masuk dibuat)' : ''}`
-          : 'Invoice tercatat sebagai piutang ✓ — sekarang tampil di tabel di atas')
+          ? `Invoice tercatat sebagai piutang LUNAS ✓, lihat di Finance → Piutang${form.recordKas ? ' (Kas Masuk dibuat)' : ''}`
+          : 'Invoice tercatat sebagai piutang ✓, sekarang tampil di tabel di atas')
     } else {
       const d = await res.json().catch(() => ({})); setErr(d.error || 'Gagal menyimpan')
     }
@@ -633,7 +633,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
 
   const paidNet = moneyValue(form.paidAmount) || Math.max(0, moneyValue(form.amount) - moneyValue(form.pphAmount))
   return (
-    <Modal title="Sudah ditagih di luar aplikasi" subtitle={`${p.name}${p.client ? ' — ' + p.client : ''}`} onClose={onClose}>
+    <Modal title="Sudah ditagih di luar aplikasi" subtitle={`${p.name}${p.client ? ' - ' + p.client : ''}`} onClose={onClose}>
       <div className="grid grid-cols-2 gap-2">
         {[['data', 'Catat data invoice', 'masuk piutang'], ['skip', 'Tandai saja', 'tanpa data']].map(([k, l, d]) => (
           <button key={k} type="button" onClick={() => setMode(k)}
@@ -719,7 +719,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
                   <span className="block text-gray-500 mt-0.5">
                     {form.recordKas
                       ? `Akan dibuat Kas Masuk ${fmt(paidNet)}${moneyValue(form.pphAmount) ? ` + Kas Keluar PPh ${fmt(moneyValue(form.pphAmount))}` : ''} pada tanggal dibayar.`
-                      : 'Biarkan kosong bila pembayarannya sudah dicatat di Kas Masuk — supaya tidak tercatat dua kali.'}
+                      : 'Biarkan kosong bila pembayarannya sudah dicatat di Kas Masuk, supaya tidak tercatat dua kali.'}
                   </span>
                 </span>
               </label>
@@ -728,13 +728,13 @@ function SkipModal({ project: p, onClose, onSaved }) {
 
           <QuotationCoverage quotations={quots} value={coverIds} onChange={setCoverIds}
             title="Invoice ini mencakup quotation:"
-            note={coverIds.length ? `Total quotation dicentang ${fmt(coverTotal)}. Yang tidak dicentang tetap tampil sebagai belum ditagih (mis. Add Cost yang ditagih terpisah).` : 'Tidak ada yang dicentang — quotation tetap tampil sebagai belum ditagih.'} />
+            note={coverIds.length ? `Total quotation dicentang ${fmt(coverTotal)}. Yang tidak dicentang tetap tampil sebagai belum ditagih (mis. Add Cost yang ditagih terpisah).` : 'Tidak ada yang dicentang, quotation tetap tampil sebagai belum ditagih.'} />
 
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Lampiran (PDF invoice / bukti transfer, opsional — maks 4 MB)</label>
+            <label className="block text-xs text-gray-500 mb-1">Lampiran (PDF invoice / bukti transfer, opsional, maks 4 MB)</label>
             <FileDrop value={file} onChange={setFile} accept="application/pdf,image/jpeg,image/png"
               types={['application/pdf', 'image/jpeg', 'image/png']} maxBytes={4 * 1024 * 1024}
-              label="Pilih file" hint="PDF, JPG, atau PNG — salah pilih? klik ✕ Hapus" onError={setErr} />
+              label="Pilih file" hint="PDF, JPG, atau PNG, salah pilih? klik ✕ Hapus" onError={setErr} />
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Catatan (opsional)</label>

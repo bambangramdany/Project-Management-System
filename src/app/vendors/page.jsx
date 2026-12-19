@@ -311,7 +311,7 @@ function RatingModal({ vendor, onClose, onSaved }) {
           </div>
           <div>
             <label className="label">Catatan / Review</label>
-            <textarea aria-label="Catatan / Review" className="input resize-none" rows={3} value={review} onChange={e => setReview(e.target.value)} placeholder="Opsional — ceritakan pengalaman bekerjasama" />
+            <textarea aria-label="Catatan / Review" className="input resize-none" rows={3} value={review} onChange={e => setReview(e.target.value)} placeholder="Opsional, ceritakan pengalaman bekerjasama" />
           </div>
         </div>
         <div className="px-5 pb-5 flex gap-2">
@@ -382,14 +382,14 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
           <div>
             <label className="label">Jenis Vendor *</label>
             <select aria-label="Jenis Vendor" className="select" value={form.vendorType} onChange={e => { set('vendorType', e.target.value); set('subCategory', '') }}>
-              <option value="">— Pilih —</option>
+              <option value="">Pilih</option>
               {VENDOR_TYPES.map(t => <option key={t}>{t}</option>)}
             </select>
           </div>
           <div>
             <label className="label">Sub-Kategori</label>
             <select aria-label="Sub-Kategori" className="select" value={form.subCategory} onChange={e => set('subCategory', e.target.value)} disabled={!subCats.length}>
-              <option value="">— Pilih —</option>
+              <option value="">Pilih</option>
               {subCats.map(s => <option key={s}>{s}</option>)}
             </select>
           </div>
@@ -397,7 +397,7 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
           <div>
             <label className="label">Tier Kualitas (SCM)</label>
             <select aria-label="Tier Kualitas (SCM)" className="select" value={form.qualityTier} onChange={e => set('qualityTier', e.target.value)}>
-              <option value="">— Belum ditentukan —</option>
+              <option value="">Belum ditentukan</option>
               {VENDOR_TIERS.map(t => <option key={t} value={t}>{VENDOR_TIER_LABEL[t]}</option>)}
             </select>
           </div>
@@ -577,7 +577,7 @@ export default function VendorsPage() {
           <select className="select w-40" value={filterTier} onChange={e => setFilterTier(e.target.value)}>
             <option value="">Semua Tier</option>
             {VENDOR_TIERS.map(t => <option key={t} value={t}>{VENDOR_TIER_LABEL[t]}</option>)}
-            <option value="">— Belum tier</option>
+            <option value="">Belum tier</option>
           </select>
           <select className="select w-36" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
             <option value="">Semua Status</option>

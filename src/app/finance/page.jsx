@@ -478,14 +478,14 @@ export default function FinancePage() {
     // Sheet 2: Referensi kategori
     const catHeaders = ['Kode (isi persis seperti ini)', 'Label yang tampil di sistem']
     const catRows = [
-      ['Tiket & Transport', 'Tiket & Transport — tiket pesawat, kereta, sewa kendaraan, bensin, dll'],
-      ['Akomodasi', 'Akomodasi — hotel, penginapan tim'],
-      ['DP Venue', 'DP Venue — uang muka sewa venue / lokasi acara'],
-      ['Pelunasan Venue', 'Pelunasan Venue — sisa pembayaran venue'],
-      ['DP Vendor', 'DP Vendor — uang muka ke vendor (catering, dekor, sound system, dll)'],
-      ['Pelunasan Vendor', 'Pelunasan Vendor — sisa pembayaran ke vendor'],
-      ['Talent / Honor', 'Talent / Honor — MC, talent, performer, narasumber'],
-      ['Operasional Lain', 'Operasional Lain — pengeluaran lain yang tidak masuk kategori di atas'],
+      ['Tiket & Transport', 'Tiket & Transport, tiket pesawat, kereta, sewa kendaraan, bensin, dll'],
+      ['Akomodasi', 'Akomodasi, hotel, penginapan tim'],
+      ['DP Venue', 'DP Venue, uang muka sewa venue / lokasi acara'],
+      ['Pelunasan Venue', 'Pelunasan Venue, sisa pembayaran venue'],
+      ['DP Vendor', 'DP Vendor, uang muka ke vendor (catering, dekor, sound system, dll)'],
+      ['Pelunasan Vendor', 'Pelunasan Vendor, sisa pembayaran ke vendor'],
+      ['Talent / Honor', 'Talent / Honor · MC, talent, performer, narasumber'],
+      ['Operasional Lain', 'Operasional Lain, pengeluaran lain yang tidak masuk kategori di atas'],
     ]
     const wsCat = XLSX.utils.aoa_to_sheet([catHeaders, ...catRows])
     wsCat['!cols'] = [24, 60].map(w => ({ wch: w }))
@@ -921,7 +921,7 @@ export default function FinancePage() {
                 <select aria-label="Project" className="select" value={form.projectId} onChange={e => onFormProjectChange(e.target.value)} required>
                   <option value="">Pilih project</option>
                   {myProjects.map(p => (
-                    <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
+                    <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
                   ))}
                 </select>
               </div>
@@ -1117,8 +1117,8 @@ export default function FinancePage() {
                 <div key={p.id} className={`border rounded-lg p-3 space-y-2 hover:shadow-sm transition-all ${isUrgentForMe ? 'border-amber-200 bg-amber-50/30 hover:border-amber-300' : 'border-gray-100 hover:border-brand-200'}`}>
                   <div className="flex items-start justify-between gap-3 flex-wrap">
                     <div>
-                      <p className="text-sm font-semibold text-gray-900">{p.project?.code} — {p.project?.name}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">{EXPENSE_CATEGORY_LABEL[p.category]} · {p.vendor || '—'}</p>
+                      <p className="text-sm font-semibold text-gray-900">{p.project?.code} · {p.project?.name}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{EXPENSE_CATEGORY_LABEL[p.category]} · {p.vendor || '-'}</p>
                     </div>
                     <span className={`text-xs px-2 py-1 rounded-full font-medium shrink-0 ${PAYMENT_STATUS_COLOR[p.status]}`}>
                       {PAYMENT_STATUS_LABEL[p.status]}
@@ -1134,7 +1134,7 @@ export default function FinancePage() {
                     {p.neededDate && <span className={new Date(p.neededDate) < new Date() && !['PAID','REJECTED'].includes(p.status) ? 'text-red-500 font-semibold' : ''}>Dibutuhkan: {new Date(p.neededDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
                   </div>
                   {(p.recipientName || p.recipientAccount) && (
-                    <p className="text-xs text-gray-500">Penerima: {p.recipientName || '—'}{p.recipientAccount ? ` · ${p.recipientAccount}` : ''}</p>
+                    <p className="text-xs text-gray-500">Penerima: {p.recipientName || '-'}{p.recipientAccount ? ` · ${p.recipientAccount}` : ''}</p>
                   )}
                   {p.description && <p className="text-xs text-gray-600">{p.description}</p>}
 
@@ -1191,7 +1191,7 @@ export default function FinancePage() {
               <Link href="/invoice" className="block p-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-100">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs text-gray-500">Belum ditagih (estimasi) — project selesai {pendingSummary.windowDays} hari terakhir, belum ada invoice</p>
+                    <p className="text-xs text-gray-500">Belum ditagih (estimasi), project selesai {pendingSummary.windowDays} hari terakhir, belum ada invoice</p>
                     <p className="text-lg font-bold text-indigo-700">{formatRupiah(pendingSummary.pendingValue)}</p>
                     <p className="text-xs text-gray-400">
                       {pendingSummary.pendingCount} project{pendingSummary.pendingNoValue > 0 && ` · ${pendingSummary.pendingNoValue} belum ada nilainya`} · belum termasuk piutang di bawah
@@ -1310,7 +1310,7 @@ export default function FinancePage() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 font-semibold border border-cyan-200">Draft</span>}
                             {r.status === 'PAID' && !r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Lunas ✓</span>}
-                            {r.status === 'PAID' && r.paidWithoutKas && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600" title="Lunas dicatat tanpa membuat Kas Masuk — pembayarannya sudah tercatat di kas secara terpisah">kas dicatat terpisah</span>}
+                            {r.status === 'PAID' && r.paidWithoutKas && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600" title="Lunas dicatat tanpa membuat Kas Masuk, pembayarannya sudah tercatat di kas secara terpisah">kas dicatat terpisah</span>}
                             {overdue && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium animate-pulse">⚠ Lewat Tenggat</span>}
                             <p className="text-sm font-semibold text-gray-800">{r.clientName}</p>
                           </div>
@@ -1406,7 +1406,7 @@ export default function FinancePage() {
                   {m.items.map(it => (
                     <div key={it.id} className="flex items-center justify-between text-xs text-gray-600">
                       <span>
-                        {new Date(it.neededDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} · {it.project.code} — {it.project.name} — {it.label}
+                        {new Date(it.neededDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} · {it.project.code} · {it.project.name} · {it.label}
                         {it.isActual && <span className="ml-1 text-emerald-600">(aktual)</span>}
                       </span>
                       <span className="font-medium text-gray-800">{formatRupiah(it.amount)}</span>
@@ -1457,7 +1457,7 @@ export default function FinancePage() {
                     <div className="mt-2 space-y-1.5">
                       {d.projects.map(p => (
                         <div key={p.id} className="flex items-center justify-between bg-white/60 rounded-lg px-2 py-1.5">
-                          <span className="text-gray-700">{p.code} — {p.name}</span>
+                          <span className="text-gray-700">{p.code} · {p.name}</span>
                           <span className={clsx('font-semibold', p.marginActual >= 0 ? 'text-emerald-600' : 'text-red-500')}>{formatRupiah(p.marginActual)}</span>
                         </div>
                       ))}
@@ -1512,7 +1512,7 @@ export default function FinancePage() {
           <select className="select" value={budgetProjectId} onChange={e => loadBudget(e.target.value)}>
             <option value="">Pilih project...</option>
             {myProjects.map(p => (
-              <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
+              <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
             ))}
           </select>
 
@@ -1694,7 +1694,7 @@ export default function FinancePage() {
                 <p className="text-xs font-bold text-blue-800">💡 Cara import pengeluaran dari Excel</p>
                 <ol className="text-xs text-blue-700 space-y-0.5 list-decimal list-inside">
                   <li>Klik <strong>"⬇ Unduh Template Excel"</strong> di atas untuk mendapatkan file template</li>
-                  <li>Isi pengeluaran di sheet <strong>"Pengeluaran"</strong> — satu baris = satu item pengeluaran</li>
+                  <li>Isi pengeluaran di sheet <strong>"Pengeluaran"</strong>, satu baris = satu item pengeluaran</li>
                   <li>Lihat sheet <strong>"Referensi Kategori"</strong> untuk daftar kategori yang valid</li>
                   <li>Klik <strong>"⬆ Import dari Excel"</strong> dan pilih file yang sudah diisi</li>
                 </ol>
@@ -1744,7 +1744,7 @@ export default function FinancePage() {
               ) : (
                 budgetMeta.canLockBudget && budgetItems.length > 0 && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2 text-xs text-gray-600">
-                    <span>Forecast belum dikunci — masih bisa diubah bebas.</span>
+                    <span>Forecast belum dikunci, masih bisa diubah bebas.</span>
                     {confirmLockBudget ? (
                       <span className="inline-flex items-center gap-2 shrink-0">
                         <span className="text-amber-700">Yakin kunci?</span>
@@ -1766,7 +1766,7 @@ export default function FinancePage() {
               <div className="flex items-center justify-between gap-3 pb-2 border-b border-gray-100">
                 <div className="flex-1">
                   <label className="text-sm font-semibold text-gray-700">No. Quotation</label>
-                  <p className="text-xs text-gray-400 mt-0.5">Format: WTM/[DIVISI]/QUOT/[TAHUN]/[NO. URUT] — sesuai penomoran quotation tim Event, agar mudah disandingkan oleh Finance.</p>
+                  <p className="text-xs text-gray-400 mt-0.5">Format: WTM/[DIVISI]/QUOT/[TAHUN]/[NO. URUT], sesuai penomoran quotation tim Event, agar mudah disandingkan oleh Finance.</p>
                 </div>
                 <input
                   type="text"
@@ -2186,7 +2186,7 @@ export default function FinancePage() {
               <h3 className="text-base font-bold text-gray-900">Konfirmasi Pembayaran</h3>
               <p className="text-sm text-gray-500">
                 <span className="font-medium text-gray-800">{payModal.receivable.clientName}</span>
-                {payModal.receivable.invoiceNumber && <span className="text-gray-400"> — {payModal.receivable.invoiceNumber}</span>}
+                {payModal.receivable.invoiceNumber && <span className="text-gray-400"> {payModal.receivable.invoiceNumber}</span>}
               </p>
               <div className="space-y-3">
                 <div>
@@ -2728,7 +2728,7 @@ function ProfitabilityByProjectCard({ rows }) {
                   <td className="py-3 px-4 text-right font-semibold text-gray-800 text-sm whitespace-nowrap hidden md:table-cell">{formatRupiah(r.projectValue)}</td>
                   <td className="py-3 px-4 text-right text-sm hidden md:table-cell">
                     {r.actualCost === 0
-                      ? <span className="text-gray-300 italic text-xs">—</span>
+                      ? <span className="text-gray-300 italic text-xs">-</span>
                       : <span className="font-semibold text-gray-800">{formatRupiah(r.actualCost)}</span>
                     }
                   </td>

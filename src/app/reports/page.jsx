@@ -49,7 +49,7 @@ function pctBg(val) {
 }
 
 function ScoreBadge({ value, suffix = '%', dim }) {
-  if (value === null || value === undefined) return <span className="text-xs text-gray-300">—</span>
+  if (value === null || value === undefined) return <span className="text-xs text-gray-300">-</span>
   return (
     <span className={`text-sm font-bold tabular-nums ${pctColor(dim ?? value)}`}>
       {value}{suffix}
@@ -104,12 +104,12 @@ function UserRow({ user, expanded, onToggle, canSeeHistory }) {
         <td className="px-4 py-3 text-center">
           {user.kpiAvg !== null
             ? <><span className={`text-sm font-bold tabular-nums ${pctColor(kpiDim)}`}>{user.kpiAvg.toFixed(1)}</span><span className="text-[10px] text-gray-400">/5</span></>
-            : <span className="text-xs text-gray-300">—</span>}
+            : <span className="text-xs text-gray-300">-</span>}
         </td>
         <td className="px-4 py-3 text-center">
           {user.attitudeScore !== null
             ? <><span className={`text-sm font-bold tabular-nums ${pctColor(attDim)}`}>{user.attitudeScore.toFixed(1)}</span><span className="text-[10px] text-gray-400">/5</span></>
-            : <span className="text-xs text-gray-300">—</span>}
+            : <span className="text-xs text-gray-300">-</span>}
         </td>
         <td className="px-4 py-3 text-center">
           <TotalScoreBadge score={user.totalScore} />
@@ -300,7 +300,7 @@ export default function ReportsPage() {
             <div className="bg-white rounded-2xl px-5 py-4 border border-gray-100">
               <p className="text-xs text-gray-400 font-medium">Rata-rata Total Skor</p>
               <p className={`text-2xl font-black mt-1 ${avgScore !== null ? pctColor(avgScore) : 'text-gray-300'}`}>
-                {avgScore !== null ? avgScore : '—'}
+                {avgScore !== null ? avgScore : '-'}
               </p>
               {avgScore !== null && <MiniBar value={avgScore} color={avgScore >= 80 ? 'bg-green-400' : avgScore >= 65 ? 'bg-amber-400' : 'bg-red-400'} />}
             </div>

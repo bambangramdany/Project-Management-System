@@ -75,7 +75,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
             <div className="flex items-center gap-2 mt-1">
               {next.topic
                 ? <p className="text-sm text-gray-700 flex-1">💡 <span className="font-medium">{next.topic}</span></p>
-                : <p className="text-xs text-amber-600 flex-1">⚠ Belum ada topik — isi topik presentasimu</p>
+                : <p className="text-xs text-amber-600 flex-1">⚠ Belum ada topik, isi topik presentasimu</p>
               }
               <button
                 onClick={() => { setEditingId(next.id); setTopicDraft(next.topic || '') }}
@@ -176,7 +176,7 @@ export function AllSharingSessionsTable({ sessions }) {
                     }
                   </td>
                   <td className="px-3 py-2.5 hidden sm:table-cell">
-                    <span className="text-[10px] text-gray-400 italic">{s.notes || '—'}</span>
+                    <span className="text-[10px] text-gray-400 italic">{s.notes || '-'}</span>
                   </td>
                   <td className="px-3 py-2.5">
                     <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${STATUS_COLOR[s.status]}`}>

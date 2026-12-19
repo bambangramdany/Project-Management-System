@@ -111,7 +111,7 @@ export async function GET(req) {
         userId,
         type: 'MILESTONE_REMINDER',
         title: `📌 Milestone ${label}: ${m.title}`,
-        message: `${p.name} — milestone "${m.title}" jatuh tempo ${label}.`,
+        message: `${p.name}, milestone "${m.title}" jatuh tempo ${label}.`,
         link: `/projects/${p.id}`,
       })
       notifCount++

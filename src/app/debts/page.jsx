@@ -356,7 +356,7 @@ export default function DebtsPage() {
                                 }`}>{countdown.text}</span>
                               )}
                             </span>
-                          ) : '—'}
+                          ) : '-'}
                         </td>
                         <td className="py-2 pr-3">
                           <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
@@ -446,8 +446,8 @@ export default function DebtsPage() {
               </div>
               <div className="bg-blue-50 rounded-lg p-3 text-xs text-blue-700 space-y-1">
                 <p className="font-medium">Skema yang akan dibuat:</p>
-                <p>• <span className="font-medium">{form.tenorMonths || 'N'} cicilan BUNGA</span> — dibayar setiap {form.interestCycle === '2' ? '2 bulan' : 'bulan'}, masing-masing {form.principal && form.interestRate ? fmt(Math.round((parseFloat(form.principal)||0)*(parseFloat(form.interestRate)||0)/100)) : '—'}</p>
-                <p>• <span className="font-medium">1 pembayaran POKOK</span> — pelunasan penuh {form.principal ? fmt(parseFloat(form.principal)||0) : '—'} saat jatuh tempo, transfer terpisah dari bunga</p>
+                <p>• <span className="font-medium">{form.tenorMonths || 'N'} cicilan BUNGA</span>, dibayar setiap {form.interestCycle === '2' ? '2 bulan' : 'bulan'}, masing-masing {form.principal && form.interestRate ? fmt(Math.round((parseFloat(form.principal)||0)*(parseFloat(form.interestRate)||0)/100)) : '-'}</p>
+                <p>• <span className="font-medium">1 pembayaran POKOK</span>, pelunasan penuh {form.principal ? fmt(parseFloat(form.principal)||0) : '-'} saat jatuh tempo, transfer terpisah dari bunga</p>
               </div>
               {error && <p className="text-sm text-red-600">{error}</p>}
               <button className="btn-primary text-sm" disabled={submitting}>
@@ -545,7 +545,7 @@ export default function DebtsPage() {
                   {principalPayment && (
                     <div className="mt-4 pt-3 border-t-2 border-dashed border-amber-200">
                       <p className="text-xs font-semibold text-amber-700 mb-1 uppercase tracking-wide">
-                        Pelunasan Pokok — Transfer Terpisah
+                        Pelunasan Pokok · Transfer Terpisah
                       </p>
                       <PrincipalRow
                         p={principalPayment}
@@ -570,7 +570,7 @@ export default function DebtsPage() {
           <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
             <DialogKeyboard onClose={() => setEditDebt(null)} />
             <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h2 className="font-bold text-gray-900">Edit Hutang — {editDebt.lenderName}</h2>
+              <h2 className="font-bold text-gray-900">Edit Hutang · {editDebt.lenderName}</h2>
               <button aria-label="Tutup" onClick={() => setEditDebt(null)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
             </div>
             <div className="px-6 py-5 space-y-4">
@@ -583,7 +583,7 @@ export default function DebtsPage() {
                 <div>
                   <label className="label">Pokok Pinjaman</label>
                   <div className="input bg-gray-50 text-gray-500 cursor-not-allowed">{fmt(editDebt.principal)}</div>
-                  <p className="text-[11px] text-gray-400 mt-1">Tidak bisa diubah — hapus & buat ulang jika perlu</p>
+                  <p className="text-[11px] text-gray-400 mt-1">Tidak bisa diubah, hapus & buat ulang jika perlu</p>
                 </div>
                 <div>
                   <label className="label">Bunga per Siklus (%)</label>

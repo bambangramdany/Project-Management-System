@@ -29,7 +29,7 @@ export default function PeraturanPage() {
         <h1 className="text-2xl font-bold text-gray-900">SOP & Peraturan Perusahaan</h1>
         <p className="mt-1 text-sm text-gray-500">
           Pedoman kerja dan standard operating procedure yang berlaku untuk seluruh karyawan
-          PT Sinematik Anak Bangsa — Watermark Indonesia.
+          PT Sinematik Anak Bangsa · Watermark Indonesia.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-medium border border-purple-200">
@@ -52,7 +52,7 @@ export default function PeraturanPage() {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm px-6 md:px-10 py-8">
         <SopContent />
         <div className="mt-6 text-center text-xs text-gray-400 py-4 border-t border-dashed border-gray-200">
-          — Akhir Dokumen SOP · Watermark Indonesia 2026 —
+          Akhir Dokumen SOP · Watermark Indonesia 2026
         </div>
       </div>
     </div>
@@ -75,7 +75,7 @@ function AgreementBadge() {
   if (agreed) {
     const date = agreedAt
       ? new Date(agreedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-      : '—'
+      : '-'
     return (
       <div className="mt-4 inline-flex items-center gap-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-2.5">
         <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">

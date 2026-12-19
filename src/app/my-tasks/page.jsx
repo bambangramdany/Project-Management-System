@@ -419,7 +419,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
           <textarea
             className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300 resize-none placeholder-gray-300"
             rows={needNote ? 3 : 2}
-            placeholder={needNote ? '⚠ Wajib — jelaskan kendalanya (apa yang ditunggu, dari siapa, kapan dijanjikan)...' : 'Catatan tambahan (opsional)...'}
+            placeholder={needNote ? '⚠ Wajib, jelaskan kendalanya (apa yang ditunggu, dari siapa, kapan dijanjikan)...' : 'Catatan tambahan (opsional)...'}
             value={note}
             onChange={e => setNote(e.target.value)}
           />
@@ -579,11 +579,11 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
           }`}>
             <div>
               <p className="font-bold text-white text-sm">
-                {isOnTime ? `☀️ Morning Briefing — check-in paling lambat ${MORNING_DEADLINE_LABEL} WIB` : '⚠️ Check-in pagi (terlambat)'}
+                {isOnTime ? `☀️ Morning Briefing, check-in paling lambat ${MORNING_DEADLINE_LABEL} WIB` : '⚠️ Check-in pagi (terlambat)'}
               </p>
               <p className="text-xs text-white/75 mt-0.5">
                 {isOnTime ? 'Klik untuk konfirmasi kehadiran briefing & cek tugas hari ini'
-                : 'Catat jam hadir sekarang — sistem merekam waktu terlambat'}
+                : 'Catat jam hadir sekarang, sistem merekam waktu terlambat'}
               </p>
             </div>
             <button
@@ -617,9 +617,9 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                 <div className={`w-2 h-2 rounded-full shrink-0 ${briefingStatus.izin ? 'bg-blue-500' : briefingStatus.late ? 'bg-amber-500' : 'bg-green-500'}`} />
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm font-semibold ${briefingStatus.izin ? 'text-blue-700' : briefingStatus.late ? 'text-amber-700' : 'text-green-700'}`}>
-                    {briefingStatus.izin ? '🔄 Izin project — tercatat'
-                    : briefingStatus.late ? `⚠️ Hadir briefing (telat)${briefingStatus.time ? ` — ${briefingStatus.time} WIB` : ''}`
-                    : `☀️ Hadir briefing tepat waktu${briefingStatus.time ? ` — ${briefingStatus.time} WIB` : ''}`}
+                    {briefingStatus.izin ? '🔄 Izin project, tercatat'
+                    : briefingStatus.late ? `⚠️ Hadir briefing (telat)${briefingStatus.time ? ` · ${briefingStatus.time} WIB` : ''}`
+                    : `☀️ Hadir briefing tepat waktu${briefingStatus.time ? ` · ${briefingStatus.time} WIB` : ''}`}
                   </p>
                 </div>
               </div>
@@ -629,8 +629,8 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                   <div className={`w-2 h-2 rounded-full shrink-0 ${morningLate ? 'bg-amber-500' : 'bg-green-500'}`} />
                   <p className={`text-sm font-semibold ${morningLate ? 'text-amber-700' : 'text-green-700'}`}>
                     {morningLate
-                      ? `⚠️ Check-in pagi tercatat (terlambat) — ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
-                      : `☀️ Check-in pagi tercatat — ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
+                      ? `⚠️ Check-in pagi tercatat (terlambat) · ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
+                      : `☀️ Check-in pagi tercatat · ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
                     }
                   </p>
                 </div>
@@ -725,9 +725,9 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className={`font-bold text-sm ${isOverdue ? 'text-orange-700' : allTasksDone ? 'text-green-700' : 'text-blue-700'}`}>
-                  {isOverdue ? '⚠️ Terlambat — check-in harus dikirim sebelum 21:00'
+                  {isOverdue ? '⚠️ Terlambat, check-in harus dikirim sebelum 21:00'
                   : !eveningOpen ? `🕔 Konfirmasi selesai kerja dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB`
-                  : allTasksDone ? '✅ Semua task sudah diupdate — konfirmasi selesai kerja'
+                  : allTasksDone ? '✅ Semua task sudah diupdate, konfirmasi selesai kerja'
                   : 'Sudah selesai kerja hari ini?'}
                 </p>
                 <p className="text-xs text-gray-500 mt-0.5">
@@ -735,7 +735,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                     ? `Konfirmasi bisa dikirim pukul ${EVENING_START_HOUR_WIB}.00–${EVENING_DEADLINE_HOUR_WIB}.00 WIB. Sambil menunggu, pastikan semua task harian sudah diupdate.`
                     : allTasksDone
                     ? `Konfirmasi sebelum ${EVENING_DEADLINE_HOUR_WIB}.00 WIB agar tercatat tepat waktu`
-                    : 'Pastikan semua task & tugas project harian sudah diupdate statusnya (Berjalan / Selesai / dll) — tombol Konfirmasi Selesai Kerja akan aktif otomatis setelah semua terisi. Task mingguan dan bulanan tidak diwajibkan diupdate hari ini.'}
+                    : 'Pastikan semua task & tugas project harian sudah diupdate statusnya (Berjalan / Selesai / dll), tombol Konfirmasi Selesai Kerja akan aktif otomatis setelah semua terisi. Task mingguan dan bulanan tidak diwajibkan diupdate hari ini.'}
                 </p>
               </div>
               {isOverdue && !excuseStatus.evening && (
@@ -837,7 +837,7 @@ function DisciplineLeaderboard({ currentUserId }) {
         <div className="flex items-center gap-2">
           <span className="text-base">🏆</span>
           <div className="text-left">
-            <p className="text-sm font-bold text-gray-800">Disiplin Tim — {monthLabel}</p>
+            <p className="text-sm font-bold text-gray-800">Disiplin Tim · {monthLabel}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -873,7 +873,7 @@ function DisciplineLeaderboard({ currentUserId }) {
                 {data.rows.map((row, i) => {
                   const isMe = row.userId === currentUserId
                   const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : null
-                  const div = DIV_BADGE[row.divisi] || { label: '—', color: 'bg-gray-100 text-gray-500' }
+                  const div = DIV_BADGE[row.divisi] || { label: '-', color: 'bg-gray-100 text-gray-500' }
                   const scoreColor = row.avgScore >= 75 ? 'text-green-600' : row.avgScore >= 50 ? 'text-amber-500' : 'text-red-400'
                   return (
                     <div key={row.userId}
@@ -991,7 +991,7 @@ function FinanceMeetingCard({ meetingType, weekDate, log: initialLog, potentialA
     <div className={`rounded-2xl border-2 p-4 space-y-3 ${cfg.color}`}>
       <div className="flex items-center justify-between">
         <div>
-          <p className={`text-sm font-bold ${cfg.header}`}>💼 Meeting {cfg.title} — Jumat, {fridayStr}</p>
+          <p className={`text-sm font-bold ${cfg.header}`}>💼 Meeting {cfg.title} · Jumat, {fridayStr}</p>
           <p className={`text-xs mt-0.5 ${cfg.sub}`}>Rekap mingguan A/R · A/P · Catatan</p>
         </div>
         {log && !editing && canWrite && (
@@ -2000,7 +2000,7 @@ function MyTasksPageBody() {
 
           {data.deadlinePassed && myPending.length > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 21:00 — {myPending.length} tugasmu belum di-update</p>
+              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 21:00 · {myPending.length} tugasmu belum di-update</p>
             </div>
           )}
 
@@ -2048,7 +2048,7 @@ function MyTasksPageBody() {
             </div>
             {data.deadlinePassed && (teamItems.length - teamDone) > 0 && (
               <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3 mb-3">
-                <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 21:00 — {teamItems.length - teamDone} anggota belum update</p>
+                <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 21:00 · {teamItems.length - teamDone} anggota belum update</p>
               </div>
             )}
             <div className="space-y-3">
@@ -2105,7 +2105,7 @@ function MyTasksPageBody() {
           </div>
           {data.deadlinePassed && (totalItems - totalDone) > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 21:00 — {totalItems - totalDone} anggota belum update</p>
+              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 21:00 · {totalItems - totalDone} anggota belum update</p>
             </div>
           )}
           {data.groups.map(group => (
@@ -2183,7 +2183,7 @@ function MyTasksPageBody() {
           {/* Overdue alert */}
           {data.deadlinePassed && myPending.length > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 21:00 — {myPending.length} tugasmu belum di-update</p>
+              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 21:00 · {myPending.length} tugasmu belum di-update</p>
             </div>
           )}
 
@@ -2321,7 +2321,7 @@ function MyTasksPageBody() {
         {data.deadlinePassed && pendingCount > 0 && (
           <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
             <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00</p>
-            <p className="text-xs text-red-500 mt-0.5">{pendingCount} tugas belum di-update — segera isi sebelum dicatat sebagai tidak hadir</p>
+            <p className="text-xs text-red-500 mt-0.5">{pendingCount} tugas belum di-update, segera isi sebelum dicatat sebagai tidak hadir</p>
           </div>
         )}
 

@@ -15,7 +15,7 @@ export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (session.user.role !== 'OWNER') {
-    return NextResponse.json({ error: 'Forbidden — hanya OWNER' }, { status: 403 })
+    return NextResponse.json({ error: 'Forbidden, hanya OWNER' }, { status: 403 })
   }
 
   // Temukan semua task SOP yang masih assigned (belum ada progress update)

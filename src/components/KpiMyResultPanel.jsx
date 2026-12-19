@@ -14,7 +14,7 @@ const SCORE_COLOR = {
 }
 
 function GapBadge({ gap }) {
-  if (gap == null) return <span className="text-xs text-gray-300">—</span>
+  if (gap == null) return <span className="text-xs text-gray-300">-</span>
   if (gap > 1)  return <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">Self +{gap}</span>
   if (gap < -1) return <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Sup +{Math.abs(gap)}</span>
   if (gap > 0)  return <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">↑{gap}</span>
@@ -26,7 +26,7 @@ function ScorePill({ score, label }) {
   const color = SCORE_COLOR[score] || 'text-gray-500 bg-gray-50'
   return (
     <div className={`flex items-center gap-1.5 rounded-lg px-2 py-1 ${color}`}>
-      <span className="text-sm font-bold">{score ?? '—'}</span>
+      <span className="text-sm font-bold">{score ?? '-'}</span>
       {label && <span className="text-[10px] hidden sm:inline">{label}</span>}
     </div>
   )
@@ -135,7 +135,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
         {!hasSelf && (
           onSelfAssess
             ? <button onClick={onSelfAssess} className="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded-full px-2 py-0.5 hover:bg-amber-100 transition-colors">
-                ⚠ Belum isi self-assessment — klik untuk mengisi →
+                ⚠ Belum isi self-assessment, klik untuk mengisi →
               </button>
             : <div className="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded-full px-2 py-0.5">
                 ⚠ Belum isi self-assessment

@@ -143,7 +143,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
           <div>
             <label className="label">
               Nomor Invoice
-              <span className="text-gray-400 font-normal ml-1">(otomatis urut — ubah jika perlu)</span>
+              <span className="text-gray-400 font-normal ml-1">(otomatis urut, ubah jika perlu)</span>
             </label>
             <input
               className="input font-mono"
@@ -159,7 +159,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
             <div className="border border-indigo-100 bg-indigo-50/40 rounded-lg p-3 space-y-2">
               <p className="text-sm font-medium text-gray-800">Add Cost project ini</p>
               {billing.carried.map(a => (
-                <p key={a.id} className="text-xs text-gray-600">✓ <span className="font-mono">{a.quotationNumber}</span> — sudah digabung di termin sebelumnya, ikut di invoice ini</p>
+                <p key={a.id} className="text-xs text-gray-600">✓ <span className="font-mono">{a.quotationNumber}</span>, sudah digabung di termin sebelumnya, ikut di invoice ini</p>
               ))}
               {billing.addCosts.map(a => (
                 <label key={a.id} className={`flex items-start gap-2 text-xs ${a.compatible ? 'cursor-pointer' : 'opacity-60'}`}>
@@ -168,9 +168,9 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
                     onChange={() => setCombineIds(ids => ids.includes(a.id) ? ids.filter(x => x !== a.id) : [...ids, a.id])} />
                   <span>
                     Gabungkan <span className="font-mono">{a.quotationNumber}</span>
-                    {a.eventName && <span className="text-gray-500"> — {a.eventName}</span>}
+                    {a.eventName && <span className="text-gray-500"> {a.eventName}</span>}
                     <span className="text-gray-500"> · {fmt(a.total)}</span>
-                    {!a.compatible && <span className="block text-[11px] text-amber-700">Tidak bisa digabung ({a.reason}) — buat invoice terpisah dari quotation Add Cost-nya.</span>}
+                    {!a.compatible && <span className="block text-[11px] text-amber-700">Tidak bisa digabung ({a.reason}), buat invoice terpisah dari quotation Add Cost-nya.</span>}
                   </span>
                 </label>
               ))}
@@ -232,7 +232,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
                     <input type="checkbox" checked={dpExcludePpn} onChange={e => setDpExcludePpn(e.target.checked)} className="w-4 h-4" />
                     <span className="text-xs text-gray-600">
                       DP ini <strong>tidak termasuk PPN</strong>
-                      <span className="text-gray-400 ml-1">(PPN dibayar saat pelunasan — contoh: Panorama)</span>
+                      <span className="text-gray-400 ml-1">(PPN dibayar saat pelunasan, contoh: Panorama)</span>
                     </span>
                   </label>
                 )}
@@ -255,12 +255,12 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
             <div>
               <label className="label">No. PO Klien <span className="text-gray-400">(opsional)</span></label>
               <input className="input font-mono" value={poNumber}
-                onChange={e => setPoNumber(e.target.value)} placeholder="—" />
+                onChange={e => setPoNumber(e.target.value)} placeholder="-" />
             </div>
             <div>
               <label className="label">No. Faktur Pajak <span className="text-gray-400">(opsional)</span></label>
               <input className="input font-mono" value={taxInvoiceNumber}
-                onChange={e => setTaxInvoiceNumber(e.target.value)} placeholder="—" />
+                onChange={e => setTaxInvoiceNumber(e.target.value)} placeholder="-" />
             </div>
             <div>
               <label className="label">PIC Finance (nama di dokumen)</label>
@@ -287,7 +287,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
           {/* Total override */}
           <div>
             <label className="label">
-              Total Invoice <span className="text-gray-400">(default: {isDP && dpAmount ? `DP ${fmt(parseFloat(dpAmount))}` : fmt(totals.grand)}{' — ubah jika ada penyesuaian'})</span>
+              Total Invoice <span className="text-gray-400">(default: {isDP && dpAmount ? `DP ${fmt(parseFloat(dpAmount))}` : fmt(totals.grand)}{' · ubah jika ada penyesuaian'})</span>
             </label>
             <input type="number" className="input" value={totalOverride}
               onChange={e => setTotalOverride(e.target.value)}

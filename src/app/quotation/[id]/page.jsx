@@ -331,12 +331,12 @@ export default function QuotationDetailPage() {
             )}
             {q.status === 'PENDING_WULAN' && canApproveWulan(user) && (
               <button onClick={() => action('approve_wulan')} disabled={acting} className="btn-primary text-sm">
-                ✓ Checked — Wulan
+                ✓ Checked · Wulan
               </button>
             )}
             {q.status === 'PENDING_DIRECTOR' && canApproveDirector(user) && (
               <button onClick={() => action('approve_director')} disabled={acting} className="btn-primary text-sm">
-                ✓ Approved — {q.division === 'PH' ? 'Guna' : 'David'}
+                ✓ Approved · {q.division === 'PH' ? 'Guna' : 'David'}
               </button>
             )}
             {q.status === 'APPROVED' && canApproveDirector(user) && (
@@ -432,7 +432,7 @@ export default function QuotationDetailPage() {
                       value={sigForm[key] || ''}
                       onChange={e => setSigForm(f => ({ ...f, [key]: e.target.value }))}
                     >
-                      <option value="">— tidak diisi —</option>
+                      <option value="">tidak diisi</option>
                       {users.filter(u => ['OWNER','DIRECTOR','PROJECT_MANAGER','PRODUCER','FINANCE','FINANCE_STAFF'].includes(u.role)).map(u => (
                         <option key={u.id} value={u.id}>{u.name} ({u.jobTitle || u.role})</option>
                       ))}
@@ -445,7 +445,7 @@ export default function QuotationDetailPage() {
                 {q.picQuotation && <div className="text-sm"><span className="text-gray-500">Prepared by:</span> <span className="font-medium">{q.picQuotation.name}</span></div>}
                 {q.approver1    && <div className="text-sm"><span className="text-gray-500">Approved by:</span> <span className="font-medium">{q.approver1.name}</span></div>}
                 {!q.picQuotation && !q.approver1 && (
-                  <p className="text-xs text-amber-500">Belum diisi — klik Edit untuk menentukan siapa yang prepared dan approve.</p>
+                  <p className="text-xs text-amber-500">Belum diisi, klik Edit untuk menentukan siapa yang prepared dan approve.</p>
                 )}
               </>
             )}
@@ -503,7 +503,7 @@ export default function QuotationDetailPage() {
                           <td className="px-2 py-2 text-center text-gray-700 align-top">{item.qty}</td>
                           <td className="px-2 py-2 text-center text-gray-700 align-top hidden md:table-cell">{item.days}</td>
                           <td className="px-5 py-2 text-right font-medium text-gray-800 align-top">
-                            {item.rate == null ? '—' : fmt((item.subtotal || 0) + (item.titipanKlien ?? 0))}
+                            {item.rate == null ? '-' : fmt((item.subtotal || 0) + (item.titipanKlien ?? 0))}
                             {item.titipanKlien != null && canSeeHpp && (
                               <div className="text-[10px] text-amber-500 font-normal">incl. titipan {fmt(item.titipanKlien)}</div>
                             )}
@@ -512,12 +512,12 @@ export default function QuotationDetailPage() {
                             <td className="px-2 py-2 text-right align-top text-rose-500 text-xs">
                               {item.hppSubtotal != null
                                 ? <>{fmt(item.hppSubtotal + (item.titipanKlien ?? 0))}{item.titipanKlien != null && <div className="text-[10px] text-amber-400">+titipan {fmt(item.titipanKlien)}</div>}</>
-                                : <span className="text-gray-300">—</span>}
+                                : <span className="text-gray-300">-</span>}
                             </td>
                           )}
                           {canSeeHpp && (
                             <td className="px-2 py-2 text-right align-top text-amber-500 text-xs">
-                              {item.titipanKlien != null ? fmt(item.titipanKlien) : <span className="text-gray-300">—</span>}
+                              {item.titipanKlien != null ? fmt(item.titipanKlien) : <span className="text-gray-300">-</span>}
                             </td>
                           )}
                         </tr>
@@ -664,7 +664,7 @@ export default function QuotationDetailPage() {
                 value={dupProjectId}
                 onChange={e => setDupProjectId(e.target.value)}
               >
-                <option value="">— Tanpa project (standalone) —</option>
+                <option value="">Tanpa project (standalone)</option>
                 {dupProjects.map(p => (
                   <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
                 ))}

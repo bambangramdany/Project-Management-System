@@ -144,7 +144,7 @@ export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (session.user.role !== 'OWNER') {
-    return NextResponse.json({ error: 'Forbidden — hanya OWNER' }, { status: 403 })
+    return NextResponse.json({ error: 'Forbidden, hanya OWNER' }, { status: 403 })
   }
 
   const body = await req.json().catch(() => ({}))

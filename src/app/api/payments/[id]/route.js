@@ -164,7 +164,7 @@ export async function PATCH(req, { params }) {
         })),
         notifyUser({
           userId: payment.requestedById, type: 'PAYMENT_APPROVED',
-          title: 'Pengajuan Pembayaran Disetujui — Siap Dibayarkan',
+          title: 'Pengajuan Pembayaran Disetujui · Siap Dibayarkan',
           message: `${payment.project.name}: ${fmtRupiah(payment.amount)} (${payment.vendor || '-'}) disetujui penuh, sedang diproses Finance.`,
           link: '/finance',
         }),

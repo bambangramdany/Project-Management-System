@@ -234,7 +234,7 @@ function DisciplinaryAdmin({ items, users, onRefresh }) {
               <label className="block text-xs font-medium text-gray-600 mb-1">Judul *</label>
               <input aria-label="Judul" value={form.title} onChange={e => setForm({...form, title: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-200"
-                placeholder="Mis: SP-1 — Tidak Memenuhi Target KPI Bulan Agustus 2026" />
+                placeholder="Mis: SP-1 · Tidak Memenuhi Target KPI Bulan Agustus 2026" />
             </div>
             <div className="col-span-2">
               <label className="block text-xs font-medium text-gray-600 mb-1">Uraian / Alasan</label>
@@ -443,7 +443,7 @@ const ASPECTS = [
 ]
 
 function ScorePill({ value }) {
-  if (value == null) return <span className="text-gray-300 text-xs">—</span>
+  if (value == null) return <span className="text-gray-300 text-xs">-</span>
   const color = value >= 4 ? 'text-green-600' : value >= 3 ? 'text-amber-600' : 'text-red-500'
   return <span className={`font-semibold ${color}`}>{value.toFixed(1)}</span>
 }
@@ -897,7 +897,7 @@ function RingkasanTimSection() {
   }, [period, viewType])
 
   const sc = v => v == null ? null : v >= 4 ? 'text-green-600' : v >= 3 ? 'text-amber-600' : 'text-red-500'
-  const fmt = v => v == null ? <span className="text-gray-300">—</span> : <span className={sc(v)}>{v.toFixed(2)}</span>
+  const fmt = v => v == null ? <span className="text-gray-300">-</span> : <span className={sc(v)}>{v.toFixed(2)}</span>
 
   function toggleSort(col) {
     if (sortBy === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
@@ -958,7 +958,7 @@ function RingkasanTimSection() {
               <div key={label} className="card p-3 text-center">
                 <p className="text-lg">{icon}</p>
                 <p className={`text-xl font-bold mt-1 ${isCount ? 'text-gray-700' : sc(value) || 'text-gray-400'}`}>
-                  {value == null ? '—' : isCount ? value : value.toFixed(2)}
+                  {value == null ? '-' : isCount ? value : value.toFixed(2)}
                 </p>
                 <p className="text-[10px] text-gray-500 mt-0.5">{label}</p>
                 {sub && <p className="text-[10px] text-gray-400 truncate mt-0.5">{sub}</p>}
@@ -989,7 +989,7 @@ function RingkasanTimSection() {
                         <p className="text-[10px] text-gray-400">{user.jobTitle || user.role}{user.divisi ? ` · ${DIVISI_LABEL[user.divisi] || user.divisi}` : ''}</p>
                       </td>
                       <td className="px-3 py-2.5 text-center">
-                        <span className={`text-sm font-bold ${sc(finalScore) || 'text-gray-300'}`}>{finalScore != null ? finalScore.toFixed(2) : '—'}</span>
+                        <span className={`text-sm font-bold ${sc(finalScore) || 'text-gray-300'}`}>{finalScore != null ? finalScore.toFixed(2) : '-'}</span>
                         {finalScore != null && (
                           <div className="w-12 mx-auto mt-1 bg-gray-100 rounded-full h-1 overflow-hidden">
                             <div className={`h-full rounded-full ${finalScore >= 4 ? 'bg-green-400' : finalScore >= 3 ? 'bg-amber-400' : 'bg-red-400'}`} style={{ width: `${(finalScore / 5) * 100}%` }} />
@@ -1205,7 +1205,7 @@ function EmployeeFormFields({ form, set, isNew }) {
           <div><label className="text-xs text-gray-500 block mb-1">Jabatan</label><input aria-label="Jabatan" className={inp} value={form.jobTitle} onChange={e => set('jobTitle', e.target.value)} /></div>
           <div><label className="text-xs text-gray-500 block mb-1">Divisi</label>
             <select aria-label="Divisi" className={inp} value={form.divisi} onChange={e => set('divisi', e.target.value)}>
-              <option value="">— Pilih —</option>
+              <option value="">Pilih</option>
               {Object.entries(DIVISI_FULL_EMP).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
@@ -1216,7 +1216,7 @@ function EmployeeFormFields({ form, set, isNew }) {
           </div>
           <div><label className="text-xs text-gray-500 block mb-1">Jenis Kelamin</label>
             <select aria-label="Jenis Kelamin" className={inp} value={form.gender} onChange={e => set('gender', e.target.value)}>
-              <option value="">— Pilih —</option>
+              <option value="">Pilih</option>
               <option value="L">Laki-laki</option>
               <option value="P">Perempuan</option>
             </select>
@@ -1443,10 +1443,10 @@ function DataKaryawanSection() {
                     return (
                       <tr key={m.id} className="hover:bg-gray-50 transition-colors">
                         <td className="px-3 py-2.5 font-medium text-gray-900 whitespace-nowrap">{m.name}</td>
-                        <td className="px-3 py-2.5 text-gray-500 text-xs whitespace-nowrap">{DIVISI_LABEL_EMP[m.divisi] || '—'}</td>
-                        <td className="px-3 py-2.5 text-gray-500 text-xs">{m.jobTitle || '—'}</td>
+                        <td className="px-3 py-2.5 text-gray-500 text-xs whitespace-nowrap">{DIVISI_LABEL_EMP[m.divisi] || '-'}</td>
+                        <td className="px-3 py-2.5 text-gray-500 text-xs">{m.jobTitle || '-'}</td>
                         <td className="px-3 py-2.5 text-gray-500 text-xs whitespace-nowrap">
-                          {m.joinDate ? new Date(m.joinDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                          {m.joinDate ? new Date(m.joinDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
                         </td>
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-2">

@@ -102,9 +102,9 @@ export default function NewProjectPage() {
         <form onSubmit={handleSubmit} className="card p-6 space-y-4">
           {prospect && (
             <div className="rounded-lg border border-gray-300 border-dashed bg-gray-50 px-3 py-2 text-xs text-gray-700">
-              Dibuat dari <b>Potensi Event</b> di Kalender. Data sudah diisi otomatis — cek lagi sebelum menyimpan.
+              Dibuat dari <b>Potensi Event</b> di Kalender. Data sudah diisi otomatis, cek lagi sebelum menyimpan.
               Setelah project tersimpan, potensinya hilang dari kalender dan diganti project ini.
-              {prospect.company === 'AKB' && <> Potensi ini <b>atas nama AKB</b> — buat quotation-nya atas nama AKB.</>}
+              {prospect.company === 'AKB' && <> Potensi ini <b>atas nama AKB</b>, buat quotation-nya atas nama AKB.</>}
             </div>
           )}
           <div>
@@ -154,7 +154,7 @@ export default function NewProjectPage() {
                 required={form.quotationStatus !== 'READY'} />
               <p className="text-xs text-gray-400 mt-1">
                 {form.quotationStatus === 'READY'
-                  ? 'Opsional — akan otomatis terisi dari nilai quotation saat diimport ke budget.'
+                  ? 'Opsional, akan otomatis terisi dari nilai quotation saat diimport ke budget.'
                   : 'Wajib diisi agar dashboard Overview Keuangan bisa menampilkan estimasi omset sejak awal.'}
               </p>
             </div>

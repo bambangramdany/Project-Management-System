@@ -477,7 +477,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
                         value={parentQuotationId}
                         onChange={e => setParentQuotationId(e.target.value)}
                       >
-                        <option value="">— Pilih quotation induk —</option>
+                        <option value="">Pilih quotation induk</option>
                         {parentOptions.map(q => (
                           <option key={q.id} value={q.id}>
                             {q.quotationNumber} · {q.eventName} · {q.clientName}
@@ -545,7 +545,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
             <div>
               <label className="label">Prepared by (Nama di Dokumen)</label>
               <select aria-label="Prepared by (Nama di Dokumen)" className="select" value={picQuotationId} onChange={e => setPicQuotationId(e.target.value)}>
-                <option value="">— Pilih nama —</option>
+                <option value="">Pilih nama</option>
                 {staffUsers.map(u => (
                   <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>
                 ))}
@@ -554,7 +554,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
             <div>
               <label className="label">Approved by #1 (Wulan)</label>
               <select aria-label="Approved by #1 (Wulan)" className="select" value={approver1Id} onChange={e => setApprover1Id(e.target.value)}>
-                <option value="">— Pilih —</option>
+                <option value="">Pilih</option>
                 {staffUsers.map(u => (
                   <option key={u.id} value={u.id}>{u.name}</option>
                 ))}
@@ -563,7 +563,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
             <div>
               <label className="label">Approved by #2 (Direktur)</label>
               <select aria-label="Approved by #2 (Direktur)" className="select" value={approver2Id} onChange={e => setApprover2Id(e.target.value)}>
-                <option value="">— Pilih —</option>
+                <option value="">Pilih</option>
                 {staffUsers.map(u => (
                   <option key={u.id} value={u.id}>{u.name}</option>
                 ))}
@@ -728,14 +728,14 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
                       Rp {formatRp(totals.grossMargin)}
                       {' '}
                       <span className="font-normal text-xs">
-                        ({totals.marginPct != null ? totals.marginPct.toFixed(1) : '—'}%)
+                        ({totals.marginPct != null ? totals.marginPct.toFixed(1) : '-'}%)
                       </span>
                     </span>
                   </div>
                 )}
                 {totals.hppFilled < totals.itemCount && (
                   <p className="text-[11px] text-amber-600 pt-1">
-                    ⚠ {totals.itemCount - totals.hppFilled} item belum diisi HPP — margin belum lengkap
+                    ⚠ {totals.itemCount - totals.hppFilled} item belum diisi HPP, margin belum lengkap
                   </p>
                 )}
               </div>
@@ -755,7 +755,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           <div>
             <label className="label">
               Terms &amp; Conditions
-              <span className="text-gray-400 font-normal ml-1">(ditampilkan di bagian bawah PDF — sesuaikan per klien)</span>
+              <span className="text-gray-400 font-normal ml-1">(ditampilkan di bagian bawah PDF, sesuaikan per klien)</span>
             </label>
             <textarea
               className="input mt-1 h-40 resize-y font-mono text-xs"

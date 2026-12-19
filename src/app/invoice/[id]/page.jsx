@@ -367,7 +367,7 @@ export default function InvoiceDetailPage() {
           <div className="card p-4 space-y-3 border border-brand/30">
             <p className="text-sm font-semibold text-gray-800">Atur tampilan PDF</p>
             <p className="text-xs text-gray-500">
-              Hanya mengubah tampilan PDF — nilai tagihan, Agency Fee, dan PPN tidak berubah.
+              Hanya mengubah tampilan PDF, nilai tagihan, Agency Fee, dan PPN tidak berubah.
               Agency Fee dan PPN selalu tampil di bagian total bila nilainya ada.
             </p>
             {display.mode === 'SUMMARY' ? (
@@ -392,8 +392,8 @@ export default function InvoiceDetailPage() {
         {!editing && (
           <div className="card p-4 space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div><p className="text-xs text-gray-400">Tanggal Invoice</p><p className="text-sm font-medium">{inv.issueDate ? new Date(inv.issueDate).toLocaleDateString('id-ID',{dateStyle:'medium'}) : '—'}</p></div>
-              <div><p className="text-xs text-gray-400">Jatuh Tempo</p><p className="text-sm font-medium">{inv.dueDate ? new Date(inv.dueDate).toLocaleDateString('id-ID',{dateStyle:'medium'}) : '—'}</p></div>
+              <div><p className="text-xs text-gray-400">Tanggal Invoice</p><p className="text-sm font-medium">{inv.issueDate ? new Date(inv.issueDate).toLocaleDateString('id-ID',{dateStyle:'medium'}) : '-'}</p></div>
+              <div><p className="text-xs text-gray-400">Jatuh Tempo</p><p className="text-sm font-medium">{inv.dueDate ? new Date(inv.dueDate).toLocaleDateString('id-ID',{dateStyle:'medium'}) : '-'}</p></div>
               {/* PO & Faktur — inline editable regardless of status */}
               {editingRef ? (
                 <>
@@ -505,7 +505,7 @@ export default function InvoiceDetailPage() {
                         <td className="px-2 py-2.5 text-center text-gray-600 align-top">{item.qty}</td>
                         <td className="px-2 py-2.5 text-center text-gray-600 align-top hidden md:table-cell">{item.days}</td>
                         <td className="px-4 py-2.5 text-right font-medium text-gray-800 align-top">
-                          {item.rate == null ? '—' : fmt(item.subtotal)}
+                          {item.rate == null ? '-' : fmt(item.subtotal)}
                         </td>
                         {isDraft && editing && (
                           <td className="px-3 py-2.5 text-center align-top">

@@ -859,7 +859,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
                         onMouseLeave={() => setHovered(null)}
                         className={`absolute rounded-sm text-white text-[10px] font-medium overflow-hidden whitespace-nowrap px-1 flex items-center cursor-default transition-all ${color} ${isHov ? 'z-20 shadow-lg ring-2 ring-white opacity-100' : 'opacity-80'}`}
                         style={{ ...style, top: `${pi * 20 + 4}px`, height: '16px' }}
-                        title={`${p.code} — ${p.name}\n${p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID') : '?'} → ${p.endDate ? new Date(p.endDate).toLocaleDateString('id-ID') : '?'}\nStatus: ${p.status}`}
+                        title={`${p.code} · ${p.name}\n${p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID') : '?'} → ${p.endDate ? new Date(p.endDate).toLocaleDateString('id-ID') : '?'}\nStatus: ${p.status}`}
                       >
                         {p.code}
                       </div>

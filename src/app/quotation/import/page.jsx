@@ -162,7 +162,7 @@ export default function QuotationImportPage() {
               >
                 <div className="text-2xl mb-2">📊</div>
                 <p className="font-bold text-gray-900 text-sm">Import Massal via Template</p>
-                <p className="text-xs text-gray-500 mt-1">Satu file Excel berisi banyak quotation — setiap baris = satu quotation. <strong>Cara tercepat</strong> untuk registrasi semua quotation lama sekaligus.</p>
+                <p className="text-xs text-gray-500 mt-1">Satu file Excel berisi banyak quotation, setiap baris = satu quotation. <strong>Cara tercepat</strong> untuk registrasi semua quotation lama sekaligus.</p>
                 {mode === 'bulk' && (
                   <button
                     onClick={e => { e.stopPropagation(); downloadBulkTemplate() }}
@@ -244,7 +244,7 @@ export default function QuotationImportPage() {
 
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <p className="font-bold text-gray-900">Preview hasil parsing — {rows.filter(r => r._include).length} dari {rows.length} dipilih</p>
+                <p className="font-bold text-gray-900">Preview hasil parsing · {rows.filter(r => r._include).length} dari {rows.length} dipilih</p>
                 <p className="text-xs text-gray-400">Centang quotation yang ingin diimport, edit data yang perlu diperbaiki.</p>
               </div>
               <div className="flex gap-2">
@@ -461,7 +461,7 @@ export default function QuotationImportPage() {
                   <div key={r.id} className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50/40 px-4 py-2.5">
                     <div>
                       <span className="text-xs font-mono text-violet-600 font-bold mr-2">{r.quotationNumber}</span>
-                      <span className="text-sm text-gray-800">{r.clientName} — {r.eventName}</span>
+                      <span className="text-sm text-gray-800">{r.clientName} · {r.eventName}</span>
                     </div>
                     <Link href={`/quotation/${r.id}`} className="text-xs text-violet-600 hover:underline shrink-0">Buka ↗</Link>
                   </div>

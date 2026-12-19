@@ -519,14 +519,14 @@ export default function ProjectDetailPage() {
               {/* Info baris — view mode */}
               {!editingClient && !editingPic && !editingDates && (
                 <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-gray-500">
-                  <span>Client: <strong>{project.client?.name || '—'}</strong></span>
-                  <span>PIC: <strong>{project.pic?.name || '—'}</strong></span>
-                  <span>Brief: <strong>{project.briefDate ? new Date(project.briefDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</strong></span>
-                  <span>Submit proposal: <strong>{project.submitDate ? new Date(project.submitDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</strong>
+                  <span>Client: <strong>{project.client?.name || '-'}</strong></span>
+                  <span>PIC: <strong>{project.pic?.name || '-'}</strong></span>
+                  <span>Brief: <strong>{project.briefDate ? new Date(project.briefDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</strong></span>
+                  <span>Submit proposal: <strong>{project.submitDate ? new Date(project.submitDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</strong>
                     {project.submitDate2 && <> · Round 2: <strong>{new Date(project.submitDate2).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</strong></>}
                   </span>
                   <span>
-                    Event: <strong>{project.startDate ? new Date(project.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</strong>
+                    Event: <strong>{project.startDate ? new Date(project.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}</strong>
                     {project.endDate && <> s/d <strong>{new Date(project.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></>}
                   </span>
                   {project.budgetTier && <span>Budget: <strong>{project.budgetTier}</strong></span>}
@@ -561,14 +561,14 @@ export default function ProjectDetailPage() {
                     <div>
                       <label className="label">Client</label>
                       <select aria-label="Client" className="select" value={clientValue} onChange={e => setClientValue(e.target.value)}>
-                        <option value="">— Pilih client —</option>
+                        <option value="">Pilih client</option>
                         {allClients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                       </select>
                     </div>
                     <div>
                       <label className="label">PIC</label>
                       <select aria-label="PIC" className="select" value={picValue} onChange={e => setPicValue(e.target.value)}>
-                        <option value="">— Belum ada PIC —</option>
+                        <option value="">Belum ada PIC</option>
                         {team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                       </select>
                     </div>
@@ -750,7 +750,7 @@ export default function ProjectDetailPage() {
                       <div>
                         <label className="label">Lokasi</label>
                         <select aria-label="Lokasi" className="select text-sm" value={editDateForm.location || ''} onChange={e => setEditDateForm(f => ({ ...f, location: e.target.value }))}>
-                          <option value="">— Pilih kota —</option>
+                          <option value="">Pilih kota</option>
                           {PROJECT_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
                           <option value="__other">Lainnya (ketik manual)</option>
                         </select>
@@ -835,7 +835,7 @@ export default function ProjectDetailPage() {
                 <div>
                   <label className="label">Lokasi</label>
                   <select aria-label="Lokasi" className="select text-sm" value={newDateForm.location} onChange={e => setNewDateForm(f => ({ ...f, location: e.target.value }))}>
-                    <option value="">— Pilih kota —</option>
+                    <option value="">Pilih kota</option>
                     {PROJECT_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
                     <option value="__other">Lainnya (ketik manual)</option>
                   </select>
@@ -1324,7 +1324,7 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <p className="text-sm font-bold text-gray-900">Brief Klien</p>
-          <p className="text-xs text-gray-500">Dokumentasi kebutuhan klien — bisa ditambah/hapus barisnya sesuai kebutuhan project.</p>
+          <p className="text-xs text-gray-500">Dokumentasi kebutuhan klien, bisa ditambah/hapus barisnya sesuai kebutuhan project.</p>
         </div>
         {isManager && !editing && (
           <div className="flex items-center gap-2">
@@ -1345,7 +1345,7 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
           {rows.map((r, i) => (
             <div key={i} className="border border-gray-100 rounded-lg p-2.5">
               <p className="text-xs font-semibold text-gray-700">{i + 1}. {r.question}</p>
-              <p className="text-sm text-gray-600 mt-1 whitespace-pre-wrap">{r.answer || <span className="text-gray-300">— belum diisi —</span>}</p>
+              <p className="text-sm text-gray-600 mt-1 whitespace-pre-wrap">{r.answer || <span className="text-gray-300">belum diisi</span>}</p>
             </div>
           ))}
         </div>
@@ -1937,7 +1937,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
         <div>
           <p className="text-sm font-semibold text-amber-800">Catat Nilai Penawaran & Estimasi Budget</p>
           <p className="text-xs text-gray-500 mt-0.5">
-            Masukkan nilai penawaran dan estimasi budget project ini — baik yang sedang berjalan, belum final,
+            Masukkan nilai penawaran dan estimasi budget project ini, baik yang sedang berjalan, belum final,
             maupun yang tidak menang pitch. Data ini digunakan untuk laporan Finance &amp; analisis potential lost.
           </p>
         </div>
@@ -2005,23 +2005,23 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
               project.pitchResult === 'WIN'  ? 'text-green-600' :
               project.pitchResult === 'LOSE' ? 'text-red-500'   : 'text-gray-500'
             }`}>
-              {project.pitchResult === 'WIN' ? '✓ Menang' : project.pitchResult === 'LOSE' ? '✗ Kalah' : project.pitchResult || '—'}
+              {project.pitchResult === 'WIN' ? '✓ Menang' : project.pitchResult === 'LOSE' ? '✗ Kalah' : project.pitchResult || '-'}
             </p>
           </div>
           <div>
             <p className="text-xs text-gray-400">Nilai Project</p>
             <p className="text-sm font-semibold text-gray-800 mt-0.5">
-              {project.projectValue ? 'Rp ' + Math.round(project.projectValue).toLocaleString('id-ID') : '—'}
+              {project.projectValue ? 'Rp ' + Math.round(project.projectValue).toLocaleString('id-ID') : '-'}
             </p>
           </div>
           <div>
             <p className="text-xs text-gray-400">No. Quotation</p>
-            <p className="text-sm font-mono text-gray-700 mt-0.5">{project.quotationNumber || '—'}</p>
+            <p className="text-sm font-mono text-gray-700 mt-0.5">{project.quotationNumber || '-'}</p>
           </div>
           <div>
             <p className="text-xs text-gray-400">No. Invoice</p>
             <p className={`text-sm font-mono mt-0.5 ${project.invoiceNumber ? 'text-green-700 font-semibold' : 'text-gray-400'}`}>
-              {project.invoiceNumber || '— belum ada'}
+              {project.invoiceNumber || 'belum ada'}
             </p>
           </div>
         </div>
@@ -2031,7 +2031,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
             <div>
               <label className="label">Hasil Pitch</label>
               <select aria-label="Hasil Pitch" className="select" value={form.pitchResult} onChange={e => setForm(f => ({ ...f, pitchResult: e.target.value }))}>
-                <option value="">— Belum ada —</option>
+                <option value="">Belum ada</option>
                 <option value="WIN">✓ Menang (WIN)</option>
                 <option value="LOSE">✗ Kalah (LOSE)</option>
                 <option value="NOT_FINAL">Belum final</option>

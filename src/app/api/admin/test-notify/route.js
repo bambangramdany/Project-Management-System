@@ -19,7 +19,7 @@ export async function POST(req) {
   await notifyUser({
     userId: user.id,
     type: 'CHECKIN_EVENING_REMINDER',
-    title: 'Test Notifikasi — Watermark PM',
+    title: 'Test Notifikasi · Watermark PM',
     message: 'Ini adalah pesan test untuk memverifikasi format notifikasi WhatsApp sudah benar.',
     link: '/my-tasks',
   })
