@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import PDFPreviewModal from '@/components/PDFPreviewModal'
+import LoadError from '@/components/LoadError'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -22,6 +23,7 @@ export default function InvoiceDetailPage() {
 
   const [inv,         setInv]         = useState(null)
   const [loading,     setLoading]     = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [editing,     setEditing]     = useState(false)
   const [saving,      setSaving]      = useState(false)
   const [form,        setForm]        = useState(null)
@@ -34,11 +36,15 @@ export default function InvoiceDetailPage() {
 
   const load = () => {
     setLoading(true)
-    fetch(`/api/invoices/${id}`).then(r => r.json()).then(d => {
-      setInv(d)
-      setForm(buildForm(d))
-      setLoading(false)
-    })
+    setLoadError(false)
+    fetch(`/api/invoices/${id}`)
+      .then(r => r.json())
+      .then(d => {
+        setInv(d)
+        setForm(buildForm(d))
+      })
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => { if (id && status === 'authenticated') load() }, [id, status])
@@ -155,6 +161,9 @@ export default function InvoiceDetailPage() {
 
   if (loading || status !== 'authenticated') {
     return <div className="min-h-screen bg-brand-50"><Navbar /><div className="flex justify-center py-24 text-gray-400 text-sm">Memuat...</div></div>
+  }
+  if (loadError) {
+    return <div className="min-h-screen bg-brand-50"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12"><div className="card"><LoadError what="invoice" onRetry={load} /></div></div></div>
   }
   if (!inv || inv.error) {
     return <div className="min-h-screen bg-brand-50"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Invoice tidak ditemukan. <Link href="/finance" className="text-brand underline">Kembali</Link></div></div>

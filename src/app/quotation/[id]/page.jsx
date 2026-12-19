@@ -8,6 +8,7 @@ import QuotationForm from '@/components/QuotationForm'
 import CreateInvoiceModal from '@/components/CreateInvoiceModal'
 import PDFPreviewModal from '@/components/PDFPreviewModal'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import LoadError from '@/components/LoadError'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -69,6 +70,7 @@ export default function QuotationDetailPage() {
 
   const [q, setQ]         = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [editing, setEditing] = useState(false)
   const [acting,  setActing]  = useState(false)
   const [showInvoiceModal, setShowInvoiceModal] = useState(false)
@@ -88,10 +90,12 @@ export default function QuotationDetailPage() {
 
   const load = () => {
     setLoading(true)
-    fetch(`/api/quotations/${id}`).then(r => r.json()).then(d => {
-      setQ(d)
-      setLoading(false)
-    })
+    setLoadError(false)
+    fetch(`/api/quotations/${id}`)
+      .then(r => r.json())
+      .then(d => setQ(d))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => { if (id && status === 'authenticated') load() }, [id, status])
@@ -201,6 +205,15 @@ export default function QuotationDetailPage() {
       <div className="min-h-screen bg-brand-50">
         <Navbar />
         <div className="flex items-center justify-center py-24 text-gray-400 text-sm">Memuat...</div>
+      </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-brand-50">
+        <Navbar />
+        <div className="max-w-3xl mx-auto px-4 py-12"><div className="card"><LoadError what="quotation" onRetry={load} /></div></div>
       </div>
     )
   }

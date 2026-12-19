@@ -11,6 +11,7 @@ import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { HEALTH_LABEL, HEALTH_DOT } from '@/lib/health'
 import Link from 'next/link'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 export default function ProjectsPage() {
   return (
@@ -26,6 +27,7 @@ function ProjectsContent() {
   const searchParams = useSearchParams()
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [filterStatus, setFilterStatus] = useState(searchParams.get('status') || '')
   const [filterCategory, setFilterCategory] = useState('')
   const [filterMonth, setFilterMonth] = useState('')
@@ -67,10 +69,12 @@ function ProjectsContent() {
     if (filterCategory) params.set('category', filterCategory)
     if (search) params.set('search', search)
     setLoading(true)
-    fetch(`/api/projects?${params}&list=1`).then(r => r.json()).then(data => {
-      setProjects(Array.isArray(data) ? data : [])
-      setLoading(false)
-    })
+    setLoadError(false)
+    fetch(`/api/projects?${params}&list=1`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(data => setProjects(Array.isArray(data) ? data : []))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }, [filterStatus, filterCategory, search])
 
   useEffect(() => { if (status === 'authenticated') fetchProjects() }, [status, fetchProjects])
@@ -419,8 +423,9 @@ function ProjectsContent() {
 
         {/* Project list */}
         <div className="space-y-2">
-          {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat...</div>}
-          {!loading && visibleProjects.length === 0 && (
+          {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat project...</div>}
+          {!loading && loadError && <div className="card"><LoadError what="daftar project" onRetry={fetchProjects} /></div>}
+          {!loading && !loadError && visibleProjects.length === 0 && (
             <div className="text-center py-12 text-gray-400 text-sm">Tidak ada project</div>
           )}
           {!loading && visibleProjects.length > 0 && STATUS_DISPLAY_GROUPS.map(grp => {
