@@ -54,3 +54,15 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse { animation: none; }
 }
+
+/* Bar menu bawah di HP (components/MobileNav.jsx). Tinggi bar dipakai juga oleh halaman Menu dan bar total Quotation. */
+:root { --bottom-nav-h: 4rem; }
+
+@media (max-width: 1023.98px) {
+  body:has([data-bottom-nav]) {
+    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+  }
+  body:has([data-bottom-nav]) .above-bottom-nav {
+    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+  }
+}
