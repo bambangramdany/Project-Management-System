@@ -21,6 +21,7 @@ function topCategories(items) {
   const count = {}
   for (const i of items) {
     if (!i.categoryGroup || !i.categoryDetail || i.categoryDetail === 'Lainnya') continue
+    if (i.categoryGroup === 'Menunggu brief') continue
     const k = i.categoryGroup + '\u0000' + i.categoryDetail
     count[k] = (count[k] || 0) + 1
   }

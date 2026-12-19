@@ -83,32 +83,76 @@ export async function ensureBriefingTable() {
 }
 
 // ── Syarat masuk ─────────────────────────────────────────────────────────────
-// Task aktif = task project yang di-assign + task pribadi harian yang belum selesai
-// (sama dengan daftar "tugasmu" di halaman Tugas).
-export async function countActiveTasks(userId) {
-  const [taskCount, personalCount] = await Promise.all([
-    prisma.task.count({ where: { assigneeId: userId, status: { not: 'DONE' } } }),
-    prisma.personalTask.count({
-      where: { userId, status: { not: 'DONE' }, OR: [{ timing: null }, { timing: 'daily' }] },
-    }),
-  ])
-  return taskCount + personalCount
+// Karyawan wajib mengisi tugas harian hari itu (WIB): menulis tugas personal baru,
+// atau mengupdate status minimal 1 tugas (project/personal). Tugas lama yang belum
+// disentuh hari ini tidak dihitung. Direksi bebas masuk.
+
+/** Awal hari ini menurut WIB (00.00 WIB), sebagai Date UTC. */
+export function startOfTodayWIB(now = Date.now()) {
+  const ymd = new Date(now + 7 * 3600 * 1000).toISOString().slice(0, 10)
+  return new Date(Date.parse(ymd + 'T00:00:00Z') - 7 * 3600 * 1000)
 }
 
-/** @returns {{ allowed: boolean, reason: string|null, activeTasks: number, direksi: boolean, configured: boolean }} */
+export async function countTodayTasks(userId) {
+  const since = startOfTodayWIB()
+  const [created, updated] = await Promise.all([
+    prisma.personalTask.count({ where: { userId, createdAt: { gte: since } } }),
+    prisma.progressUpdate.count({
+      where: { userId, OR: [{ createdAt: { gte: since } }, { updatedAt: { gte: since } }] },
+    }),
+  ])
+  return created + updated
+}
+
+// Tombol cepat untuk karyawan yang tugasnya sudah habis: tugas harian "Menunggu brief".
+export const WAITING_BRIEF_TITLE = 'Menunggu brief'
+export const WAITING_BRIEF_GROUP = 'Menunggu brief'
+const WAITING_BRIEF_DETAIL = 'Belum ada tugas'
+
+function startOfTodayUTC() {
+  const now = new Date()
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+}
+
+/** Buat tugas "Menunggu brief" hari ini; bila masih ada yang terbuka, catat update hari ini saja. */
+export async function markWaitingBrief(userId) {
+  const open = await prisma.personalTask.findFirst({
+    where: { userId, title: WAITING_BRIEF_TITLE, status: { not: 'DONE' } },
+    orderBy: { createdAt: 'desc' },
+    select: { id: true },
+  })
+  if (!open) {
+    await prisma.personalTask.create({
+      data: {
+        userId, title: WAITING_BRIEF_TITLE, timing: 'daily',
+        categoryGroup: WAITING_BRIEF_GROUP, categoryDetail: WAITING_BRIEF_DETAIL,
+      },
+    })
+    return { created: true }
+  }
+  const date = startOfTodayUTC()
+  await prisma.progressUpdate.upsert({
+    where: { personalTaskId_userId_date: { personalTaskId: open.id, userId, date } },
+    create: { personalTaskId: open.id, userId, date, status: 'ON_TRACK' },
+    update: { status: 'ON_TRACK' },
+  })
+  return { created: false }
+}
+
+/** @returns {{ allowed: boolean, reason: string|null, todayTasks: number, direksi: boolean, configured: boolean }} */
 export async function checkBriefingGate(user) {
   const cfg = jaasConfig()
   const configured = !!cfg
   const direksi = isDireksi(user)
-  if (user?.impersonating) return { allowed: false, reason: 'IMPERSONATING', activeTasks: 0, direksi, configured }
-  const activeTasks = await countActiveTasks(user.id)
-  if (!configured) return { allowed: false, reason: 'NOT_CONFIGURED', activeTasks, direksi, configured }
-  if (cfg.error) return { allowed: false, reason: 'KEY_FORMAT', activeTasks, direksi, configured }
+  if (user?.impersonating) return { allowed: false, reason: 'IMPERSONATING', todayTasks: 0, direksi, configured }
+  const todayTasks = await countTodayTasks(user.id)
+  if (!configured) return { allowed: false, reason: 'NOT_CONFIGURED', todayTasks, direksi, configured }
+  if (cfg.error) return { allowed: false, reason: 'KEY_FORMAT', todayTasks, direksi, configured }
   if (!direksi && isBriefingClosed() && !(await joinedToday(user.id))) {
-    return { allowed: false, reason: 'CLOSED', activeTasks, direksi, configured }
+    return { allowed: false, reason: 'CLOSED', todayTasks, direksi, configured }
   }
-  if (!direksi && activeTasks < 1) return { allowed: false, reason: 'NO_TASK', activeTasks, direksi, configured }
-  return { allowed: true, reason: null, activeTasks, direksi, configured }
+  if (!direksi && todayTasks < 1) return { allowed: false, reason: 'NO_TASK', todayTasks, direksi, configured }
+  return { allowed: true, reason: null, todayTasks, direksi, configured }
 }
 
 // ── Jam briefing ────────────────────────────────────────────────────────────

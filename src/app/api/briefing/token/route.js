@@ -6,7 +6,7 @@ import { checkBriefingGate, jaasConfig, signJaasJwt, roomNameFor, todayWIB, JAAS
 export const dynamic = 'force-dynamic'
 
 const REASON_MESSAGE = {
-  NO_TASK: 'Isi minimal 1 task harian dulu di halaman Tugas.',
+  NO_TASK: 'Isi tugas hari ini dulu: tulis tugas baru atau update status minimal 1 tugas di halaman Tugas.',
   NOT_CONFIGURED: 'Meeting belum bisa dipakai: kunci JaaS belum dipasang di Vercel.',
   IMPERSONATING: 'Tidak bisa masuk briefing di mode pengawasan.',
   CLOSED: 'Ruang briefing sudah ditutup pukul 08.10 WIB. Bila berhalangan, kabari HRD.',
