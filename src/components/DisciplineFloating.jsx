@@ -72,6 +72,9 @@ export default function DisciplineFloating({ currentUserId }) {
   }
 
   const myRank = data?.rows ? data.rows.findIndex(r => r.userId === currentUserId) : -1
+  // Skor Pagi dan Sore tertinggi bulan ini. Semua yang seri ikut ditandai; nilai 0 tidak ditandai.
+  const bestMorning = data?.rows?.length ? Math.max(...data.rows.map(r => r.morningScore)) : 0
+  const bestEvening = data?.rows?.length ? Math.max(...data.rows.map(r => r.eveningScore)) : 0
 
   return (
     <>
@@ -143,14 +146,29 @@ export default function DisciplineFloating({ currentUserId }) {
                             <span className={`text-xs font-bold px-1 py-0.5 rounded ${div.color} shrink-0`}>{div.label}</span>
                             {isMe && <span className="text-xs text-brand-500 shrink-0">kamu</span>}
                           </div>
-                          <span className="w-8 text-center text-xs tabular-nums text-brand-500">{row.morningScore}</span>
-                          <span className="w-8 text-center text-xs tabular-nums text-amber-500">{row.eveningScore}</span>
+                          <span className="w-8 text-center text-xs tabular-nums text-brand-500">
+                            {bestMorning > 0 && row.morningScore === bestMorning
+                              ? <span title="Pagi terbaik" className="inline-block min-w-[26px] px-1 py-0.5 rounded-full bg-brand-600 text-white font-bold">{row.morningScore}<span className="sr-only">, Pagi terbaik</span></span>
+                              : row.morningScore}
+                          </span>
+                          <span className="w-8 text-center text-xs tabular-nums text-amber-500">
+                            {bestEvening > 0 && row.eveningScore === bestEvening
+                              ? <span title="Sore terbaik" className="inline-block min-w-[26px] px-1 py-0.5 rounded-full bg-amber-800 text-white font-bold">{row.eveningScore}<span className="sr-only">, Sore terbaik</span></span>
+                              : row.eveningScore}
+                          </span>
                           <span className={`w-8 text-right text-sm font-black tabular-nums ${scoreColor}`}>{row.avgScore}</span>
                         </div>
                       )
                     })}
                   </div>
-                  <p className="text-xs text-gray-500 text-center py-3 border-t border-gray-100">
+                  {(bestMorning > 0 || bestEvening > 0) && (
+                    <p className="text-xs text-gray-500 text-center pt-3 border-t border-gray-100 flex items-center justify-center gap-1.5">
+                      <span className="px-1.5 py-0.5 rounded-full bg-brand-600 text-white font-bold">Pagi</span>
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-800 text-white font-bold">Sore</span>
+                      <span>= skor tertinggi bulan ini</span>
+                    </p>
+                  )}
+                  <p className={`text-xs text-gray-500 text-center py-3 ${bestMorning > 0 || bestEvening > 0 ? '' : 'border-t border-gray-100'}`}>
                     {data.workDays} hari kerja · Pagi ≤{MORNING_DEADLINE_LABEL} = 100 · Sore 17–21 = 100 · Terlambat = 50
                   </p>
                 </>
