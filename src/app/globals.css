@@ -8,6 +8,9 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
+  /* Kolom isian boleh mengecil mengikuti lebar layar. Tanpa ini, kolom "flex-1"
+     berhenti di lebar bawaannya dan menabrak tombol/kolom sebelahnya di HP. */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-width: 0; }
 }
 
 .scrollbar-hide {
@@ -16,6 +19,28 @@
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* iPhone/iPad (Safari & PWA): kolom tanggal/jam bawaan iOS punya lebar minimum sendiri
+   dan tidak mau mengecil, jadi saling tumpuk dengan kolom sebelahnya di layar HP.
+   Hanya berlaku di iOS (-webkit-touch-callout); tampilan laptop tidak berubah. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value,
+  input[type="datetime-local"]::-webkit-date-and-time-value,
+  input[type="month"]::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.5em; /* jaga tinggi kolom saat masih kosong */
+  }
 }
 
 @layer components {

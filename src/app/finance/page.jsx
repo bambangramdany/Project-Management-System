@@ -2309,7 +2309,7 @@ function InvoicePanel({ payment: p, onUpdated, canEdit }) {
         )}
       </div>
       {editing && (
-        <div className="mt-2 grid grid-cols-3 gap-2">
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <div>
             <label className="label">No. Invoice Vendor</label>
             <input aria-label="No. Invoice Vendor" className="input text-xs py-1" value={form.invoiceNumber} onChange={e => setForm(f => ({ ...f, invoiceNumber: e.target.value }))} placeholder="INV-001" />
@@ -2322,7 +2322,7 @@ function InvoicePanel({ payment: p, onUpdated, canEdit }) {
             <label className="label">URL / Link Scan</label>
             <input aria-label="URL / Link Scan" className="input text-xs py-1" value={form.invoiceUrl} onChange={e => setForm(f => ({ ...f, invoiceUrl: e.target.value }))} placeholder="https://..." />
           </div>
-          <div className="col-span-3 flex gap-2">
+          <div className="sm:col-span-3 flex gap-2">
             <button onClick={() => setEditing(false)} className="btn-secondary text-xs py-1 px-3">Batal</button>
             <button onClick={save} disabled={saving} className="btn-primary text-xs py-1 px-3">{saving ? 'Menyimpan…' : 'Simpan'}</button>
           </div>

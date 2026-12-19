@@ -197,8 +197,8 @@ export default function VendorShortlistTab({ project, readOnly = false }) {
           {!readOnly && <Link href="/finance" className="text-brand-600 text-sm hover:underline mt-2 inline-block">→ Buka Finance</Link>}
         </div>
       ) : (
-        <div className="card overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="card overflow-x-auto">
+          <table className="w-full text-sm min-w-[560px]">
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50">
                 <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500">Budget Item</th>

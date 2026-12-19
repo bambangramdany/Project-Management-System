@@ -146,7 +146,7 @@ export function AllSharingSessionsTable({ sessions }) {
           <p className="text-sm">Belum ada jadwal sharing session</p>
         </div>
       ) : (
-        <div className="rounded-xl border border-gray-100 overflow-hidden">
+        <div className="rounded-xl border border-gray-100 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-500">

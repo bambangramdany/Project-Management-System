@@ -1108,7 +1108,7 @@ function HrdAnnouncementSection() {
         ) : (
           <div className="border border-gray-200 rounded-lg p-4 space-y-3 bg-blue-50">
             <div className="flex gap-3">
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <label className="text-xs text-gray-500 block mb-1">Judul *</label>
                 <input aria-label="Judul" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Judul pengumuman" className="w-full border border-gray-200 rounded px-3 py-1.5 text-sm" />
               </div>

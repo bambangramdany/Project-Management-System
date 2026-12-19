@@ -205,31 +205,31 @@ export default function BulkCreateInvoicePage() {
           <>
             <div className="card p-4 space-y-3">
               <h3 className="text-sm font-semibold text-gray-700">Atur Semua Sekaligus</h3>
-              <div className="flex flex-wrap items-end gap-3">
-                <div>
+              <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+                <div className="min-w-0">
                   <label className="text-xs text-gray-500 block mb-1">Tgl Invoice</label>
                   <input aria-label="Tgl Invoice" type="date" value={globalIssueDate} onChange={e => setGlobalIssueDate(e.target.value)}
-                    className="border rounded-lg px-3 py-1.5 text-sm" />
+                    className="border rounded-lg px-3 py-1.5 text-sm w-full sm:w-auto" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="text-xs text-gray-500 block mb-1">Jatuh Tempo</label>
                   <input aria-label="Jatuh Tempo" type="date" value={globalDueDate} onChange={e => setGlobalDueDate(e.target.value)}
-                    className="border rounded-lg px-3 py-1.5 text-sm" />
+                    className="border rounded-lg px-3 py-1.5 text-sm w-full sm:w-auto" />
                 </div>
-                <div>
+                <div className="col-span-2 min-w-0">
                   <label className="text-xs text-gray-500 block mb-1">Status</label>
                   <select aria-label="Status" value={globalStatus} onChange={e => setGlobalStatus(e.target.value)}
-                    className="border rounded-lg px-3 py-1.5 text-sm">
+                    className="border rounded-lg px-3 py-1.5 text-sm w-full sm:w-auto">
                     <option value="DRAFT">Draft</option>
                     <option value="ISSUED">Issued (Terbit)</option>
                     <option value="PAID">Paid (Lunas)</option>
                   </select>
                 </div>
                 <button onClick={applyGlobal}
-                  className="px-4 py-1.5 text-sm rounded-lg bg-brand-600 text-white hover:bg-brand-700">
+                  className="col-span-2 px-4 py-2 sm:py-1.5 text-sm rounded-lg bg-brand-600 text-white hover:bg-brand-700">
                   Terapkan ke Semua yang Dipilih
                 </button>
-                <div className="flex gap-2 flex-wrap">
+                <div className="col-span-2 flex gap-2 flex-wrap">
                   <label className="text-xs text-gray-500 self-center">Filter:</label>
                   {['', 'EVENT', 'CREATIVE', 'PH'].map(d => (
                     <button key={d} onClick={() => setFilterDiv(d)}

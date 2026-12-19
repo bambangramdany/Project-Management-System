@@ -957,16 +957,16 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
             </select>
           </div>
           {/* Baris 2: Tanggal */}
-          <div className="grid grid-cols-3 gap-2">
-            <div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="min-w-0">
               <label className="label">Tgl Brief</label>
               <input aria-label="Tgl Brief" type="date" className="input text-sm" value={form.briefDate} onChange={e => setForm(f => ({ ...f, briefDate: e.target.value }))} />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="label">Tgl Mulai</label>
               <input aria-label="Tgl Mulai" type="date" className="input text-sm" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
             </div>
-            <div>
+            <div className="col-span-2 min-w-0 sm:col-span-1">
               <label className="label">Tgl Selesai</label>
               <input aria-label="Tgl Selesai" type="date" className="input text-sm" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))} />
             </div>

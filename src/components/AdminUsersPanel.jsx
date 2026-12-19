@@ -288,7 +288,7 @@ export default function AdminUsersPanel() {
             {!loading && users.map(u => resetPasswordId === u.id && (
               <tr key={u.id + '-reset'} className="bg-gray-50 border-b border-gray-100">
                 <td colSpan={9} className="px-4 py-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-gray-500">Reset password untuk {u.name}:</span>
                     <input type="text" className="input text-xs w-48" placeholder="password baru (min 6 karakter)" value={resetPassword} onChange={e => setResetPassword(e.target.value)} />
                     <button onClick={() => submitResetPassword(u.id)} className="btn-primary text-xs px-3 py-1.5">Simpan</button>
