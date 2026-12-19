@@ -25,6 +25,87 @@ function groupByDivisi(rows = []) {
   return groups
 }
 
+const EXCUSE_OPTIONS = [
+  { value: '', label: 'Mangkir' },
+  { value: 'EVENT', label: 'Event' },
+  { value: 'SHOOTING', label: 'Shooting' },
+  { value: 'SAKIT', label: 'Sakit' },
+  { value: 'IZIN', label: 'Izin' },
+  { value: 'LAINNYA', label: 'Lainnya' },
+]
+const excuseLabel = v => EXCUSE_OPTIONS.find(o => o.value === (v || ''))?.label || 'Mangkir'
+
+function patchExcuse(data, date, userId, excuse) {
+  if (!data) return data
+  return {
+    ...data,
+    days: data.days.map(day => day.date !== date ? day : {
+      ...day,
+      rows: day.rows.map(r => (r.userId === userId ? { ...r, excuse } : r)),
+    }),
+  }
+}
+
+// Status karyawan yang tidak hadir. HRD dan Owner bisa mengganti Mangkir ke Event, Shooting, dll.
+function AbsenceCell({ row, date, canEdit, onSaved }) {
+  const [status, setStatus] = useState(row.excuse?.status || '')
+  const [note, setNote] = useState(row.excuse?.note || '')
+  const [saving, setSaving] = useState(false)
+  const [err, setErr] = useState('')
+
+  async function save(nextStatus, nextNote) {
+    setSaving(true)
+    setErr('')
+    try {
+      const r = await fetch('/api/briefing/excuse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: row.userId, date, status: nextStatus || null, note: nextStatus ? nextNote : '' }),
+      })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(d.error || 'Gagal menyimpan')
+      onSaved(d.excuse || null)
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (!canEdit) {
+    return row.excuse
+      ? <p className="text-xs font-semibold text-gray-700">{excuseLabel(row.excuse.status)}{row.excuse.note ? <span className="font-normal text-gray-500"> · {row.excuse.note}</span> : null}</p>
+      : <p className="text-xs font-semibold text-red-700">Mangkir</p>
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <select
+        aria-label={`Status ${row.name}`}
+        value={status}
+        disabled={saving}
+        onChange={e => { setStatus(e.target.value); save(e.target.value, note) }}
+        className={`rounded-lg border px-2 py-1 text-xs font-semibold ${status ? 'border-gray-300 text-gray-800' : 'border-red-200 text-red-700'}`}>
+        {EXCUSE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      {status && (
+        <input
+          type="text"
+          aria-label={`Catatan ${row.name}`}
+          placeholder="Catatan (opsional)"
+          maxLength={200}
+          value={note}
+          disabled={saving}
+          onChange={e => setNote(e.target.value)}
+          onBlur={() => { if (note !== (row.excuse?.note || '')) save(status, note) }}
+          className="min-w-0 flex-1 rounded-lg border border-gray-300 px-2 py-1 text-xs"
+        />
+      )}
+      {err && <p className="w-full text-xs text-red-700">{err}</p>}
+    </div>
+  )
+}
+
 function fmtDay(date) {
   return new Date(date + 'T00:00:00+07:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
 }
@@ -139,7 +220,14 @@ export default function BriefingRekapPage() {
                             <p className="text-gray-700">{r.name}</p>
                             {r.jobTitle && <p className="text-xs text-gray-500">{r.jobTitle}</p>}
                           </td>
-                          <td colSpan={4} className="px-2 py-2 text-xs font-semibold text-red-700">Tidak hadir</td>
+                          <td colSpan={4} className="px-2 py-2">
+                            <AbsenceCell
+                              row={r}
+                              date={day.date}
+                              canEdit={!!data.canEditExcuse}
+                              onSaved={excuse => setData(d => patchExcuse(d, day.date, r.userId, excuse))}
+                            />
+                          </td>
                         </tr>
                       ))}
                     </Fragment>

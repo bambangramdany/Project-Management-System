@@ -62,6 +62,17 @@ export const BRIEFING_TABLE_SQL = [
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
   'CREATE INDEX IF NOT EXISTS "BriefingAttendance_date_idx" ON "BriefingAttendance"("date")',
   'CREATE INDEX IF NOT EXISTS "BriefingAttendance_userId_date_idx" ON "BriefingAttendance"("userId", "date")',
+  `CREATE TABLE IF NOT EXISTS "BriefingExcuse" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "userId" TEXT NOT NULL,
+    "date" TEXT NOT NULL,
+    "status" TEXT NOT NULL,
+    "note" TEXT,
+    "setById" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
+  'CREATE UNIQUE INDEX IF NOT EXISTS "BriefingExcuse_userId_date_key" ON "BriefingExcuse"("userId", "date")',
+  'CREATE INDEX IF NOT EXISTS "BriefingExcuse_date_idx" ON "BriefingExcuse"("date")',
 ]
 
 let tableReady = false
@@ -93,8 +104,59 @@ export async function checkBriefingGate(user) {
   const activeTasks = await countActiveTasks(user.id)
   if (!configured) return { allowed: false, reason: 'NOT_CONFIGURED', activeTasks, direksi, configured }
   if (cfg.error) return { allowed: false, reason: 'KEY_FORMAT', activeTasks, direksi, configured }
+  if (!direksi && isBriefingClosed() && !(await joinedToday(user.id))) {
+    return { allowed: false, reason: 'CLOSED', activeTasks, direksi, configured }
+  }
   if (!direksi && activeTasks < 1) return { allowed: false, reason: 'NO_TASK', activeTasks, direksi, configured }
   return { allowed: true, reason: null, activeTasks, direksi, configured }
+}
+
+// ── Jam briefing ────────────────────────────────────────────────────────────
+// Hari kerja pukul 08.00 WIB; ruang ditutup 08.10 WIB untuk yang belum masuk hari itu
+// (Direksi tetap bisa masuk; yang sudah masuk tetap bisa masuk lagi, misalnya sambung ulang suara).
+export const BRIEFING_START = '08.00'
+export const BRIEFING_CLOSE = '08.10'
+const CLOSE_MINUTES = 8 * 60 + 10
+
+/** true bila sekarang hari kerja dan sudah lewat 08.10 WIB. */
+export function isBriefingClosed(now = Date.now()) {
+  const wib = new Date(now + 7 * 3600 * 1000)
+  const ymd = wib.toISOString().slice(0, 10)
+  if (!isWorkDay(ymd)) return false
+  return wib.getUTCHours() * 60 + wib.getUTCMinutes() >= CLOSE_MINUTES
+}
+
+async function joinedToday(userId) {
+  await ensureBriefingTable()
+  const row = await prisma.briefingAttendance.findFirst({ where: { userId, date: todayWIB() }, select: { id: true } })
+  return !!row
+}
+
+// ── Keterangan tidak hadir (diisi HRD) ───────────────────────────────────────
+export const EXCUSE_STATUSES = ['EVENT', 'SHOOTING', 'SAKIT', 'IZIN', 'LAINNYA']
+export const EXCUSE_LABEL = { EVENT: 'Event', SHOOTING: 'Shooting', SAKIT: 'Sakit', IZIN: 'Izin', LAINNYA: 'Lainnya' }
+
+/** HRD (akses HRD) dan Owner yang bisa mengubah status karyawan yang tidak hadir. */
+export function canEditBriefingExcuse(user) {
+  return !user?.impersonating && (user?.role === 'OWNER' || !!user?.canHrdEvaluate)
+}
+
+/** Simpan atau hapus (status null) keterangan. Ditolak bila karyawan tercatat hadir di tanggal itu. */
+export async function setBriefingExcuse({ userId, date, status, note, setById }) {
+  await ensureBriefingTable()
+  const attended = await prisma.briefingAttendance.findFirst({ where: { userId, date }, select: { id: true } })
+  if (attended) return { error: 'ATTENDED' }
+  if (!status) {
+    await prisma.briefingExcuse.deleteMany({ where: { userId, date } })
+    return { ok: true, excuse: null }
+  }
+  const data = { status, note: note || null, setById, updatedAt: new Date() }
+  const excuse = await prisma.briefingExcuse.upsert({
+    where: { userId_date: { userId, date } },
+    create: { userId, date, ...data },
+    update: data,
+  })
+  return { ok: true, excuse: { status: excuse.status, note: excuse.note } }
 }
 
 export async function countOnlineNow(date) {
@@ -229,6 +291,11 @@ export async function buildBriefingRekap(from, to) {
       orderBy: [{ teamOrder: 'asc' }, { name: 'asc' }],
     }),
   ])
+  const excuses = await prisma.briefingExcuse.findMany({
+    where: { date: { gte: from, lte: to } },
+    select: { userId: true, date: true, status: true, note: true },
+  })
+  const excuseOf = Object.fromEntries(excuses.map(x => [`${x.date}|${x.userId}`, { status: x.status, note: x.note }]))
   const userById = Object.fromEntries(allUsers.map(u => [u.id, u]))
   const users = allUsers.filter(u => !isBriefingExempt(u))
   const listedIds = new Set(users.map(u => u.id))
@@ -263,7 +330,7 @@ export async function buildBriefingRekap(from, to) {
         role: u?.role || null,
         present: !!e,
       }
-      if (!e) return row
+      if (!e) return { ...row, excuse: excuseOf[`${date}|${userId}`] || null }
       return {
         ...row,
         joinedAt: e.firstJoin,

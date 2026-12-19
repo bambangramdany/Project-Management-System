@@ -314,6 +314,11 @@ export default function BriefingPage() {
         <p className="text-sm font-bold text-red-800">Private key JaaS tidak terbaca</p>
         <p className="mt-1 text-sm text-red-800">Isi JAAS_PRIVATE_KEY di Vercel belum lengkap atau rusak. Salin ulang seluruh isi file private key, dari baris BEGIN sampai END, lalu deploy ulang.</p>
       </div>
+    ) : info.reason === 'CLOSED' ? (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
+        <p className="text-sm font-bold text-red-800">Ruang briefing sudah ditutup</p>
+        <p className="mt-1 text-sm text-red-800">Ruang ditutup pukul 08.10 WIB. Bila berhalangan hadir, kabari HRD.</p>
+      </div>
     ) : info.reason === 'IMPERSONATING' ? (
       <div className="rounded-2xl border border-gray-300 bg-white p-4">
         <p className="text-sm font-bold text-gray-800">Mode pengawasan</p>
@@ -328,6 +333,15 @@ export default function BriefingPage() {
       <main className="mx-auto max-w-lg space-y-4 px-4 py-6">
         <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
           <h1 className="text-lg font-bold">Morning Briefing WTM</h1>
+        </div>
+
+        <div className="card p-4">
+          <p className="text-sm font-semibold text-gray-800">Ketentuan Morning Briefing</p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-gray-600">
+            <li>Diadakan setiap hari kerja pukul 08.00 WIB.</li>
+            <li>Ruang ditutup pukul 08.10 WIB. Karyawan yang belum masuk dicatat mangkir.</li>
+            <li>Berhalangan hadir? Kabari HRD sebelum 08.00 WIB.</li>
+          </ul>
         </div>
 
         {loadError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</p>}
