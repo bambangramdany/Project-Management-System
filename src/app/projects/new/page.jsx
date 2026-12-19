@@ -244,14 +244,11 @@ export default function NewProjectPage() {
             </div>
           </div>
 
+          {/* Tanggal Brief di baris sendiri; Tanggal Mulai dan Selesai selalu berdampingan. */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label">Tanggal Brief</label>
               <input aria-label="Tanggal Brief" type="date" className="input" value={form.briefDate} onChange={e => set('briefDate', e.target.value)} />
-            </div>
-            <div>
-              <label className="label">{multiDay ? 'Tanggal Mulai' : 'Tanggal Event'}</label>
-              <input type="date" className="input" value={form.startDate} onChange={e => set('startDate', e.target.value)} />
             </div>
           </div>
 
@@ -260,12 +257,20 @@ export default function NewProjectPage() {
               <input type="checkbox" checked={multiDay} onChange={e => { setMultiDay(e.target.checked); if (!e.target.checked) { set('endDate', ''); set('loadInDays', '') } }} />
               Project / shooting berlangsung lebih dari 1 hari (termasuk loading & GR)
             </label>
-            {multiDay && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className={multiDay ? 'min-w-0' : 'col-span-2 sm:col-span-1'}>
+                <label className="label">{multiDay ? 'Tanggal Mulai' : 'Tanggal Event'}</label>
+                <input aria-label={multiDay ? 'Tanggal Mulai' : 'Tanggal Event'} type="date" className="input" value={form.startDate} onChange={e => set('startDate', e.target.value)} />
+              </div>
+              {multiDay && (
+                <div className="min-w-0">
                   <label className="label">Tanggal Selesai</label>
                   <input aria-label="Tanggal Selesai" type="date" className="input" value={form.endDate} onChange={e => set('endDate', e.target.value)} />
                 </div>
+              )}
+            </div>
+            {multiDay && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="label">Jumlah Hari Loading / GR</label>
                   <input aria-label="Jumlah Hari Loading / GR" type="number" min="0" className="input" value={form.loadInDays} onChange={e => set('loadInDays', e.target.value)} placeholder="0" />

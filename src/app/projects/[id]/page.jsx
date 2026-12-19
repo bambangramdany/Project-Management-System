@@ -580,10 +580,12 @@ export default function ProjectDetailPage() {
                         {team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                       </select>
                     </div>
+                    {/* Tgl Brief di baris sendiri; Submit Proposal sebaris; Mulai dan Selesai sebaris. */}
                     <div>
                       <label className="label">Tgl Brief</label>
                       <input aria-label="Tgl Brief" type="date" className="input" value={datesForm.briefDate} onChange={e => setDatesForm(f => ({ ...f, briefDate: e.target.value }))} />
                     </div>
+                    <div className="hidden sm:block" aria-hidden="true" />
                     <div>
                       <label className="label">Tgl Submit Proposal {showRound2 ? '(Round 1)' : ''}</label>
                       <input type="date" className="input" value={datesForm.submitDate} onChange={e => setDatesForm(f => ({ ...f, submitDate: e.target.value }))} />
@@ -591,6 +593,7 @@ export default function ProjectDetailPage() {
                         <button type="button" onClick={() => setShowRound2(true)} className="text-xs text-brand-700 underline mt-1">+ Ada second round</button>
                       )}
                     </div>
+                    {!showRound2 && <div className="hidden sm:block" aria-hidden="true" />}
                     {showRound2 && (
                       <div>
                         <label className="label">Tgl Submit Proposal (Round 2)</label>
@@ -598,13 +601,15 @@ export default function ProjectDetailPage() {
                         <button type="button" onClick={() => { setShowRound2(false); setDatesForm(f => ({ ...f, submitDate2: '' })) }} className="text-xs text-gray-500 underline mt-1">hapus round 2</button>
                       </div>
                     )}
-                    <div>
-                      <label className="label">Tgl Event / Mulai</label>
-                      <input aria-label="Tgl Event / Mulai" type="date" className="input" value={datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value }))} />
-                    </div>
-                    <div>
-                      <label className="label">Tgl Selesai (opsional)</label>
-                      <input aria-label="Tgl Selesai (opsional)" type="date" className="input" value={datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
+                    <div className="sm:col-span-2 grid grid-cols-2 gap-3">
+                      <div className="min-w-0">
+                        <label className="label">Tgl Event / Mulai</label>
+                        <input aria-label="Tgl Event / Mulai" type="date" className="input" value={datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value }))} />
+                      </div>
+                      <div className="min-w-0">
+                        <label className="label">Tgl Selesai (opsional)</label>
+                        <input aria-label="Tgl Selesai (opsional)" type="date" className="input" value={datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
+                      </div>
                     </div>
                   </div>
                   <div className="flex gap-2 pt-1">
