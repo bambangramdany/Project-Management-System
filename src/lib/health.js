@@ -29,10 +29,12 @@ export function computeProjectHealth(project, now = new Date()) {
   }
 
   let eventSoonNotReady = false
+  let daysToEventShown = null
   if (project.startDate && PRE_EVENT_STATUSES.includes(project.status)) {
     const daysToEvent = (new Date(project.startDate) - now) / (1000 * 60 * 60 * 24)
     if (daysToEvent <= 7 && daysToEvent >= 0 && project.status !== 'PREPARATION' || (project.status === 'PREPARATION' && daysToEvent <= 2 && daysToEvent >= 0)) {
       eventSoonNotReady = true
+      daysToEventShown = Math.ceil(daysToEvent)
       reasons.push(`Event ${daysToEvent < 1 ? 'hari ini/besok' : `${Math.ceil(daysToEvent)} hari lagi`}, status masih ${project.status}`)
     }
   }
@@ -44,7 +46,14 @@ export function computeProjectHealth(project, now = new Date()) {
     level = 'yellow'
   }
 
-  return { level, reasons }
+  // Angka mentah dipakai Beranda untuk kolom kiri daftar "Perlu perhatian" (H-2, 3 task, 12%).
+  return {
+    level,
+    reasons,
+    daysToEvent: daysToEventShown,
+    overdueCount: overdueTasks.length,
+    overrunPct: overrunPct > 0 ? Math.round(overrunPct) : 0,
+  }
 }
 
 export const HEALTH_LABEL = {

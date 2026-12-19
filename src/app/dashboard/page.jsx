@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { StatusBadge } from '@/components/StatusBadge'
 import { ACTIVE_STATUSES, WON_STATUSES } from '@/lib/constants'
-import { HEALTH_LABEL, HEALTH_COLOR, HEALTH_DOT } from '@/lib/health'
+import { HEALTH_LABEL } from '@/lib/health'
 import { isFinanceDirector } from '@/lib/rbac'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { ChartBarIcon, UsersIcon, WalletIcon, BanknotesIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon, LockClosedIcon } from '@heroicons/react/24/outline'
+import { CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon, LockClosedIcon } from '@heroicons/react/24/outline'
 const RevenueTrendCharts = dynamic(() => import('@/components/RevenueTrendChart'), { ssr: false })
 
 function getHoroscope(birthDate) {
@@ -411,7 +411,7 @@ export default function DashboardPage() {
   const currentYear = jakartaYear(Date.now())
   const thisYearProjects = projects.filter(p => projectYear(p) === currentYear)
   const attentionProjects = projects.filter(p => p.health && ['red', 'yellow'].includes(p.health.level))
-    .sort((a, b) => (a.health.level === 'red' ? -1 : 1) - (b.health.level === 'red' ? -1 : 1))
+    .sort((a, b) => attentionRank(a.health) - attentionRank(b.health))
 
   const uid = session?.user?.id
   const role = session?.user?.role
@@ -464,22 +464,31 @@ export default function DashboardPage() {
           <FinanceHero data={overview} range={overviewRange} setRange={setOverviewRange} role={session?.user?.role} />
         )}
 
-        {/* Ringkasan lain: tiap baris menampilkan angka utamanya, ketuk untuk membuka isinya */}
+        {/* Ringkasan angka utama tanpa kotak: ketuk angkanya untuk membuka rinciannya di bawah */}
         {(trendsData || teamStats || cashPosition || cashSummary) && (
-          <div className="card overflow-hidden divide-y divide-gray-100">
-            {trendsData && (
-              <SummaryRow storageKey="dash_trends_open" icon={ChartBarIcon} title="Tren Revenue & Profit"
-                figure={trendFigure(trendsData)}
-                extra={<Sparkline values={trendsData.revenueTrend.map(r => (r.EO || 0) + (r.PH || 0))} />}>
-                <div className="px-4 sm:px-5 py-4">
-                  <RevenueTrendCharts data={trendsData} year={trendsYear} onYearChange={setTrendsYear} />
-                </div>
-              </SummaryRow>
-            )}
-            {teamStats && (
-              <SummaryRow storageKey="dash_stats_open" defaultOpen="desktop" icon={UsersIcon} title="Statistik Tim"
-                figure={`${teamStats.year} · ${teamStats.all.active} project aktif · win rate ${teamStats.all.winRate !== null && teamStats.all.winRate !== undefined ? `${teamStats.all.winRate}%` : '-'}`}>
-                <div className="pt-4">
+          <SummaryFigures
+            figures={[
+              ...(trendsData ? [{ panel: 'trends', ...trendFigure(trendsData) }] : []),
+              ...(teamStats ? [
+                { panel: 'stats', label: `Project aktif ${teamStats.year}`, value: String(teamStats.all.active) },
+                { panel: 'stats', label: 'Win rate', value: teamStats.all.winRate !== null && teamStats.all.winRate !== undefined ? `${teamStats.all.winRate}%` : '-' },
+              ] : []),
+              ...(cashPosition ? [{ panel: 'cashpos', label: 'Posisi kas', value: formatCompactRupiah(cashPosition.cashBalance), negative: cashPosition.cashBalance < 0 }] : []),
+              ...(cashSummary ? [{ panel: 'cashcond', label: 'Saldo kas', value: formatCompactRupiah(cashSummary.cashBalance), negative: cashSummary.cashBalance < 0 }] : []),
+            ]}
+            panels={{
+              trends: trendsData && {
+                title: 'Tren revenue & profit',
+                body: (
+                  <div className="px-4 sm:px-5 pb-4">
+                    <RevenueTrendCharts data={trendsData} year={trendsYear} onYearChange={setTrendsYear} />
+                  </div>
+                ),
+              },
+              stats: teamStats && {
+                title: 'Statistik tim',
+                body: (
+                <div>
           <div className="px-5 pb-5 space-y-4">
             {/* Row 1: Overall + EO + PH */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -584,92 +593,82 @@ export default function DashboardPage() {
             )}
           </div>
                 </div>
-              </SummaryRow>
-            )}
-            {cashPosition && (
-              <SummaryRow storageKey="dash_cashpos_open" icon={BanknotesIcon} title="Posisi Kas"
-                figure={`Saldo ${formatCompactRupiah(cashPosition.cashBalance)}`}>
-                <CashPositionBody data={cashPosition} />
-              </SummaryRow>
-            )}
-            {cashSummary && (
-              <SummaryRow storageKey="dash_cashcond_open" icon={WalletIcon} title="Kondisi Keuangan"
-                figure={`Saldo kas ${formatCompactRupiah(cashSummary.cashBalance)}`}>
-                <CashConditionBody data={cashSummary} />
-              </SummaryRow>
-            )}
-          </div>
+                ),
+              },
+              cashpos: cashPosition && { title: 'Posisi kas', body: <CashPositionBody data={cashPosition} /> },
+              cashcond: cashSummary && { title: 'Kondisi keuangan', body: <CashConditionBody data={cashSummary} /> },
+            }}
+          />
         )}
 
         {/* Finance alerts: overdue piutang + pending approvals */}
         {((piutangAlerts?.count ?? 0) > 0 || (pendingPRCount?.count ?? 0) > 0) && (
-          <div className="card border-t-4 border-red-400 overflow-hidden">
-            <button onClick={() => toggleSection('dash_alerts_open', setAlertsOpen)}
-              className="w-full flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors">
-              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                Perlu Tindakan Segera
-                {!alertsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
-              </h3>
-              <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${alertsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
+          <section aria-labelledby="dash-alerts-title">
+            <button type="button" onClick={() => toggleSection('dash_alerts_open', setAlertsOpen)} aria-expanded={alertsOpen}
+              className="w-full flex items-center justify-between gap-3 py-2 text-left">
+              <h2 id="dash-alerts-title" className="text-base font-semibold text-gray-900">
+                Perlu tindakan segera
+                <span className="ml-1.5 font-normal text-gray-400 tabular-nums">{((piutangAlerts?.count ?? 0) > 0 ? 1 : 0) + ((pendingPRCount?.count ?? 0) > 0 ? 1 : 0)}</span>
+              </h2>
+              <ChevronDownIcon className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ease-out ${alertsOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
-            {alertsOpen && <div className="divide-y divide-gray-100">
+            {alertsOpen && <div className="border-b border-gray-200">
               {(piutangAlerts?.count ?? 0) > 0 && (
-                <Link href="/finance" className="flex items-center gap-4 px-5 py-3 hover:bg-red-50 transition-colors group">
+                <Link href="/finance" className="flex items-center gap-4 px-1 py-3 border-t border-gray-200 hover:bg-white/70 active:bg-white transition-colors duration-150 group">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 group-hover:text-red-600">Piutang Jatuh Tempo</p>
+                    <p className="text-sm font-medium text-gray-900 group-hover:text-red-700">Piutang jatuh tempo</p>
                     <p className="text-xs text-gray-500">{piutangAlerts.count} invoice melewati batas waktu pembayaran</p>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-sm font-bold text-red-600">
-                      Rp {Math.round(piutangAlerts.total).toLocaleString('id-ID')}
-                    </p>
-                    <span className="text-xs text-red-700">lewat jatuh tempo</span>
-                  </div>
+                  <p className="text-base font-semibold text-red-700 tabular-nums shrink-0">
+                    {formatCompactRupiah(piutangAlerts.total)}
+                  </p>
                 </Link>
               )}
               {(pendingPRCount?.count ?? 0) > 0 && (
-                <Link href="/finance" className="flex items-center gap-4 px-5 py-3 hover:bg-orange-50 transition-colors group">
+                <Link href="/finance" className="flex items-center gap-4 px-1 py-3 border-t border-gray-200 hover:bg-white/70 active:bg-white transition-colors duration-150 group">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 group-hover:text-orange-600">Pengajuan Menunggu Approval</p>
+                    <p className="text-sm font-medium text-gray-900 group-hover:text-amber-700">Pengajuan menunggu approval</p>
                     <p className="text-xs text-gray-500">{pendingPRCount.count} payment request belum disetujui</p>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-sm font-bold text-orange-600">
-                      Rp {Math.round(pendingPRCount.total).toLocaleString('id-ID')}
-                    </p>
-                    <span className="text-xs text-orange-700">menunggu</span>
-                  </div>
+                  <p className="text-base font-semibold text-amber-700 tabular-nums shrink-0">
+                    {formatCompactRupiah(pendingPRCount.total)}
+                  </p>
                 </Link>
               )}
             </div>}
-          </div>
+          </section>
         )}
 
         {/* Debt obligations — Owner / Finance / Directors */}
         {debtSummary && debtSummary.activeDebtCount > 0 && <DebtSummaryCard data={debtSummary} />}
 
         {attentionProjects.length > 0 && (
-          <div className="card border-t-4 border-blue-400">
-            <div className="px-5 py-4 border-b border-gray-100">
-              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">⚠</span>Project Perlu Perhatian ({attentionProjects.length})</h3>
+          <section aria-labelledby="dash-attention-title">
+            <h2 id="dash-attention-title" className="text-base font-semibold text-gray-900 py-2">
+              Perlu perhatian
+              <span className="ml-1.5 font-normal text-gray-400 tabular-nums">{attentionProjects.length}</span>
+            </h2>
+            <div className="border-b border-gray-200">
+              {attentionProjects.map(p => {
+                const lead = attentionLead(p.health)
+                const tone = p.health.level === 'red' ? 'text-red-700' : 'text-amber-700'
+                return (
+                  <Link key={p.id} href={`/projects/${p.id}`}
+                    className="flex items-center gap-3 px-1 py-3 border-t border-gray-200 hover:bg-white/70 active:bg-white transition-colors duration-150">
+                    <div className={`w-14 shrink-0 ${tone}`}>
+                      <p className="text-lg font-semibold leading-tight tabular-nums">{lead.big}</p>
+                      <p className="text-xs leading-tight">{lead.small}</p>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">{p.name}</p>
+                      <p className="text-xs text-gray-500 truncate">{attentionDetail(p)}</p>
+                    </div>
+                    <ChevronRightIcon className="w-4 h-4 text-gray-300 shrink-0" aria-hidden="true" />
+                  </Link>
+                )
+              })}
             </div>
-            <div className="divide-y divide-gray-50">
-              {attentionProjects.map(p => (
-                <Link key={p.id} href={`/projects/${p.id}`} className="px-5 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors">
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${HEALTH_DOT[p.health.level]}`} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{p.name}</p>
-                    <p className="text-xs text-gray-500 truncate">{p.health.reasons.join(' · ')}</p>
-                  </div>
-                  <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium shrink-0 ${HEALTH_COLOR[p.health.level]}`}>
-                    {HEALTH_LABEL[p.health.level]}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
+          </section>
         )}
 
       </main>
@@ -857,9 +856,9 @@ function FinanceHero({ data, range, setRange, role }) {
           </div>
         </div>
 
-        <div className="card overflow-hidden self-start divide-y divide-gray-100">
+        <div className="self-start divide-y divide-gray-200">
           {shown.map(c => (
-            <Link key={c.key} href={c.href} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
+            <Link key={c.key} href={c.href} className="flex items-center gap-3 px-1 py-3 hover:bg-white/70 active:bg-white transition-colors duration-150">
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-gray-900">{c.label}</p>
                 <p className="text-xs text-gray-500 truncate">{c.sub}</p>
@@ -870,7 +869,7 @@ function FinanceHero({ data, range, setRange, role }) {
           ))}
           {zero.length > 0 && (
             <button type="button" onClick={() => setShowAll(v => !v)} aria-expanded={showAll}
-              className="w-full flex items-center justify-between gap-3 px-4 py-2.5 sm:py-3 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
+              className="w-full flex items-center justify-between gap-3 px-1 py-2 sm:py-3 text-left hover:bg-white/70 active:bg-white transition-colors duration-150">
               <span className="text-xs text-gray-500">
                 {showAll ? 'Sembunyikan yang Rp 0' : `${zero.map(c => c.label).join(', ')}: Rp 0`}
               </span>
@@ -883,38 +882,51 @@ function FinanceHero({ data, range, setRange, role }) {
   )
 }
 
-// Satu baris ringkasan: judul + angka utama, ketuk untuk membuka isi lengkapnya.
-// Status buka/tutup disimpan di localStorage (kunci yang sama dengan panel lama).
-function SummaryRow({ storageKey, icon: Icon, title, figure, extra, children, defaultOpen = false }) {
+// Angka utama Beranda tanpa kotak: grid 2 kolom di HP, 4 kolom di laptop, dipisah garis tipis.
+// Ketuk angka untuk membuka rinciannya di bawah grid; satu rincian terbuka sekaligus.
+// Pilihan terakhir disimpan di localStorage; tanpa pilihan, Statistik Tim terbuka di laptop saja.
+function SummaryFigures({ figures, panels }) {
   const [open, setOpen] = useState(() => {
     try {
-      // defaultOpen="desktop": terbuka di laptop, tertutup di HP supaya tampilan awal muat tanpa scroll.
-      const fallback = defaultOpen === 'desktop' ? window.matchMedia('(min-width: 1024px)').matches : defaultOpen
-      const saved = localStorage.getItem(storageKey)
-      return saved === null ? fallback : saved === 'true'
-    } catch { return defaultOpen === true }
+      const saved = localStorage.getItem('dash_figure_open')
+      if (saved !== null) return saved || null
+      return window.matchMedia('(min-width: 1024px)').matches ? 'stats' : null
+    } catch { return null }
   })
-  function toggle() {
-    const next = !open
+  function toggle(key) {
+    const next = open === key ? null : key
     setOpen(next)
-    try { localStorage.setItem(storageKey, String(next)) } catch {}
+    try { localStorage.setItem('dash_figure_open', next || '') } catch {}
   }
+  const active = open && panels[open] ? panels[open] : null
   return (
-    <div>
-      <button type="button" onClick={toggle} aria-expanded={open}
-        className="w-full flex items-center gap-3 px-4 sm:px-5 py-2.5 sm:py-3.5 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
-        <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
-          <Icon className="w-5 h-5" aria-hidden="true" />
-        </span>
-        <span className="flex-1 min-w-0">
-          <span className="block text-sm font-semibold text-gray-900">{title}</span>
-          {figure && <span className="block text-xs text-gray-500 truncate tabular-nums">{figure}</span>}
-        </span>
-        {extra}
-        <ChevronDownIcon className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ease-out ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-      </button>
-      {open && <div className="border-t border-gray-100">{children}</div>}
-    </div>
+    <section aria-label="Ringkasan angka">
+      <div className="grid grid-cols-2 lg:grid-cols-4">
+        {figures.map((f, i) => {
+          const isOpen = open === f.panel && !!active
+          return (
+            <button key={`${f.panel}-${i}`} type="button" onClick={() => toggle(f.panel)} aria-expanded={isOpen}
+              className={`text-left py-3 border-gray-200 hover:bg-white/60 active:bg-white transition-colors duration-150
+                ${i % 2 ? 'border-l pl-4' : 'pr-4'} ${i >= 2 ? 'border-t' : ''}
+                lg:border-t-0 lg:pr-5 ${i > 0 ? 'lg:border-l lg:pl-5' : 'lg:pl-0'}`}>
+              <span className={`flex items-center gap-1 text-xs ${isOpen ? 'text-brand-700 font-medium' : 'text-gray-500'}`}>
+                {f.label}
+                <ChevronDownIcon className={`w-3 h-3 shrink-0 transition-transform duration-200 ease-out ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </span>
+              <span className={`block mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight tabular-nums ${f.negative ? 'text-red-700' : 'text-gray-900'}`}>
+                {f.value}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {active && (
+        <div className="mt-2 rounded-2xl bg-white overflow-hidden">
+          <h3 className="px-4 sm:px-5 pt-4 text-sm font-semibold text-gray-900">{active.title}</h3>
+          {active.body}
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -923,22 +935,38 @@ function trendFigure(trendsData) {
   const rows = trendsData.revenueTrend || []
   if (trendsData.year === now.getFullYear() && rows[now.getMonth()]) {
     const r = rows[now.getMonth()]
-    return `Omset ${MONTH_LABEL[now.getMonth()]} ${formatCompactRupiah((r.EO || 0) + (r.PH || 0))}`
+    return { label: `Omset ${MONTH_LABEL[now.getMonth()]}`, value: formatCompactRupiah((r.EO || 0) + (r.PH || 0)) }
   }
   const total = rows.reduce((sum, r) => sum + (r.EO || 0) + (r.PH || 0), 0)
-  return `Omset ${trendsData.year} ${formatCompactRupiah(total)}`
+  return { label: `Omset ${trendsData.year}`, value: formatCompactRupiah(total) }
 }
 
-function Sparkline({ values }) {
-  const max = Math.max(0, ...values)
-  if (!(max > 0) || values.length < 2) return null
-  const w = 56, h = 20
-  const points = values.map((v, i) => `${((i / (values.length - 1)) * w).toFixed(1)},${(h - 2 - (v / max) * (h - 4)).toFixed(1)}`).join(' ')
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="shrink-0 text-brand-400" aria-hidden="true">
-      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
-  )
+// Kolom kiri daftar "Perlu perhatian": angka yang paling mendesak untuk project itu.
+function attentionLead(h) {
+  if (h.daysToEvent !== null && h.daysToEvent !== undefined) return { big: `H-${h.daysToEvent}`, small: 'event' }
+  if (h.overdueCount > 0) return { big: String(h.overdueCount), small: 'task telat' }
+  if (h.overrunPct > 0) return { big: `${h.overrunPct}%`, small: 'over budget' }
+  return { big: '!', small: HEALTH_LABEL[h.level] || '' }
+}
+
+// Keterangan di bawah nama project, tanpa mengulang angka yang sudah tampil di kolom kiri.
+function attentionDetail(p) {
+  const h = p.health
+  if (h.daysToEvent === undefined) return h.reasons.join(' · ')
+  const lead = h.daysToEvent !== null ? 'event' : h.overdueCount > 0 ? 'task' : 'budget'
+  const parts = []
+  if (h.daysToEvent !== null) parts.push(`Event, status masih ${p.status}`)
+  if (h.overdueCount > 0) parts.push(lead === 'task' ? 'Task lewat deadline' : `${h.overdueCount} task lewat deadline`)
+  if (h.overrunPct > 0) parts.push(lead === 'budget' ? 'Budget melebihi rencana' : `Budget over ${h.overrunPct}%`)
+  return parts.join(' · ')
+}
+
+// Urutan: Kritis dulu, lalu event terdekat, lalu task telat terbanyak.
+function attentionRank(h) {
+  const level = h.level === 'red' ? 0 : 1
+  const days = h.daysToEvent ?? 99
+  const overdue = Math.min(h.overdueCount || 0, 99)
+  return level * 100000 + days * 1000 + (99 - overdue)
 }
 
 function CashPositionBody({ data }) {
@@ -1064,31 +1092,33 @@ function DebtSummaryCard({ data }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div className="card border-t-4 border-teal-400 overflow-hidden">
-      {/* Header — always visible, clickable to expand/collapse */}
+    <section aria-labelledby="dash-debt-title">
+      {/* Judul selalu tampil, ketuk untuk membuka rincian */}
       <button
+        type="button"
         onClick={() => setExpanded(v => !v)}
-        className="w-full p-5 flex items-center justify-between text-left hover:bg-gray-50/60 transition-colors"
+        aria-expanded={expanded}
+        className="w-full py-2 flex items-center justify-between text-left"
       >
-        <div className="flex items-center gap-3">
-          <div>
-            <p className="text-sm font-semibold text-gray-700">Kewajiban Hutang</p>
-            <p className="text-xs text-gray-400">{data.activeDebtCount} pinjaman · {dueItems.length} cicilan jatuh tempo{overdueCount > 0 && <span className="ml-1 text-red-500 font-medium">({overdueCount} lewat tenggat)</span>}</p>
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="min-w-0">
+            <h2 id="dash-debt-title" className="text-base font-semibold text-gray-900">Kewajiban hutang</h2>
+            <p className="text-xs text-gray-500">{data.activeDebtCount} pinjaman · {dueItems.length} cicilan jatuh tempo{overdueCount > 0 && <span className="ml-1 text-red-700 font-medium">({overdueCount} lewat tenggat)</span>}</p>
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0 ml-4">
-          <div className="text-right hidden sm:block">
-            <p className="text-xs text-gray-400">Sisa pokok</p>
-            <p className="text-sm font-bold text-gray-900">{formatRupiah(data.outstandingPrincipal)}</p>
+          <div className="text-right">
+            <p className="text-xs text-gray-500">Sisa pokok</p>
+            <p className="text-base font-semibold text-gray-900 tabular-nums">{formatCompactRupiah(data.outstandingPrincipal)}</p>
           </div>
-          <span className={`text-gray-400 transition-transform duration-200 text-lg leading-none ${expanded ? 'rotate-180' : ''}`}>⌄</span>
+          <ChevronDownIcon className={`w-4 h-4 text-gray-400 transition-transform duration-200 ease-out ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
         </div>
       </button>
 
       {expanded && (
-        <div className="px-5 pb-5 border-t border-gray-100">
+        <div className="pb-2 border-t border-gray-200">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 mb-4">
-            <div className="p-3 rounded-xl bg-gray-50">
+            <div className="p-3 rounded-xl bg-white">
               <p className="text-xs text-gray-500">Sisa Pokok Hutang</p>
               <p className="text-lg font-bold text-gray-900 break-words">{formatRupiah(data.outstandingPrincipal)}</p>
               <p className="text-xs text-gray-400">{data.activeDebtCount} pinjaman aktif</p>
@@ -1108,7 +1138,7 @@ function DebtSummaryCard({ data }) {
                   const overdue = new Date(item.dueDate) < new Date()
                   const total = item.principalAmount + item.interestAmount
                   return (
-                    <div key={item.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 p-2.5 rounded-lg bg-gray-50">
+                    <div key={item.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 p-2.5 rounded-lg bg-white">
                       <div className="min-w-0">
                         <p className="text-sm text-gray-800">
                           <span className="break-words">{item.lenderName} · cicilan ke-{item.installmentNo}</span>
@@ -1124,12 +1154,12 @@ function DebtSummaryCard({ data }) {
             </div>
           )}
 
-          <div className="mt-4 pt-3 border-t border-gray-100">
+          <div className="mt-4">
             <Link href="/debts" className="text-xs font-medium text-brand hover:underline">Kelola Hutang</Link>
           </div>
         </div>
       )}
-    </div>
+    </section>
   )
 }
 
