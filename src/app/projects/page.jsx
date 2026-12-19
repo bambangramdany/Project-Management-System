@@ -59,10 +59,15 @@ function ProjectsContent() {
     if (status === 'unauthenticated') router.push('/login')
   }, [status, router])
 
-  // Default the division toggle to the logged-in user's own division
+  // Default the division toggle to the logged-in user's own division,
+  // kecuali halaman dibuka dari Beranda dengan ?division=EVENT|PH|ALL.
   useEffect(() => {
     if (status === 'authenticated' && !divisionInitialized) {
-      if (session.user.divisi === 'PH') {
+      const divisionParam = searchParams.get('division')
+      if (divisionParam === 'EVENT' || divisionParam === 'PH' || divisionParam === 'ALL') {
+        setShowEO(divisionParam !== 'PH')
+        setShowPH(divisionParam !== 'EVENT')
+      } else if (session.user.divisi === 'PH') {
         setShowEO(false)
         setShowPH(true)
       } else {
@@ -71,7 +76,7 @@ function ProjectsContent() {
       }
       setDivisionInitialized(true)
     }
-  }, [status, session, divisionInitialized])
+  }, [status, session, divisionInitialized, searchParams])
 
   const defaultShowEO = session?.user?.divisi !== 'PH'
   const defaultShowPH = session?.user?.divisi === 'PH'
@@ -206,14 +211,28 @@ function ProjectsContent() {
     divisionInitialized && (showEO !== defaultShowEO || showPH !== defaultShowPH),
   ].filter(Boolean).length
 
-  // Saat halaman dibuka: grup Pitching terbuka, atau Preparation kalau Pitching kosong. Grup lain tertutup.
+  // Saat halaman dibuka dengan filter status (mis. dari chip status di Beranda): grup status itu langsung terbuka.
+  // Tanpa filter status: grup Pitching terbuka, atau Preparation kalau Pitching kosong. Grup lain tertutup.
   useEffect(() => {
     if (groupsInitialized.current || loading || loadError || !divisionInitialized || visibleProjects.length === 0) return
     groupsInitialized.current = true
+    const statusGroup = filterStatus && STATUS_DISPLAY_GROUPS.find(g => g.statuses.includes(filterStatus))
+    if (statusGroup) {
+      setOpenGroups(new Set([statusGroup.key]))
+      return
+    }
     const pitching = STATUS_DISPLAY_GROUPS.find(g => g.key === 'PITCHING')
     const hasPitching = visibleProjects.some(p => pitching?.statuses.includes(p.status))
     setOpenGroups(new Set([hasPitching ? 'PITCHING' : 'PREPARATION']))
-  }, [loading, loadError, divisionInitialized, visibleProjects])
+  }, [loading, loadError, divisionInitialized, visibleProjects, filterStatus])
+
+  // Kalau filter status diganti lewat panel Filter, grup status yang dipilih ikut terbuka.
+  useEffect(() => {
+    if (!groupsInitialized.current || !filterStatus) return
+    const statusGroup = STATUS_DISPLAY_GROUPS.find(g => g.statuses.includes(filterStatus))
+    if (!statusGroup) return
+    setOpenGroups(prev => (prev.has(statusGroup.key) ? prev : new Set(prev).add(statusGroup.key)))
+  }, [filterStatus])
 
   function onGroupToggle(key, isOpen) {
     setOpenGroups(prev => {
