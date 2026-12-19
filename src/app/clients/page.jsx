@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import { CATEGORY_LABEL, DIVISION_LABEL } from '@/lib/constants'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmtRp = n => n == null || n === 0 ? '–' : `Rp ${(n / 1_000_000).toFixed(0)} jt`
 const fmtDate = d => d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'
@@ -308,7 +309,7 @@ export default function ClientsPage() {
                                 <div className="flex gap-1 shrink-0">
                                   <button onClick={() => setContactForm({ clientId: c.id, contactId: contact.id, name: contact.name, jobTitle: contact.jobTitle || '', email: contact.email || '', phone: contact.phone || '', address: contact.address || '', religion: contact.religion || '', notes: contact.notes || '' })}
                                     className="text-[11px] px-2 py-1 rounded-lg border border-violet-200 text-violet-600 hover:bg-violet-50">Edit</button>
-                                  <button onClick={() => deleteContact(contact.id)}
+                                  <button aria-label="Hapus" onClick={() => deleteContact(contact.id)}
                                     className="text-[11px] px-2 py-1 rounded-lg border border-red-100 text-red-400 hover:bg-red-50">✕</button>
                                 </div>
                               </div>
@@ -337,47 +338,48 @@ export default function ClientsPage() {
       {/* Add/Edit Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <DialogKeyboard onClose={() => setShowForm(false)} />
             <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
               <p className="font-bold text-gray-900">{editClient ? 'Edit Klien' : 'Tambah Klien Baru'}</p>
-              <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600">✕</button>
+              <button aria-label="Tutup" onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
             <div className="px-5 py-4 grid grid-cols-2 gap-3">
               <div className="col-span-2">
                 <label className="label">Nama Klien *</label>
-                <input className="input" value={form.name} onChange={e => set('name', e.target.value)} />
+                <input aria-label="Nama Klien" className="input" value={form.name} onChange={e => set('name', e.target.value)} />
               </div>
               <div>
                 <label className="label">Industri</label>
-                <input className="input" value={form.industry} onChange={e => set('industry', e.target.value)} placeholder="mis: FMCG, Perbankan" />
+                <input aria-label="Industri" className="input" value={form.industry} onChange={e => set('industry', e.target.value)} placeholder="mis: FMCG, Perbankan" />
               </div>
               <div>
                 <label className="label">PIC Utama</label>
-                <input className="input" value={form.contact} onChange={e => set('contact', e.target.value)} />
+                <input aria-label="PIC Utama" className="input" value={form.contact} onChange={e => set('contact', e.target.value)} />
               </div>
               <div>
                 <label className="label">Telepon</label>
-                <input className="input" type="tel" value={form.phone} onChange={e => set('phone', e.target.value)} />
+                <input aria-label="Telepon" className="input" type="tel" value={form.phone} onChange={e => set('phone', e.target.value)} />
               </div>
               <div>
                 <label className="label">Email</label>
-                <input className="input" type="email" value={form.email} onChange={e => set('email', e.target.value)} />
+                <input aria-label="Email" className="input" type="email" value={form.email} onChange={e => set('email', e.target.value)} />
               </div>
               <div>
                 <label className="label">Website</label>
-                <input className="input" value={form.website} onChange={e => set('website', e.target.value)} placeholder="https://" />
+                <input aria-label="Website" className="input" value={form.website} onChange={e => set('website', e.target.value)} placeholder="https://" />
               </div>
               <div>
                 <label className="label">NPWP</label>
-                <input className="input" value={form.npwp} onChange={e => set('npwp', e.target.value)} />
+                <input aria-label="NPWP" className="input" value={form.npwp} onChange={e => set('npwp', e.target.value)} />
               </div>
               <div className="col-span-2">
                 <label className="label">Alamat</label>
-                <input className="input" value={form.address} onChange={e => set('address', e.target.value)} />
+                <input aria-label="Alamat" className="input" value={form.address} onChange={e => set('address', e.target.value)} />
               </div>
               <div className="col-span-2">
                 <label className="label">Catatan</label>
-                <textarea className="input resize-none" rows={2} value={form.notes} onChange={e => set('notes', e.target.value)} />
+                <textarea aria-label="Catatan" className="input resize-none" rows={2} value={form.notes} onChange={e => set('notes', e.target.value)} />
               </div>
             </div>
             <div className="px-5 pb-5 flex gap-2 border-t border-gray-100 pt-3">
@@ -399,34 +401,34 @@ function ContactFormBlock({ form, setForm, onSave, onCancel, saving }) {
       <div className="grid grid-cols-2 gap-2">
         <div className="col-span-2">
           <label className="label">Nama *</label>
-          <input className="input text-sm" value={form.name} onChange={e => set('name', e.target.value)} />
+          <input aria-label="Nama" className="input text-sm" value={form.name} onChange={e => set('name', e.target.value)} />
         </div>
         <div>
           <label className="label">Jabatan</label>
-          <input className="input text-sm" value={form.jobTitle} onChange={e => set('jobTitle', e.target.value)} />
+          <input aria-label="Jabatan" className="input text-sm" value={form.jobTitle} onChange={e => set('jobTitle', e.target.value)} />
         </div>
         <div>
           <label className="label">Agama</label>
-          <select className="select text-sm" value={form.religion} onChange={e => set('religion', e.target.value)}>
+          <select aria-label="Agama" className="select text-sm" value={form.religion} onChange={e => set('religion', e.target.value)}>
             <option value="">–</option>
             {['Islam','Kristen','Katolik','Hindu','Buddha','Konghucu'].map(r => <option key={r}>{r}</option>)}
           </select>
         </div>
         <div>
           <label className="label">Telepon</label>
-          <input className="input text-sm" type="tel" value={form.phone} onChange={e => set('phone', e.target.value)} />
+          <input aria-label="Telepon" className="input text-sm" type="tel" value={form.phone} onChange={e => set('phone', e.target.value)} />
         </div>
         <div>
           <label className="label">Email</label>
-          <input className="input text-sm" type="email" value={form.email} onChange={e => set('email', e.target.value)} />
+          <input aria-label="Email" className="input text-sm" type="email" value={form.email} onChange={e => set('email', e.target.value)} />
         </div>
         <div className="col-span-2">
           <label className="label">Alamat</label>
-          <input className="input text-sm" value={form.address} onChange={e => set('address', e.target.value)} />
+          <input aria-label="Alamat" className="input text-sm" value={form.address} onChange={e => set('address', e.target.value)} />
         </div>
         <div className="col-span-2">
           <label className="label">Catatan</label>
-          <input className="input text-sm" value={form.notes} onChange={e => set('notes', e.target.value)} />
+          <input aria-label="Catatan" className="input text-sm" value={form.notes} onChange={e => set('notes', e.target.value)} />
         </div>
       </div>
       <div className="flex gap-2">

@@ -13,6 +13,7 @@ import {
 import { isFinanceDirector } from '@/lib/rbac'
 import BackButton from '@/components/BackButton'
 import ClientPicker from '@/components/ClientPicker'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const FINANCE_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINANCE']
 
@@ -477,14 +478,14 @@ export default function FinancePage() {
     // Sheet 2: Referensi kategori
     const catHeaders = ['Kode (isi persis seperti ini)', 'Label yang tampil di sistem']
     const catRows = [
-      ['Tiket & Transport', 'Tiket & Transport — tiket pesawat, kereta, sewa kendaraan, bensin, dll'],
-      ['Akomodasi', 'Akomodasi — hotel, penginapan tim'],
-      ['DP Venue', 'DP Venue — uang muka sewa venue / lokasi acara'],
-      ['Pelunasan Venue', 'Pelunasan Venue — sisa pembayaran venue'],
-      ['DP Vendor', 'DP Vendor — uang muka ke vendor (catering, dekor, sound system, dll)'],
-      ['Pelunasan Vendor', 'Pelunasan Vendor — sisa pembayaran ke vendor'],
-      ['Talent / Honor', 'Talent / Honor — MC, talent, performer, narasumber'],
-      ['Operasional Lain', 'Operasional Lain — pengeluaran lain yang tidak masuk kategori di atas'],
+      ['Tiket & Transport', 'Tiket & Transport, tiket pesawat, kereta, sewa kendaraan, bensin, dll'],
+      ['Akomodasi', 'Akomodasi, hotel, penginapan tim'],
+      ['DP Venue', 'DP Venue, uang muka sewa venue / lokasi acara'],
+      ['Pelunasan Venue', 'Pelunasan Venue, sisa pembayaran venue'],
+      ['DP Vendor', 'DP Vendor, uang muka ke vendor (catering, dekor, sound system, dll)'],
+      ['Pelunasan Vendor', 'Pelunasan Vendor, sisa pembayaran ke vendor'],
+      ['Talent / Honor', 'Talent / Honor · MC, talent, performer, narasumber'],
+      ['Operasional Lain', 'Operasional Lain, pengeluaran lain yang tidak masuk kategori di atas'],
     ]
     const wsCat = XLSX.utils.aoa_to_sheet([catHeaders, ...catRows])
     wsCat['!cols'] = [24, 60].map(w => ({ wch: w }))
@@ -917,16 +918,16 @@ export default function FinancePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="label">Project *</label>
-                <select className="select" value={form.projectId} onChange={e => onFormProjectChange(e.target.value)} required>
+                <select aria-label="Project" className="select" value={form.projectId} onChange={e => onFormProjectChange(e.target.value)} required>
                   <option value="">Pilih project</option>
                   {myProjects.map(p => (
-                    <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
+                    <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
                   ))}
                 </select>
               </div>
               <div className="sm:col-span-2">
                 <label className="label">Komponen Forecast (sesuai quotation) *</label>
-                <select
+                <select aria-label="Komponen Forecast (sesuai quotation)"
                   className="select"
                   value={form.budgetItemLabel}
                   onChange={e => {
@@ -963,11 +964,11 @@ export default function FinancePage() {
               </div>
               <div>
                 <label className="label">Vendor / Tujuan</label>
-                <input className="input" value={form.vendor} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} placeholder="Nama vendor / penerima" />
+                <input aria-label="Vendor / Tujuan" className="input" value={form.vendor} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} placeholder="Nama vendor / penerima" />
               </div>
               <div>
                 <label className="label">Termin Pembayaran</label>
-                <select className="select" value={form.paymentTerm} onChange={e => setForm(f => ({ ...f, paymentTerm: e.target.value }))}>
+                <select aria-label="Termin Pembayaran" className="select" value={form.paymentTerm} onChange={e => setForm(f => ({ ...f, paymentTerm: e.target.value }))}>
                   {Object.entries(PAYMENT_TERM_LABEL).map(([k, l]) => (
                     <option key={k} value={k}>{l}</option>
                   ))}
@@ -975,20 +976,20 @@ export default function FinancePage() {
               </div>
               <div>
                 <label className="label">Nama Penerima</label>
-                <input className="input" value={form.recipientName} onChange={e => setForm(f => ({ ...f, recipientName: e.target.value }))} placeholder="Nama pemilik rekening" />
+                <input aria-label="Nama Penerima" className="input" value={form.recipientName} onChange={e => setForm(f => ({ ...f, recipientName: e.target.value }))} placeholder="Nama pemilik rekening" />
               </div>
               <div>
                 <label className="label">No. Rekening Penerima</label>
-                <input className="input" value={form.recipientAccount} onChange={e => setForm(f => ({ ...f, recipientAccount: e.target.value }))} placeholder="Bank & nomor rekening" />
+                <input aria-label="No. Rekening Penerima" className="input" value={form.recipientAccount} onChange={e => setForm(f => ({ ...f, recipientAccount: e.target.value }))} placeholder="Bank & nomor rekening" />
               </div>
               <div>
                 <label className="label">Tanggal Dibutuhkan</label>
-                <input type="date" className="input" value={form.neededDate} onChange={e => setForm(f => ({ ...f, neededDate: e.target.value }))} />
+                <input aria-label="Tanggal Dibutuhkan" type="date" className="input" value={form.neededDate} onChange={e => setForm(f => ({ ...f, neededDate: e.target.value }))} />
               </div>
             </div>
             <div>
               <label className="label">Keterangan</label>
-              <textarea className="input" rows={2} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Detail kebutuhan pembayaran..." />
+              <textarea aria-label="Keterangan" className="input" rows={2} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Detail kebutuhan pembayaran..." />
             </div>
             {formBudgetEmpty && (
               <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
@@ -1116,8 +1117,8 @@ export default function FinancePage() {
                 <div key={p.id} className={`border rounded-lg p-3 space-y-2 hover:shadow-sm transition-all ${isUrgentForMe ? 'border-amber-200 bg-amber-50/30 hover:border-amber-300' : 'border-gray-100 hover:border-brand-200'}`}>
                   <div className="flex items-start justify-between gap-3 flex-wrap">
                     <div>
-                      <p className="text-sm font-semibold text-gray-900">{p.project?.code} — {p.project?.name}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">{EXPENSE_CATEGORY_LABEL[p.category]} · {p.vendor || '—'}</p>
+                      <p className="text-sm font-semibold text-gray-900">{p.project?.code} · {p.project?.name}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{EXPENSE_CATEGORY_LABEL[p.category]} · {p.vendor || '-'}</p>
                     </div>
                     <span className={`text-xs px-2 py-1 rounded-full font-medium shrink-0 ${PAYMENT_STATUS_COLOR[p.status]}`}>
                       {PAYMENT_STATUS_LABEL[p.status]}
@@ -1133,7 +1134,7 @@ export default function FinancePage() {
                     {p.neededDate && <span className={new Date(p.neededDate) < new Date() && !['PAID','REJECTED'].includes(p.status) ? 'text-red-500 font-semibold' : ''}>Dibutuhkan: {new Date(p.neededDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
                   </div>
                   {(p.recipientName || p.recipientAccount) && (
-                    <p className="text-xs text-gray-500">Penerima: {p.recipientName || '—'}{p.recipientAccount ? ` · ${p.recipientAccount}` : ''}</p>
+                    <p className="text-xs text-gray-500">Penerima: {p.recipientName || '-'}{p.recipientAccount ? ` · ${p.recipientAccount}` : ''}</p>
                   )}
                   {p.description && <p className="text-xs text-gray-600">{p.description}</p>}
 
@@ -1190,7 +1191,7 @@ export default function FinancePage() {
               <Link href="/invoice" className="block p-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-100">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs text-gray-500">Belum ditagih (estimasi) — project selesai {pendingSummary.windowDays} hari terakhir, belum ada invoice</p>
+                    <p className="text-xs text-gray-500">Belum ditagih (estimasi), project selesai {pendingSummary.windowDays} hari terakhir, belum ada invoice</p>
                     <p className="text-lg font-bold text-indigo-700">{formatRupiah(pendingSummary.pendingValue)}</p>
                     <p className="text-xs text-gray-400">
                       {pendingSummary.pendingCount} project{pendingSummary.pendingNoValue > 0 && ` · ${pendingSummary.pendingNoValue} belum ada nilainya`} · belum termasuk piutang di bawah
@@ -1224,7 +1225,7 @@ export default function FinancePage() {
                   onChange={e => setReceivableSearch(e.target.value)}
                 />
                 {receivableSearch && (
-                  <button onClick={() => setReceivableSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs">✕</button>
+                  <button aria-label="Kosongkan pencarian" onClick={() => setReceivableSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs">✕</button>
                 )}
               </div>
               <div className="flex gap-1 flex-wrap">
@@ -1238,7 +1239,7 @@ export default function FinancePage() {
                   <button
                     key={f.key}
                     onClick={() => setReceivableFilter(f.key)}
-                    className={`text-xs px-2.5 py-1.5 rounded-lg border font-medium transition-colors ${receivableFilter === f.key ? 'bg-cyan-600 text-white border-cyan-600' : 'bg-white text-gray-600 border-gray-200 hover:border-cyan-300'}`}
+                    className={`text-xs px-2.5 py-1.5 rounded-lg border font-medium transition-colors ${receivableFilter === f.key ? 'bg-cyan-700 text-white border-cyan-600' : 'bg-white text-gray-600 border-gray-200 hover:border-cyan-300'}`}
                   >{f.label}</button>
                 ))}
               </div>
@@ -1256,19 +1257,19 @@ export default function FinancePage() {
                 </div>
                 <div className="sm:col-span-2">
                   <label className="label">Nama Project (versi finance)</label>
-                  <input className="input" value={receivableForm.financeProjectName} onChange={e => setReceivableForm(f => ({ ...f, financeProjectName: e.target.value }))} placeholder="Nama project seperti di invoice klien (opsional)" />
+                  <input aria-label="Nama Project (versi finance)" className="input" value={receivableForm.financeProjectName} onChange={e => setReceivableForm(f => ({ ...f, financeProjectName: e.target.value }))} placeholder="Nama project seperti di invoice klien (opsional)" />
                 </div>
                 <div>
                   <label className="label">No. Invoice</label>
-                  <input className="input" value={receivableForm.invoiceNumber} onChange={e => setReceivableForm(f => ({ ...f, invoiceNumber: e.target.value }))} placeholder="cth. WTM/EVENT/INV/2026/021/25" />
+                  <input aria-label="No. Invoice" className="input" value={receivableForm.invoiceNumber} onChange={e => setReceivableForm(f => ({ ...f, invoiceNumber: e.target.value }))} placeholder="cth. WTM/EVENT/INV/2026/021/25" />
                 </div>
                 <div>
                   <label className="label">No. PO Klien</label>
-                  <input className="input" value={receivableForm.poNumber} onChange={e => setReceivableForm(f => ({ ...f, poNumber: e.target.value }))} placeholder="opsional" />
+                  <input aria-label="No. PO Klien" className="input" value={receivableForm.poNumber} onChange={e => setReceivableForm(f => ({ ...f, poNumber: e.target.value }))} placeholder="opsional" />
                 </div>
                 <div>
                   <label className="label">No. Faktur Pajak</label>
-                  <input className="input" value={receivableForm.taxInvoiceNumber} onChange={e => setReceivableForm(f => ({ ...f, taxInvoiceNumber: e.target.value }))} placeholder="opsional" />
+                  <input aria-label="No. Faktur Pajak" className="input" value={receivableForm.taxInvoiceNumber} onChange={e => setReceivableForm(f => ({ ...f, taxInvoiceNumber: e.target.value }))} placeholder="opsional" />
                 </div>
                 <div>
                   <label className="label">Nominal (Rp) *</label>
@@ -1276,15 +1277,15 @@ export default function FinancePage() {
                 </div>
                 <div>
                   <label className="label">Tanggal Invoice</label>
-                  <input type="date" className="input" value={receivableForm.issueDate} onChange={e => setReceivableForm(f => ({ ...f, issueDate: e.target.value }))} />
+                  <input aria-label="Tanggal Invoice" type="date" className="input" value={receivableForm.issueDate} onChange={e => setReceivableForm(f => ({ ...f, issueDate: e.target.value }))} />
                 </div>
                 <div>
                   <label className="label">Jatuh Tempo</label>
-                  <input type="date" className="input" value={receivableForm.dueDate} onChange={e => setReceivableForm(f => ({ ...f, dueDate: e.target.value }))} />
+                  <input aria-label="Jatuh Tempo" type="date" className="input" value={receivableForm.dueDate} onChange={e => setReceivableForm(f => ({ ...f, dueDate: e.target.value }))} />
                 </div>
                 <div className="sm:col-span-2">
                   <label className="label">Catatan</label>
-                  <input className="input" value={receivableForm.notes} onChange={e => setReceivableForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
+                  <input aria-label="Catatan" className="input" value={receivableForm.notes} onChange={e => setReceivableForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
                 </div>
                 <div className="sm:col-span-2 flex gap-2">
                   <button type="submit" className="btn-primary text-sm" disabled={savingReceivable}>{savingReceivable ? 'Menyimpan...' : 'Simpan'}</button>
@@ -1309,7 +1310,7 @@ export default function FinancePage() {
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 font-semibold border border-cyan-200">Draft</span>}
                             {r.status === 'PAID' && !r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Lunas ✓</span>}
-                            {r.status === 'PAID' && r.paidWithoutKas && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600" title="Lunas dicatat tanpa membuat Kas Masuk — pembayarannya sudah tercatat di kas secara terpisah">kas dicatat terpisah</span>}
+                            {r.status === 'PAID' && r.paidWithoutKas && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600" title="Lunas dicatat tanpa membuat Kas Masuk, pembayarannya sudah tercatat di kas secara terpisah">kas dicatat terpisah</span>}
                             {overdue && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium animate-pulse">⚠ Lewat Tenggat</span>}
                             <p className="text-sm font-semibold text-gray-800">{r.clientName}</p>
                           </div>
@@ -1405,7 +1406,7 @@ export default function FinancePage() {
                   {m.items.map(it => (
                     <div key={it.id} className="flex items-center justify-between text-xs text-gray-600">
                       <span>
-                        {new Date(it.neededDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} · {it.project.code} — {it.project.name} — {it.label}
+                        {new Date(it.neededDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} · {it.project.code} · {it.project.name} · {it.label}
                         {it.isActual && <span className="ml-1 text-emerald-600">(aktual)</span>}
                       </span>
                       <span className="font-medium text-gray-800">{formatRupiah(it.amount)}</span>
@@ -1456,7 +1457,7 @@ export default function FinancePage() {
                     <div className="mt-2 space-y-1.5">
                       {d.projects.map(p => (
                         <div key={p.id} className="flex items-center justify-between bg-white/60 rounded-lg px-2 py-1.5">
-                          <span className="text-gray-700">{p.code} — {p.name}</span>
+                          <span className="text-gray-700">{p.code} · {p.name}</span>
                           <span className={clsx('font-semibold', p.marginActual >= 0 ? 'text-emerald-600' : 'text-red-500')}>{formatRupiah(p.marginActual)}</span>
                         </div>
                       ))}
@@ -1511,7 +1512,7 @@ export default function FinancePage() {
           <select className="select" value={budgetProjectId} onChange={e => loadBudget(e.target.value)}>
             <option value="">Pilih project...</option>
             {myProjects.map(p => (
-              <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
+              <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
             ))}
           </select>
 
@@ -1595,7 +1596,7 @@ export default function FinancePage() {
                 <form onSubmit={saveExpense} className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-gray-50 border border-gray-200 p-4">
                   <div className="sm:col-span-2">
                     <label className="label">Deskripsi *</label>
-                    <input className="input" value={expenseForm.description} onChange={e => setExpenseForm(f => ({...f, description: e.target.value}))} placeholder="cth. Sewa mobil operasional, catering tim, dll" required />
+                    <input aria-label="Deskripsi" className="input" value={expenseForm.description} onChange={e => setExpenseForm(f => ({...f, description: e.target.value}))} placeholder="cth. Sewa mobil operasional, catering tim, dll" required />
                   </div>
                   <div>
                     <label className="label">Nominal (Rp) *</label>
@@ -1603,21 +1604,21 @@ export default function FinancePage() {
                   </div>
                   <div>
                     <label className="label">Kategori</label>
-                    <select className="select" value={expenseForm.category} onChange={e => setExpenseForm(f => ({...f, category: e.target.value}))}>
+                    <select aria-label="Kategori" className="select" value={expenseForm.category} onChange={e => setExpenseForm(f => ({...f, category: e.target.value}))}>
                       {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{EXPENSE_CATEGORY_LABEL[c]}</option>)}
                     </select>
                   </div>
                   <div>
                     <label className="label">Tanggal Pengeluaran</label>
-                    <input type="date" className="input" value={expenseForm.date} onChange={e => setExpenseForm(f => ({...f, date: e.target.value}))} />
+                    <input aria-label="Tanggal Pengeluaran" type="date" className="input" value={expenseForm.date} onChange={e => setExpenseForm(f => ({...f, date: e.target.value}))} />
                   </div>
                   <div>
                     <label className="label">Vendor / Penerima</label>
-                    <input className="input" value={expenseForm.vendor} onChange={e => setExpenseForm(f => ({...f, vendor: e.target.value}))} placeholder="opsional" />
+                    <input aria-label="Vendor / Penerima" className="input" value={expenseForm.vendor} onChange={e => setExpenseForm(f => ({...f, vendor: e.target.value}))} placeholder="opsional" />
                   </div>
                   <div className="sm:col-span-2">
                     <label className="label">Catatan</label>
-                    <input className="input" value={expenseForm.notes} onChange={e => setExpenseForm(f => ({...f, notes: e.target.value}))} placeholder="opsional" />
+                    <input aria-label="Catatan" className="input" value={expenseForm.notes} onChange={e => setExpenseForm(f => ({...f, notes: e.target.value}))} placeholder="opsional" />
                   </div>
                   <div className="sm:col-span-2 flex gap-2">
                     <button type="submit" className="btn-primary text-sm" disabled={savingExpense}>{savingExpense ? 'Menyimpan...' : 'Simpan'}</button>
@@ -1693,7 +1694,7 @@ export default function FinancePage() {
                 <p className="text-xs font-bold text-blue-800">💡 Cara import pengeluaran dari Excel</p>
                 <ol className="text-xs text-blue-700 space-y-0.5 list-decimal list-inside">
                   <li>Klik <strong>"⬇ Unduh Template Excel"</strong> di atas untuk mendapatkan file template</li>
-                  <li>Isi pengeluaran di sheet <strong>"Pengeluaran"</strong> — satu baris = satu item pengeluaran</li>
+                  <li>Isi pengeluaran di sheet <strong>"Pengeluaran"</strong>, satu baris = satu item pengeluaran</li>
                   <li>Lihat sheet <strong>"Referensi Kategori"</strong> untuk daftar kategori yang valid</li>
                   <li>Klik <strong>"⬆ Import dari Excel"</strong> dan pilih file yang sudah diisi</li>
                 </ol>
@@ -1743,7 +1744,7 @@ export default function FinancePage() {
               ) : (
                 budgetMeta.canLockBudget && budgetItems.length > 0 && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 border border-gray-200 px-3 py-2 text-xs text-gray-600">
-                    <span>Forecast belum dikunci — masih bisa diubah bebas.</span>
+                    <span>Forecast belum dikunci, masih bisa diubah bebas.</span>
                     {confirmLockBudget ? (
                       <span className="inline-flex items-center gap-2 shrink-0">
                         <span className="text-amber-700">Yakin kunci?</span>
@@ -1765,7 +1766,7 @@ export default function FinancePage() {
               <div className="flex items-center justify-between gap-3 pb-2 border-b border-gray-100">
                 <div className="flex-1">
                   <label className="text-sm font-semibold text-gray-700">No. Quotation</label>
-                  <p className="text-xs text-gray-400 mt-0.5">Format: WTM/[DIVISI]/QUOT/[TAHUN]/[NO. URUT] — sesuai penomoran quotation tim Event, agar mudah disandingkan oleh Finance.</p>
+                  <p className="text-xs text-gray-400 mt-0.5">Format: WTM/[DIVISI]/QUOT/[TAHUN]/[NO. URUT], sesuai penomoran quotation tim Event, agar mudah disandingkan oleh Finance.</p>
                 </div>
                 <input
                   type="text"
@@ -2050,7 +2051,7 @@ export default function FinancePage() {
                                   Lunas
                                 </label>
                                 {budgetMeta.canEditBudget && !budgetMeta.budgetLockedAt && !forecastLocked && (
-                                  <button
+                                  <button aria-label="Hapus"
                                     onClick={() => {
                                       const entries = (item.titipanEntries || []).filter((_, i) => i !== tIdx)
                                       updateBudgetRow(idx, { titipanEntries: entries })
@@ -2180,16 +2181,17 @@ export default function FinancePage() {
         {/* Modal Pembayaran */}
         {payModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+              <DialogKeyboard onClose={() => setPayModal(null)} />
               <h3 className="text-base font-bold text-gray-900">Konfirmasi Pembayaran</h3>
               <p className="text-sm text-gray-500">
                 <span className="font-medium text-gray-800">{payModal.receivable.clientName}</span>
-                {payModal.receivable.invoiceNumber && <span className="text-gray-400"> — {payModal.receivable.invoiceNumber}</span>}
+                {payModal.receivable.invoiceNumber && <span className="text-gray-400"> {payModal.receivable.invoiceNumber}</span>}
               </p>
               <div className="space-y-3">
                 <div>
                   <label className="label">Tanggal Pembayaran *</label>
-                  <input type="date" className="input" value={payModal.paidAt} onChange={e => setPayModal(m => ({ ...m, paidAt: e.target.value }))} />
+                  <input aria-label="Tanggal Pembayaran" type="date" className="input" value={payModal.paidAt} onChange={e => setPayModal(m => ({ ...m, paidAt: e.target.value }))} />
                 </div>
                 <div>
                   <label className="label">Nominal Diterima (Rp) *</label>
@@ -2215,7 +2217,8 @@ export default function FinancePage() {
       {/* ── Modal Konfirmasi Pembayaran ── */}
       {markPaidModal && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setMarkPaidModal(null)}>
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4" onClick={e => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4" onClick={e => e.stopPropagation()}>
+            <DialogKeyboard onClose={() => setMarkPaidModal(null)} />
             <div>
               <h3 className="font-bold text-gray-900 text-base">Konfirmasi Pembayaran</h3>
               <p className="text-xs text-gray-500 mt-0.5">{markPaidModal.projectName} · {markPaidModal.vendor || '-'}</p>
@@ -2236,7 +2239,7 @@ export default function FinancePage() {
               </div>
               <div>
                 <label className="label">Tanggal Transfer</label>
-                <input
+                <input aria-label="Tanggal Transfer"
                   type="date"
                   className="input"
                   value={markPaidModal.paidAt}
@@ -2245,7 +2248,7 @@ export default function FinancePage() {
               </div>
               <div>
                 <label className="label">Catatan (opsional)</label>
-                <input
+                <input aria-label="Catatan (opsional)"
                   className="input"
                   value={markPaidModal.note}
                   onChange={e => setMarkPaidModal(m => ({ ...m, note: e.target.value }))}
@@ -2327,15 +2330,15 @@ function InvoicePanel({ payment: p, onUpdated, canEdit }) {
         <div className="mt-2 grid grid-cols-3 gap-2">
           <div>
             <label className="label">No. Invoice Vendor</label>
-            <input className="input text-xs py-1" value={form.invoiceNumber} onChange={e => setForm(f => ({ ...f, invoiceNumber: e.target.value }))} placeholder="INV-001" />
+            <input aria-label="No. Invoice Vendor" className="input text-xs py-1" value={form.invoiceNumber} onChange={e => setForm(f => ({ ...f, invoiceNumber: e.target.value }))} placeholder="INV-001" />
           </div>
           <div>
             <label className="label">Tgl Invoice</label>
-            <input type="date" className="input text-xs py-1" value={form.invoiceDate} onChange={e => setForm(f => ({ ...f, invoiceDate: e.target.value }))} />
+            <input aria-label="Tgl Invoice" type="date" className="input text-xs py-1" value={form.invoiceDate} onChange={e => setForm(f => ({ ...f, invoiceDate: e.target.value }))} />
           </div>
           <div>
             <label className="label">URL / Link Scan</label>
-            <input className="input text-xs py-1" value={form.invoiceUrl} onChange={e => setForm(f => ({ ...f, invoiceUrl: e.target.value }))} placeholder="https://..." />
+            <input aria-label="URL / Link Scan" className="input text-xs py-1" value={form.invoiceUrl} onChange={e => setForm(f => ({ ...f, invoiceUrl: e.target.value }))} placeholder="https://..." />
           </div>
           <div className="col-span-3 flex gap-2">
             <button onClick={() => setEditing(false)} className="btn-secondary text-xs py-1 px-3">Batal</button>
@@ -2430,9 +2433,9 @@ function ApprovalTimeline({ payment: p }) {
                   <div className={`h-0.5 flex-1 transition-colors ${isDone || (isActive && idx > 0) ? 'bg-emerald-400' : 'bg-gray-200'}`} />
                 )}
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 ring-2 transition-all ${
-                  isDone ? 'bg-emerald-500 ring-emerald-200 text-white' :
-                  isActive ? 'bg-violet-500 ring-violet-200 text-white animate-pulse' :
-                  isRej ? 'bg-red-400 ring-red-200 text-white' :
+                  isDone ? 'bg-emerald-700 ring-emerald-200 text-white' :
+                  isActive ? 'bg-violet-600 ring-violet-200 text-white animate-pulse' :
+                  isRej ? 'bg-red-600 ring-red-200 text-white' :
                   'bg-white ring-gray-200 text-gray-300'
                 }`}>
                   {isDone ? '✓' : isRej ? '✕' : isActive ? step.icon : <span className="text-gray-300 text-xs">{idx + 1}</span>}
@@ -2600,11 +2603,11 @@ function RevenueClientTable({ rows, accentColor = 'violet' }) {
 }
 
 const DIV_STYLE = {
-  EVENT:   { gradient: 'from-blue-600 to-cyan-500',   border: 'border-blue-100',   bg: 'from-blue-50/50',   accent: 'blue',   icon: '🎪' },
-  PH:      { gradient: 'from-amber-500 to-orange-500', border: 'border-amber-100',  bg: 'from-amber-50/50',  accent: 'amber',  icon: '🎬' },
-  CREATIVE:{ gradient: 'from-purple-600 to-pink-500',  border: 'border-purple-100', bg: 'from-purple-50/50', accent: 'violet', icon: '🎨' },
+  EVENT:   { gradient: 'from-blue-600 to-cyan-700',   border: 'border-blue-100',   bg: 'from-blue-50/50',   accent: 'blue',   icon: '🎪' },
+  PH:      { gradient: 'from-amber-700 to-orange-700', border: 'border-amber-100',  bg: 'from-amber-50/50',  accent: 'amber',  icon: '🎬' },
+  CREATIVE:{ gradient: 'from-purple-600 to-pink-700',  border: 'border-purple-100', bg: 'from-purple-50/50', accent: 'violet', icon: '🎨' },
 }
-const DIV_DEFAULT_STYLE = { gradient: 'from-gray-600 to-gray-500', border: 'border-gray-100', bg: 'from-gray-50/50', accent: 'violet', icon: '📁' }
+const DIV_DEFAULT_STYLE = { gradient: 'from-gray-600 to-gray-700', border: 'border-gray-100', bg: 'from-gray-50/50', accent: 'violet', icon: '📁' }
 
 function RevenuePerClientCard({ rows, rowsByDivision }) {
   const grandTotal = rows.reduce((s, r) => s + r.totalValue, 0)
@@ -2628,7 +2631,7 @@ function RevenuePerClientCard({ rows, rowsByDivision }) {
 
       {/* Semua Divisi */}
       <details className="rounded-xl border border-violet-100 bg-gradient-to-r from-violet-50/50 to-white overflow-hidden shadow-sm">
-        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-violet-600 to-purple-500 text-white list-none">
+        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-violet-600 to-purple-700 text-white list-none">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-md bg-white/20 flex items-center justify-center text-xs">📊</span>
             <span className="text-sm font-bold tracking-tight">Semua Divisi (Total)</span>
@@ -2725,7 +2728,7 @@ function ProfitabilityByProjectCard({ rows }) {
                   <td className="py-3 px-4 text-right font-semibold text-gray-800 text-sm whitespace-nowrap hidden md:table-cell">{formatRupiah(r.projectValue)}</td>
                   <td className="py-3 px-4 text-right text-sm hidden md:table-cell">
                     {r.actualCost === 0
-                      ? <span className="text-gray-300 italic text-xs">—</span>
+                      ? <span className="text-gray-300 italic text-xs">-</span>
                       : <span className="font-semibold text-gray-800">{formatRupiah(r.actualCost)}</span>
                     }
                   </td>

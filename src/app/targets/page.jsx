@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { DIVISION_LABEL } from '@/lib/constants'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 const DIVISIONS = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
 const VIEW_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE']
@@ -19,6 +20,7 @@ export default function TargetsPage() {
   const [year, setYear] = useState(new Date().getFullYear())
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({})
   const [saving, setSaving] = useState(false)
@@ -30,16 +32,25 @@ export default function TargetsPage() {
 
   const fetchData = () => {
     setLoading(true)
-    fetch(`/api/targets?year=${year}`).then(r => r.ok ? r.json() : null).then(d => {
-      setData(d)
-      if (d) setForm(d.targets)
-      setLoading(false)
-    })
+    setLoadError(false)
+    fetch(`/api/targets?year=${year}`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(d => { setData(d); setForm(d.targets) })
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => {
     if (status === 'authenticated' && VIEW_ROLES.includes(session.user.role)) fetchData()
   }, [status, session, year])
+
+  if (status === 'authenticated' && VIEW_ROLES.includes(session?.user.role) && !loading && loadError) {
+    return (
+      <div className="min-h-screen bg-brand-50 flex items-center justify-center p-4">
+        <div className="card w-full max-w-md"><LoadError what="target tahunan" onRetry={fetchData} /></div>
+      </div>
+    )
+  }
 
   if (status !== 'authenticated' || !VIEW_ROLES.includes(session?.user.role) || loading || !data) {
     return (

@@ -152,7 +152,7 @@ export async function POST(req) {
   const fmtAmount = `Rp ${Math.round(payment.amount).toLocaleString('id-ID')}`
   await Promise.all(approvers.map(u => notifyUser({
     userId: u.id, type: 'PAYMENT_APPROVAL',
-    title: 'Pengajuan Pembayaran Baru — Menunggu Approval Anda',
+    title: 'Pengajuan Pembayaran Baru · Menunggu Approval Anda',
     message: `${project.name}: ${fmtAmount} (${payment.vendor || '-'}) diajukan oleh ${session.user.name}.`,
     link: '/finance',
   }).catch(() => {})))

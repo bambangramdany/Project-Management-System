@@ -119,30 +119,30 @@ export default function CashflowPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="label">Tipe</label>
-                <select className="select" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
+                <select aria-label="Tipe" className="select" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
                   <option value="IN">Kas Masuk</option>
                   <option value="OUT">Kas Keluar</option>
                 </select>
               </div>
               <div>
                 <label className="label">Nominal</label>
-                <input type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
+                <input aria-label="Nominal" type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
               </div>
               <div>
                 <label className="label">Tanggal</label>
-                <input type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+                <input aria-label="Tanggal" type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
               </div>
             </div>
             <div>
               <label className="label">Keterangan</label>
-              <input className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Pembayaran DP klien Project X" />
+              <input aria-label="Keterangan" className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Pembayaran DP klien Project X" />
             </div>
             {/* Field tambahan khusus Kas Masuk */}
             {form.type === 'IN' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-gray-100">
                 <div>
                   <label className="label">
-                    No. Invoice <span className="text-gray-400 font-normal">(opsional — tulis "-" jika tidak ada)</span>
+                    No. Invoice <span className="text-gray-400 font-normal">(opsional, tulis "-" jika tidak ada)</span>
                   </label>
                   <input className="input font-mono" value={form.invoiceRef}
                     onChange={e => setForm(f => ({ ...f, invoiceRef: e.target.value }))}
@@ -198,7 +198,7 @@ export default function CashflowPage() {
                 {!tx.paymentRequestId && (
                   confirmDeleteId === tx.id ? (
                     <span className="inline-flex items-center gap-1 mt-1">
-                      <button onClick={() => remove(tx.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                      <button onClick={() => remove(tx.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                       <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                     </span>
                   ) : (

@@ -54,7 +54,7 @@ export async function GET(req) {
     const isToday = item.neededDate < new Date(todayStart.getTime() + 86400000)
     const when = isToday ? 'HARI INI' : '3 hari lagi'
     const title = `Kebutuhan dana vendor ${when}`
-    const message = `${item.project.code} — ${item.project.name}: "${item.label}" sebesar Rp ${Math.round(item.quotedAmount).toLocaleString('id-ID')} dibutuhkan ${when.toLowerCase()}.`
+    const message = `${item.project.code} · ${item.project.name}: "${item.label}" sebesar Rp ${Math.round(item.quotedAmount).toLocaleString('id-ID')} dibutuhkan ${when.toLowerCase()}.`
     const link = `/finance`
 
     const recipients = new Set()

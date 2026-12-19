@@ -24,7 +24,7 @@ const STATUS_CLS = {
 }
 
 function fmtDate(ymd) {
-  if (!ymd) return '—'
+  if (!ymd) return '-'
   return new Date(ymd + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 }
 
@@ -32,7 +32,7 @@ function Stat({ label, value, sub, tone = 'text-gray-900' }) {
   return (
     <div className="bg-white rounded-2xl px-4 py-3 border border-gray-100">
       <p className="text-[11px] text-gray-400 font-medium">{label}</p>
-      <p className={`text-xl font-black mt-0.5 tabular-nums ${tone}`}>{value ?? '—'}</p>
+      <p className={`text-xl font-black mt-0.5 tabular-nums ${tone}`}>{value ?? '-'}</p>
       {sub && <p className="text-[11px] text-gray-400 mt-0.5">{sub}</p>}
     </div>
   )
@@ -85,7 +85,7 @@ function ItemCard({ a }) {
                   </span>
                   <span className="text-gray-700 break-words min-w-0">
                     {u.reason && <b className="text-gray-800">{u.reason}: </b>}
-                    {u.note || <span className="text-gray-300">—</span>}
+                    {u.note || <span className="text-gray-300">-</span>}
                     {u.late && <span className="ml-1 text-[10px] text-orange-600">(telat)</span>}
                   </span>
                 </li>
@@ -185,7 +185,7 @@ function RiwayatKerja() {
               {overview.completeness.map(c => (
                 <div key={c.divisi} className="flex items-center justify-between text-xs py-1">
                   <span className="text-gray-700">{DIVISI_LABEL[c.divisi] || c.divisi}</span>
-                  <span className={`font-semibold tabular-nums ${c.pct >= 90 ? 'text-green-600' : c.pct >= 60 ? 'text-amber-600' : 'text-red-500'}`}>{c.pct ?? '—'}% <span className="font-normal text-gray-500">({c.filled}/{c.total})</span></span>
+                  <span className={`font-semibold tabular-nums ${c.pct >= 90 ? 'text-green-600' : c.pct >= 60 ? 'text-amber-600' : 'text-red-500'}`}>{c.pct ?? '-'}% <span className="font-normal text-gray-500">({c.filled}/{c.total})</span></span>
                 </div>
               ))}
               <p className="text-[11px] text-gray-500 mt-1.5">Finance &amp; HRGA tidak dihitung. Tugas lama terisi saat update berikutnya.</p>
@@ -195,7 +195,7 @@ function RiwayatKerja() {
               {overview.others.length === 0
                 ? <p className="text-xs text-gray-500">Belum ada.</p>
                 : overview.others.map(o => (
-                  <p key={o.group + o.text} className="text-xs text-gray-700 py-0.5">{o.group} › “{o.text}” <span className={o.count >= 3 ? 'font-semibold text-violet-700' : 'text-gray-500'}>— {o.count}×{o.count >= 3 ? ' · usulkan jadi kategori resmi' : ''}</span></p>
+                  <p key={o.group + o.text} className="text-xs text-gray-700 py-0.5">{o.group} › “{o.text}” <span className={o.count >= 3 ? 'font-semibold text-violet-700' : 'text-gray-500'}> · {o.count}×{o.count >= 3 ? ' · usulkan jadi kategori resmi' : ''}</span></p>
                 ))}
             </div>
           </div>
@@ -208,7 +208,7 @@ function RiwayatKerja() {
             <div>
               <p className="text-base font-bold text-gray-900">{data.user.name}</p>
               <p className="text-xs text-gray-400">
-                {data.user.jobTitle || data.user.role} · {DIVISI_LABEL[data.user.divisi] || data.user.divisi || '—'} · {fmtDate(data.period.from)} – {fmtDate(data.period.to)}
+                {data.user.jobTitle || data.user.role} · {DIVISI_LABEL[data.user.divisi] || data.user.divisi || '-'} · {fmtDate(data.period.from)} – {fmtDate(data.period.to)}
               </p>
             </div>
 
@@ -240,13 +240,13 @@ function RiwayatKerja() {
               <div className="bg-white rounded-2xl border border-gray-100 px-4 py-3">
                 <p className="text-xs font-semibold text-green-700 mb-1.5">⚡ Paling cepat dibanding rencana</p>
                 {s.fastest.length ? s.fastest.map(t => (
-                  <p key={t.id} className="text-xs text-gray-700 py-0.5">{t.title} <span className="text-gray-400">— {t.actualDays}/{t.plannedDays} hari</span></p>
+                  <p key={t.id} className="text-xs text-gray-700 py-0.5">{t.title} <span className="text-gray-400">{t.actualDays}/{t.plannedDays} hari</span></p>
                 )) : <p className="text-xs text-gray-400">Belum ada tugas selesai sesuai/lebih cepat dari rencana.</p>}
               </div>
               <div className="bg-white rounded-2xl border border-gray-100 px-4 py-3">
                 <p className="text-xs font-semibold text-red-600 mb-1.5">🐢 Paling molor dibanding rencana</p>
                 {s.slowest.length ? s.slowest.map(t => (
-                  <p key={t.id} className="text-xs text-gray-700 py-0.5">{t.title} <span className="text-gray-400">— {t.actualDays}/{t.plannedDays} hari</span></p>
+                  <p key={t.id} className="text-xs text-gray-700 py-0.5">{t.title} <span className="text-gray-400">{t.actualDays}/{t.plannedDays} hari</span></p>
                 )) : <p className="text-xs text-gray-400">Tidak ada tugas selesai yang melebihi rencana.</p>}
               </div>
             </div>
@@ -254,7 +254,7 @@ function RiwayatKerja() {
             {data.byCategory?.length > 0 && (
               <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between gap-2 flex-wrap">
-                  <p className="text-xs font-semibold text-gray-700">Per kategori — dibanding rata-rata tim</p>
+                  <p className="text-xs font-semibold text-gray-700">Per kategori, dibanding rata-rata tim</p>
                   <p className="text-[11px] text-gray-500">rata-rata tim = anggota lain, kategori sama, selesai dalam periode ini</p>
                 </div>
                 <div className="overflow-x-auto">
@@ -277,10 +277,10 @@ function RiwayatKerja() {
                             {c.others.length > 0 && <span className="block text-[10px] text-gray-500">{c.others.join(', ')}</span>}
                           </td>
                           <td className="py-2">{c.total}<span className="text-gray-500"> ({c.done} selesai)</span></td>
-                          <td className={`py-2 font-semibold ${slower ? 'text-red-600' : faster ? 'text-green-600' : 'text-gray-800'}`}>{c.avgDays !== null ? `${c.avgDays} hari` : '—'}</td>
-                          <td className="py-2 text-gray-700">{c.teamAvgDays !== null ? `${c.teamAvgDays} hari` : '—'}{c.teamN ? <span className="text-gray-500"> (n={c.teamN})</span> : ''}</td>
-                          <td className="py-2">{c.onTimeRate !== null ? `${c.onTimeRate}%` : '—'}</td>
-                          <td className="text-left px-2 py-2 text-gray-600">{c.recentNotes.length ? c.recentNotes.map((n, i) => <span key={i} className="block">“{n}”</span>) : '—'}</td>
+                          <td className={`py-2 font-semibold ${slower ? 'text-red-600' : faster ? 'text-green-600' : 'text-gray-800'}`}>{c.avgDays !== null ? `${c.avgDays} hari` : '-'}</td>
+                          <td className="py-2 text-gray-700">{c.teamAvgDays !== null ? `${c.teamAvgDays} hari` : '-'}{c.teamN ? <span className="text-gray-500"> (n={c.teamN})</span> : ''}</td>
+                          <td className="py-2">{c.onTimeRate !== null ? `${c.onTimeRate}%` : '-'}</td>
+                          <td className="text-left px-2 py-2 text-gray-600">{c.recentNotes.length ? c.recentNotes.map((n, i) => <span key={i} className="block">“{n}”</span>) : '-'}</td>
                         </tr>
                       )
                     })}</tbody>
@@ -304,7 +304,7 @@ function RiwayatKerja() {
                     <tbody>{s.byProject.map(p => (
                       <tr key={p.name} className="border-b border-gray-50 text-center">
                         <td className="text-left px-4 py-2 text-gray-800">{p.name}</td>
-                        <td>{p.total}</td><td>{p.done}</td><td>{p.avgDays !== null ? `${p.avgDays} hari` : '—'}</td>
+                        <td>{p.total}</td><td>{p.done}</td><td>{p.avgDays !== null ? `${p.avgDays} hari` : '-'}</td>
                         <td className={p.overdue ? 'text-red-600' : ''}>{p.overdue}</td>
                         <td className={p.blocked ? 'text-amber-600' : ''}>{p.blocked}</td>
                         <td className={p.unresponsive ? 'text-orange-600' : ''}>{p.unresponsive}</td>
@@ -325,7 +325,7 @@ function RiwayatKerja() {
               <summary className="cursor-pointer select-none font-semibold text-gray-600">Cara membaca & keterbatasan data</summary>
               <ul className="mt-2 space-y-1 list-disc pl-4">
                 <li>Semua hitungan hari = <b>hari kerja</b> (Senin–Jumat). Tugas diurutkan dari yang paling perlu perhatian.</li>
-                <li><b>Kendala</b>: ada update berstatus Terlambat/Hold/Bermasalah (catatan wajib diisi) — klik tugas untuk membaca catatannya.</li>
+                <li><b>Kendala</b>: ada update berstatus Terlambat/Hold/Bermasalah (catatan wajib diisi), klik tugas untuk membaca catatannya.</li>
                 <li><b>Kurang tanggap</b> jika salah satu: update pertama ≥{THRESHOLDS.slowResponseDays} hari kerja setelah tugas dibuat;
                   ≥{Math.round(THRESHOLDS.gapRatio * 100)}% hari kerja tanpa update (tugas ≥{THRESHOLDS.minTrackedDays} hari);
                   atau ≥{THRESHOLDS.onTrackOverdue}× lapor &quot;Berjalan&quot; padahal sudah lewat deadline.</li>

@@ -174,7 +174,7 @@ export async function PATCH(req) {
     if (hourWIB() >= EVENING_DEADLINE_HOUR_WIB) return NextResponse.json({ error: 'Sudah lewat batas laporan sore, konfirmasi tidak bisa dibatalkan' }, { status: 400 })
     const cur = await prisma.dailyCheckIn.findUnique({ where: { userId_date: { userId: session.user.id, date } } })
     if (!cur?.eveningAt) return NextResponse.json(cur || {})
-    if (cur.eveningReasonStatus) return NextResponse.json({ error: 'Sudah ada alasan laporan sore yang diajukan — tidak bisa dibatalkan' }, { status: 400 })
+    if (cur.eveningReasonStatus) return NextResponse.json({ error: 'Sudah ada alasan laporan sore yang diajukan, tidak bisa dibatalkan' }, { status: 400 })
     const record = await prisma.dailyCheckIn.update({ where: { id: cur.id }, data: { eveningAt: null, eveningNote: null } })
     await logAudit({
       userId: session.user.id, action: 'CHECKIN_EVENING_UNDO', entity: 'DailyCheckIn', entityId: cur.id,

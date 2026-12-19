@@ -40,7 +40,7 @@ export async function GET(req) {
   const filledSet = new Set(existing.map(a => `${a.evaluatorId}:${a.userId}:${a.kpiKey}`))
 
   const urgency = isDeadline
-    ? `HARI INI — batas akhir akhir bulan pukul 23.59! Data HR diambil besok.`
+    ? `HARI INI, batas akhir akhir bulan pukul 23.59! Data HR diambil besok.`
     : isH3
       ? `${lastDay - dayOfMonth} hari lagi (H-3)`
       : `${lastDay - dayOfMonth} hari lagi (H-7)`
@@ -61,8 +61,8 @@ export async function GET(req) {
     await notifyUser({
       userId: user.id,
       type: 'KPI_REMINDER',
-      title: `Penilaian diri KPI — ${urgency}`,
-      message: `Kamu belum mengisi self-assessment KPI periode ${period}. Selesaikan sebelum akhir bulan pukul 23.59 — data HR diambil awal bulan berikutnya.`,
+      title: `Penilaian diri KPI · ${urgency}`,
+      message: `Kamu belum mengisi self-assessment KPI periode ${period}. Selesaikan sebelum akhir bulan pukul 23.59, data HR diambil awal bulan berikutnya.`,
       link: '/scores',
     })
     notifiedSelf++
@@ -83,7 +83,7 @@ export async function GET(req) {
       await notifyUser({
         userId: evaluator.id,
         type: 'KPI_REMINDER',
-        title: `Penilaian tim KPI — ${urgency}`,
+        title: `Penilaian tim KPI · ${urgency}`,
         message: `Kamu belum mengisi KPI periode ${period} untuk: ${pendingTargets.join(', ')}. Selesaikan sebelum akhir bulan pukul 23.59.`,
         link: '/scores',
       })

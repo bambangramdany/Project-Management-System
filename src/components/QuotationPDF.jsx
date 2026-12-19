@@ -201,7 +201,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
         )}
 
         <Letterhead
-          docTitle={isDraft ? 'QUOTATION — DRAFT INTERNAL' : 'QUOTATION'}
+          docTitle={isDraft ? 'QUOTATION · DRAFT INTERNAL' : 'QUOTATION'}
           docNumber={q.quotationNumber}
           docSubtitle={null}
           company={COMPANY}
@@ -211,7 +211,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
         {isDraft && (
           <View style={s.draftBanner}>
             <View style={{ flex: 1 }}>
-              <Text style={s.draftBannerText}>⚠  DOKUMEN INTERNAL — JANGAN DIKIRIM KE KLIEN</Text>
+              <Text style={s.draftBannerText}>⚠  DOKUMEN INTERNAL · JANGAN DIKIRIM KE KLIEN</Text>
               <Text style={s.draftBannerNote}>Draft ini berisi data HPP &amp; titipan klien yang bersifat rahasia. Hanya untuk review internal oleh reviewer dan direktur.</Text>
             </View>
           </View>
@@ -288,7 +288,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
                   <Text style={[s.td, s.cQty]}>{it.qty}</Text>
                   <Text style={[s.td, s.cDay]}>{it.days}</Text>
                   <Text style={[s.td, s.cSub]}>
-                    {it.rate == null ? '—' : rp((it.subtotal || 0) + (it.titipanKlien ?? 0))}
+                    {it.rate == null ? '-' : rp((it.subtotal || 0) + (it.titipanKlien ?? 0))}
                   </Text>
                 </View>
               ))}
@@ -383,13 +383,13 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
                             {titipan > 0 && <Text style={[s.internalTdMuted, { color: '#D97706' }]}>Titipan: {rp(titipan)}</Text>}
                           </View>
                           <Text style={[hppEff == null ? s.internalTdMuted : s.internalTd, s.ciHpp]}>
-                            {hppEff != null ? rp(hppEff) : '—'}
+                            {hppEff != null ? rp(hppEff) : '-'}
                           </Text>
                           <Text style={[titipan === 0 ? s.internalTdMuted : s.internalTd, s.ciTitipan]}>
-                            {titipan > 0 ? rp(titipan) : '—'}
+                            {titipan > 0 ? rp(titipan) : '-'}
                           </Text>
                           <Text style={[margin == null ? s.internalTdMuted : s.internalTdRed, s.ciMargin]}>
-                            {margin != null ? `${rp(margin)}${marginP != null ? ` (${marginP.toFixed(1)}%)` : ''}` : '—'}
+                            {margin != null ? `${rp(margin)}${marginP != null ? ` (${marginP.toFixed(1)}%)` : ''}` : '-'}
                           </Text>
                           <Text style={[s.internalTd, s.ciQuot]}>{rp(quot)}</Text>
                         </View>
@@ -431,7 +431,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
               )}
               {internal.hppFilled < internal.itemCount && (
                 <Text style={{ fontSize: 6.5, color: '#DC2626', marginTop: 4 }}>
-                  ⚠ {internal.itemCount - internal.hppFilled} item belum diisi HPP — margin belum lengkap
+                  ⚠ {internal.itemCount - internal.hppFilled} item belum diisi HPP, margin belum lengkap
                 </Text>
               )}
             </View>
@@ -491,7 +491,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
         {/* Footer */}
         <View style={s.footer} fixed>
           <Text style={[s.footerText, isDraft && { color: '#DC2626', fontFamily: 'Helvetica-Bold' }]}>
-            {isDraft ? '🔒 DRAFT INTERNAL — RAHASIA  ·  ' : ''}{COMPANY.legalName}  ·  {q.quotationNumber}
+            {isDraft ? '🔒 DRAFT INTERNAL · RAHASIA  ·  ' : ''}{COMPANY.legalName}  ·  {q.quotationNumber}
           </Text>
           <Text style={s.footerText} render={({ pageNumber, totalPages }) => `Halaman ${pageNumber} dari ${totalPages}`} />
         </View>

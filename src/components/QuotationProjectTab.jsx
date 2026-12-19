@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -168,10 +169,11 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
       {/* Link picker modal */}
       {showLinkPicker && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-xl w-full max-w-lg">
+            <DialogKeyboard onClose={() => setShowLinkPicker(false)} />
             <div className="flex items-center justify-between p-4 border-b">
               <h3 className="font-semibold text-gray-800">Hubungkan Quotation ke Project ini</h3>
-              <button onClick={() => setShowLinkPicker(false)} className="text-gray-400 hover:text-gray-600">✕</button>
+              <button aria-label="Tutup" onClick={() => setShowLinkPicker(false)} className="text-gray-400 hover:text-gray-600">✕</button>
             </div>
             <div className="p-4">
               <input className="input mb-3 text-sm" placeholder="Cari nama klien / event / nomor..."
@@ -301,7 +303,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                     ↩ Kembalikan Draft
                   </button>
                   <button onClick={() => approveAction(q.id, 'approve_wulan')}
-                    className="text-sm px-3 py-1.5 rounded-lg bg-yellow-600 text-white hover:bg-yellow-700">
+                    className="text-sm px-3 py-1.5 rounded-lg bg-yellow-700 text-white hover:bg-yellow-800">
                     ✓ Approve (Wulan)
                   </button>
                 </>
@@ -313,7 +315,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                     ↩ Kembalikan Draft
                   </button>
                   <button onClick={() => approveAction(q.id, 'approve_director')}
-                    className="text-sm px-3 py-1.5 rounded-lg bg-orange-600 text-white hover:bg-orange-700">
+                    className="text-sm px-3 py-1.5 rounded-lg bg-orange-700 text-white hover:bg-orange-800">
                     ✓ Approve Final (Direktur)
                   </button>
                 </>
@@ -325,7 +327,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                     ✗ Lost
                   </button>
                   <button onClick={() => markWon(q.id)}
-                    className="text-sm px-3 py-1.5 rounded-lg bg-green-600 text-white hover:bg-green-700">
+                    className="text-sm px-3 py-1.5 rounded-lg bg-green-700 text-white hover:bg-green-800">
                     🏆 Won
                   </button>
                 </>
@@ -335,7 +337,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
               {q.status === 'WON' && canManage && (
                 <div className="flex-1 flex items-center flex-wrap gap-2">
                   <span className="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ✓ {q.isAddCost ? 'Add Cost' : 'Quotation Utama'} — otomatis masuk Forecast Budget
+                    ✓ {q.isAddCost ? 'Add Cost' : 'Quotation Utama'}, otomatis masuk Forecast Budget
                   </span>
                   <button
                     onClick={() => syncToForecast(q.id)}

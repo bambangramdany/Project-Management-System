@@ -33,7 +33,7 @@ const DIV_LABEL = {
 }
 
 const SCORE_LABEL = (s) => {
-  if (s === null) return { text: '—', cls: 'text-gray-300' }
+  if (s === null) return { text: '-', cls: 'text-gray-300' }
   if (s >= 4.5) return { text: `⭐ ${s}`, cls: 'text-emerald-600 font-bold' }
   if (s >= 3.5) return { text: `✓ ${s}`, cls: 'text-green-600 font-medium' }
   if (s >= 2.5) return { text: `~ ${s}`, cls: 'text-yellow-600' }
@@ -91,7 +91,7 @@ function EditPanel({ row, period, onSaved, onCancel }) {
       <td colSpan={15} className="p-4">
         <div className="space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <p className="font-bold text-gray-800">✏️ Edit Gaji — {row.name}</p>
+            <p className="font-bold text-gray-800">✏️ Edit Gaji · {row.name}</p>
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500">THP Preview:</span>
               <span className={`text-base font-bold ${previewTHP >= 0 ? 'text-brand-700' : 'text-red-600'}`}>{fmt(previewTHP)}</span>
@@ -101,15 +101,15 @@ function EditPanel({ row, period, onSaved, onCancel }) {
           {/* Baris 1: info dasar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div><label className="label">ID Karyawan</label>
-              <input className="input text-sm" value={form.employeeId||''} onChange={e=>set('employeeId',e.target.value)} placeholder="001" /></div>
+              <input aria-label="ID Karyawan" className="input text-sm" value={form.employeeId||''} onChange={e=>set('employeeId',e.target.value)} placeholder="001" /></div>
             <div><label className="label">Gaji Pokok</label><RupiahInput value={form.gajiPokok} onChange={v=>set('gajiPokok',v)} /></div>
             <div><label className="label">Bank</label>
-              <select className="select text-sm" value={form.bank||''} onChange={e=>set('bank',e.target.value)}>
-                <option value="">— Pilih —</option>
+              <select aria-label="Bank" className="select text-sm" value={form.bank||''} onChange={e=>set('bank',e.target.value)}>
+                <option value="">Pilih</option>
                 {['BCA','BRI','BNI','Mandiri','BSI','CIMB','Permata','Lainnya'].map(b=><option key={b}>{b}</option>)}
               </select></div>
             <div><label className="label">No. Rekening</label>
-              <input className="input text-sm" value={form.nomorRekening||''} onChange={e=>set('nomorRekening',e.target.value)} placeholder="0123456789" /></div>
+              <input aria-label="No. Rekening" className="input text-sm" value={form.nomorRekening||''} onChange={e=>set('nomorRekening',e.target.value)} placeholder="0123456789" /></div>
           </div>
 
           {/* Tunjangan */}
@@ -135,7 +135,7 @@ function EditPanel({ row, period, onSaved, onCancel }) {
           </div>
 
           <div><label className="label">Catatan</label>
-            <input className="input text-sm" value={form.notes||''} onChange={e=>set('notes',e.target.value)} placeholder="opsional" /></div>
+            <input aria-label="Catatan" className="input text-sm" value={form.notes||''} onChange={e=>set('notes',e.target.value)} placeholder="opsional" /></div>
 
           <div className="flex items-center gap-3 pt-1">
             <button onClick={save} disabled={saving} className="btn-primary text-sm">{saving?'Menyimpan...':'Simpan'}</button>
@@ -165,7 +165,7 @@ function BonusProjectPanel({ period }) {
           <span className="text-xl">💰</span>
           <div className="text-left">
             <div className="font-bold text-gray-800">Panduan Bonus Project</div>
-            <div className="text-xs text-gray-500">Project INVOICING bulan ini — dasar pemberian bonus project ke tim</div>
+            <div className="text-xs text-gray-500">Project INVOICING bulan ini, dasar pemberian bonus project ke tim</div>
           </div>
         </div>
         <span className="text-gray-400 text-lg">{open?'▲':'▼'}</span>
@@ -176,7 +176,7 @@ function BonusProjectPanel({ period }) {
           : projects.length===0 ? <p className="text-sm text-gray-400">Tidak ada project berstatus INVOICING bulan ini.</p>
           : (
             <div className="space-y-3">
-              <p className="text-xs text-gray-500">Project di bawah sudah masuk tahap <strong>INVOICING</strong> — invoice sudah dikirim ke klien.
+              <p className="text-xs text-gray-500">Project di bawah sudah masuk tahap <strong>INVOICING</strong>, invoice sudah dikirim ke klien.
                 Tim yang terlibat berhak mendapat bonus project. Masukkan nominal di kolom <em>Bonus Project</em> pada tabel di atas.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {projects.map(p=>(
@@ -331,10 +331,10 @@ export default function SalaryPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold">
-                  Import Payroll {importResult.period && `— ${importResult.period}`}
+                  Import Payroll {importResult.period && ` · ${importResult.period}`}
                   {(importResult.imported > 0 || importResult.updated > 0)
                     ? ` ✓ ${importResult.imported} dibuat, ${importResult.updated} diupdate`
-                    : ' — Tidak ada data yang berhasil diimpor'}
+                    : ' · Tidak ada data yang berhasil diimpor'}
                   {importResult.skipped > 0 && `, ${importResult.skipped} gagal`}
                 </p>
                 {importResult.notFound?.length > 0 && (
@@ -344,7 +344,7 @@ export default function SalaryPage() {
                   <p key={i} className="text-xs mt-0.5 opacity-70">{err}</p>
                 ))}
               </div>
-              <button onClick={() => setImportResult(null)} className="text-gray-400 hover:text-gray-600 shrink-0">✕</button>
+              <button aria-label="Tutup" onClick={() => setImportResult(null)} className="text-gray-400 hover:text-gray-600 shrink-0">✕</button>
             </div>
           </div>
         )}
@@ -384,7 +384,7 @@ export default function SalaryPage() {
           <div className="card overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-gray-800">Rekapitulasi Gaji — {MONTHS[pm-1]} {py}</h2>
+                <h2 className="text-sm font-bold text-gray-800">Rekapitulasi Gaji · {MONTHS[pm-1]} {py}</h2>
                 <p className="text-xs text-gray-400 mt-0.5">Seluruh karyawan aktif · klik Edit untuk mengisi atau mengubah komponen gaji</p>
               </div>
               <span className="text-xs text-gray-400">{allRows.length} karyawan</span>
@@ -453,14 +453,14 @@ export default function SalaryPage() {
                           <td className="px-2 py-2.5">
                             <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${color.badge}`}>{row.divisi==='FINANCE_HRGA'?'Finance+GA':row.divisi}</span>
                           </td>
-                          <td className="px-2 py-2.5 text-right text-gray-600">{row.gajiPokok ? fmt(row.gajiPokok) : <span className="text-gray-300">—</span>}</td>
-                          <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganJabatan ? fmt(row.tunjanganJabatan) : <span className="text-gray-300">—</span>}</td>
-                          <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganKinerja ? fmt(row.tunjanganKinerja) : <span className="text-gray-300">—</span>}</td>
-                          <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganTransport ? fmt(row.tunjanganTransport) : <span className="text-gray-300">—</span>}</td>
-                          <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganProject ? fmt(row.tunjanganProject) : <span className="text-gray-300">—</span>}</td>
-                          <td className="px-2 py-2.5 text-right font-semibold text-emerald-700 hidden lg:table-cell">{row.bonusProject ? fmt(row.bonusProject) : <span className="text-gray-300">—</span>}</td>
-                          <td className="px-2 py-2.5 text-right text-blue-600 hidden lg:table-cell">{row.thrBonus ? fmt(row.thrBonus) : <span className="text-gray-300">—</span>}</td>
-                          <td className="px-2 py-2.5 text-right text-red-500 hidden lg:table-cell">{totalPotongan ? fmt(totalPotongan) : <span className="text-gray-300">—</span>}</td>
+                          <td className="px-2 py-2.5 text-right text-gray-600">{row.gajiPokok ? fmt(row.gajiPokok) : <span className="text-gray-300">-</span>}</td>
+                          <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganJabatan ? fmt(row.tunjanganJabatan) : <span className="text-gray-300">-</span>}</td>
+                          <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganKinerja ? fmt(row.tunjanganKinerja) : <span className="text-gray-300">-</span>}</td>
+                          <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganTransport ? fmt(row.tunjanganTransport) : <span className="text-gray-300">-</span>}</td>
+                          <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganProject ? fmt(row.tunjanganProject) : <span className="text-gray-300">-</span>}</td>
+                          <td className="px-2 py-2.5 text-right font-semibold text-emerald-700 hidden lg:table-cell">{row.bonusProject ? fmt(row.bonusProject) : <span className="text-gray-300">-</span>}</td>
+                          <td className="px-2 py-2.5 text-right text-blue-600 hidden lg:table-cell">{row.thrBonus ? fmt(row.thrBonus) : <span className="text-gray-300">-</span>}</td>
+                          <td className="px-2 py-2.5 text-right text-red-500 hidden lg:table-cell">{totalPotongan ? fmt(totalPotongan) : <span className="text-gray-300">-</span>}</td>
                           <td className="px-2 py-2.5 text-right font-bold bg-gray-50 text-gray-900 whitespace-nowrap">
                             {row.thp !== null ? fmt(row.thp) : <span className="text-gray-300 font-normal text-[10px]">Belum diisi</span>}
                           </td>
@@ -468,7 +468,7 @@ export default function SalaryPage() {
                           <td className="px-2 py-2.5 text-center hidden lg:table-cell">
                             {assetInfo
                               ? <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${assetInfo.cls}`}>{assetInfo.text}</span>
-                              : <span className="text-gray-300">—</span>}
+                              : <span className="text-gray-300">-</span>}
                           </td>
                           <td className="px-3 py-2.5 text-right whitespace-nowrap">
                             {canEditSalary && (
@@ -518,7 +518,7 @@ export default function SalaryPage() {
                   {summary && (
                     <tr className="bg-brand-900 text-white text-xs font-bold border-t-4 border-brand-600">
                       <td colSpan={3} className="px-4 py-3 text-brand-200 uppercase tracking-wider">
-                        TOTAL BEBAN PERUSAHAAN — {MONTHS[pm-1].toUpperCase()} {py}
+                        TOTAL BEBAN PERUSAHAAN · {MONTHS[pm-1].toUpperCase()} {py}
                       </td>
                       <td className="px-2 py-3 text-right">{fmt(summary.totalGajiPokok)}</td>
                       <td className="px-2 py-3 text-right opacity-75 hidden lg:table-cell">
@@ -557,11 +557,11 @@ export default function SalaryPage() {
           <div className="card p-4 text-xs text-gray-500 space-y-1">
             <p className="font-semibold text-gray-700 mb-2">Keterangan Kolom Kontribusi (rata-rata score 3 bulan terakhir)</p>
             <div className="flex flex-wrap gap-x-6 gap-y-1">
-              <span><span className="font-bold text-emerald-700">Aset</span> ≥ 4.0 — kontributor utama, pertahankan</span>
-              <span><span className="font-medium text-green-700">Produktif</span> 3.0–3.9 — karyawan baik</span>
-              <span><span className="font-semibold text-yellow-700">Perlu Review</span> 2.0–2.9 — butuh pembinaan</span>
-              <span><span className="font-bold text-red-700">Evaluasi</span> &lt; 2.0 — pertimbangkan keputusan</span>
-              <span className="text-gray-400">— = belum ada penilaian</span>
+              <span><span className="font-bold text-emerald-700">Aset</span> ≥ 4.0, kontributor utama, pertahankan</span>
+              <span><span className="font-medium text-green-700">Produktif</span> 3.0–3.9, karyawan baik</span>
+              <span><span className="font-semibold text-yellow-700">Perlu Review</span> 2.0–2.9, butuh pembinaan</span>
+              <span><span className="font-bold text-red-700">Evaluasi</span> &lt; 2.0, pertimbangkan keputusan</span>
+              <span className="text-gray-400">- = belum ada penilaian</span>
             </div>
           </div>
         )}

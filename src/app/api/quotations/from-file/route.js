@@ -145,9 +145,9 @@ export async function POST(req) {
     const url = process.env.SUPABASE_URL
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY
     const buf = Buffer.from(await file.arrayBuffer())
-    if (!url || !key) fileWarning = 'Penyimpanan file belum dikonfigurasi — PDF asli tidak tersimpan.'
-    else if (buf.subarray(0, 5).toString() !== '%PDF-') fileWarning = 'File bukan PDF — tidak disimpan.'
-    else if (buf.length > 4 * 1024 * 1024) fileWarning = 'PDF lebih dari 4 MB — tidak disimpan.'
+    if (!url || !key) fileWarning = 'Penyimpanan file belum dikonfigurasi · PDF asli tidak tersimpan.'
+    else if (buf.subarray(0, 5).toString() !== '%PDF-') fileWarning = 'File bukan PDF, tidak disimpan.'
+    else if (buf.length > 4 * 1024 * 1024) fileWarning = 'PDF lebih dari 4 MB, tidak disimpan.'
     else {
       const supabase = createClient(url, key)
       const safeName = (file.name || 'quotation.pdf').replace(/[^a-zA-Z0-9.\-_]/g, '_')

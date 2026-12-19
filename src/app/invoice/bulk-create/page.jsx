@@ -212,17 +212,17 @@ export default function BulkCreateInvoicePage() {
               <div className="flex flex-wrap items-end gap-3">
                 <div>
                   <label className="text-xs text-gray-500 block mb-1">Tgl Invoice</label>
-                  <input type="date" value={globalIssueDate} onChange={e => setGlobalIssueDate(e.target.value)}
+                  <input aria-label="Tgl Invoice" type="date" value={globalIssueDate} onChange={e => setGlobalIssueDate(e.target.value)}
                     className="border rounded-lg px-3 py-1.5 text-sm" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500 block mb-1">Jatuh Tempo</label>
-                  <input type="date" value={globalDueDate} onChange={e => setGlobalDueDate(e.target.value)}
+                  <input aria-label="Jatuh Tempo" type="date" value={globalDueDate} onChange={e => setGlobalDueDate(e.target.value)}
                     className="border rounded-lg px-3 py-1.5 text-sm" />
                 </div>
                 <div>
                   <label className="text-xs text-gray-500 block mb-1">Status</label>
-                  <select value={globalStatus} onChange={e => setGlobalStatus(e.target.value)}
+                  <select aria-label="Status" value={globalStatus} onChange={e => setGlobalStatus(e.target.value)}
                     className="border rounded-lg px-3 py-1.5 text-sm">
                     <option value="DRAFT">Draft</option>
                     <option value="ISSUED">Issued (Terbit)</option>

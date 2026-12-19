@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 
-const fmt = (n) => n == null ? '—' : 'Rp ' + Math.round(n).toLocaleString('id-ID')
+const fmt = (n) => n == null ? '-' : 'Rp ' + Math.round(n).toLocaleString('id-ID')
 const fmtShort = (n) => {
-  if (n == null) return '—'
+  if (n == null) return '-'
   if (n >= 1_000_000_000) return 'Rp ' + (n / 1_000_000_000).toFixed(1) + 'M'
   if (n >= 1_000_000)     return 'Rp ' + (n / 1_000_000).toFixed(1) + ' jt'
   return 'Rp ' + Math.round(n).toLocaleString('id-ID')
@@ -121,7 +121,7 @@ export default function AuditPage() {
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 space-y-1.5">
           <p className="font-semibold">📌 Cara membaca halaman ini:</p>
           <ul className="space-y-1 list-disc pl-4 text-amber-700">
-            <li><strong>Dashboard Overview Keuangan</strong> menggunakan <code className="bg-amber-100 px-1 rounded text-xs">project.projectValue</code> — bukan dari invoice. Kalau dua project berbeda untuk event yang sama, angkanya dihitung dua kali.</li>
+            <li><strong>Dashboard Overview Keuangan</strong> menggunakan <code className="bg-amber-100 px-1 rounded text-xs">project.projectValue</code>, bukan dari invoice. Kalau dua project berbeda untuk event yang sama, angkanya dihitung dua kali.</li>
             <li><strong>Data paling valid</strong> = quotation yang sudah WON dan ada invoice. Kolom "Total Quotation" adalah angka yang seharusnya.</li>
             <li><strong>Aksi yang direkomendasikan:</strong> Untuk "Nilai Tidak Sesuai" → klik "Sinkronkan" untuk update ke nilai quotation. Untuk project ganda → hapus project yang salah via halaman Project.</li>
           </ul>
@@ -132,7 +132,7 @@ export default function AuditPage() {
           {tabs.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`card p-4 text-left transition-all ${tab === t.id ? 'ring-2 ring-brand shadow-md' : 'hover:shadow-sm'}`}>
-              <p className={`text-2xl font-bold ${t.color}`}>{t.count ?? '—'}</p>
+              <p className={`text-2xl font-bold ${t.color}`}>{t.count ?? '-'}</p>
               <p className="text-xs text-gray-500 mt-0.5">{t.label}</p>
             </button>
           ))}
@@ -148,7 +148,7 @@ export default function AuditPage() {
           {tab === 'mismatch' && (
             <>
               {(!rows || rows.length === 0) && (
-                <div className="py-12 text-center text-sm text-gray-400">✅ Tidak ada ketidaksesuaian nilai — semua project match dengan quotation</div>
+                <div className="py-12 text-center text-sm text-gray-400">✅ Tidak ada ketidaksesuaian nilai, semua project match dengan quotation</div>
               )}
               {rows?.map(p => (
                 <div key={p.id} className="px-5 py-4 space-y-2">
@@ -291,7 +291,7 @@ export default function AuditPage() {
           {tab === 'clean' && (
             <>
               {(!rows || rows.length === 0) && (
-                <div className="py-12 text-center text-sm text-gray-400">—</div>
+                <div className="py-12 text-center text-sm text-gray-400">-</div>
               )}
               {rows?.map(p => (
                 <div key={p.id} className="px-5 py-3 flex items-center justify-between gap-4 flex-wrap">

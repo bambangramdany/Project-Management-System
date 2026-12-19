@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
+import LoadError from '@/components/LoadError'
 
 const ALLOWED = ['OWNER', 'FINANCE', 'DIRECTOR']
 const MONTH_LABEL = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']
@@ -82,6 +83,8 @@ export default function PnLPage() {
   const [to,   setTo]   = useState(`${curYear}-${curMonth}`)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -91,10 +94,13 @@ export default function PnLPage() {
     if (status !== 'authenticated') return
     if (!ALLOWED.includes(session?.user?.role)) { router.push('/dashboard'); return }
     setLoading(true)
+    setLoadError(false)
     fetch(`/api/finance/pnl?from=${from}&to=${to}`)
-      .then(r => r.ok ? r.json() : null)
-      .then(d => { if (d) setData(d); setLoading(false) })
-  }, [status, session, from, to, router])
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(d => setData(d))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
+  }, [status, session, from, to, router, reloadKey])
 
   const { rows = [], totals = {}, opexByCategory = {} } = data || {}
 
@@ -120,6 +126,8 @@ export default function PnLPage() {
 
         {loading ? (
           <div className="flex items-center justify-center h-48 text-gray-400 text-sm">Menghitung laporan P&L...</div>
+        ) : loadError ? (
+          <div className="card"><LoadError what="laporan P&L" onRetry={() => setReloadKey(k => k + 1)} /></div>
         ) : (
           <>
             {/* Summary Cards */}

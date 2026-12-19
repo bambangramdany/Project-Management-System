@@ -135,7 +135,7 @@ export async function POST(req) {
     const amount = parseAmount(amountRaw)
     if (!category || !Number.isFinite(amount) || amount <= 0) {
       skipped++
-      if (String(category || '').trim()) errors.push(`Baris ${i + headerIdx + 1}: "${category}" — nominal kosong, dilewati`)
+      if (String(category || '').trim()) errors.push(`Baris ${i + headerIdx + 1}: "${category}" · nominal kosong, dilewati`)
       continue
     }
 

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { isFinanceDirector } from '@/lib/rbac'
 import { OPEX_CATEGORIES, ASSET_CATEGORY_LABEL, ASSET_CONDITION_LABEL } from '@/lib/constants'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 const fmtDate = (d) => new Date(d).toLocaleDateString('id-ID', { dateStyle: 'medium' })
@@ -77,7 +78,7 @@ function TargetTab({ session }) {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3">
           <label className="text-sm font-medium text-gray-700">Tahun:</label>
-          <select className="select w-auto" value={year} onChange={e => setYear(parseInt(e.target.value))}>
+          <select aria-label="Tahun" className="select w-auto" value={year} onChange={e => setYear(parseInt(e.target.value))}>
             {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
@@ -105,12 +106,12 @@ function TargetTab({ session }) {
                   <div className="space-y-3">
                     <div>
                       <label className="label">Target Revenue (Rp)</label>
-                      <input type="number" className="input" value={form[`${div}_revenue`]}
+                      <input aria-label="Target Revenue (Rp)" type="number" className="input" value={form[`${div}_revenue`]}
                         onChange={e => setForm(f => ({ ...f, [`${div}_revenue`]: e.target.value }))} placeholder="0" />
                     </div>
                     <div>
                       <label className="label">Target Jumlah Project</label>
-                      <input type="number" className="input" value={form[`${div}_projects`]}
+                      <input aria-label="Target Jumlah Project" type="number" className="input" value={form[`${div}_projects`]}
                         onChange={e => setForm(f => ({ ...f, [`${div}_projects`]: e.target.value }))} placeholder="0" />
                     </div>
                   </div>
@@ -118,11 +119,11 @@ function TargetTab({ session }) {
                   <div className="space-y-3">
                     <div>
                       <p className="text-xs text-gray-500">Target Revenue</p>
-                      <p className="text-xl font-bold text-gray-900">{t ? fmt(t.revenueTarget) : '—'}</p>
+                      <p className="text-xl font-bold text-gray-900">{t ? fmt(t.revenueTarget) : '-'}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Target Jumlah Project</p>
-                      <p className="text-xl font-bold text-gray-900">{t ? (t.projectCountTarget ?? '—') : '—'}</p>
+                      <p className="text-xl font-bold text-gray-900">{t ? (t.projectCountTarget ?? '-') : '-'}</p>
                     </div>
                   </div>
                 )}
@@ -205,23 +206,23 @@ function KasTab() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="label">Tipe</label>
-              <select className="select" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
+              <select aria-label="Tipe" className="select" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
                 <option value="IN">Kas Masuk</option>
                 <option value="OUT">Kas Keluar</option>
               </select>
             </div>
             <div>
               <label className="label">Nominal</label>
-              <input type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
+              <input aria-label="Nominal" type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
             </div>
             <div>
               <label className="label">Tanggal</label>
-              <input type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+              <input aria-label="Tanggal" type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
             </div>
           </div>
           <div>
             <label className="label">Keterangan</label>
-            <input className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Pembayaran DP klien Project X" />
+            <input aria-label="Keterangan" className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Pembayaran DP klien Project X" />
           </div>
           {form.type === 'IN' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-gray-100">
@@ -273,7 +274,7 @@ function KasTab() {
               {!tx.paymentRequestId && (
                 confirmDeleteId === tx.id ? (
                   <span className="inline-flex items-center gap-1 mt-1">
-                    <button onClick={() => remove(tx.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                    <button onClick={() => remove(tx.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                     <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                   </span>
                 ) : (
@@ -352,7 +353,7 @@ function OpexTab() {
       <div className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-4 border-blue-400">
         <div>
           <label className="label">Pilih Bulan</label>
-          <input type="month" className="input w-auto" value={period} onChange={e => setPeriod(e.target.value)} />
+          <input aria-label="Pilih Bulan" type="month" className="input w-auto" value={period} onChange={e => setPeriod(e.target.value)} />
         </div>
         <div className="flex items-center gap-2">
           <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
@@ -404,22 +405,22 @@ function OpexTab() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="label">Kategori</label>
-              <select className="select" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
+              <select aria-label="Kategori" className="select" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
                 {OPEX_CATEGORIES.filter(c => c !== 'Beban Project Reguler').map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
               <label className="label">Nominal</label>
-              <input type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
+              <input aria-label="Nominal" type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
             </div>
             <div>
               <label className="label">Tanggal</label>
-              <input type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+              <input aria-label="Tanggal" type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
             </div>
           </div>
           <div>
             <label className="label">Keterangan</label>
-            <input className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Tagihan listrik kantor" />
+            <input aria-label="Keterangan" className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Tagihan listrik kantor" />
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <button className="btn-primary text-sm" disabled={submitting}>{submitting ? 'Menyimpan...' : '+ Tambah Opex'}</button>
@@ -452,7 +453,7 @@ function OpexTab() {
                 {!isAuto && (
                   confirmDeleteId === e.id ? (
                     <span className="inline-flex items-center gap-1 mt-1">
-                      <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                      <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                       <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                     </span>
                   ) : (
@@ -695,7 +696,7 @@ function HutangTab({ canManage }) {
                               <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium ${countdown.tone === 'overdue' ? 'bg-red-100 text-red-700' : countdown.tone === 'soon' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'}`}>{countdown.text}</span>
                             )}
                           </span>
-                        ) : '—'}
+                        ) : '-'}
                       </td>
                       <td className="py-2 pr-3">
                         <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
@@ -708,7 +709,7 @@ function HutangTab({ canManage }) {
                             <button onClick={() => startEdit(debt)} className="text-xs text-brand-600 hover:underline font-medium">Edit</button>
                             {confirmDeleteId === debt.id ? (
                               <>
-                                <button onClick={() => removeDebt(debt.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-500 text-white">Ya</button>
+                                <button onClick={() => removeDebt(debt.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Ya</button>
                                 <button onClick={() => setConfirmDeleteId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                               </>
                             ) : (
@@ -733,7 +734,7 @@ function HutangTab({ canManage }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="label">Pemberi Pinjaman *</label>
-                <input className="input" value={form.lenderName} onChange={e => setForm(f => ({ ...f, lenderName: e.target.value }))} placeholder="Nama orang/lembaga" />
+                <input aria-label="Pemberi Pinjaman" className="input" value={form.lenderName} onChange={e => setForm(f => ({ ...f, lenderName: e.target.value }))} placeholder="Nama orang/lembaga" />
               </div>
               <div>
                 <label className="label">Nilai Pokok Pinjaman *</label>
@@ -743,30 +744,30 @@ function HutangTab({ canManage }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
               <div>
                 <label className="label">Bunga per Siklus (%)</label>
-                <input type="number" step="0.01" className="input" value={form.interestRate} onChange={e => setForm(f => ({ ...f, interestRate: e.target.value }))} placeholder="1.75" />
+                <input aria-label="Bunga per Siklus (%)" type="number" step="0.01" className="input" value={form.interestRate} onChange={e => setForm(f => ({ ...f, interestRate: e.target.value }))} placeholder="1.75" />
                 {form.principal && form.interestRate && (
                   <p className="text-xs text-gray-400 mt-1">≈ {fmt(Math.round((parseFloat(form.principal)||0)*(parseFloat(form.interestRate)||0)/100))} / siklus</p>
                 )}
               </div>
               <div>
                 <label className="label">Siklus Bayar Bunga</label>
-                <select className="input" value={form.interestCycle} onChange={e => setForm(f => ({ ...f, interestCycle: e.target.value }))}>
+                <select aria-label="Siklus Bayar Bunga" className="input" value={form.interestCycle} onChange={e => setForm(f => ({ ...f, interestCycle: e.target.value }))}>
                   <option value="1">Setiap bulan</option>
                   <option value="2">Setiap 2 bulan</option>
                 </select>
               </div>
               <div>
                 <label className="label">Jumlah Cicilan Bunga *</label>
-                <input type="number" className="input" value={form.tenorMonths} onChange={e => setForm(f => ({ ...f, tenorMonths: e.target.value }))} placeholder="12" />
+                <input aria-label="Jumlah Cicilan Bunga" type="number" className="input" value={form.tenorMonths} onChange={e => setForm(f => ({ ...f, tenorMonths: e.target.value }))} placeholder="12" />
               </div>
               <div>
                 <label className="label">Tanggal Peminjaman *</label>
-                <input type="date" className="input" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
+                <input aria-label="Tanggal Peminjaman" type="date" className="input" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
               </div>
             </div>
             <div>
               <label className="label">Catatan</label>
-              <input className="input" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
+              <input aria-label="Catatan" className="input" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button className="btn-primary text-sm" disabled={submitting}>{submitting ? 'Menyimpan...' : 'Simpan & Buat Jadwal'}</button>
@@ -802,7 +803,7 @@ function HutangTab({ canManage }) {
               {canManage && (
                 confirmDeleteId === debt.id ? (
                   <span className="inline-flex items-center gap-1 shrink-0">
-                    <button onClick={() => removeDebt(debt.id)} className="text-xs px-2 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                    <button onClick={() => removeDebt(debt.id)} className="text-xs px-2 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                     <button onClick={() => setConfirmDeleteId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                   </span>
                 ) : (
@@ -840,7 +841,7 @@ function HutangTab({ canManage }) {
                 </div>
                 {principalPayment && (
                   <div className="mt-4 pt-3 border-t-2 border-dashed border-amber-200">
-                    <p className="text-xs font-semibold text-amber-700 mb-1 uppercase tracking-wide">Pelunasan Pokok — Transfer Terpisah</p>
+                    <p className="text-xs font-semibold text-amber-700 mb-1 uppercase tracking-wide">Pelunasan Pokok · Transfer Terpisah</p>
                     <PrincipalRow p={principalPayment} debtId={debt.id} canManage={canManage} onAction={doAction} now={now} interestPayments={interestPayments} />
                   </div>
                 )}
@@ -852,15 +853,16 @@ function HutangTab({ canManage }) {
 
       {editDebt && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
+            <DialogKeyboard onClose={() => setEditDebt(null)} />
             <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h2 className="font-bold text-gray-900">Edit Hutang — {editDebt.lenderName}</h2>
-              <button onClick={() => setEditDebt(null)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+              <h2 className="font-bold text-gray-900">Edit Hutang · {editDebt.lenderName}</h2>
+              <button aria-label="Tutup" onClick={() => setEditDebt(null)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
             </div>
             <div className="px-6 py-5 space-y-4">
               <div>
                 <label className="label">Nama Pemberi Pinjaman</label>
-                <input className="input" value={editForm.lenderName} onChange={e => setEditForm(f => ({ ...f, lenderName: e.target.value }))} />
+                <input aria-label="Nama Pemberi Pinjaman" className="input" value={editForm.lenderName} onChange={e => setEditForm(f => ({ ...f, lenderName: e.target.value }))} />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -870,12 +872,12 @@ function HutangTab({ canManage }) {
                 </div>
                 <div>
                   <label className="label">Bunga per Siklus (%)</label>
-                  <input type="number" step="0.01" className="input" value={editForm.interestRate} onChange={e => setEditForm(f => ({ ...f, interestRate: e.target.value }))} />
+                  <input aria-label="Bunga per Siklus (%)" type="number" step="0.01" className="input" value={editForm.interestRate} onChange={e => setEditForm(f => ({ ...f, interestRate: e.target.value }))} />
                 </div>
               </div>
               <div>
                 <label className="label">Catatan</label>
-                <input className="input" value={editForm.notes} onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
+                <input aria-label="Catatan" className="input" value={editForm.notes} onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
               </div>
               {editError && <p className="text-sm text-red-600">{editError}</p>}
             </div>
@@ -971,18 +973,18 @@ function AsetTab() {
           <form onSubmit={submit} className="space-y-3">
             <div>
               <label className="label">Nama Aset</label>
-              <input className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="contoh: Toyota Avanza B 1234 XYZ" />
+              <input aria-label="Nama Aset" className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="contoh: Toyota Avanza B 1234 XYZ" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="label">Kategori</label>
-                <select className="select" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
+                <select aria-label="Kategori" className="select" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
                   {Object.entries(ASSET_CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
               </div>
               <div>
                 <label className="label">Kondisi</label>
-                <select className="select" value={form.condition} onChange={e => setForm(f => ({ ...f, condition: e.target.value }))}>
+                <select aria-label="Kondisi" className="select" value={form.condition} onChange={e => setForm(f => ({ ...f, condition: e.target.value }))}>
                   {Object.entries(ASSET_CONDITION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
               </div>
@@ -990,20 +992,20 @@ function AsetTab() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="label">Harga Perolehan</label>
-                <input type="number" className="input" value={form.acquisitionCost} onChange={e => setForm(f => ({ ...f, acquisitionCost: e.target.value }))} placeholder="0" />
+                <input aria-label="Harga Perolehan" type="number" className="input" value={form.acquisitionCost} onChange={e => setForm(f => ({ ...f, acquisitionCost: e.target.value }))} placeholder="0" />
               </div>
               <div>
                 <label className="label">Nilai Saat Ini</label>
-                <input type="number" className="input" value={form.currentValue} onChange={e => setForm(f => ({ ...f, currentValue: e.target.value }))} placeholder="default = harga perolehan" />
+                <input aria-label="Nilai Saat Ini" type="number" className="input" value={form.currentValue} onChange={e => setForm(f => ({ ...f, currentValue: e.target.value }))} placeholder="default = harga perolehan" />
               </div>
               <div>
                 <label className="label">Tanggal Perolehan</label>
-                <input type="date" className="input" value={form.acquisitionDate} onChange={e => setForm(f => ({ ...f, acquisitionDate: e.target.value }))} />
+                <input aria-label="Tanggal Perolehan" type="date" className="input" value={form.acquisitionDate} onChange={e => setForm(f => ({ ...f, acquisitionDate: e.target.value }))} />
               </div>
             </div>
             <div>
               <label className="label">Catatan</label>
-              <input className="input" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
+              <input aria-label="Catatan" className="input" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="opsional" />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button className="btn-primary text-sm" disabled={submitting}>{submitting ? 'Menyimpan...' : 'Simpan'}</button>
@@ -1056,7 +1058,7 @@ function AsetTab() {
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   {confirmDeleteId === a.id ? (
                     <span className="inline-flex items-center gap-1">
-                      <button onClick={() => remove(a.id)} className="text-xs px-2 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                      <button onClick={() => remove(a.id)} className="text-xs px-2 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                       <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                     </span>
                   ) : (

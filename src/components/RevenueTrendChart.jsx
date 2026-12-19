@@ -28,7 +28,7 @@ function RevenueTooltip({ active, payload, label }) {
       <p className="font-bold text-violet-200 mb-1">{label}</p>
       {payload.map(p => (
         <p key={p.name} style={{ color: p.color }} className="text-xs">
-          {p.name === 'target' ? '— Target Revenue' : p.name} : {fmtRp(p.value)}
+          {p.name === 'target' ? 'Target Revenue' : p.name} : {fmtRp(p.value)}
         </p>
       ))}
     </div>
@@ -42,7 +42,7 @@ function ProfitTooltip({ active, payload, label }) {
       <p className="font-bold text-violet-200 mb-1">{label}</p>
       {payload.map(p => (
         <p key={p.name} style={{ color: p.color }} className="text-xs">
-          {p.name === 'target' ? '— Target Gross Profit'
+          {p.name === 'target' ? 'Target Gross Profit'
             : p.name === 'aktual' ? 'Aktual'
             : 'Ekspektasi'} : {fmtRp(p.value)}
         </p>

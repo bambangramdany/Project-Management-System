@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useCallback } from 'react'
 import Navbar from '@/components/Navbar'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 const DIVISI_LABEL = { EVENT:'Event', PH:'Production House', CREATIVE:'Creative', FINANCE_HRGA:'Finance & HRGA' }
 
@@ -37,6 +38,7 @@ export default function ProgramsPage() {
 
   const [summary, setSummary] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -44,10 +46,16 @@ export default function ProgramsPage() {
 
   const loadSummary = useCallback(async () => {
     setLoading(true)
-    const res = await fetch(`/api/programs/summary?finDate=${finDate}`)
-    const data = await res.json()
-    setSummary(data)
-    setLoading(false)
+    setLoadError(false)
+    try {
+      const res = await fetch(`/api/programs/summary?finDate=${finDate}`)
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setSummary(await res.json())
+    } catch {
+      setLoadError(true)
+    } finally {
+      setLoading(false)
+    }
   }, [finDate])
 
   useEffect(() => {
@@ -79,6 +87,10 @@ export default function ProgramsPage() {
         {loading ? (
           <div className="bg-white border border-gray-200 rounded-xl shadow-sm">
             <Spinner />
+          </div>
+        ) : loadError ? (
+          <div className="bg-white border border-gray-200 rounded-xl shadow-sm">
+            <LoadError what="ringkasan program" onRetry={loadSummary} />
           </div>
         ) : (
           <>
@@ -180,12 +192,12 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
             <p className="text-sm font-medium text-gray-700">Kehadiran Morning Briefing hari ini:</p>
             <div className="flex gap-2 flex-wrap">
               <button onClick={() => submit('HADIR')} disabled={saving}
-                className="px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors">
+                className="px-4 py-2 bg-green-700 text-white text-sm font-semibold rounded-lg hover:bg-green-800 disabled:opacity-50 transition-colors">
                 ✅ Hadir
               </button>
               <button onClick={() => submit('IZIN_PROJECT')} disabled={saving}
                 className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
-                🔄 Izin — Ada Project Bersamaan
+                🔄 Izin · Ada Project Bersamaan
               </button>
               <button onClick={() => submit('TIDAK_HADIR')} disabled={saving}
                 className="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-300 disabled:opacity-50 transition-colors">
@@ -202,7 +214,7 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
       {isAdmin && showAll && allLogs && (
         <div className="mt-2 bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
           <div className="px-4 py-2 bg-gray-50 border-b text-xs font-semibold text-gray-600 uppercase tracking-wider">
-            Rekap Kehadiran Briefing — {fmtDate(today)}
+            Rekap Kehadiran Briefing · {fmtDate(today)}
           </div>
           {allLogs.logs?.length === 0
             ? <p className="text-sm text-gray-400 text-center py-4">Belum ada yang mengisi</p>
@@ -214,7 +226,7 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
                 }`}>{l.status === 'HADIR' ? 'Hadir' : l.status === 'IZIN_PROJECT' ? 'Izin Project' : 'Tidak Hadir'}</span>
                 <span className="text-sm font-medium text-gray-800">{l.user.name}</span>
                 <span className="text-xs text-gray-400">{DIVISI_LABEL[l.user.divisi] || l.user.divisi}</span>
-                {l.note && <span className="text-xs text-gray-500 italic">— {l.note}</span>}
+                {l.note && <span className="text-xs text-gray-500 italic">{l.note}</span>}
                 <span className="ml-auto text-xs text-gray-400">{fmtDateTime(l.loggedAt)}</span>
               </div>
             ))
@@ -304,25 +316,25 @@ function FinanceMeetingSection({ session, finOffset, finDate, onChangeWeek, init
             <p className="text-sm font-semibold text-gray-700">{log ? 'Edit Catatan Meeting' : 'Isi Catatan Meeting Jumat'}</p>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">Yang Hadir</label>
-              <input value={form.attendees} onChange={e => setForm({...form, attendees: e.target.value})}
+              <input aria-label="Yang Hadir" value={form.attendees} onChange={e => setForm({...form, attendees: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
                 placeholder="Mis: Anung, Wulan, Bagastya, Jamaluddin..." />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">📥 Account Receivable — Minggu Lalu</label>
-              <textarea value={form.arSummary} onChange={e => setForm({...form, arSummary: e.target.value})}
+              <label className="block text-xs font-semibold text-gray-600 mb-1">📥 Account Receivable · Minggu Lalu</label>
+              <textarea aria-label="Account Receivable minggu lalu" value={form.arSummary} onChange={e => setForm({...form, arSummary: e.target.value})}
                 rows={3} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 resize-none"
                 placeholder="Ringkasan piutang yang dibahas: project mana, nominal, status pembayaran klien..." />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">📤 Account Payable — Rencana Minggu Depan</label>
-              <textarea value={form.apPlan} onChange={e => setForm({...form, apPlan: e.target.value})}
+              <label className="block text-xs font-semibold text-gray-600 mb-1">📤 Account Payable · Rencana Minggu Depan</label>
+              <textarea aria-label="Account Payable rencana minggu depan" value={form.apPlan} onChange={e => setForm({...form, apPlan: e.target.value})}
                 rows={3} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 resize-none"
                 placeholder="Pembayaran apa yang akan diproses minggu depan: vendor, nominal, project..." />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">Catatan Lain</label>
-              <textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
+              <textarea aria-label="Catatan Lain" value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
                 rows={2} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 resize-none"
                 placeholder="Isu atau keputusan penting lain yang dibahas..." />
             </div>
@@ -352,7 +364,7 @@ function FinanceMeetingSection({ session, finOffset, finDate, onChangeWeek, init
               <p className="text-sm text-gray-700 whitespace-pre-line">{log.arSummary}</p></div>
             )}
             {log.apPlan && (
-              <div><p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">📤 Account Payable — Rencana</p>
+              <div><p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">📤 Account Payable · Rencana</p>
               <p className="text-sm text-gray-700 whitespace-pre-line">{log.apPlan}</p></div>
             )}
             {log.notes && (

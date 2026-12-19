@@ -194,13 +194,13 @@ function ProjectsContent() {
       ['Nama Project', 'Wajib diisi'],
       ['Client', 'Nama client/perusahaan'],
       ['Divisi', 'EVENT (untuk tim EO) atau PH (untuk Production House)'],
-      ['Kategori', 'Pilih sesuai Divisi — lihat daftar lengkap & valid di sheet "Pilihan"'],
+      ['Kategori', 'Pilih sesuai Divisi, lihat daftar lengkap & valid di sheet "Pilihan"'],
       ['PIC (email)', 'Email akun PIC/Project Manager yang sudah terdaftar di sistem'],
       ['Status', STATUS_PIPELINE.map(s => s).join(', ')],
       ['Hasil Pitch', 'WIN, LOSE, atau NOT_FINAL (kosongkan jika belum ada hasil)'],
       ['Nilai Project', 'Nilai kontrak dalam Rupiah, angka saja tanpa titik/koma (contoh: 250000000)'],
-      ['No. Quotation', 'Format: WTM/[DIVISI]/QUOT/[TAHUN]/[NO. URUT] — contoh: WTM/EVENT/QUOT/2026/021 atau WTM/PH/QUOT/2026/011'],
-      ['No. Invoice', 'Format: WTM/[DIVISI]/INV/[TAHUN]/[NO. URUT QUOTATION]/[NO. URUT INVOICE] — contoh: WTM/EVENT/INV/2026/021/25 atau WTM/PH/INV/2026/011/26'],
+      ['No. Quotation', 'Format: WTM/[DIVISI]/QUOT/[TAHUN]/[NO. URUT], contoh: WTM/EVENT/QUOT/2026/021 atau WTM/PH/QUOT/2026/011'],
+      ['No. Invoice', 'Format: WTM/[DIVISI]/INV/[TAHUN]/[NO. URUT QUOTATION]/[NO. URUT INVOICE], contoh: WTM/EVENT/INV/2026/021/25 atau WTM/PH/INV/2026/011/26'],
       ['Tanggal Brief / Submit / Mulai / Selesai', 'Format tanggal: YYYY-MM-DD (contoh: 2026-02-14)'],
       ['Alasan Menang/Kalah', 'Diisi jika project sudah WIN atau LOSE (opsional)'],
       ['Vendor Pemenang', 'Diisi jika project LOSE dan ada vendor/kompetitor yang menang (opsional)'],
@@ -381,7 +381,7 @@ function ProjectsContent() {
                 title="Filter berdasarkan bulan pelaksanaan project"
               />
               {filterMonth && (
-                <button type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-400 hover:text-red-500 px-1 shrink-0">
+                <button aria-label="Hapus filter bulan" type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-400 hover:text-red-500 px-1 shrink-0">
                   ✕
                 </button>
               )}
@@ -458,7 +458,7 @@ function ProjectsContent() {
                   <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 flex-wrap">
                     <span>{p.client?.name || 'No client'}</span>
                     <span>·</span>
-                    <span>PIC: {p.pic?.name || '—'}</span>
+                    <span>PIC: {p.pic?.name || '-'}</span>
                     <span>· {p.division === 'PH' ? 'PH' : 'EO'}</span>
                     {p.startDate && <span>· {new Date(p.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
                     {p.members?.length > 0 && <span>· {p.members.length} anggota</span>}
@@ -494,7 +494,7 @@ function ProjectsContent() {
                       <span className="inline-flex items-center gap-1">
                         <button
                           onClick={(e) => { e.stopPropagation(); deleteProject(p.id) }}
-                          className="text-xs px-2 py-1 rounded-md bg-red-500 text-white"
+                          className="text-xs px-2 py-1 rounded-md bg-red-600 text-white"
                         >Hapus</button>
                         <button
                           onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(null) }}
@@ -520,14 +520,14 @@ function ProjectsContent() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="label">Divisi</label>
-                      <select className="select text-sm" value={editForm.division} onChange={e => setEditForm(f => ({ ...f, division: e.target.value }))}>
+                      <select aria-label="Divisi" className="select text-sm" value={editForm.division} onChange={e => setEditForm(f => ({ ...f, division: e.target.value }))}>
                         <option value="EVENT">EO (Event)</option>
                         <option value="PH">PH (Production House)</option>
                       </select>
                     </div>
                     <div>
                       <label className="label">Status</label>
-                      <select className="select text-sm" value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}>
+                      <select aria-label="Status" className="select text-sm" value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}>
                         {(editForm.division === 'PH' ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE).map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
                       </select>
                     </div>
@@ -536,22 +536,22 @@ function ProjectsContent() {
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     <div>
                       <label className="label">Tgl Brief</label>
-                      <input type="date" className="input text-sm" value={editForm.briefDate} onChange={e => setEditForm(f => ({ ...f, briefDate: e.target.value }))} />
+                      <input aria-label="Tgl Brief" type="date" className="input text-sm" value={editForm.briefDate} onChange={e => setEditForm(f => ({ ...f, briefDate: e.target.value }))} />
                     </div>
                     <div>
                       <label className="label">Tgl Mulai</label>
-                      <input type="date" className="input text-sm" value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
+                      <input aria-label="Tgl Mulai" type="date" className="input text-sm" value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
                     </div>
                     <div className="col-span-2 sm:col-span-1">
                       <label className="label">Tgl Selesai</label>
-                      <input type="date" className="input text-sm" value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
+                      <input aria-label="Tgl Selesai" type="date" className="input text-sm" value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
                     </div>
                   </div>
                   {/* Baris 3: PIC */}
                   <div>
                     <label className="label">PIC / Project Manager</label>
-                    <select className="select text-sm" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
-                      <option value="">— Belum ada PIC —</option>
+                    <select aria-label="PIC / Project Manager" className="select text-sm" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
+                      <option value="">Belum ada PIC</option>
                       {allUsers.map(u => (
                         <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>
                       ))}

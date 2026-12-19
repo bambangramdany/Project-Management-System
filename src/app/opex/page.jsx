@@ -131,7 +131,7 @@ export default function OpexPage() {
         <div className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t-4 border-blue-400">
           <div>
             <label className="label">Pilih Bulan</label>
-            <input type="month" className="input w-auto" value={period} onChange={e => setPeriod(e.target.value)} />
+            <input aria-label="Pilih Bulan" type="month" className="input w-auto" value={period} onChange={e => setPeriod(e.target.value)} />
           </div>
           <div className="flex items-center gap-2">
             <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
@@ -190,22 +190,22 @@ export default function OpexPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="label">Kategori</label>
-                <select className="select" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
+                <select aria-label="Kategori" className="select" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
                   {OPEX_CATEGORIES.filter(c => c !== 'Beban Project Reguler').map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
               <div>
                 <label className="label">Nominal</label>
-                <input type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
+                <input aria-label="Nominal" type="number" className="input" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" />
               </div>
               <div>
                 <label className="label">Tanggal</label>
-                <input type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+                <input aria-label="Tanggal" type="date" className="input" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
               </div>
             </div>
             <div>
               <label className="label">Keterangan</label>
-              <input className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Tagihan listrik kantor Juni" />
+              <input aria-label="Keterangan" className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="contoh: Tagihan listrik kantor Juni" />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button className="btn-primary text-sm" disabled={submitting}>{submitting ? 'Menyimpan...' : '+ Tambah Opex'}</button>
@@ -238,7 +238,7 @@ export default function OpexPage() {
                   {!isAuto && (
                     confirmDeleteId === e.id ? (
                       <span className="inline-flex items-center gap-1 mt-1">
-                        <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                        <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                         <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                       </span>
                     ) : (

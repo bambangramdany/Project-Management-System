@@ -1,4 +1,5 @@
 'use client'
+import DialogKeyboard from '@/components/DialogKeyboard'
 // src/components/PDFPreviewModal.jsx
 // Reusable modal that previews a PDF from an API URL inside an <iframe>.
 // Usage:
@@ -7,9 +8,13 @@
 export default function PDFPreviewModal({ url, title, onClose }) {
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || 'Pratinjau PDF'}
       className="fixed inset-0 z-50 flex flex-col bg-black/70"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
+      <DialogKeyboard onClose={onClose} />
       {/* Top bar */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-gray-900 text-white shrink-0">
         <div className="flex items-center gap-3">
@@ -30,7 +35,7 @@ export default function PDFPreviewModal({ url, title, onClose }) {
             ↗ Buka di tab baru
           </a>
         </div>
-        <button
+        <button aria-label="Tutup"
           onClick={onClose}
           className="text-white/70 hover:text-white text-xl leading-none ml-4"
         >

@@ -138,7 +138,7 @@ function NewQuotationContent() {
             >
               <div className="text-3xl mb-3">📋</div>
               <h2 className="font-semibold text-gray-900 group-hover:text-indigo-700">Salin dari Quotation Lain</h2>
-              <p className="text-sm text-gray-500 mt-1">Pilih quotation yang sudah ada sebagai template — semua item ter-copy, tinggal ubah yang perlu.</p>
+              <p className="text-sm text-gray-500 mt-1">Pilih quotation yang sudah ada sebagai template, semua item ter-copy, tinggal ubah yang perlu.</p>
             </button>
 
             {/* Opsi 3: Upload Excel */}
@@ -151,7 +151,7 @@ function NewQuotationContent() {
                 {uploading ? 'Memproses...' : 'Upload dari Excel'}
               </h2>
               <p className="text-sm text-gray-500 mt-1">
-                Isi template Excel lalu upload — langsung jadi Draft quotation.
+                Isi template Excel lalu upload, langsung jadi Draft quotation.
               </p>
               {uploadError && (
                 <p className="text-xs text-red-500 mt-2 font-medium">⚠ {uploadError}</p>

@@ -8,7 +8,7 @@ import Navbar from '@/components/Navbar'
 const ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 
 function fmtDate(ymd) {
-  if (!ymd) return '—'
+  if (!ymd) return '-'
   return new Date(ymd + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' })
 }
 
@@ -16,7 +16,7 @@ function Stat({ label, value, sub, tone = 'text-gray-900' }) {
   return (
     <div className="bg-white rounded-2xl px-4 py-3 border border-gray-100">
       <p className="text-[11px] text-gray-500 font-medium">{label}</p>
-      <p className={`text-xl font-black mt-0.5 tabular-nums ${tone}`}>{value ?? '—'}</p>
+      <p className={`text-xl font-black mt-0.5 tabular-nums ${tone}`}>{value ?? '-'}</p>
       {sub && <p className="text-[11px] text-gray-500 mt-0.5">{sub}</p>}
     </div>
   )
@@ -115,13 +115,13 @@ export default function SiklusInvoicePage() {
                         </td>
                         <td className="py-2">{fmtDate(r.eventEnd)}</td>
                         <td className="py-2">{r.issuedAt ? fmtDate(r.issuedAt) : <span className="text-orange-600 font-semibold">Belum</span>}</td>
-                        <td className="py-2">{r.paidAt ? fmtDate(r.paidAt) : (r.issuedAt ? <span className="text-gray-500">Belum</span> : '—')}</td>
+                        <td className="py-2">{r.paidAt ? fmtDate(r.paidAt) : (r.issuedAt ? <span className="text-gray-500">Belum</span> : '-')}</td>
                         <td className={`py-2 font-semibold ${r.issuePending ? 'text-orange-600' : r.workDaysToIssue > 5 ? 'text-red-600' : 'text-gray-800'}`}>
-                          {r.workDaysToIssue !== null ? `${r.workDaysToIssue} hari${r.issuePending ? ' (berjalan)' : ''}` : '—'}
+                          {r.workDaysToIssue !== null ? `${r.workDaysToIssue} hari${r.issuePending ? ' (berjalan)' : ''}` : '-'}
                         </td>
-                        <td className="py-2">{r.calendarDaysToPaid !== null ? `${r.calendarDaysToPaid} hari` : '—'}</td>
+                        <td className="py-2">{r.calendarDaysToPaid !== null ? `${r.calendarDaysToPaid} hari` : '-'}</td>
                         <td className="text-left px-2 py-2 text-gray-700">
-                          {r.reason ? <b>{r.reason}</b> : (r.paidAt ? '' : '—')}
+                          {r.reason ? <b>{r.reason}</b> : (r.paidAt ? '' : '-')}
                           {r.reasonNote && <span className="block text-gray-600">“{r.reasonNote}”</span>}
                         </td>
                       </tr>

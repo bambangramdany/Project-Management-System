@@ -458,16 +458,16 @@ export default function ProfilePage() {
           <h2 className="text-sm font-semibold text-ink-800">Ubah Password</h2>
           <div>
             <label className="label">Password Saat Ini</label>
-            <input type="password" className="input" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required />
+            <input aria-label="Password Saat Ini" type="password" className="input" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required />
           </div>
           <div>
             <label className="label">Password Baru</label>
-            <input type="password" className="input" value={newPassword} onChange={e => setNewPassword(e.target.value)} required minLength={6} />
+            <input aria-label="Password Baru" type="password" className="input" value={newPassword} onChange={e => setNewPassword(e.target.value)} required minLength={6} />
             <p className="text-xs text-gray-400 mt-1">Minimal 6 karakter</p>
           </div>
           <div>
             <label className="label">Konfirmasi Password Baru</label>
-            <input type="password" className="input" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={6} />
+            <input aria-label="Konfirmasi Password Baru" type="password" className="input" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={6} />
           </div>
           {pwdMsg.text && (
             <p className={`text-sm ${pwdMsg.type === 'success' ? 'text-emerald-600' : 'text-red-500'}`}>{pwdMsg.text}</p>

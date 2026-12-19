@@ -69,7 +69,7 @@ export default function SopPage() {
         <div className="max-w-4xl mx-auto">
           <SopContent />
           <div className="mt-6 text-center text-xs text-gray-400 py-4 border-t border-dashed border-gray-200">
-            — Akhir Dokumen SOP —
+            Akhir Dokumen SOP
           </div>
         </div>
       </div>
@@ -115,13 +115,13 @@ export default function SopPage() {
               disabled={!checked || agreeing || agreed}
               className={`min-w-[220px] px-8 py-3 rounded-lg font-semibold text-sm transition-all ${
                 agreed
-                  ? 'bg-green-500 text-white cursor-default'
+                  ? 'bg-green-700 text-white cursor-default'
                   : checked
                   ? 'bg-purple-700 hover:bg-purple-800 text-white cursor-pointer shadow-md'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed'
               }`}
             >
-              {agreed ? '✓ Tersimpan — Mengalihkan...' : agreeing ? 'Menyimpan...' : checked ? 'Saya Setuju & Memahami' : 'Centang pernyataan di atas'}
+              {agreed ? '✓ Tersimpan · Mengalihkan...' : agreeing ? 'Menyimpan...' : checked ? 'Saya Setuju & Memahami' : 'Centang pernyataan di atas'}
             </button>
           </div>
 

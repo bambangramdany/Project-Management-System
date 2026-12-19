@@ -6,6 +6,8 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import BackButton from '@/components/BackButton'
 import InvoiceTracking from '@/components/InvoiceTracking'
+import LoadError from '@/components/LoadError'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : '-'
@@ -22,6 +24,7 @@ export default function InvoiceListPage() {
   const router = useRouter()
   const [invoices, setInvoices] = useState([])
   const [loading, setLoading]   = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [filter, setFilter]     = useState('all')
   const [queue, setQueue]       = useState([])
   const [queueLoading, setQueueLoading] = useState(true)
@@ -35,11 +38,13 @@ export default function InvoiceListPage() {
 
   const load = () => {
     setLoading(true)
+    setLoadError(false)
     const q = filter !== 'all' ? `?status=${filter}` : ''
-    fetch(`/api/invoices${q}`).then(r => r.json()).then(d => {
-      setInvoices(d.invoices || [])
-      setLoading(false)
-    })
+    fetch(`/api/invoices${q}`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(d => setInvoices(d.invoices || []))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => { if (status === 'authenticated') load() }, [status, filter])
@@ -154,14 +159,14 @@ export default function InvoiceListPage() {
           <div className="card border-t-4 border-amber-400 overflow-hidden">
             <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-gray-100">
               <div>
-                <p className="text-sm font-semibold text-gray-800">⏳ Antrian Invoice — Perlu Segera Dibuat</p>
+                <p className="text-sm font-semibold text-gray-800">⏳ Antrian Invoice · Perlu Segera Dibuat</p>
                 <p className="text-xs text-gray-400 mt-0.5">Quotation WON yang tanggal pelaksanaannya sudah lewat &amp; belum ada invoice terkirim</p>
               </div>
               {!queueLoading && <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">{queue.length}</span>}
             </div>
             {queueLoading && <p className="text-sm text-gray-400 px-5 py-4">Memuat...</p>}
             {!queueLoading && queue.length === 0 && (
-              <p className="text-sm text-gray-400 px-5 py-4">Tidak ada antrian — semua sudah terkirim ✓</p>
+              <p className="text-sm text-gray-400 px-5 py-4">Tidak ada antrian, semua sudah terkirim ✓</p>
             )}
             {!queueLoading && queue.length > 0 && (
               <div className="divide-y divide-gray-100">
@@ -180,7 +185,7 @@ export default function InvoiceListPage() {
                       <p className="text-sm font-semibold text-gray-900 text-right">{fmt(q.totalAmount)}</p>
                       <button
                         onClick={() => { setMarkModal({ quotationId: q.id, eventName: q.eventName, clientName: q.clientName, totalAmount: q.totalAmount }); setMarkForm({ issueDate: new Date().toISOString().slice(0,10), dueDate: '' }) }}
-                        className="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium whitespace-nowrap"
+                        className="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium whitespace-nowrap"
                       >
                         ✓ Tandai Terkirim
                       </button>
@@ -195,26 +200,27 @@ export default function InvoiceListPage() {
         {/* Modal Tandai Terkirim */}
         {markModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setMarkModal(null)}>
-            <div className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
+            <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
+              <DialogKeyboard onClose={() => setMarkModal(null)} />
               <div>
                 <p className="font-semibold text-gray-800">Tandai Invoice Terkirim</p>
-                <p className="text-sm text-gray-500 mt-1">{markModal.eventName} — {markModal.clientName}</p>
+                <p className="text-sm text-gray-500 mt-1">{markModal.eventName} · {markModal.clientName}</p>
                 <p className="text-sm font-bold text-gray-900 mt-0.5">{fmt(markModal.totalAmount)}</p>
               </div>
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Tanggal Diterbitkan</label>
-                  <input type="date" className="input w-full" value={markForm.issueDate} onChange={e => setMarkForm(f => ({ ...f, issueDate: e.target.value }))} />
+                  <input aria-label="Tanggal Diterbitkan" type="date" className="input w-full" value={markForm.issueDate} onChange={e => setMarkForm(f => ({ ...f, issueDate: e.target.value }))} />
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Jatuh Tempo (opsional)</label>
-                  <input type="date" className="input w-full" value={markForm.dueDate} onChange={e => setMarkForm(f => ({ ...f, dueDate: e.target.value }))} />
+                  <input aria-label="Jatuh Tempo (opsional)" type="date" className="input w-full" value={markForm.dueDate} onChange={e => setMarkForm(f => ({ ...f, dueDate: e.target.value }))} />
                 </div>
               </div>
               <p className="text-xs text-gray-400">Invoice akan dibuat otomatis dengan status <strong>Issued</strong> dan tercatat sebagai piutang.</p>
               <div className="flex gap-2 justify-end">
                 <button onClick={() => setMarkModal(null)} className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button>
-                <button onClick={submitQuickIssue} disabled={marking || !markForm.issueDate} className="text-sm px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 disabled:opacity-50">
+                <button onClick={submitQuickIssue} disabled={marking || !markForm.issueDate} className="text-sm px-4 py-2 rounded-lg bg-emerald-700 text-white font-medium hover:bg-emerald-800 disabled:opacity-50">
                   {marking ? 'Menyimpan...' : 'Simpan & Tandai Terkirim'}
                 </button>
               </div>
@@ -236,8 +242,9 @@ export default function InvoiceListPage() {
 
         {/* List */}
         <div className="card divide-y divide-gray-100">
-          {loading && <div className="py-10 text-center text-sm text-gray-400">Memuat...</div>}
-          {!loading && invoices.length === 0 && (
+          {loading && <div className="py-10 text-center text-sm text-gray-400">Memuat invoice...</div>}
+          {!loading && loadError && <LoadError what="daftar invoice" onRetry={load} />}
+          {!loading && !loadError && invoices.length === 0 && (
             <div className="py-10 text-center text-sm text-gray-400">Belum ada invoice</div>
           )}
           {!loading && invoices.map(inv => {

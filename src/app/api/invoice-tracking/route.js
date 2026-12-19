@@ -100,7 +100,7 @@ export async function POST(req) {
       if (pphAmount >= amount) return bad('PPh tidak boleh sebesar / melebihi nilai invoice')
       // Kosong → nilai invoice dikurangi PPh yang dipotong klien
       if (paidAmount === null || paidAmount === 0) paidAmount = amount - pphAmount
-      if (paidAmount + pphAmount > amount * 1.5) return bad('Nominal diterima + PPh jauh melebihi nilai invoice — periksa lagi')
+      if (paidAmount + pphAmount > amount * 1.5) return bad('Nominal diterima + PPh jauh melebihi nilai invoice, periksa lagi')
     }
     if (invoiceNumber) {
       const dup = await prisma.receivable.findFirst({ where: { invoiceNumber, isDraft: false }, select: { id: true } })
@@ -150,7 +150,7 @@ export async function POST(req) {
       await logAudit({
         userId: session.user.id, action: 'RECEIVABLE_CREATE', entity: 'Receivable', entityId: receivable.id,
         summary: `${session.user.name} mencatat invoice luar aplikasi ${invoiceNumber || ''} untuk ${project.code || project.name} (${clientName}) sebesar ${rp(amount)}`
-          + (isPaid ? ` — lunas ${rp(paidAmount)}${recordKas ? ', dicatat ke Kas Masuk' : ', kas dicatat terpisah'}` : ' — belum lunas'),
+          + (isPaid ? ` · lunas ${rp(paidAmount)}${recordKas ? ', dicatat ke Kas Masuk' : ', kas dicatat terpisah'}` : ' · belum lunas'),
       })
       await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e))
       return NextResponse.json({ ok: true, receivable, linkedProject: rc.linkedProject }, { status: 201 })

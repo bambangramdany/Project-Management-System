@@ -180,13 +180,13 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                   {hasSelf && (
                     <div className="text-right">
                       <p className="text-[10px] text-gray-400">Self</p>
-                      <p className="text-sm font-bold text-gray-700">{selfOverall?.toFixed(1) ?? '—'}</p>
+                      <p className="text-sm font-bold text-gray-700">{selfOverall?.toFixed(1) ?? '-'}</p>
                     </div>
                   )}
                   {hasSup && (
                     <div className="text-right">
                       <p className="text-[10px] text-gray-400">Atasan</p>
-                      <p className="text-sm font-bold text-gray-700">{supOverall?.toFixed(1) ?? '—'}</p>
+                      <p className="text-sm font-bold text-gray-700">{supOverall?.toFixed(1) ?? '-'}</p>
                     </div>
                   )}
                   {gapOverall != null && (
@@ -218,11 +218,11 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                           <span className="text-gray-600 flex-1 leading-relaxed">{c.label}</span>
                           <div className="flex items-center gap-2 shrink-0 font-variant-numeric tabular-nums">
                             <span className={`w-6 text-center font-bold ${c.selfScore != null ? 'text-gray-700' : 'text-gray-300'}`}>
-                              {c.selfScore ?? '—'}
+                              {c.selfScore ?? '-'}
                             </span>
                             <span className="text-gray-300">/</span>
                             <span className={`w-6 text-center font-bold ${c.supScore != null ? 'text-brand-700' : 'text-gray-300'}`}>
-                              {c.supScore != null ? (Math.round(c.supScore * 10) / 10) : '—'}
+                              {c.supScore != null ? (Math.round(c.supScore * 10) / 10) : '-'}
                             </span>
                             {c.gap != null && (
                               <span className={`w-12 text-center font-bold ${isHigh ? 'text-red-600' : Math.abs(c.gap) >= 1 ? 'text-amber-600' : 'text-gray-400'}`}>

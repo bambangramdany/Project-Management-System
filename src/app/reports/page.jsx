@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 
@@ -48,7 +49,7 @@ function pctBg(val) {
 }
 
 function ScoreBadge({ value, suffix = '%', dim }) {
-  if (value === null || value === undefined) return <span className="text-xs text-gray-300">—</span>
+  if (value === null || value === undefined) return <span className="text-xs text-gray-300">-</span>
   return (
     <span className={`text-sm font-bold tabular-nums ${pctColor(dim ?? value)}`}>
       {value}{suffix}
@@ -103,12 +104,12 @@ function UserRow({ user, expanded, onToggle, canSeeHistory }) {
         <td className="px-4 py-3 text-center">
           {user.kpiAvg !== null
             ? <><span className={`text-sm font-bold tabular-nums ${pctColor(kpiDim)}`}>{user.kpiAvg.toFixed(1)}</span><span className="text-[10px] text-gray-400">/5</span></>
-            : <span className="text-xs text-gray-300">—</span>}
+            : <span className="text-xs text-gray-300">-</span>}
         </td>
         <td className="px-4 py-3 text-center">
           {user.attitudeScore !== null
             ? <><span className={`text-sm font-bold tabular-nums ${pctColor(attDim)}`}>{user.attitudeScore.toFixed(1)}</span><span className="text-[10px] text-gray-400">/5</span></>
-            : <span className="text-xs text-gray-300">—</span>}
+            : <span className="text-xs text-gray-300">-</span>}
         </td>
         <td className="px-4 py-3 text-center">
           <TotalScoreBadge score={user.totalScore} />
@@ -174,6 +175,7 @@ export default function ReportsPage() {
   const router = useRouter()
   const [data, setData]     = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [month, setMonth]   = useState(() => new Date().toISOString().slice(0, 7))
   const [divisi, setDivisi] = useState('')
   const [sortCol, setSortCol] = useState('totalScore')
@@ -188,12 +190,14 @@ export default function ReportsPage() {
 
   const load = useCallback(() => {
     setLoading(true)
+    setLoadError(false)
     const params = new URLSearchParams({ month })
     if (divisi) params.set('divisi', divisi)
-    fetch(`/api/reports/team-performance?${params}`).then(r => r.ok ? r.json() : null).then(d => {
-      if (d) setData(d)
-      setLoading(false)
-    })
+    fetch(`/api/reports/team-performance?${params}`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(d => setData(d))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }, [month, divisi])
 
   useEffect(() => { if (status === 'authenticated') load() }, [status, load])
@@ -296,7 +300,7 @@ export default function ReportsPage() {
             <div className="bg-white rounded-2xl px-5 py-4 border border-gray-100">
               <p className="text-xs text-gray-400 font-medium">Rata-rata Total Skor</p>
               <p className={`text-2xl font-black mt-1 ${avgScore !== null ? pctColor(avgScore) : 'text-gray-300'}`}>
-                {avgScore !== null ? avgScore : '—'}
+                {avgScore !== null ? avgScore : '-'}
               </p>
               {avgScore !== null && <MiniBar value={avgScore} color={avgScore >= 80 ? 'bg-green-400' : avgScore >= 65 ? 'bg-amber-400' : 'bg-red-400'} />}
             </div>
@@ -332,6 +336,8 @@ export default function ReportsPage() {
               </div>
             ))}
           </div>
+        ) : loadError ? (
+          <div className="bg-white rounded-2xl border border-gray-100"><LoadError what="laporan kinerja tim" onRetry={load} /></div>
         ) : filtered.length === 0 ? (
           <div className="bg-white rounded-2xl border border-gray-100 px-6 py-12 text-center">
             <p className="text-gray-400 text-sm">Tidak ada data untuk periode ini</p>

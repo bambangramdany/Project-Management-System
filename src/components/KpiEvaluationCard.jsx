@@ -21,7 +21,7 @@ const GAP_ICON = {
 }
 
 function ScoreBadge({ score }) {
-  if (score == null) return <span className="text-gray-300 text-xs">—</span>
+  if (score == null) return <span className="text-gray-300 text-xs">-</span>
   const lv = scoreLevel(score)
   return (
     <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${LEVEL_STYLE[lv.color]}`}>
@@ -117,7 +117,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-bold text-gray-700">📋 Evaluasi & Rekomendasi Pengembangan</span>
         <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${levelStyle}`}>
-          {overallLevel?.label ?? '—'}
+          {overallLevel?.label ?? '-'}
         </span>
         {supAvg != null && (
           <span className="text-xs text-gray-400">

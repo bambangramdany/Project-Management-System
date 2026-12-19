@@ -20,7 +20,7 @@ export default function SopContent() {
       <Section title="A. PEDOMAN INDUK (WM-SOP-000)" color="purple">
 
         <H2>I. Latar Belakang & Tujuan</H2>
-        <p>Dokumen ini adalah pedoman induk yang menaungi seluruh Standard Operating Procedure (SOP) di Watermark Indonesia. SOP turunan — Tim Creative, Tim Production House (PH), Tim Event, Tim Keuangan, Tim General Affairs (GA), dan Tim HRD — mengacu pada dokumen ini untuk hal-hal lintas divisi: prinsip kerja, kerangka metrik, standar pelaporan, dan mekanisme pengawasan.</p>
+        <p>Dokumen ini adalah pedoman induk yang menaungi seluruh Standard Operating Procedure (SOP) di Watermark Indonesia. SOP turunan · Tim Creative, Tim Production House (PH), Tim Event, Tim Keuangan, Tim General Affairs (GA), dan Tim HRD, mengacu pada dokumen ini untuk hal-hal lintas divisi: prinsip kerja, kerangka metrik, standar pelaporan, dan mekanisme pengawasan.</p>
         <ul>
           <li>Menyatukan standar kerja seluruh divisi dalam satu bahasa dan satu sistem ukur.</li>
           <li>Menyediakan dasar objektif bagi atasan dan HRD untuk pengawasan, evaluasi, dan pengambilan keputusan.</li>
@@ -30,11 +30,11 @@ export default function SopContent() {
 
         <H2>II. Lima Prinsip Kerja</H2>
         <ol>
-          <li><strong>Terukur</strong> — setiap klaim "sudah selesai" harus bisa ditunjukkan datanya.</li>
-          <li><strong>Tercatat</strong> — seluruh progres, kendala, dan keputusan penting didokumentasikan di Watermark PM.</li>
-          <li><strong>Tepat Waktu</strong> — keterlambatan adalah risiko bisnis; setiap peran memiliki SLA yang eksplisit.</li>
-          <li><strong>Tanggung Jawab Penuh</strong> — pemilik tugas bertanggung jawab dari awal hingga dampaknya ke klien/perusahaan.</li>
-          <li><strong>Naik Kelas Bersama</strong> — evaluasi ditujukan untuk pengembangan, bukan semata mencari kesalahan.</li>
+          <li><strong>Terukur</strong>, setiap klaim "sudah selesai" harus bisa ditunjukkan datanya.</li>
+          <li><strong>Tercatat</strong>, seluruh progres, kendala, dan keputusan penting didokumentasikan di Watermark PM.</li>
+          <li><strong>Tepat Waktu</strong>, keterlambatan adalah risiko bisnis; setiap peran memiliki SLA yang eksplisit.</li>
+          <li><strong>Tanggung Jawab Penuh</strong>, pemilik tugas bertanggung jawab dari awal hingga dampaknya ke klien/perusahaan.</li>
+          <li><strong>Naik Kelas Bersama</strong>, evaluasi ditujukan untuk pengembangan, bukan semata mencari kesalahan.</li>
         </ol>
 
         <H2>III. Struktur Organisasi & Alur Eskalasi</H2>
@@ -55,26 +55,26 @@ export default function SopContent() {
         <H2>V. Kerangka Penilaian Kinerja</H2>
         <p>Penilaian kinerja bulanan menggunakan sistem <strong>KPI Assessment</strong> di Watermark PM dengan tiga komponen utama:</p>
         <ul>
-          <li><strong>KPI Assessment</strong> — penilaian oleh atasan/rekan per indikator kompetensi, skala 1–5 (1=Kurang, 2=Cukup, 3=Baik, 4=Sangat Baik, 5=Istimewa).</li>
-          <li><strong>Project Score</strong> — penilaian kontribusi per proyek yang selesai, mencakup kualitas eksekusi, kerjasama tim, dan indikator spesifik role.</li>
-          <li><strong>Disiplin Harian (Otomatis)</strong> — dihitung otomatis dari data check-in & EOD report di sistem.</li>
+          <li><strong>KPI Assessment</strong>, penilaian oleh atasan/rekan per indikator kompetensi, skala 1–5 (1=Kurang, 2=Cukup, 3=Baik, 4=Sangat Baik, 5=Istimewa).</li>
+          <li><strong>Project Score</strong>, penilaian kontribusi per proyek yang selesai, mencakup kualitas eksekusi, kerjasama tim, dan indikator spesifik role.</li>
+          <li><strong>Disiplin Harian (Otomatis)</strong>, dihitung otomatis dari data check-in & EOD report di sistem.</li>
         </ul>
         <p>Setiap role memiliki indikator kompetensi inti (5 indikator, berlaku semua role) ditambah indikator spesifik jabatan yang berbeda-beda. Hasil penilaian bulanan dikalibrasi bersama oleh HRD setiap kuartal.</p>
         <Table headers={['Skor KPI', 'Predikat', 'Konsekuensi']} rows={[
-          ['5 — Istimewa', 'Melampaui ekspektasi', 'Prioritas bonus tier tertinggi & pertimbangan promosi'],
-          ['4 — Sangat Baik', 'Di atas standar', 'Memenuhi standar, layak bonus penuh'],
-          ['3 — Baik', 'Sesuai standar', 'Bonus proporsional, dibahas di review bulanan'],
-          ['2 — Cukup', 'Di bawah standar', 'Wajib rencana perbaikan tertulis, direview 30 hari'],
-          ['1 — Kurang', 'Tidak memenuhi standar', 'Masuk Performance Improvement Plan (PIP), direview 60 hari'],
+          ['5 · Istimewa', 'Melampaui ekspektasi', 'Prioritas bonus tier tertinggi & pertimbangan promosi'],
+          ['4 · Sangat Baik', 'Di atas standar', 'Memenuhi standar, layak bonus penuh'],
+          ['3 · Baik', 'Sesuai standar', 'Bonus proporsional, dibahas di review bulanan'],
+          ['2 · Cukup', 'Di bawah standar', 'Wajib rencana perbaikan tertulis, direview 30 hari'],
+          ['1 · Kurang', 'Tidak memenuhi standar', 'Masuk Performance Improvement Plan (PIP), direview 60 hari'],
         ]} />
 
         <H2>VI. Standar Pelaporan & Check-In Harian</H2>
-        <p>Seluruh aktivitas harian wajib dicatat di Watermark PM — sistem otomatis menghitung skor disiplin dari data ini:</p>
+        <p>Seluruh aktivitas harian wajib dicatat di Watermark PM, sistem otomatis menghitung skor disiplin dari data ini:</p>
         <ul>
-          <li><strong>Check-in Pagi</strong> — wajib paling lambat pukul <strong>08.10 WIB</strong>. Check-in tepat waktu mendapat nilai penuh; terlambat mendapat 50% nilai; tidak check-in mendapat 0.</li>
-          <li><strong>EOD Report / Check-out</strong> — wajib antara pukul <strong>17.00–21.00 WIB</strong>, disertai laporan progres singkat (tugas selesai, berjalan, kendala). Laporan di luar rentang waktu tersebut mendapat 50% nilai.</li>
+          <li><strong>Check-in Pagi</strong>, wajib paling lambat pukul <strong>08.10 WIB</strong>. Check-in tepat waktu mendapat nilai penuh; terlambat mendapat 50% nilai; tidak check-in mendapat 0.</li>
+          <li><strong>EOD Report / Check-out</strong>, wajib antara pukul <strong>17.00–21.00 WIB</strong>, disertai laporan progres singkat (tugas selesai, berjalan, kendala). Laporan di luar rentang waktu tersebut mendapat 50% nilai.</li>
           <li>Skor disiplin dihitung otomatis: <em>(jumlah tepat waktu × 100 + jumlah terlambat × 50) ÷ total hari kerja</em>. Skor ≥90% = Istimewa, ≥75% = Sangat Baik, ≥55% = Baik.</li>
-          <li>Tidak perlu laporan terpisah — cukup gunakan fitur Check-in & EOD di Watermark PM.</li>
+          <li>Tidak perlu laporan terpisah, cukup gunakan fitur Check-in & EOD di Watermark PM.</li>
         </ul>
 
         <H2>VIII. Pemeliharaan & Pengembalian Aset Perusahaan</H2>
@@ -141,10 +141,10 @@ export default function SopContent() {
 
         <H2>II. Tanggung Jawab per Peran</H2>
         <ul>
-          <li><strong>Creative Lead</strong> — arah konsep, big idea, main moodboard, quality control, approval internal sebelum pitch, evaluasi tim. KPI utama: konsep kreatif disetujui klien di percobaan pertama & konsistensi kualitas/branding tim.</li>
-          <li><strong>2D Designer / Graphic Designer</strong> — key visual, layout deck, visual asset/collateral. KPI utama: ketepatan waktu desain, revisi minimal (≤2× per deliverable), kesesuaian brand guideline.</li>
-          <li><strong>3D Designer / Stage Designer</strong> — visualisasi ruang/panggung, presisi ukuran, render realistis, file teknis build-ready. KPI utama: desain sesuai brief & budget, ketepatan waktu delivery file produksi.</li>
-          <li><strong>Motion Graphics/Multimedia Designer</strong> — animasi grafis, konten video promosi/bumper, material multimedia untuk presentasi dan media sosial, file siap tayang sesuai spesifikasi platform. KPI khusus: kualitas animasi sesuai brief &amp; brand, ketepatan waktu delivery file video/animasi, revisi minimal (≤2× per deliverable), kesiapan format file sesuai platform (sosmed, tayang, presentasi).</li>
+          <li><strong>Creative Lead</strong>, arah konsep, big idea, main moodboard, quality control, approval internal sebelum pitch, evaluasi tim. KPI utama: konsep kreatif disetujui klien di percobaan pertama & konsistensi kualitas/branding tim.</li>
+          <li><strong>2D Designer / Graphic Designer</strong>, key visual, layout deck, visual asset/collateral. KPI utama: ketepatan waktu desain, revisi minimal (≤2× per deliverable), kesesuaian brand guideline.</li>
+          <li><strong>3D Designer / Stage Designer</strong>, visualisasi ruang/panggung, presisi ukuran, render realistis, file teknis build-ready. KPI utama: desain sesuai brief & budget, ketepatan waktu delivery file produksi.</li>
+          <li><strong>Motion Graphics/Multimedia Designer</strong>, animasi grafis, konten video promosi/bumper, material multimedia untuk presentasi dan media sosial, file siap tayang sesuai spesifikasi platform. KPI khusus: kualitas animasi sesuai brief &amp; brand, ketepatan waktu delivery file video/animasi, revisi minimal (≤2× per deliverable), kesiapan format file sesuai platform (sosmed, tayang, presentasi).</li>
         </ul>
 
         <H2>III. Proses Pitching</H2>
@@ -229,11 +229,11 @@ export default function SopContent() {
 
         <H2>II. Tanggung Jawab Utama</H2>
         <ul>
-          <li><strong>Fasilitas & kebersihan</strong> — inspeksi visual seluruh area kantor setiap pagi sebelum 08.30 WIB; pelaporan kerusakan ke atasan ≤ 1×24 jam kerja.</li>
-          <li><strong>Inventarisasi aset</strong> — seluruh aset tercatat di Watermark PM; pemeriksaan kondisi minimal <strong>1 kali per bulan</strong>; koordinasi pengembalian aset saat offboarding pada hari terakhir kerja karyawan.</li>
-          <li><strong>Pengadaan</strong> — pengadaan &gt; Rp 500.000 wajib min. 2 penawaran & persetujuan tertulis. Bukti pembelian diserahkan ke Keuangan ≤ 1×24 jam kerja setelah transaksi.</li>
-          <li><strong>Konsumsi tim</strong> — konfirmasi jumlah porsi makan siang paling lambat pukul <strong>09.30 WIB</strong> setiap hari kerja.</li>
-          <li><strong>Keamanan</strong> — akses tamu tercatat; insiden keamanan dilaporkan ke Direktur ≤ 2 jam kerja sejak diketahui.</li>
+          <li><strong>Fasilitas & kebersihan</strong>, inspeksi visual seluruh area kantor setiap pagi sebelum 08.30 WIB; pelaporan kerusakan ke atasan ≤ 1×24 jam kerja.</li>
+          <li><strong>Inventarisasi aset</strong>, seluruh aset tercatat di Watermark PM; pemeriksaan kondisi minimal <strong>1 kali per bulan</strong>; koordinasi pengembalian aset saat offboarding pada hari terakhir kerja karyawan.</li>
+          <li><strong>Pengadaan</strong>, pengadaan &gt; Rp 500.000 wajib min. 2 penawaran & persetujuan tertulis. Bukti pembelian diserahkan ke Keuangan ≤ 1×24 jam kerja setelah transaksi.</li>
+          <li><strong>Konsumsi tim</strong>, konfirmasi jumlah porsi makan siang paling lambat pukul <strong>09.30 WIB</strong> setiap hari kerja.</li>
+          <li><strong>Keamanan</strong>, akses tamu tercatat; insiden keamanan dilaporkan ke Direktur ≤ 2 jam kerja sejak diketahui.</li>
         </ul>
       </Section>
 
@@ -256,7 +256,7 @@ export default function SopContent() {
         <ul>
           <li>Pengembalian seluruh aset perusahaan ke Tim GA dengan konfirmasi tertulis kondisi aset.</li>
           <li>Pencabutan akses sistem (Watermark PM, email perusahaan, akses cloud).</li>
-          <li>Exit interview — didokumentasikan di Watermark PM.</li>
+          <li>Exit interview, didokumentasikan di Watermark PM.</li>
           <li>Serah terima pekerjaan dan dokumen proyek yang masih berjalan.</li>
         </ul>
         <p>Pembayaran akhir baru diproses setelah seluruh checklist offboarding selesai dan dikonfirmasi HRD.</p>
@@ -291,25 +291,25 @@ export default function SopContent() {
           ['Surat Peringatan 1 (SP-1)', 'Tidak ada perbaikan signifikan setelah PIP, atau pelanggaran ringan berulang (≥3×)', '30 hari kalender', 'SP-1 tertulis, ditandatangani karyawan, atasan, dan HRD; target perbaikan spesifik ditetapkan'],
           ['Surat Peringatan 2 (SP-2)', 'Tidak ada perbaikan setelah SP-1, atau pelanggaran sedang', '30 hari kalender', 'SP-2 tertulis; evaluasi ulang posisi; HRD & Direktur terlibat langsung'],
           ['Surat Peringatan 3 (SP-3)', 'Tidak ada perbaikan setelah SP-2, atau pelanggaran berat', '30 hari kalender', 'SP-3 tertulis; perusahaan mempersiapkan proses PHK sesuai ketentuan hukum yang berlaku'],
-          ['PHK', 'Tidak ada perbaikan setelah SP-3, atau kondisi khusus di bawah', '—', 'PHK dengan hak-hak karyawan sesuai ketentuan UU Cipta Kerja (pesangon, UPMK, UPH)'],
+          ['PHK', 'Tidak ada perbaikan setelah SP-3, atau kondisi khusus di bawah', '-', 'PHK dengan hak-hak karyawan sesuai ketentuan UU Cipta Kerja (pesangon, UPMK, UPH)'],
         ]} />
 
         <H2>III. Kondisi yang Dapat Menyebabkan PHK</H2>
         <p className="font-semibold text-gray-700 mb-1">A. Dari Sisi Perusahaan</p>
         <ul>
-          <li><strong>Efisiensi</strong> — perusahaan melakukan efisiensi untuk mencegah atau mengatasi kerugian; karyawan menerima pesangon sesuai ketentuan.</li>
-          <li><strong>Perusahaan tutup</strong> — akibat kerugian berturut-turut ≥2 tahun, keadaan memaksa (<em>force majeure</em>), PKPU, atau pailit.</li>
-          <li><strong>Aksi korporasi</strong> — penggabungan, peleburan, pengambilalihan, atau pemisahan perusahaan yang mengubah struktur hubungan kerja.</li>
+          <li><strong>Efisiensi</strong>, perusahaan melakukan efisiensi untuk mencegah atau mengatasi kerugian; karyawan menerima pesangon sesuai ketentuan.</li>
+          <li><strong>Perusahaan tutup</strong>, akibat kerugian berturut-turut ≥2 tahun, keadaan memaksa (<em>force majeure</em>), PKPU, atau pailit.</li>
+          <li><strong>Aksi korporasi</strong>, penggabungan, peleburan, pengambilalihan, atau pemisahan perusahaan yang mengubah struktur hubungan kerja.</li>
         </ul>
         <p className="font-semibold text-gray-700 mb-1 mt-3">B. Dari Sisi Karyawan (Terkait Kinerja & Disiplin)</p>
         <ul>
-          <li><strong>Performa tidak memenuhi standar secara berkelanjutan</strong> — skor KPI akumulasi di bawah standar minimum (rata-rata &lt;2 atau nilai akumulasi &lt;50%) setelah melalui PIP, SP-1, SP-2, dan SP-3 tanpa perbaikan nyata.</li>
-          <li><strong>Disiplin harian yang diabaikan secara konsisten</strong> — check-in &amp; EOD report tidak diisi selama ≥10 hari kerja dalam 1 bulan tanpa alasan yang sah, setelah mendapat peringatan lisan dan SP-1.</li>
-          <li><strong>Pelanggaran SOP berulang</strong> — melanggar perjanjian kerja, peraturan perusahaan, atau ketentuan dalam dokumen SOP ini, dan telah mendapat SP-1, SP-2, dan SP-3 secara berturut-turut.</li>
-          <li><strong>Mangkir</strong> — tidak hadir kerja selama <strong>5 hari kerja berturut-turut</strong> tanpa keterangan tertulis yang sah dan telah dipanggil 2 kali secara patut dan tertulis; dikategorikan sebagai mengundurkan diri sesuai UU.</li>
-          <li><strong>Ditahan karena tindak pidana</strong> — tidak dapat bekerja selama ≥6 bulan akibat penahanan pihak berwajib terkait dugaan tindak pidana.</li>
-          <li><strong>Pelanggaran berat</strong> (tanpa melalui SP) — penipuan, penggelapan aset perusahaan, tindak kekerasan di lingkungan kerja, atau tindakan yang secara langsung merugikan perusahaan secara material.</li>
-          <li><strong>Mengundurkan diri atas kemauan sendiri (resign)</strong> — diproses sesuai prosedur offboarding (bagian G.II).</li>
+          <li><strong>Performa tidak memenuhi standar secara berkelanjutan</strong>, skor KPI akumulasi di bawah standar minimum (rata-rata &lt;2 atau nilai akumulasi &lt;50%) setelah melalui PIP, SP-1, SP-2, dan SP-3 tanpa perbaikan nyata.</li>
+          <li><strong>Disiplin harian yang diabaikan secara konsisten</strong>, check-in &amp; EOD report tidak diisi selama ≥10 hari kerja dalam 1 bulan tanpa alasan yang sah, setelah mendapat peringatan lisan dan SP-1.</li>
+          <li><strong>Pelanggaran SOP berulang</strong>, melanggar perjanjian kerja, peraturan perusahaan, atau ketentuan dalam dokumen SOP ini, dan telah mendapat SP-1, SP-2, dan SP-3 secara berturut-turut.</li>
+          <li><strong>Mangkir</strong>, tidak hadir kerja selama <strong>5 hari kerja berturut-turut</strong> tanpa keterangan tertulis yang sah dan telah dipanggil 2 kali secara patut dan tertulis; dikategorikan sebagai mengundurkan diri sesuai UU.</li>
+          <li><strong>Ditahan karena tindak pidana</strong>, tidak dapat bekerja selama ≥6 bulan akibat penahanan pihak berwajib terkait dugaan tindak pidana.</li>
+          <li><strong>Pelanggaran berat</strong> (tanpa melalui SP), penipuan, penggelapan aset perusahaan, tindak kekerasan di lingkungan kerja, atau tindakan yang secara langsung merugikan perusahaan secara material.</li>
+          <li><strong>Mengundurkan diri atas kemauan sendiri (resign)</strong>, diproses sesuai prosedur offboarding (bagian G.II).</li>
         </ul>
 
         <H2>IV. Pelanggaran Ringan & Sedang (Tidak Langsung PHK)</H2>
@@ -328,7 +328,7 @@ export default function SopContent() {
           <ul className="list-disc list-inside space-y-1">
             <li>Setiap kasus PHK wajib melalui proses yang sesuai hukum ketenagakerjaan yang berlaku.</li>
             <li>Hak-hak karyawan (pesangon, uang penghargaan masa kerja, uang penggantian hak) dihitung sesuai UU No. 6 Tahun 2023 dan PP No. 35 Tahun 2021.</li>
-            <li>Alasan PHK yang berbeda menghasilkan hak karyawan yang berbeda pula — HRD wajib berkonsultasi dengan penasihat hukum sebelum proses PHK dijalankan.</li>
+            <li>Alasan PHK yang berbeda menghasilkan hak karyawan yang berbeda pula · HRD wajib berkonsultasi dengan penasihat hukum sebelum proses PHK dijalankan.</li>
             <li>Seluruh dokumen pembinaan (PIP, SP-1, SP-2, SP-3) wajib terdokumentasi di sistem Watermark PM dan ditandatangani semua pihak.</li>
           </ul>
         </div>
@@ -339,10 +339,10 @@ export default function SopContent() {
       ══════════════════════════════════════════════════════════════════ */}
       <div className="mt-10 p-6 bg-gray-900 text-white rounded-xl text-sm">
         <p className="font-bold text-base mb-2">Pernyataan Kesepakatan</p>
-        <p className="text-gray-300 leading-relaxed">
+        <p className="text-white/80 leading-relaxed">
           Seluruh ketentuan dalam dokumen ini berlaku sebagai <strong className="text-white">kontrak kerja digital</strong> antara karyawan dan PT Sinematik Anak Bangsa. Dengan menyetujui dokumen ini, karyawan menyatakan telah membaca, memahami, dan berkomitmen untuk menjalankan seluruh standar dan prosedur yang tercantum. Pelanggaran terhadap ketentuan ini dapat mengakibatkan tindakan disipliner sesuai kebijakan perusahaan. Dokumen ini ditinjau dan dapat diperbarui secara berkala; karyawan akan diminta menyetujui ulang setiap kali ada pembaruan.
         </p>
-        <p className="mt-3 text-gray-400 text-xs">PT Sinematik Anak Bangsa — Watermark Indonesia · 2026</p>
+        <p className="mt-3 text-white/60 text-xs">PT Sinematik Anak Bangsa · Watermark Indonesia · 2026</p>
       </div>
 
     </div>

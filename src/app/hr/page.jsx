@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useCallback } from 'react'
 import Navbar from '@/components/Navbar'
 import { isFinanceDirector } from '@/lib/rbac'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 function Spinner() {
@@ -80,20 +81,20 @@ function AnnouncementsAdmin({ items, users, onRefresh }) {
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <label className="block text-xs font-medium text-gray-600 mb-1">Judul *</label>
-              <input value={form.title} onChange={e => setForm({...form, title: e.target.value})}
+              <input aria-label="Judul" value={form.title} onChange={e => setForm({...form, title: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
                 placeholder="Judul pengumuman..." />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Tipe</label>
-              <select value={form.type} onChange={e => setForm({...form, type: e.target.value})}
+              <select aria-label="Tipe" value={form.type} onChange={e => setForm({...form, type: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30">
                 {Object.entries(TYPE_CONFIG).map(([v, c]) => <option key={v} value={v}>{c.icon} {c.label}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Penerima</label>
-              <select value={form.targetUserId} onChange={e => setForm({...form, targetUserId: e.target.value})}
+              <select aria-label="Penerima" value={form.targetUserId} onChange={e => setForm({...form, targetUserId: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30">
                 <option value="">🌐 Semua Karyawan</option>
                 {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
@@ -101,13 +102,13 @@ function AnnouncementsAdmin({ items, users, onRefresh }) {
             </div>
             <div className="col-span-2">
               <label className="block text-xs font-medium text-gray-600 mb-1">Isi Pengumuman</label>
-              <textarea value={form.content} onChange={e => setForm({...form, content: e.target.value})}
+              <textarea aria-label="Isi Pengumuman" value={form.content} onChange={e => setForm({...form, content: e.target.value})}
                 rows={3} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 resize-none"
                 placeholder="Isi pengumuman (opsional)..." />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Berlaku Sampai (opsional)</label>
-              <input type="date" value={form.expiresAt} onChange={e => setForm({...form, expiresAt: e.target.value})}
+              <input aria-label="Berlaku Sampai (opsional)" type="date" value={form.expiresAt} onChange={e => setForm({...form, expiresAt: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30" />
             </div>
             <div className="flex items-center gap-2 pt-5">
@@ -216,7 +217,7 @@ function DisciplinaryAdmin({ items, users, onRefresh }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Karyawan *</label>
-              <select value={form.userId} onChange={e => setForm({...form, userId: e.target.value})}
+              <select aria-label="Karyawan" value={form.userId} onChange={e => setForm({...form, userId: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-200">
                 <option value="">-- Pilih Karyawan --</option>
                 {users.map(u => <option key={u.id} value={u.id}>{u.name} ({u.role})</option>)}
@@ -224,26 +225,26 @@ function DisciplinaryAdmin({ items, users, onRefresh }) {
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Jenis Dokumen *</label>
-              <select value={form.type} onChange={e => setForm({...form, type: e.target.value})}
+              <select aria-label="Jenis Dokumen" value={form.type} onChange={e => setForm({...form, type: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-200">
                 {Object.entries(DR_CONFIG).map(([v, c]) => <option key={v} value={v}>{c.label}</option>)}
               </select>
             </div>
             <div className="col-span-2">
               <label className="block text-xs font-medium text-gray-600 mb-1">Judul *</label>
-              <input value={form.title} onChange={e => setForm({...form, title: e.target.value})}
+              <input aria-label="Judul" value={form.title} onChange={e => setForm({...form, title: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-200"
-                placeholder="Mis: SP-1 — Tidak Memenuhi Target KPI Bulan Agustus 2026" />
+                placeholder="Mis: SP-1 · Tidak Memenuhi Target KPI Bulan Agustus 2026" />
             </div>
             <div className="col-span-2">
               <label className="block text-xs font-medium text-gray-600 mb-1">Uraian / Alasan</label>
-              <textarea value={form.description} onChange={e => setForm({...form, description: e.target.value})}
+              <textarea aria-label="Uraian / Alasan" value={form.description} onChange={e => setForm({...form, description: e.target.value})}
                 rows={4} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-200 resize-none"
                 placeholder="Uraikan pelanggaran, kondisi, dan rencana perbaikan yang diharapkan..." />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Tanggal Evaluasi Ulang</label>
-              <input type="date" value={form.targetDate} onChange={e => setForm({...form, targetDate: e.target.value})}
+              <input aria-label="Tanggal Evaluasi Ulang" type="date" value={form.targetDate} onChange={e => setForm({...form, targetDate: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-200" />
             </div>
           </div>
@@ -264,7 +265,7 @@ function DisciplinaryAdmin({ items, users, onRefresh }) {
       {Object.values(byUser).map(({ user, records }) => (
         <div key={user.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
           <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-            <div className="w-7 h-7 rounded-full bg-gray-300 flex items-center justify-center text-xs font-bold text-white">{user.name[0]}</div>
+            <div className="w-7 h-7 rounded-full bg-gray-500 flex items-center justify-center text-xs font-bold text-white">{user.name[0]}</div>
             <div>
               <p className="text-sm font-semibold text-gray-800">{user.name}</p>
               <p className="text-xs text-gray-500">{user.role} · {user.divisi}</p>
@@ -371,7 +372,7 @@ function EmployeeView({ session }) {
       <div>
         <h2 className="text-sm font-semibold text-gray-700 mb-3">
           📢 Pengumuman
-          {unread.length > 0 && <span className="ml-2 px-1.5 py-0.5 bg-red-500 text-white text-xs rounded-full">{unread.length}</span>}
+          {unread.length > 0 && <span className="ml-2 px-1.5 py-0.5 bg-red-600 text-white text-xs rounded-full">{unread.length}</span>}
         </h2>
         {announcements.length === 0 && <Empty text="Tidak ada pengumuman saat ini" />}
         <div className="space-y-3">
@@ -385,7 +386,7 @@ function EmployeeView({ session }) {
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       {item.pinned && <span className="text-xs text-amber-600 font-semibold">📌</span>}
                       <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${cfg.color}`}>{cfg.icon} {cfg.label}</span>
-                      {!read && <span className="text-xs px-1.5 py-0.5 bg-blue-500 text-white rounded-full font-medium">Baru</span>}
+                      {!read && <span className="text-xs px-1.5 py-0.5 bg-blue-600 text-white rounded-full font-medium">Baru</span>}
                     </div>
                     <p className="font-semibold text-gray-800 text-sm">{item.title}</p>
                     {item.content && <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{item.content}</p>}
@@ -442,7 +443,7 @@ const ASPECTS = [
 ]
 
 function ScorePill({ value }) {
-  if (value == null) return <span className="text-gray-300 text-xs">—</span>
+  if (value == null) return <span className="text-gray-300 text-xs">-</span>
   const color = value >= 4 ? 'text-green-600' : value >= 3 ? 'text-amber-600' : 'text-red-500'
   return <span className={`font-semibold ${color}`}>{value.toFixed(1)}</span>
 }
@@ -453,7 +454,7 @@ function StarInput({ value, onChange }) {
       {[1,2,3,4,5].map(n => (
         <button key={n} type="button" onClick={() => onChange(n === value ? null : n)}
           className={`w-7 h-7 rounded text-sm font-bold transition-colors ${
-            value >= n ? 'bg-orange-400 text-white' : 'bg-gray-100 text-gray-400 hover:bg-orange-100'
+            value >= n ? 'bg-orange-700 text-white' : 'bg-gray-100 text-gray-400 hover:bg-orange-100'
           }`}>{n}</button>
       ))}
     </div>
@@ -604,7 +605,7 @@ function JadwalSection() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-[10px] text-gray-500 mb-1 block">Presenter</label>
-              <select className="select w-full text-sm" value={form.userId} onChange={e => setForm(f => ({ ...f, userId: e.target.value }))}>
+              <select aria-label="Presenter" className="select w-full text-sm" value={form.userId} onChange={e => setForm(f => ({ ...f, userId: e.target.value }))}>
                 <option value="">Pilih anggota tim...</option>
                 {allUsers.sort((a, b) => a.name.localeCompare(b.name)).map(u => (
                   <option key={u.id} value={u.id}>{u.name} ({u.jobTitle || u.role})</option>
@@ -613,7 +614,7 @@ function JadwalSection() {
             </div>
             <div>
               <label className="text-[10px] text-gray-500 mb-1 block">Tanggal</label>
-              <input type="date" className="input w-full text-sm" value={form.scheduledDate} onChange={e => setForm(f => ({ ...f, scheduledDate: e.target.value }))} />
+              <input aria-label="Tanggal" type="date" className="input w-full text-sm" value={form.scheduledDate} onChange={e => setForm(f => ({ ...f, scheduledDate: e.target.value }))} />
             </div>
           </div>
           <input className="input w-full text-sm" placeholder="Catatan HRD (opsional)" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
@@ -641,7 +642,7 @@ function JadwalSection() {
               {s.status === 'UPCOMING' && (
                 <button onClick={() => markDone(s.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-green-50 text-green-700 hover:bg-green-100 border border-green-100 whitespace-nowrap">✓ Selesai</button>
               )}
-              <button onClick={() => del(s.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-500 hover:bg-red-100 border border-red-100">✕</button>
+              <button aria-label="Hapus" onClick={() => del(s.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-500 hover:bg-red-100 border border-red-100">✕</button>
             </div>
           </div>
         ))}
@@ -694,7 +695,7 @@ function SharingScoringSection() {
       <div className="mt-3 flex gap-2 mb-3">
         {[['unscore', 'Belum dinilai'], ['all', 'Semua']].map(([v, l]) => (
           <button key={v} onClick={() => setFilter(v)}
-            className={`text-xs px-3 py-1 rounded-full border transition-colors ${filter === v ? 'bg-orange-500 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>
+            className={`text-xs px-3 py-1 rounded-full border transition-colors ${filter === v ? 'bg-orange-700 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>
             {l}
           </button>
         ))}
@@ -724,7 +725,8 @@ function SharingScoringSection() {
       </div>
       {selected && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogKeyboard onClose={() => setSelected(null)} />
             <div className="p-4 border-b border-gray-100">
               <h3 className="font-semibold text-gray-800">{selected.user?.name}</h3>
               <p className="text-xs text-gray-500">{new Date(selected.scheduledDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
@@ -732,7 +734,7 @@ function SharingScoringSection() {
             <div className="p-4 space-y-4">
               <div>
                 <label className="text-xs font-medium text-gray-600 block mb-1">Agenda / Topik</label>
-                <input type="text" className="w-full border border-gray-200 rounded px-3 py-2 text-sm" placeholder="Isi agenda atau topik presentasi"
+                <input aria-label="Agenda / Topik" type="text" className="w-full border border-gray-200 rounded px-3 py-2 text-sm" placeholder="Isi agenda atau topik presentasi"
                   value={form.agenda} onChange={e => setForm(f => ({ ...f, agenda: e.target.value }))} />
               </div>
               {ASPECTS.map(a => (
@@ -749,7 +751,7 @@ function SharingScoringSection() {
               )}
               <div>
                 <label className="text-xs font-medium text-gray-600 block mb-1">Catatan</label>
-                <textarea rows={2} className="w-full border border-gray-200 rounded px-3 py-2 text-sm resize-none" placeholder="Catatan evaluasi (opsional)"
+                <textarea aria-label="Catatan" rows={2} className="w-full border border-gray-200 rounded px-3 py-2 text-sm resize-none" placeholder="Catatan evaluasi (opsional)"
                   value={form.scoreNotes} onChange={e => setForm(f => ({ ...f, scoreNotes: e.target.value }))} />
               </div>
               {msg && <p className={`text-xs ${msg.type === 'ok' ? 'text-green-600' : 'text-red-500'}`}>{msg.text}</p>}
@@ -843,7 +845,8 @@ function PenilaianBulananSection() {
       </div>
       {selected && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogKeyboard onClose={() => setSelected(null)} />
             <div className="p-4 border-b border-gray-100">
               <h3 className="font-semibold text-gray-800">{selected.name}</h3>
               <p className="text-xs text-gray-500">{periodOptions.find(o => o.val === period)?.label}</p>
@@ -852,13 +855,13 @@ function PenilaianBulananSection() {
               <div className="space-y-3">
                 <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Attitude / Kedisiplinan</p>
                 <div><label className="text-xs text-gray-600 block mb-1">Nilai (1–5)</label><StarInput value={form.attitudeScore} onChange={v => setForm(f => ({ ...f, attitudeScore: v }))} /></div>
-                <div><label className="text-xs text-gray-600 block mb-1">Catatan</label><textarea rows={2} className="w-full border border-gray-200 rounded px-3 py-2 text-sm resize-none" placeholder="Catatan attitude / kedisiplinan" value={form.attitudeNotes} onChange={e => setForm(f => ({ ...f, attitudeNotes: e.target.value }))} /></div>
+                <div><label className="text-xs text-gray-600 block mb-1">Catatan</label><textarea aria-label="Catatan" rows={2} className="w-full border border-gray-200 rounded px-3 py-2 text-sm resize-none" placeholder="Catatan attitude / kedisiplinan" value={form.attitudeNotes} onChange={e => setForm(f => ({ ...f, attitudeNotes: e.target.value }))} /></div>
               </div>
               <div className="space-y-3">
                 <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Skill Development</p>
                 <div><label className="text-xs text-gray-600 block mb-1">Nilai (1–5)</label><StarInput value={form.skillScore} onChange={v => setForm(f => ({ ...f, skillScore: v }))} /></div>
-                <div><label className="text-xs text-gray-600 block mb-1">Aktivitas / Training</label><input type="text" className="w-full border border-gray-200 rounded px-3 py-2 text-sm" placeholder="Contoh: Workshop Figma, Kursus Excel" value={form.skillActivities} onChange={e => setForm(f => ({ ...f, skillActivities: e.target.value }))} /></div>
-                <div><label className="text-xs text-gray-600 block mb-1">Catatan</label><textarea rows={2} className="w-full border border-gray-200 rounded px-3 py-2 text-sm resize-none" placeholder="Catatan skill development" value={form.skillNotes} onChange={e => setForm(f => ({ ...f, skillNotes: e.target.value }))} /></div>
+                <div><label className="text-xs text-gray-600 block mb-1">Aktivitas / Training</label><input aria-label="Aktivitas / Training" type="text" className="w-full border border-gray-200 rounded px-3 py-2 text-sm" placeholder="Contoh: Workshop Figma, Kursus Excel" value={form.skillActivities} onChange={e => setForm(f => ({ ...f, skillActivities: e.target.value }))} /></div>
+                <div><label className="text-xs text-gray-600 block mb-1">Catatan</label><textarea aria-label="Catatan" rows={2} className="w-full border border-gray-200 rounded px-3 py-2 text-sm resize-none" placeholder="Catatan skill development" value={form.skillNotes} onChange={e => setForm(f => ({ ...f, skillNotes: e.target.value }))} /></div>
               </div>
               {msg && <p className={`text-xs ${msg.type === 'ok' ? 'text-green-600' : 'text-red-500'}`}>{msg.text}</p>}
             </div>
@@ -894,7 +897,7 @@ function RingkasanTimSection() {
   }, [period, viewType])
 
   const sc = v => v == null ? null : v >= 4 ? 'text-green-600' : v >= 3 ? 'text-amber-600' : 'text-red-500'
-  const fmt = v => v == null ? <span className="text-gray-300">—</span> : <span className={sc(v)}>{v.toFixed(2)}</span>
+  const fmt = v => v == null ? <span className="text-gray-300">-</span> : <span className={sc(v)}>{v.toFixed(2)}</span>
 
   function toggleSort(col) {
     if (sortBy === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
@@ -929,7 +932,7 @@ function RingkasanTimSection() {
         <div className="flex gap-1">
           {[['monthly', 'Bulanan'], ['quarterly', 'Per 3 Bulan'], ['yearly', 'Tahunan']].map(([v, l]) => (
             <button key={v} onClick={() => setViewType(v)}
-              className={`text-xs px-3 py-1 rounded-full border transition-colors ${viewType === v ? 'bg-orange-500 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>{l}</button>
+              className={`text-xs px-3 py-1 rounded-full border transition-colors ${viewType === v ? 'bg-orange-700 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>{l}</button>
           ))}
         </div>
         <select className="border border-gray-200 rounded px-2 py-1 text-sm" value={period} onChange={e => setPeriod(e.target.value)}>
@@ -955,7 +958,7 @@ function RingkasanTimSection() {
               <div key={label} className="card p-3 text-center">
                 <p className="text-lg">{icon}</p>
                 <p className={`text-xl font-bold mt-1 ${isCount ? 'text-gray-700' : sc(value) || 'text-gray-400'}`}>
-                  {value == null ? '—' : isCount ? value : value.toFixed(2)}
+                  {value == null ? '-' : isCount ? value : value.toFixed(2)}
                 </p>
                 <p className="text-[10px] text-gray-500 mt-0.5">{label}</p>
                 {sub && <p className="text-[10px] text-gray-400 truncate mt-0.5">{sub}</p>}
@@ -986,7 +989,7 @@ function RingkasanTimSection() {
                         <p className="text-[10px] text-gray-400">{user.jobTitle || user.role}{user.divisi ? ` · ${DIVISI_LABEL[user.divisi] || user.divisi}` : ''}</p>
                       </td>
                       <td className="px-3 py-2.5 text-center">
-                        <span className={`text-sm font-bold ${sc(finalScore) || 'text-gray-300'}`}>{finalScore != null ? finalScore.toFixed(2) : '—'}</span>
+                        <span className={`text-sm font-bold ${sc(finalScore) || 'text-gray-300'}`}>{finalScore != null ? finalScore.toFixed(2) : '-'}</span>
                         {finalScore != null && (
                           <div className="w-12 mx-auto mt-1 bg-gray-100 rounded-full h-1 overflow-hidden">
                             <div className={`h-full rounded-full ${finalScore >= 4 ? 'bg-green-400' : finalScore >= 3 ? 'bg-amber-400' : 'bg-red-400'}`} style={{ width: `${(finalScore / 5) * 100}%` }} />
@@ -1110,11 +1113,11 @@ function HrdAnnouncementSection() {
             <div className="flex gap-3">
               <div className="flex-1">
                 <label className="text-xs text-gray-500 block mb-1">Judul *</label>
-                <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Judul pengumuman" className="w-full border border-gray-200 rounded px-3 py-1.5 text-sm" />
+                <input aria-label="Judul" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Judul pengumuman" className="w-full border border-gray-200 rounded px-3 py-1.5 text-sm" />
               </div>
               <div>
                 <label className="text-xs text-gray-500 block mb-1">Tipe</label>
-                <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} className="border border-gray-200 rounded px-2 py-1.5 text-sm">
+                <select aria-label="Tipe" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} className="border border-gray-200 rounded px-2 py-1.5 text-sm">
                   {Object.entries(HRD_ANN_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                 </select>
               </div>
@@ -1123,7 +1126,7 @@ function HrdAnnouncementSection() {
             <div className="flex gap-4 items-center flex-wrap">
               <div>
                 <label className="text-xs text-gray-500 block mb-1">Berlaku sampai (opsional)</label>
-                <input type="date" value={form.expiresAt} onChange={e => setForm(f => ({ ...f, expiresAt: e.target.value }))} className="border border-gray-200 rounded px-2 py-1 text-sm" />
+                <input aria-label="Berlaku sampai (opsional)" type="date" value={form.expiresAt} onChange={e => setForm(f => ({ ...f, expiresAt: e.target.value }))} className="border border-gray-200 rounded px-2 py-1 text-sm" />
               </div>
               <label className="flex items-center gap-2 text-sm text-gray-600 mt-4">
                 <input type="checkbox" checked={form.pinned} onChange={e => setForm(f => ({ ...f, pinned: e.target.checked }))} />
@@ -1158,7 +1161,7 @@ function HrdAnnouncementSection() {
                   </div>
                   <div className="flex gap-1 flex-shrink-0">
                     <button onClick={() => togglePin(ann)} className="text-gray-400 hover:text-gray-600 text-xs px-1.5 py-1 rounded hover:bg-gray-100">📌</button>
-                    <button onClick={() => deleteAnn(ann.id)} className="text-red-400 hover:text-red-600 text-xs px-1.5 py-1 rounded hover:bg-red-50">✕</button>
+                    <button aria-label="Hapus" onClick={() => deleteAnn(ann.id)} className="text-red-400 hover:text-red-600 text-xs px-1.5 py-1 rounded hover:bg-red-50">✕</button>
                   </div>
                 </div>
               )
@@ -1195,25 +1198,25 @@ function EmployeeFormFields({ form, set, isNew }) {
       <div>
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Identitas Utama</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label className="text-xs text-gray-500 block mb-1">NPK</label><input className={inp} value={form.npk} onChange={e => set('npk', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Nama Lengkap *</label><input className={inp} value={form.name} onChange={e => set('name', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Email Login *</label><input className={inp} type="email" value={form.email} onChange={e => set('email', e.target.value)} placeholder="xxx@watermark.co.id" /></div>
-          {isNew && <div><label className="text-xs text-gray-500 block mb-1">Password Awal</label><input className={inp} value={form.password} onChange={e => set('password', e.target.value)} placeholder="Default: watermark2026" /></div>}
-          <div><label className="text-xs text-gray-500 block mb-1">Jabatan</label><input className={inp} value={form.jobTitle} onChange={e => set('jobTitle', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">NPK</label><input aria-label="NPK" className={inp} value={form.npk} onChange={e => set('npk', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Nama Lengkap *</label><input aria-label="Nama Lengkap" className={inp} value={form.name} onChange={e => set('name', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Email Login *</label><input aria-label="Email Login" className={inp} type="email" value={form.email} onChange={e => set('email', e.target.value)} placeholder="xxx@watermark.co.id" /></div>
+          {isNew && <div><label className="text-xs text-gray-500 block mb-1">Password Awal</label><input aria-label="Password Awal" className={inp} value={form.password} onChange={e => set('password', e.target.value)} placeholder="Default: watermark2026" /></div>}
+          <div><label className="text-xs text-gray-500 block mb-1">Jabatan</label><input aria-label="Jabatan" className={inp} value={form.jobTitle} onChange={e => set('jobTitle', e.target.value)} /></div>
           <div><label className="text-xs text-gray-500 block mb-1">Divisi</label>
-            <select className={inp} value={form.divisi} onChange={e => set('divisi', e.target.value)}>
-              <option value="">— Pilih —</option>
+            <select aria-label="Divisi" className={inp} value={form.divisi} onChange={e => set('divisi', e.target.value)}>
+              <option value="">Pilih</option>
               {Object.entries(DIVISI_FULL_EMP).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
           <div><label className="text-xs text-gray-500 block mb-1">Role Sistem</label>
-            <select className={inp} value={form.role} onChange={e => set('role', e.target.value)}>
+            <select aria-label="Role Sistem" className={inp} value={form.role} onChange={e => set('role', e.target.value)}>
               {ROLE_OPTIONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
             </select>
           </div>
           <div><label className="text-xs text-gray-500 block mb-1">Jenis Kelamin</label>
-            <select className={inp} value={form.gender} onChange={e => set('gender', e.target.value)}>
-              <option value="">— Pilih —</option>
+            <select aria-label="Jenis Kelamin" className={inp} value={form.gender} onChange={e => set('gender', e.target.value)}>
+              <option value="">Pilih</option>
               <option value="L">Laki-laki</option>
               <option value="P">Perempuan</option>
             </select>
@@ -1223,40 +1226,40 @@ function EmployeeFormFields({ form, set, isNew }) {
       <div>
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Data Pribadi</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label className="text-xs text-gray-500 block mb-1">Tempat Lahir</label><input className={inp} value={form.birthPlace} onChange={e => set('birthPlace', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Tanggal Lahir</label><input type="date" className={inp} value={form.birthDate} onChange={e => set('birthDate', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Status Pernikahan</label><input className={inp} value={form.maritalStatus} onChange={e => set('maritalStatus', e.target.value)} placeholder="Belum Menikah / Menikah" /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Pendidikan Terakhir</label><input className={inp} value={form.education} onChange={e => set('education', e.target.value)} /></div>
-          <div className="sm:col-span-2"><label className="text-xs text-gray-500 block mb-1">Jurusan</label><input className={inp} value={form.educationMajor} onChange={e => set('educationMajor', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Nama Ibu Kandung</label><input className={inp} value={form.motherName} onChange={e => set('motherName', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Nama Ayah Kandung</label><input className={inp} value={form.fatherName} onChange={e => set('fatherName', e.target.value)} /></div>
-          <div className="sm:col-span-2"><label className="text-xs text-gray-500 block mb-1">Hobi</label><input className={inp} value={form.hobby} onChange={e => set('hobby', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Tempat Lahir</label><input aria-label="Tempat Lahir" className={inp} value={form.birthPlace} onChange={e => set('birthPlace', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Tanggal Lahir</label><input aria-label="Tanggal Lahir" type="date" className={inp} value={form.birthDate} onChange={e => set('birthDate', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Status Pernikahan</label><input aria-label="Status Pernikahan" className={inp} value={form.maritalStatus} onChange={e => set('maritalStatus', e.target.value)} placeholder="Belum Menikah / Menikah" /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Pendidikan Terakhir</label><input aria-label="Pendidikan Terakhir" className={inp} value={form.education} onChange={e => set('education', e.target.value)} /></div>
+          <div className="sm:col-span-2"><label className="text-xs text-gray-500 block mb-1">Jurusan</label><input aria-label="Jurusan" className={inp} value={form.educationMajor} onChange={e => set('educationMajor', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Nama Ibu Kandung</label><input aria-label="Nama Ibu Kandung" className={inp} value={form.motherName} onChange={e => set('motherName', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Nama Ayah Kandung</label><input aria-label="Nama Ayah Kandung" className={inp} value={form.fatherName} onChange={e => set('fatherName', e.target.value)} /></div>
+          <div className="sm:col-span-2"><label className="text-xs text-gray-500 block mb-1">Hobi</label><input aria-label="Hobi" className={inp} value={form.hobby} onChange={e => set('hobby', e.target.value)} /></div>
         </div>
       </div>
       <div>
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Kontak & Kepegawaian</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label className="text-xs text-gray-500 block mb-1">No. HP Kerja</label><input className={inp} value={form.phone} onChange={e => set('phone', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Email Pribadi</label><input className={inp} type="email" value={form.personalEmail} onChange={e => set('personalEmail', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Tanggal Masuk Kerja</label><input type="date" className={inp} value={form.joinDate} onChange={e => set('joinDate', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Kontak Darurat</label><input className={inp} value={form.emergencyContact} onChange={e => set('emergencyContact', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Hubungan Kontak Darurat</label><input className={inp} value={form.emergencyContactRel} onChange={e => set('emergencyContactRel', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">No. HP Kerja</label><input aria-label="No. HP Kerja" className={inp} value={form.phone} onChange={e => set('phone', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Email Pribadi</label><input aria-label="Email Pribadi" className={inp} type="email" value={form.personalEmail} onChange={e => set('personalEmail', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Tanggal Masuk Kerja</label><input aria-label="Tanggal Masuk Kerja" type="date" className={inp} value={form.joinDate} onChange={e => set('joinDate', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Kontak Darurat</label><input aria-label="Kontak Darurat" className={inp} value={form.emergencyContact} onChange={e => set('emergencyContact', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Hubungan Kontak Darurat</label><input aria-label="Hubungan Kontak Darurat" className={inp} value={form.emergencyContactRel} onChange={e => set('emergencyContactRel', e.target.value)} /></div>
         </div>
       </div>
       <div>
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Dokumen & Bank</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label className="text-xs text-gray-500 block mb-1">No. KTP</label><input className={inp} value={form.ktpNumber} onChange={e => set('ktpNumber', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">No. NPWP</label><input className={inp} value={form.npwpNumber} onChange={e => set('npwpNumber', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Bank</label><input className={inp} value={form.bankName} onChange={e => set('bankName', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">No. Rekening</label><input className={inp} value={form.bankAccount} onChange={e => set('bankAccount', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">No. KTP</label><input aria-label="No. KTP" className={inp} value={form.ktpNumber} onChange={e => set('ktpNumber', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">No. NPWP</label><input aria-label="No. NPWP" className={inp} value={form.npwpNumber} onChange={e => set('npwpNumber', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Bank</label><input aria-label="Bank" className={inp} value={form.bankName} onChange={e => set('bankName', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">No. Rekening</label><input aria-label="No. Rekening" className={inp} value={form.bankAccount} onChange={e => set('bankAccount', e.target.value)} /></div>
         </div>
       </div>
       <div>
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Alamat</p>
         <div className="space-y-3">
-          <div><label className="text-xs text-gray-500 block mb-1">Alamat KTP</label><textarea rows={2} className={inp + ' resize-none'} value={form.addressKtp} onChange={e => set('addressKtp', e.target.value)} /></div>
-          <div><label className="text-xs text-gray-500 block mb-1">Alamat Domisili</label><textarea rows={2} className={inp + ' resize-none'} value={form.addressDomicili} onChange={e => set('addressDomicili', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Alamat KTP</label><textarea aria-label="Alamat KTP" rows={2} className={inp + ' resize-none'} value={form.addressKtp} onChange={e => set('addressKtp', e.target.value)} /></div>
+          <div><label className="text-xs text-gray-500 block mb-1">Alamat Domisili</label><textarea aria-label="Alamat Domisili" rows={2} className={inp + ' resize-none'} value={form.addressDomicili} onChange={e => set('addressDomicili', e.target.value)} /></div>
         </div>
       </div>
     </div>
@@ -1290,10 +1293,11 @@ function EditModal({ user, onClose, onSaved }) {
   }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <DialogKeyboard onClose={onClose} />
         <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between">
           <h2 className="font-bold text-gray-900">Edit Data: {user.name}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
+          <button aria-label="Tutup" onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
         </div>
         <div className="p-5"><EmployeeFormFields form={form} set={set} isNew={false} /></div>
         {error && <p className="text-xs text-red-500 px-5">{error}</p>}
@@ -1321,13 +1325,14 @@ function NewEmployeeModal({ onClose, onSaved }) {
   }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <DialogKeyboard onClose={onClose} />
         <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between">
           <div>
             <h2 className="font-bold text-gray-900">Tambah Karyawan Baru</h2>
             <p className="text-xs text-gray-400 mt-0.5">Akun langsung bisa digunakan untuk login</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
+          <button aria-label="Tutup" onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
         </div>
         <div className="p-5"><EmployeeFormFields form={form} set={set} isNew={true} /></div>
         {error && <p className="text-xs text-red-500 px-5">{error}</p>}
@@ -1405,7 +1410,7 @@ function DataKaryawanSection() {
             <div className="flex gap-1.5 flex-wrap">
               {['ALL', ...Object.keys(DIVISI_FULL_EMP)].map(d => (
                 <button key={d} onClick={() => setDivisiF(d)}
-                  className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${divisiF === d ? 'bg-brand-500 text-white border-brand-500' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+                  className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${divisiF === d ? 'bg-brand-600 text-white border-brand-500' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
                   {d === 'ALL' ? 'Semua' : DIVISI_LABEL_EMP[d]}
                 </button>
               ))}
@@ -1438,10 +1443,10 @@ function DataKaryawanSection() {
                     return (
                       <tr key={m.id} className="hover:bg-gray-50 transition-colors">
                         <td className="px-3 py-2.5 font-medium text-gray-900 whitespace-nowrap">{m.name}</td>
-                        <td className="px-3 py-2.5 text-gray-500 text-xs whitespace-nowrap">{DIVISI_LABEL_EMP[m.divisi] || '—'}</td>
-                        <td className="px-3 py-2.5 text-gray-500 text-xs">{m.jobTitle || '—'}</td>
+                        <td className="px-3 py-2.5 text-gray-500 text-xs whitespace-nowrap">{DIVISI_LABEL_EMP[m.divisi] || '-'}</td>
+                        <td className="px-3 py-2.5 text-gray-500 text-xs">{m.jobTitle || '-'}</td>
                         <td className="px-3 py-2.5 text-gray-500 text-xs whitespace-nowrap">
-                          {m.joinDate ? new Date(m.joinDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                          {m.joinDate ? new Date(m.joinDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
                         </td>
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-2">

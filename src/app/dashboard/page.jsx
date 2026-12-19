@@ -44,13 +44,13 @@ function getHoroscope(birthDate) {
   const msgIdx = new Date().getDate() % 3
   const signs = [
     { sign: 'Capricorn',   symbol: '♑', from: [12,22], to: [1,19],  msgs: [
-      "The stars have aligned perfectly for you today, Capricorn — your patience and perseverance are your greatest gifts. Wishing you a year full of well-deserved victories! 🏆",
+      "The stars have aligned perfectly for you today, Capricorn, your patience and perseverance are your greatest gifts. Wishing you a year full of well-deserved victories! 🏆",
       "Capricorn, your quiet strength moves mountains. On this special day, may the universe return every ounce of dedication you've poured into your work and the people you love. 🌟",
-      "A true architect of dreams, Capricorn. Your ambition and discipline are legendary — here's to a birthday that marks the beginning of your greatest chapter yet! 🎯",
+      "A true architect of dreams, Capricorn. Your ambition and discipline are legendary, here's to a birthday that marks the beginning of your greatest chapter yet! 🎯",
     ]},
     { sign: 'Aquarius',    symbol: '♒', from: [1,20],  to: [2,18],  msgs: [
       "Aquarius, your visionary spirit lights up every room you walk into. On your special day, may the universe reward your brilliant, boundless mind! 💡",
-      "You were born to change the world, Aquarius. Your originality and heart for humanity make you truly one of a kind — have a birthday as extraordinary as you are! 🌈",
+      "You were born to change the world, Aquarius. Your originality and heart for humanity make you truly one of a kind, have a birthday as extraordinary as you are! 🌈",
       "Dear Aquarius, your ideas spark revolutions and your kindness sparks connections. May this birthday be filled with the innovation and freedom your soul craves! ✨",
     ]},
     { sign: 'Pisces',      symbol: '♓', from: [2,19],  to: [3,20],  msgs: [
@@ -61,27 +61,27 @@ function getHoroscope(birthDate) {
     { sign: 'Aries',       symbol: '♈', from: [3,21],  to: [4,19],  msgs: [
       "Bold Aries, you lead the way with fire and courage! On your birthday, may your unstoppable energy open every door you've been meant to walk through. 🔥",
       "Aries, your fearless spirit is the spark that ignites every room. Happy birthday to the trailblazer who never backs down from a challenge! ⚡",
-      "First and fiercest, Aries — your passion and drive inspire everyone around you. May this birthday charge you up for your most triumphant year yet! 🎉",
+      "First and fiercest, Aries, your passion and drive inspire everyone around you. May this birthday charge you up for your most triumphant year yet! 🎉",
     ]},
     { sign: 'Taurus',      symbol: '♉', from: [4,20],  to: [5,20],  msgs: [
       "Steadfast Taurus, your loyalty and warmth make you irreplaceable. Here's to a birthday as beautiful and abundant as the world you build for those you love! 🌸",
-      "Taurus, you are the rock everyone leans on — dependable, generous, and wonderful. On your special day, it's time for others to celebrate YOU! 🌺",
+      "Taurus, you are the rock everyone leans on, dependable, generous, and wonderful. On your special day, it's time for others to celebrate YOU! 🌺",
       "Dear Taurus, your strength and grace make the world a more beautiful place. May this birthday bring you every comfort, joy, and well-deserved indulgence! 🎂",
     ]},
     { sign: 'Gemini',      symbol: '♊', from: [5,21],  to: [6,20],  msgs: [
       "Gemini, your wit and adaptability are endlessly fascinating. May this birthday bring you twice the joy, twice the adventure, and twice the fun! 🎊",
-      "You light up every conversation and every room, Gemini. Your curiosity and charm make life so much more vibrant — here's to a birthday as lively as you! 🗣️",
-      "Gemini, your dual nature is your superpower — clever and kind, bold and playful. May this birthday be a beautiful mix of everything your wonderful soul loves! 🌟",
+      "You light up every conversation and every room, Gemini. Your curiosity and charm make life so much more vibrant, here's to a birthday as lively as you! 🗣️",
+      "Gemini, your dual nature is your superpower, clever and kind, bold and playful. May this birthday be a beautiful mix of everything your wonderful soul loves! 🌟",
     ]},
     { sign: 'Cancer',      symbol: '♋', from: [6,21],  to: [7,22],  msgs: [
       "Caring Cancer, your heart holds an ocean of love. May this birthday fill you with the same warmth and happiness you generously pour into everyone else! 🌊",
-      "Cancer, your nurturing spirit creates a safe harbor for everyone you love. On your birthday, let others be that haven for you — you deserve it! 🏠",
+      "Cancer, your nurturing spirit creates a safe harbor for everyone you love. On your birthday, let others be that haven for you, you deserve it! 🏠",
       "Dear Cancer, your emotional depth and fierce loyalty are rare treasures. Wishing you a birthday as warm, cozy, and full of love as you make everything around you! 💙",
     ]},
     { sign: 'Leo',         symbol: '♌', from: [7,23],  to: [8,22],  msgs: [
       "Magnificent Leo, the whole world brightens when you shine. On your birthday, may you roar with joy and receive the royal celebration you deserve! 👑",
-      "Leo, your generosity, warmth, and unshakable confidence inspire everyone around you. Today, the spotlight is all yours — own it completely! 🌟",
-      "Born to lead and born to shine, Leo — your heart is as big as your presence. May this birthday be the grandest, most glorious day of your incredible year! 🎺",
+      "Leo, your generosity, warmth, and unshakable confidence inspire everyone around you. Today, the spotlight is all yours, own it completely! 🌟",
+      "Born to lead and born to shine, Leo, your heart is as big as your presence. May this birthday be the grandest, most glorious day of your incredible year! 🎺",
     ]},
     { sign: 'Virgo',       symbol: '♍', from: [8,23],  to: [9,22],  msgs: [
       "Detail-perfect Virgo, your dedication and thoughtfulness inspire everyone around you. Wishing you a birthday as beautifully curated as everything you do! 🌿",
@@ -96,7 +96,7 @@ function getHoroscope(birthDate) {
     { sign: 'Scorpio',     symbol: '♏', from: [10,23], to: [11,21], msgs: [
       "Intense Scorpio, your passion and determination are truly unmatched. On your birthday, may the depth of your spirit carry you to extraordinary new heights! 🦂",
       "Scorpio, your magnetic presence and unwavering focus make you unstoppable. Today, may the universe reveal all the wonderful things your power has been building toward! 🔮",
-      "Dear Scorpio, beneath your strength lies a loyalty and sensitivity few ever see — those who do are truly blessed. Wishing you a birthday as deep and transformative as your soul! 🌙",
+      "Dear Scorpio, beneath your strength lies a loyalty and sensitivity few ever see, those who do are truly blessed. Wishing you a birthday as deep and transformative as your soul! 🌙",
     ]},
     { sign: 'Sagittarius', symbol: '♐', from: [11,22], to: [12,21], msgs: [
       "Free-spirited Sagittarius, your optimism and sense of adventure inspire everyone around you. May this birthday launch you toward your most exciting chapter yet! 🏹",
@@ -533,7 +533,7 @@ export default function DashboardPage() {
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                 <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">📊</span>
                 Statistik Tim
-                {!statsOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">— klik untuk expand</span>}
+                {!statsOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
               </h3>
               <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${statsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -573,7 +573,7 @@ export default function DashboardPage() {
             {!isFinanceHrd && (
               <div className="card overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-gray-100 flex items-center gap-2"
-                  style={{ background: 'linear-gradient(135deg, #065f46 0%, #059669 100%)' }}>
+                  style={{ background: 'linear-gradient(135deg, #065f46 0%, #047857 100%)' }}>
                   <span className="text-base">🙋</span>
                   <h3 className="text-sm font-bold text-white">Pencapaian Saya</h3>
                   <span className="ml-auto text-[10px] font-semibold text-emerald-200 uppercase tracking-wide">{session?.user?.name?.split(' ')[0]}</span>
@@ -607,7 +607,7 @@ export default function DashboardPage() {
                       <p className="text-xs text-gray-400">Win Rate Saya</p>
                       <p className="text-2xl font-extrabold mt-0.5"
                         style={{ color: myPitched === 0 ? '#9ca3af' : myWinRate >= (teamStats.all.winRate ?? 0) ? '#16a34a' : '#dc2626' }}>
-                        {myPitched > 0 ? `${myWinRate}%` : '—'}
+                        {myPitched > 0 ? `${myWinRate}%` : '-'}
                       </p>
                       <p className="text-[11px] text-gray-400">
                         {myPitched > 0
@@ -656,7 +656,7 @@ export default function DashboardPage() {
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                 <span className="w-6 h-6 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-xs">🚨</span>
                 Perlu Tindakan Segera
-                {!alertsOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">— klik untuk expand</span>}
+                {!alertsOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
               </h3>
               <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${alertsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -738,7 +738,7 @@ export default function DashboardPage() {
               <span className="w-6 h-6 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs">🎪</span>
               Event Organizer (EO)
               <span className="text-[10px] font-normal text-gray-400">({eoProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING'].includes(p.status)).length} aktif)</span>
-              {!eoOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">— klik untuk expand</span>}
+              {!eoOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
             </h3>
             <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${eoOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -760,7 +760,7 @@ export default function DashboardPage() {
               <span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">🎬</span>
               Production House (PH)
               <span className="text-[10px] font-normal text-gray-400">({phProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING','POST_PRODUCTION'].includes(p.status)).length} aktif)</span>
-              {!phOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">— klik untuk expand</span>}
+              {!phOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
             </h3>
             <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${phOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -803,7 +803,7 @@ function OverviewCard({ title, icon, gradient, labelColor, data, linkBase }) {
         </div>
         <div className="p-3">
           <p className="text-[11px] text-gray-400">Win Rate</p>
-          <p className="text-xl font-extrabold text-green-600">{data.winRate !== null ? `${data.winRate}%` : '—'}</p>
+          <p className="text-xl font-extrabold text-green-600">{data.winRate !== null ? `${data.winRate}%` : '-'}</p>
           <p className="text-[10px] text-gray-400">{data.won} menang dari {data.pitched} pitch</p>
         </div>
         <div className="p-3">
@@ -971,7 +971,7 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
         <Link href={`/projects/${p.id}`} className="flex-1 min-w-0">
           <span className="text-xs text-gray-400 font-mono">{p.code} · {CATEGORY_LABEL[p.category] || p.category}</span>
           <p className="text-sm font-medium text-gray-900 mt-0.5 truncate">{p.name}</p>
-          <p className="text-xs text-gray-500">{p.client?.name} · PIC: {p.pic?.name || '—'}</p>
+          <p className="text-xs text-gray-500">{p.client?.name} · PIC: {p.pic?.name || '-'}</p>
           {(p.startDate || p.endDate) && (
             <p className="text-xs text-orange-500 font-medium mt-0.5">
               {p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '?'}
@@ -996,7 +996,7 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
           {/* Baris 1: Status */}
           <div>
             <label className="label">Stage / Status</label>
-            <select className="select text-sm" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
+            <select aria-label="Stage / Status" className="select text-sm" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
               {pipeline.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
               <option value="DONE">Done</option>
               <option value="FAILED">Failed</option>
@@ -1007,23 +1007,23 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="label">Tgl Brief</label>
-              <input type="date" className="input text-sm" value={form.briefDate} onChange={e => setForm(f => ({ ...f, briefDate: e.target.value }))} />
+              <input aria-label="Tgl Brief" type="date" className="input text-sm" value={form.briefDate} onChange={e => setForm(f => ({ ...f, briefDate: e.target.value }))} />
             </div>
             <div>
               <label className="label">Tgl Mulai</label>
-              <input type="date" className="input text-sm" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
+              <input aria-label="Tgl Mulai" type="date" className="input text-sm" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} />
             </div>
             <div>
               <label className="label">Tgl Selesai</label>
-              <input type="date" className="input text-sm" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))} />
+              <input aria-label="Tgl Selesai" type="date" className="input text-sm" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))} />
             </div>
           </div>
           {/* Baris 3: PIC */}
           {allUsers.length > 0 && (
             <div>
               <label className="label">PIC / Project Manager</label>
-              <select className="select text-sm" value={form.picId} onChange={e => setForm(f => ({ ...f, picId: e.target.value }))}>
-                <option value="">— Belum ada PIC —</option>
+              <select aria-label="PIC / Project Manager" className="select text-sm" value={form.picId} onChange={e => setForm(f => ({ ...f, picId: e.target.value }))}>
+                <option value="">Belum ada PIC</option>
                 {allUsers.map(u => <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>)}
               </select>
             </div>
@@ -1045,7 +1045,7 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
           {/* Catatan */}
           <div>
             <label className="label">Catatan Tambahan</label>
-            <textarea className="input text-sm" rows={2} value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Opsional — catatan update ini" />
+            <textarea aria-label="Catatan Tambahan" className="input text-sm" rows={2} value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Opsional, catatan update ini" />
           </div>
           <div className="flex gap-2">
             <button onClick={save} disabled={saving} className="btn-primary text-xs px-3 py-1.5">
@@ -1128,7 +1128,7 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">💼</span>
           Overview Keuangan Perusahaan
-          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">— klik untuk expand</span>}
+          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
         <div className="flex items-center gap-2">
           {open && (
@@ -1185,7 +1185,7 @@ function TrendChartsCollapsible({ trendsData, trendsYear, setTrendsYear }) {
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           <span className="w-6 h-6 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center text-xs">📈</span>
           Tren Revenue &amp; Profit
-          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">— klik untuk expand</span>}
+          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
         <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -1209,7 +1209,7 @@ function CashPositionCard({ data }) {
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           <span className="w-6 h-6 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center text-xs">💰</span>
           Posisi Kas
-          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">— klik untuk expand</span>}
+          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
         <div className="flex items-center gap-3">
           <Link href="/cashflow" onClick={e => e.stopPropagation()} className="text-xs font-medium text-brand hover:underline">Kelola Kas →</Link>
@@ -1248,7 +1248,7 @@ function CashPositionCard({ data }) {
             {data.upcoming.map(item => (
               <Link key={item.id} href={`/projects/${item.project.id}`} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-gray-100 hover:bg-gray-50 hover:shadow-sm transition-all duration-200">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-gray-800 truncate">{item.label} <span className="text-gray-400">— {item.project.name}</span></p>
+                  <p className="text-sm text-gray-800 truncate">{item.label} <span className="text-gray-400">{item.project.name}</span></p>
                   <p className="text-xs text-gray-400">{new Date(item.neededDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                 </div>
                 <div className="text-right shrink-0">
@@ -1322,7 +1322,7 @@ function CashConditionCard({ data }) {
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           <span className="w-6 h-6 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center text-xs">🏦</span>
           Kondisi Keuangan Watermark
-          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">— klik untuk expand</span>}
+          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
         <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />

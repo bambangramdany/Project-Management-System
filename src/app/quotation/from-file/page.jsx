@@ -203,9 +203,9 @@ export default function QuotationFromFilePage() {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Project *</label>
-              <select className="input w-full" value={projectId} onChange={e => setProjectId(e.target.value)}>
-                <option value="">— pilih project —</option>
-                {projects.map(p => <option key={p.id} value={p.id}>{p.code ? `${p.code} — ` : ''}{p.name}</option>)}
+              <select aria-label="Project" className="input w-full" value={projectId} onChange={e => setProjectId(e.target.value)}>
+                <option value="">pilih project</option>
+                {projects.map(p => <option key={p.id} value={p.id}>{p.code ? `${p.code} ` : ''}{p.name}</option>)}
               </select>
               {wonQuots.length > 0 && (
                 <p className="text-[11px] text-amber-700 mt-1">Project ini sudah punya quotation WON ({wonQuots.map(q => q.quotationNumber).join(', ')}). Quotation baru akan dicatat sebagai <strong>Add Cost</strong>.</p>
@@ -237,12 +237,12 @@ export default function QuotationFromFilePage() {
             )}
             {projectLink && (
               <p className="mb-3 text-xs text-gray-600">
-                Link quotation dari PM: <a href={projectLink} target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">🔗 buka</a> — unduh sebagai PDF, lalu pilih di bawah.
+                Link quotation dari PM: <a href={projectLink} target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">🔗 buka</a>, unduh sebagai PDF, lalu pilih di bawah.
               </p>
             )}
             <label className="block text-xs font-medium text-gray-600 mb-1">PDF quotation dari PM</label>
             <FileDrop value={file} accept="application/pdf,.pdf" types={['application/pdf']} maxBytes={4 * 1024 * 1024}
-              label="Pilih file PDF" hint="PDF maks 4 MB — salah pilih? klik ✕ Hapus"
+              label="Pilih file PDF" hint="PDF maks 4 MB, salah pilih? klik ✕ Hapus"
               onChange={f => { setFile(f); setUseProjectFile(false); setParseErr('') }}
               onError={m => setParseErr(m)} />
             <div className="flex flex-wrap items-center gap-2 mt-2">
@@ -254,7 +254,7 @@ export default function QuotationFromFilePage() {
             </div>
             <p className="text-[11px] text-gray-500 mt-1.5">
               Bisa membaca PDF hasil <em>Save as PDF</em> dari Excel (format kolom NO · ITEM · RATE · UNIT · DAY · SUB TOTAL).
-              Link Google Drive tidak bisa dibaca aplikasi — unduh dulu PDF-nya. PDF hasil scan/foto: pakai <em>Isi manual</em>.
+              Link Google Drive tidak bisa dibaca aplikasi, unduh dulu PDF-nya. PDF hasil scan/foto: pakai <em>Isi manual</em>.
             </p>
             {parseErr && <p className="text-xs text-red-600 mt-2">{parseErr}</p>}
           </div>
@@ -388,7 +388,7 @@ export default function QuotationFromFilePage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-gray-500">Isi manual — cocokkan Grand Total dengan dokumen dari PM sebelum menyimpan.</p>
+                  <p className="text-xs text-gray-500">Isi manual, cocokkan Grand Total dengan dokumen dari PM sebelum menyimpan.</p>
                 )}
               </div>
             </div>

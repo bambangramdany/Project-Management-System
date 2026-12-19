@@ -43,7 +43,7 @@ export async function DELETE(req, { params }) {
   if (!existing) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
   if (existing._count.projects > 0) {
     return NextResponse.json({
-      error: `Klien ini masih memiliki ${existing._count.projects} project terkait — hapus atau pindahkan project terlebih dahulu.`
+      error: `Klien ini masih memiliki ${existing._count.projects} project terkait, hapus atau pindahkan project terlebih dahulu.`
     }, { status: 400 })
   }
 

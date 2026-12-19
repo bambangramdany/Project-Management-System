@@ -68,7 +68,7 @@ export async function GET(req) {
       await prisma.personalTask.create({
         data: {
           userId:      user.id,
-          title:       `Invoice ${q.quotationNumber} — ${q.eventName}`,
+          title:       `Invoice ${q.quotationNumber} · ${q.eventName}`,
           description: `Klien: ${q.clientName}${execStr ? ` · Selesai: ${execStr}` : ''} ${marker}`,
           projectId:   q.project?.id || null,
           projectName: q.project?.name || null,

@@ -102,14 +102,14 @@ export default function NewProjectPage() {
         <form onSubmit={handleSubmit} className="card p-6 space-y-4">
           {prospect && (
             <div className="rounded-lg border border-gray-300 border-dashed bg-gray-50 px-3 py-2 text-xs text-gray-700">
-              Dibuat dari <b>Potensi Event</b> di Kalender. Data sudah diisi otomatis — cek lagi sebelum menyimpan.
+              Dibuat dari <b>Potensi Event</b> di Kalender. Data sudah diisi otomatis, cek lagi sebelum menyimpan.
               Setelah project tersimpan, potensinya hilang dari kalender dan diganti project ini.
-              {prospect.company === 'AKB' && <> Potensi ini <b>atas nama AKB</b> — buat quotation-nya atas nama AKB.</>}
+              {prospect.company === 'AKB' && <> Potensi ini <b>atas nama AKB</b>, buat quotation-nya atas nama AKB.</>}
             </div>
           )}
           <div>
             <label className="label">Nama Project *</label>
-            <input className="input" value={form.name} onChange={e => set('name', e.target.value)} required placeholder="Nama event / project" />
+            <input aria-label="Nama Project" className="input" value={form.name} onChange={e => set('name', e.target.value)} required placeholder="Nama event / project" />
           </div>
 
           {/* ── Estimasi Nilai & Status Quotation ── */}
@@ -118,7 +118,7 @@ export default function NewProjectPage() {
 
             <div>
               <label className="label">Status Quotation *</label>
-              <select className="select" value={form.quotationStatus} onChange={e => set('quotationStatus', e.target.value)}>
+              <select aria-label="Status Quotation" className="select" value={form.quotationStatus} onChange={e => set('quotationStatus', e.target.value)}>
                 <option value="READY">Quotation sudah ada / siap dilampirkan</option>
                 <option value="PENDING">Quotation sedang disiapkan (menyusul)</option>
                 <option value="NOT_NEEDED">Tidak perlu quotation (project internal / retainer)</option>
@@ -128,7 +128,7 @@ export default function NewProjectPage() {
             {form.quotationStatus === 'READY' && (
               <div>
                 <label className="label">Nomor Quotation</label>
-                <input className="input" value={form.quotationNumber} onChange={e => set('quotationNumber', e.target.value)}
+                <input aria-label="Nomor Quotation" className="input" value={form.quotationNumber} onChange={e => set('quotationNumber', e.target.value)}
                   placeholder="WTM/EVENT/QUOT/2026/001" />
                 <p className="text-xs text-gray-400 mt-1">Quotation yang sudah ada akan terhubung otomatis jika nomornya sesuai.</p>
               </div>
@@ -137,7 +137,7 @@ export default function NewProjectPage() {
             {form.quotationStatus === 'PENDING' && (
               <div>
                 <label className="label">Target Tanggal Kirim Quotation ke Klien *</label>
-                <input type="date" className="input" value={form.quotationDeadline}
+                <input aria-label="Target Tanggal Kirim Quotation ke Klien" type="date" className="input" value={form.quotationDeadline}
                   onChange={e => set('quotationDeadline', e.target.value)} required />
                 <p className="text-xs text-amber-600 mt-1">⏰ Akan muncul sebagai reminder jika quotation belum dibuat melewati tanggal ini.</p>
               </div>
@@ -154,7 +154,7 @@ export default function NewProjectPage() {
                 required={form.quotationStatus !== 'READY'} />
               <p className="text-xs text-gray-400 mt-1">
                 {form.quotationStatus === 'READY'
-                  ? 'Opsional — akan otomatis terisi dari nilai quotation saat diimport ke budget.'
+                  ? 'Opsional, akan otomatis terisi dari nilai quotation saat diimport ke budget.'
                   : 'Wajib diisi agar dashboard Overview Keuangan bisa menampilkan estimasi omset sejak awal.'}
               </p>
             </div>
@@ -163,14 +163,14 @@ export default function NewProjectPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label">Client</label>
-              <select className="select" value={form.clientId} onChange={e => set('clientId', e.target.value)}>
+              <select aria-label="Client" className="select" value={form.clientId} onChange={e => set('clientId', e.target.value)}>
                 <option value="">Pilih client</option>
                 {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
             <div>
               <label className="label">PIC</label>
-              <select className="select" value={form.picId} onChange={e => set('picId', e.target.value)}>
+              <select aria-label="PIC" className="select" value={form.picId} onChange={e => set('picId', e.target.value)}>
                 <option value="">Pilih PIC</option>
                 {team.filter(u => ['PROJECT_MANAGER', 'OWNER'].includes(u.role)).map(u => (
                   <option key={u.id} value={u.id}>{u.name}</option>
@@ -181,7 +181,7 @@ export default function NewProjectPage() {
 
           <div>
             <label className="label">Divisi</label>
-            <select className="select" value={form.division} onChange={e => {
+            <select aria-label="Divisi" className="select" value={form.division} onChange={e => {
               const division = e.target.value
               const validCategories = division === 'EVENT' ? EO_CATEGORIES : division === 'PH' ? PH_CATEGORIES : EO_CATEGORIES
               const keepCat = validCategories.includes(form.category)
@@ -198,7 +198,7 @@ export default function NewProjectPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label">Kategori *</label>
-              <select className="select" value={form.category} onChange={e => { set('category', e.target.value); setCustomCategory('') }} required>
+              <select aria-label="Kategori" className="select" value={form.category} onChange={e => { set('category', e.target.value); setCustomCategory('') }} required>
                 {(form.division === 'PH' ? PH_CATEGORIES : EO_CATEGORIES).map(k => (
                   <option key={k} value={k}>{CATEGORY_LABEL[k]}</option>
                 ))}
@@ -216,7 +216,7 @@ export default function NewProjectPage() {
             </div>
             <div>
               <label className="label">Budget Tier</label>
-              <select className="select" value={form.budgetTier} onChange={e => set('budgetTier', e.target.value)}>
+              <select aria-label="Budget Tier" className="select" value={form.budgetTier} onChange={e => set('budgetTier', e.target.value)}>
                 <option value="LOW">Low</option>
                 <option value="MEDIUM">Medium</option>
                 <option value="HIGH">High</option>
@@ -227,7 +227,7 @@ export default function NewProjectPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label">Kompleksitas Event</label>
-              <select className="select" value={form.eventComplexity} onChange={e => set('eventComplexity', e.target.value)}>
+              <select aria-label="Kompleksitas Event" className="select" value={form.eventComplexity} onChange={e => set('eventComplexity', e.target.value)}>
                 <option value="SIMPLE">Simple</option>
                 <option value="MEDIUM">Medium</option>
                 <option value="COMPLEX">Complex</option>
@@ -236,7 +236,7 @@ export default function NewProjectPage() {
             </div>
             <div>
               <label className="label">Rekomendasi</label>
-              <select className="select" value={form.recommendation} onChange={e => set('recommendation', e.target.value)}>
+              <select aria-label="Rekomendasi" className="select" value={form.recommendation} onChange={e => set('recommendation', e.target.value)}>
                 <option value="MAINTAIN">👍 Maintain</option>
                 <option value="PRIORITIZE">🔥 Prioritize</option>
                 <option value="EVALUATE">⚠️ Evaluate</option>
@@ -247,7 +247,7 @@ export default function NewProjectPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label">Tanggal Brief</label>
-              <input type="date" className="input" value={form.briefDate} onChange={e => set('briefDate', e.target.value)} />
+              <input aria-label="Tanggal Brief" type="date" className="input" value={form.briefDate} onChange={e => set('briefDate', e.target.value)} />
             </div>
             <div>
               <label className="label">{multiDay ? 'Tanggal Mulai' : 'Tanggal Event'}</label>
@@ -264,11 +264,11 @@ export default function NewProjectPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="label">Tanggal Selesai</label>
-                  <input type="date" className="input" value={form.endDate} onChange={e => set('endDate', e.target.value)} />
+                  <input aria-label="Tanggal Selesai" type="date" className="input" value={form.endDate} onChange={e => set('endDate', e.target.value)} />
                 </div>
                 <div>
                   <label className="label">Jumlah Hari Loading / GR</label>
-                  <input type="number" min="0" className="input" value={form.loadInDays} onChange={e => set('loadInDays', e.target.value)} placeholder="0" />
+                  <input aria-label="Jumlah Hari Loading / GR" type="number" min="0" className="input" value={form.loadInDays} onChange={e => set('loadInDays', e.target.value)} placeholder="0" />
                 </div>
               </div>
             )}
@@ -277,14 +277,14 @@ export default function NewProjectPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label">Status</label>
-              <select className="select" value={form.status} onChange={e => set('status', e.target.value)}>
+              <select aria-label="Status" className="select" value={form.status} onChange={e => set('status', e.target.value)}>
                 <option value="HOLD">Hold</option>
                 <option value="PITCHING">Pitching</option>
               </select>
             </div>
             <div>
               <label className="label">Pitch Status</label>
-              <select className="select" value={form.pitchStatus} onChange={e => set('pitchStatus', e.target.value)}>
+              <select aria-label="Pitch Status" className="select" value={form.pitchStatus} onChange={e => set('pitchStatus', e.target.value)}>
                 <option value="PITCH">Pitch</option>
                 <option value="PITCH_PLUS">Pitch+</option>
                 <option value="AUTO_WIN">Auto Win</option>
@@ -294,7 +294,7 @@ export default function NewProjectPage() {
 
           <div>
             <label className="label">Catatan</label>
-            <textarea className="input" rows={3} value={form.notes} onChange={e => set('notes', e.target.value)} placeholder="Catatan tambahan..." />
+            <textarea aria-label="Catatan" className="input" rows={3} value={form.notes} onChange={e => set('notes', e.target.value)} placeholder="Catatan tambahan..." />
           </div>
 
           <div className="flex gap-3 pt-2">

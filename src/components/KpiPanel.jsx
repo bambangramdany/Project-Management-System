@@ -150,7 +150,7 @@ export default function KpiPanel({ user, session, defaultOpen = false, period: p
               <p className="text-xs font-semibold text-gray-600 mb-1">Project terlibat di periode {period}:</p>
               <ul className="text-xs text-gray-500 space-y-0.5 list-disc list-inside">
                 {involvedProjects.map(p => (
-                  <li key={p.id}>{p.code ? `${p.code} — ` : ''}{p.name}{p.picId === user.id ? ' (PIC)' : ''}</li>
+                  <li key={p.id}>{p.code ? `${p.code} ` : ''}{p.name}{p.picId === user.id ? ' (PIC)' : ''}</li>
                 ))}
               </ul>
             </div>
@@ -230,7 +230,7 @@ export default function KpiPanel({ user, session, defaultOpen = false, period: p
                                 onChange={e => setScores(s => ({ ...s, [it.key]: parseInt(e.target.value) }))}
                               >
                                 {[1, 2, 3, 4, 5].map(n => (
-                                  <option key={n} value={n}>{n} — {KPI_SCORE_LABEL[n]}</option>
+                                  <option key={n} value={n}>{n} · {KPI_SCORE_LABEL[n]}</option>
                                 ))}
                               </select>
                               <input

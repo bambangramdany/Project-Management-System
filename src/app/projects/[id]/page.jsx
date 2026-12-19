@@ -16,6 +16,7 @@ import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import TeamMultiPicker from '@/components/TeamMultiPicker'
 import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance, isCreativeCoordinator } from '@/lib/projectAccess'
 import { taxonomyKeyFor, categoryLabel, isInvoiceTask } from '@/lib/taskCategories'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -387,11 +388,11 @@ export default function ProjectDetailPage() {
                 <p className="font-semibold text-green-800">🎉 Project berhasil dibuat! Langkah selanjutnya:</p>
                 <p className="text-sm text-green-700 mt-0.5">Pastikan quotation dibuat dan dihubungkan ke project ini agar anggaran dan laporan keuangan akurat.</p>
               </div>
-              <button onClick={() => setNextStepsDismissed(true)} className="text-green-400 hover:text-green-600 text-lg leading-none shrink-0">✕</button>
+              <button aria-label="Tutup" onClick={() => setNextStepsDismissed(true)} className="text-green-400 hover:text-green-600 text-lg leading-none shrink-0">✕</button>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
               <Link href={`/quotation/new?projectId=${id}`}
-                className="text-sm px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 font-medium">
+                className="text-sm px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 font-medium">
                 📄 Buat Quotation Baru untuk Project Ini
               </Link>
               <button
@@ -425,7 +426,7 @@ export default function ProjectDetailPage() {
               </div>
             </div>
             <Link href={`/quotation/new?projectId=${id}`}
-              className="shrink-0 text-xs px-3 py-1.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-medium">
+              className="shrink-0 text-xs px-3 py-1.5 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium">
               Buat Quotation →
             </Link>
           </div>
@@ -518,14 +519,14 @@ export default function ProjectDetailPage() {
               {/* Info baris — view mode */}
               {!editingClient && !editingPic && !editingDates && (
                 <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-gray-500">
-                  <span>Client: <strong>{project.client?.name || '—'}</strong></span>
-                  <span>PIC: <strong>{project.pic?.name || '—'}</strong></span>
-                  <span>Brief: <strong>{project.briefDate ? new Date(project.briefDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</strong></span>
-                  <span>Submit proposal: <strong>{project.submitDate ? new Date(project.submitDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</strong>
+                  <span>Client: <strong>{project.client?.name || '-'}</strong></span>
+                  <span>PIC: <strong>{project.pic?.name || '-'}</strong></span>
+                  <span>Brief: <strong>{project.briefDate ? new Date(project.briefDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</strong></span>
+                  <span>Submit proposal: <strong>{project.submitDate ? new Date(project.submitDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</strong>
                     {project.submitDate2 && <> · Round 2: <strong>{new Date(project.submitDate2).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</strong></>}
                   </span>
                   <span>
-                    Event: <strong>{project.startDate ? new Date(project.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</strong>
+                    Event: <strong>{project.startDate ? new Date(project.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}</strong>
                     {project.endDate && <> s/d <strong>{new Date(project.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></>}
                   </span>
                   {project.budgetTier && <span>Budget: <strong>{project.budgetTier}</strong></span>}
@@ -559,21 +560,21 @@ export default function ProjectDetailPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="label">Client</label>
-                      <select className="select" value={clientValue} onChange={e => setClientValue(e.target.value)}>
-                        <option value="">— Pilih client —</option>
+                      <select aria-label="Client" className="select" value={clientValue} onChange={e => setClientValue(e.target.value)}>
+                        <option value="">Pilih client</option>
                         {allClients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                       </select>
                     </div>
                     <div>
                       <label className="label">PIC</label>
-                      <select className="select" value={picValue} onChange={e => setPicValue(e.target.value)}>
-                        <option value="">— Belum ada PIC —</option>
+                      <select aria-label="PIC" className="select" value={picValue} onChange={e => setPicValue(e.target.value)}>
+                        <option value="">Belum ada PIC</option>
                         {team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                       </select>
                     </div>
                     <div>
                       <label className="label">Tgl Brief</label>
-                      <input type="date" className="input" value={datesForm.briefDate} onChange={e => setDatesForm(f => ({ ...f, briefDate: e.target.value }))} />
+                      <input aria-label="Tgl Brief" type="date" className="input" value={datesForm.briefDate} onChange={e => setDatesForm(f => ({ ...f, briefDate: e.target.value }))} />
                     </div>
                     <div>
                       <label className="label">Tgl Submit Proposal {showRound2 ? '(Round 1)' : ''}</label>
@@ -585,17 +586,17 @@ export default function ProjectDetailPage() {
                     {showRound2 && (
                       <div>
                         <label className="label">Tgl Submit Proposal (Round 2)</label>
-                        <input type="date" className="input" value={datesForm.submitDate2} onChange={e => setDatesForm(f => ({ ...f, submitDate2: e.target.value }))} />
+                        <input aria-label="Tgl Submit Proposal (Round 2)" type="date" className="input" value={datesForm.submitDate2} onChange={e => setDatesForm(f => ({ ...f, submitDate2: e.target.value }))} />
                         <button type="button" onClick={() => { setShowRound2(false); setDatesForm(f => ({ ...f, submitDate2: '' })) }} className="text-[11px] text-gray-500 underline mt-1">hapus round 2</button>
                       </div>
                     )}
                     <div>
                       <label className="label">Tgl Event / Mulai</label>
-                      <input type="date" className="input" value={datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value }))} />
+                      <input aria-label="Tgl Event / Mulai" type="date" className="input" value={datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value }))} />
                     </div>
                     <div>
                       <label className="label">Tgl Selesai (opsional)</label>
-                      <input type="date" className="input" value={datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
+                      <input aria-label="Tgl Selesai (opsional)" type="date" className="input" value={datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
                     </div>
                   </div>
                   <div className="flex gap-2 pt-1">
@@ -657,7 +658,7 @@ export default function ProjectDetailPage() {
                     disabled={saving || s === project.status}
                     className={`px-3 py-1 rounded-full text-xs font-medium transition-all active:scale-95 ${
                       s === project.status
-                        ? 'bg-brand-500 text-white shadow-sm'
+                        ? 'bg-brand-600 text-white shadow-sm'
                         : i < currentStageIndex
                         ? 'bg-green-50 text-green-600 hover:bg-green-100'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -697,7 +698,8 @@ export default function ProjectDetailPage() {
           {/* Dialog konfirmasi Failed / Canceled */}
           {confirmStatusChange && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setConfirmStatusChange(null)}>
-              <div className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
+              <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
+                <DialogKeyboard onClose={() => setConfirmStatusChange(null)} />
                 <p className="font-semibold text-gray-800">
                   {confirmStatusChange === 'FAILED' ? '⚠️ Tandai project sebagai Failed?' : '⚠️ Batalkan project ini?'}
                 </p>
@@ -743,12 +745,12 @@ export default function ProjectDetailPage() {
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="label">Label/Nama</label>
-                        <input className="input text-sm" placeholder="cth. Jakarta, Day 1" value={editDateForm.label || ''} onChange={e => setEditDateForm(f => ({ ...f, label: e.target.value }))} />
+                        <input aria-label="Label/Nama" className="input text-sm" placeholder="cth. Jakarta, Day 1" value={editDateForm.label || ''} onChange={e => setEditDateForm(f => ({ ...f, label: e.target.value }))} />
                       </div>
                       <div>
                         <label className="label">Lokasi</label>
-                        <select className="select text-sm" value={editDateForm.location || ''} onChange={e => setEditDateForm(f => ({ ...f, location: e.target.value }))}>
-                          <option value="">— Pilih kota —</option>
+                        <select aria-label="Lokasi" className="select text-sm" value={editDateForm.location || ''} onChange={e => setEditDateForm(f => ({ ...f, location: e.target.value }))}>
+                          <option value="">Pilih kota</option>
                           {PROJECT_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
                           <option value="__other">Lainnya (ketik manual)</option>
                         </select>
@@ -760,16 +762,16 @@ export default function ProjectDetailPage() {
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="label">Tanggal Mulai</label>
-                        <input type="date" className="input text-sm" value={editDateForm.startDate || ''} onChange={e => setEditDateForm(f => ({ ...f, startDate: e.target.value }))} />
+                        <input aria-label="Tanggal Mulai" type="date" className="input text-sm" value={editDateForm.startDate || ''} onChange={e => setEditDateForm(f => ({ ...f, startDate: e.target.value }))} />
                       </div>
                       <div>
                         <label className="label">Tanggal Selesai</label>
-                        <input type="date" className="input text-sm" value={editDateForm.endDate || ''} onChange={e => setEditDateForm(f => ({ ...f, endDate: e.target.value }))} />
+                        <input aria-label="Tanggal Selesai" type="date" className="input text-sm" value={editDateForm.endDate || ''} onChange={e => setEditDateForm(f => ({ ...f, endDate: e.target.value }))} />
                       </div>
                     </div>
                     <div>
                       <label className="label">Catatan</label>
-                      <input className="input text-sm" placeholder="opsional" value={editDateForm.notes || ''} onChange={e => setEditDateForm(f => ({ ...f, notes: e.target.value }))} />
+                      <input aria-label="Catatan" className="input text-sm" placeholder="opsional" value={editDateForm.notes || ''} onChange={e => setEditDateForm(f => ({ ...f, notes: e.target.value }))} />
                     </div>
                     <div className="flex gap-2">
                       <button className="btn-primary text-xs py-1.5 px-3" onClick={async () => {
@@ -828,12 +830,12 @@ export default function ProjectDetailPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="label">Label/Nama</label>
-                  <input className="input text-sm" placeholder="cth. Jakarta, Day 1" value={newDateForm.label} onChange={e => setNewDateForm(f => ({ ...f, label: e.target.value }))} />
+                  <input aria-label="Label/Nama" className="input text-sm" placeholder="cth. Jakarta, Day 1" value={newDateForm.label} onChange={e => setNewDateForm(f => ({ ...f, label: e.target.value }))} />
                 </div>
                 <div>
                   <label className="label">Lokasi</label>
-                  <select className="select text-sm" value={newDateForm.location} onChange={e => setNewDateForm(f => ({ ...f, location: e.target.value }))}>
-                    <option value="">— Pilih kota —</option>
+                  <select aria-label="Lokasi" className="select text-sm" value={newDateForm.location} onChange={e => setNewDateForm(f => ({ ...f, location: e.target.value }))}>
+                    <option value="">Pilih kota</option>
                     {PROJECT_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
                     <option value="__other">Lainnya (ketik manual)</option>
                   </select>
@@ -845,16 +847,16 @@ export default function ProjectDetailPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="label">Tanggal Mulai *</label>
-                  <input type="date" className="input text-sm" value={newDateForm.startDate} onChange={e => setNewDateForm(f => ({ ...f, startDate: e.target.value }))} />
+                  <input aria-label="Tanggal Mulai" type="date" className="input text-sm" value={newDateForm.startDate} onChange={e => setNewDateForm(f => ({ ...f, startDate: e.target.value }))} />
                 </div>
                 <div>
                   <label className="label">Tanggal Selesai</label>
-                  <input type="date" className="input text-sm" value={newDateForm.endDate} onChange={e => setNewDateForm(f => ({ ...f, endDate: e.target.value }))} />
+                  <input aria-label="Tanggal Selesai" type="date" className="input text-sm" value={newDateForm.endDate} onChange={e => setNewDateForm(f => ({ ...f, endDate: e.target.value }))} />
                 </div>
               </div>
               <div>
                 <label className="label">Catatan</label>
-                <input className="input text-sm" placeholder="opsional" value={newDateForm.notes} onChange={e => setNewDateForm(f => ({ ...f, notes: e.target.value }))} />
+                <input aria-label="Catatan" className="input text-sm" placeholder="opsional" value={newDateForm.notes} onChange={e => setNewDateForm(f => ({ ...f, notes: e.target.value }))} />
               </div>
               <div className="flex gap-2 pt-1">
                 <button className="btn-primary text-xs py-1.5 px-3" disabled={!newDateForm.startDate} onClick={async () => {
@@ -938,11 +940,11 @@ export default function ProjectDetailPage() {
                   {canTouchTask(task) && (
                     confirmDeleteTaskId === task.id ? (
                       <span className="inline-flex items-center gap-1">
-                        <button onClick={() => deleteTask(task.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                        <button onClick={() => deleteTask(task.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                         <button onClick={() => setConfirmDeleteTaskId(null)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
                       </span>
                     ) : (
-                      <button onClick={() => setConfirmDeleteTaskId(task.id)} className="text-gray-300 hover:text-red-400 text-xs">✕</button>
+                      <button aria-label="Hapus" onClick={() => setConfirmDeleteTaskId(task.id)} className="text-gray-300 hover:text-red-400 text-xs">✕</button>
                     )
                   )}
                 </div>
@@ -1040,12 +1042,12 @@ export default function ProjectDetailPage() {
               <form onSubmit={addTask} className="card p-4 space-y-3">
                 <div>
                   <label className="label">Nama Task *</label>
-                  <input className="input" value={taskForm.title} onChange={e => setTaskForm(f => ({...f, title: e.target.value}))} required placeholder="Deskripsi task..." autoFocus />
+                  <input aria-label="Nama Task" className="input" value={taskForm.title} onChange={e => setTaskForm(f => ({...f, title: e.target.value}))} required placeholder="Deskripsi task..." autoFocus />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="label">Assignee</label>
-                    <select className="select" value={taskForm.assigneeId} onChange={e => setTaskForm(f => ({...f, assigneeId: e.target.value, categoryGroup: '', categoryDetail: '', categoryOther: ''}))}>
+                    <select aria-label="Assignee" className="select" value={taskForm.assigneeId} onChange={e => setTaskForm(f => ({...f, assigneeId: e.target.value, categoryGroup: '', categoryDetail: '', categoryOther: ''}))}>
                       <option value="">Pilih anggota</option>
                       {(creativeCoord ? creativeOnly : x => x)([project.pic, ...(project.members?.map(m => m.user) || [])].filter(Boolean)).map(u => (
                         <option key={u.id} value={u.id}>{u.name}</option>
@@ -1057,7 +1059,7 @@ export default function ProjectDetailPage() {
                   </div>
                   <div>
                     <label className="label">Prioritas</label>
-                    <select className="select" value={taskForm.priority} onChange={e => setTaskForm(f => ({...f, priority: e.target.value}))}>
+                    <select aria-label="Prioritas" className="select" value={taskForm.priority} onChange={e => setTaskForm(f => ({...f, priority: e.target.value}))}>
                       <option value="LOW">Low</option>
                       <option value="MEDIUM">Medium</option>
                       <option value="HIGH">High</option>
@@ -1150,11 +1152,11 @@ export default function ProjectDetailPage() {
                 {(isManager || (creativeCoord && user.divisi === 'CREATIVE')) && (
                   confirmRemoveMemberId === user.id ? (
                     <span className="inline-flex items-center gap-1 shrink-0">
-                      <button onClick={() => { removeMember(user.id); setConfirmRemoveMemberId(null) }} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Ya</button>
+                      <button onClick={() => { removeMember(user.id); setConfirmRemoveMemberId(null) }} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Ya</button>
                       <button onClick={() => setConfirmRemoveMemberId(null)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
                     </span>
                   ) : (
-                    <button onClick={() => setConfirmRemoveMemberId(user.id)} className="text-gray-300 hover:text-red-400 text-xs shrink-0">✕</button>
+                    <button aria-label="Hapus" onClick={() => setConfirmRemoveMemberId(user.id)} className="text-gray-300 hover:text-red-400 text-xs shrink-0">✕</button>
                   )
                 )}
               </div>
@@ -1322,7 +1324,7 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <p className="text-sm font-bold text-gray-900">Brief Klien</p>
-          <p className="text-xs text-gray-500">Dokumentasi kebutuhan klien — bisa ditambah/hapus barisnya sesuai kebutuhan project.</p>
+          <p className="text-xs text-gray-500">Dokumentasi kebutuhan klien, bisa ditambah/hapus barisnya sesuai kebutuhan project.</p>
         </div>
         {isManager && !editing && (
           <div className="flex items-center gap-2">
@@ -1343,7 +1345,7 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
           {rows.map((r, i) => (
             <div key={i} className="border border-gray-100 rounded-lg p-2.5">
               <p className="text-xs font-semibold text-gray-700">{i + 1}. {r.question}</p>
-              <p className="text-sm text-gray-600 mt-1 whitespace-pre-wrap">{r.answer || <span className="text-gray-300">— belum diisi —</span>}</p>
+              <p className="text-sm text-gray-600 mt-1 whitespace-pre-wrap">{r.answer || <span className="text-gray-300">belum diisi</span>}</p>
             </div>
           ))}
         </div>
@@ -1775,11 +1777,12 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
 
   const formModal = (title) => (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm space-y-4">
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm space-y-4">
+        <DialogKeyboard onClose={() => setOpen(false)} />
         <p className="font-semibold text-gray-800">{title}</p>
         <div>
           <label className="label">Nomor Quotation</label>
-          <input className="input font-mono" placeholder="Contoh: WTM/EO/QUOT/2026/073"
+          <input aria-label="Nomor Quotation" className="input font-mono" placeholder="Contoh: WTM/EO/QUOT/2026/073"
             value={nomorQuotation} onChange={e => setNomorQuotation(e.target.value)} />
         </div>
         <div>
@@ -1792,7 +1795,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
         </div>
         <div>
           <label className="label">Estimasi Total Budget Belanja (Rp)</label>
-          <input className="input text-lg font-bold" placeholder="Contoh: 120.000.000"
+          <input aria-label="Estimasi Total Budget Belanja (Rp)" className="input text-lg font-bold" placeholder="Contoh: 120.000.000"
             value={formatRpInput(estimasiBudget)}
             onChange={e => setEstimasiBudget(e.target.value.replace(/\D/g, ''))} />
           <p className="text-[11px] text-gray-400 mt-1">Perkiraan total kebutuhan belanja project. Jadi acuan plafon budget untuk Finance & tim. Detail per komponen diisi di Forecast Budget.</p>
@@ -1812,7 +1815,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
         </div>
         <div>
           <label className="label">Catatan (opsional)</label>
-          <input className="input" placeholder="Misal: sudah termasuk PPN, belum termasuk venue..."
+          <input aria-label="Catatan (opsional)" className="input" placeholder="Misal: sudah termasuk PPN, belum termasuk venue..."
             value={catatan} onChange={e => setCatatan(e.target.value)} />
         </div>
         <div className="flex gap-2 pt-1">
@@ -1843,13 +1846,13 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
           {confirmDelete ? (
             <span className="inline-flex items-center gap-1 shrink-0">
               <button onClick={hapusFile} disabled={deleting}
-                className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white disabled:opacity-50">
+                className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white disabled:opacity-50">
                 {deleting ? '...' : 'Hapus'}
               </button>
               <button onClick={() => setConfirmDelete(false)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
             </span>
           ) : (
-            <button onClick={() => setConfirmDelete(true)}
+            <button aria-label="Hapus" onClick={() => setConfirmDelete(true)}
               className="text-gray-300 hover:text-red-400 text-xs shrink-0 ml-1">✕</button>
           )}
         </div>
@@ -1934,7 +1937,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
         <div>
           <p className="text-sm font-semibold text-amber-800">Catat Nilai Penawaran & Estimasi Budget</p>
           <p className="text-xs text-gray-500 mt-0.5">
-            Masukkan nilai penawaran dan estimasi budget project ini — baik yang sedang berjalan, belum final,
+            Masukkan nilai penawaran dan estimasi budget project ini, baik yang sedang berjalan, belum final,
             maupun yang tidak menang pitch. Data ini digunakan untuk laporan Finance &amp; analisis potential lost.
           </p>
         </div>
@@ -1942,7 +1945,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
 
       {!open ? (
         <button onClick={() => setOpen(true)}
-          className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors">
+          className="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold transition-colors">
           + Catat Nilai & Estimasi Budget
         </button>
       ) : formModal('Catat Nilai Penawaran & Estimasi Budget')}
@@ -2002,23 +2005,23 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
               project.pitchResult === 'WIN'  ? 'text-green-600' :
               project.pitchResult === 'LOSE' ? 'text-red-500'   : 'text-gray-500'
             }`}>
-              {project.pitchResult === 'WIN' ? '✓ Menang' : project.pitchResult === 'LOSE' ? '✗ Kalah' : project.pitchResult || '—'}
+              {project.pitchResult === 'WIN' ? '✓ Menang' : project.pitchResult === 'LOSE' ? '✗ Kalah' : project.pitchResult || '-'}
             </p>
           </div>
           <div>
             <p className="text-xs text-gray-400">Nilai Project</p>
             <p className="text-sm font-semibold text-gray-800 mt-0.5">
-              {project.projectValue ? 'Rp ' + Math.round(project.projectValue).toLocaleString('id-ID') : '—'}
+              {project.projectValue ? 'Rp ' + Math.round(project.projectValue).toLocaleString('id-ID') : '-'}
             </p>
           </div>
           <div>
             <p className="text-xs text-gray-400">No. Quotation</p>
-            <p className="text-sm font-mono text-gray-700 mt-0.5">{project.quotationNumber || '—'}</p>
+            <p className="text-sm font-mono text-gray-700 mt-0.5">{project.quotationNumber || '-'}</p>
           </div>
           <div>
             <p className="text-xs text-gray-400">No. Invoice</p>
             <p className={`text-sm font-mono mt-0.5 ${project.invoiceNumber ? 'text-green-700 font-semibold' : 'text-gray-400'}`}>
-              {project.invoiceNumber || '— belum ada'}
+              {project.invoiceNumber || 'belum ada'}
             </p>
           </div>
         </div>
@@ -2027,8 +2030,8 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="label">Hasil Pitch</label>
-              <select className="select" value={form.pitchResult} onChange={e => setForm(f => ({ ...f, pitchResult: e.target.value }))}>
-                <option value="">— Belum ada —</option>
+              <select aria-label="Hasil Pitch" className="select" value={form.pitchResult} onChange={e => setForm(f => ({ ...f, pitchResult: e.target.value }))}>
+                <option value="">Belum ada</option>
                 <option value="WIN">✓ Menang (WIN)</option>
                 <option value="LOSE">✗ Kalah (LOSE)</option>
                 <option value="NOT_FINAL">Belum final</option>
@@ -2036,13 +2039,13 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
             </div>
             <div>
               <label className="label">Nilai Project (Rp)</label>
-              <input type="number" className="input" value={form.projectValue}
+              <input aria-label="Nilai Project (Rp)" type="number" className="input" value={form.projectValue}
                 onChange={e => setForm(f => ({ ...f, projectValue: e.target.value }))}
                 placeholder="0" />
             </div>
             <div>
               <label className="label">No. Quotation</label>
-              <input className="input font-mono text-sm" value={form.quotationNumber}
+              <input aria-label="No. Quotation" className="input font-mono text-sm" value={form.quotationNumber}
                 onChange={e => setForm(f => ({ ...f, quotationNumber: e.target.value }))}
                 placeholder="WTM/EO/QUOT/2026/073" />
             </div>

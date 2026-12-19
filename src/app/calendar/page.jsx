@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import { MONTHS_ID, DAYS_ID, DIVISION_STYLE, PROSPECT_STYLE, divStyle, monthGrid, layoutWeeks, eventTitle, monthLabel } from '@/lib/eventCalendar'
 import ClientPicker from '@/components/ClientPicker'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const todayWIB = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
 const fmtRange = (s, e) => {
@@ -33,7 +34,7 @@ function EventBox({ ev, children, className = '', style, onProspect }) {
       ? { background: st.soft, border: `2px dashed ${st.fill}`, color: st.text, ...style }
       : { background: st.fill, color: '#fff', ...style }
   const when = ev.isProspect ? ' · Potensi (project belum dibuat)' : ev.isPitching ? ' · Pitching (belum pasti)' : ''
-  const title = `${ev.clientName ? ev.clientName + ' — ' : ''}${ev.projectName}${ev.location ? ' (' + ev.location + ')' : ''}${when}${ev.notes ? '\n' + ev.notes : ''}`
+  const title = `${ev.clientName ? ev.clientName + ' - ' : ''}${ev.projectName}${ev.location ? ' (' + ev.location + ')' : ''}${when}${ev.notes ? '\n' + ev.notes : ''}`
   const inner = <div className={`rounded-md ${className}`} style={boxStyle} title={title}>{children}</div>
   if (ev.isProspect && onProspect) return <button type="button" onClick={() => onProspect(ev)} className="block w-full h-full text-left hover:opacity-90">{inner}</button>
   return ev.canOpen ? <Link href={`/projects/${ev.projectId}`} className="block h-full hover:opacity-90">{inner}</Link> : inner
@@ -78,7 +79,8 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
-      <form onSubmit={save} onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[92vh] overflow-y-auto">
+      <form role="dialog" aria-modal="true" onSubmit={save} onClick={e => e.stopPropagation()} className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[92vh] overflow-y-auto">
+        <DialogKeyboard onClose={onClose} />
         <div>
           <h2 className="text-base font-bold text-gray-900">{editing ? 'Potensi Event' : 'Tambah Potensi Event'}</h2>
           <p className="text-xs text-gray-500">Klien baru sounding, project belum dibuat. Tampil di kalender dengan label POTENSI.</p>
@@ -86,18 +88,18 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
         <ClientPicker value={f.client} onChange={c => set('client', c)} />
         <div>
           <label className="label">Nama acara *</label>
-          <input className="input" value={f.name} onChange={e => set('name', e.target.value)} placeholder="mis. Gathering Akhir Tahun" required />
+          <input aria-label="Nama acara" className="input" value={f.name} onChange={e => set('name', e.target.value)} placeholder="mis. Gathering Akhir Tahun" required />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label">Divisi</label>
-            <select className="select" value={f.division} onChange={e => set('division', e.target.value)}>
+            <select aria-label="Divisi" className="select" value={f.division} onChange={e => set('division', e.target.value)}>
               <option value="EVENT">Event (EO)</option><option value="PH">Production House</option><option value="CREATIVE">Creative</option>
             </select>
           </div>
           <div>
             <label className="label">Atas nama</label>
-            <select className="select" value={f.company} onChange={e => set('company', e.target.value)}>
+            <select aria-label="Atas nama" className="select" value={f.company} onChange={e => set('company', e.target.value)}>
               <option value="WATERMARK">Watermark</option><option value="AKB">AKB</option>
             </select>
           </div>
@@ -118,8 +120,8 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
         </div>
         <div>
           <label className="label">Catatan</label>
-          <textarea className="input" rows={2} value={f.notes} onChange={e => set('notes', e.target.value)} placeholder="mis. pitching kira-kira Februari, kontak: Bu Rina" />
-          <p className="text-[11px] text-gray-400 mt-1">Catatan terlihat oleh semua karyawan — jangan tulis nilai/budget.</p>
+          <textarea aria-label="Catatan" className="input" rows={2} value={f.notes} onChange={e => set('notes', e.target.value)} placeholder="mis. pitching kira-kira Februari, kontak: Bu Rina" />
+          <p className="text-[11px] text-gray-400 mt-1">Catatan terlihat oleh semua karyawan, jangan tulis nilai/budget.</p>
         </div>
         {err && <p className="text-sm text-red-600">{err}</p>}
         <div className="flex flex-wrap gap-2 pt-1">
@@ -168,7 +170,7 @@ function YearView({ year, events, prospectMonth, today, onPickMonth }) {
             <span className="text-xs font-bold text-gray-800">{mo.name}</span>
             <span className="text-[10px] text-gray-400 truncate">
               {mo.list.length} acara
-              {mo.prospects.length > 0 && <span title={mo.prospects.map(p => `${p.clientName} — ${p.projectName}`).join('\n')}> · {mo.prospects.length} potensi</span>}
+              {mo.prospects.length > 0 && <span title={mo.prospects.map(p => `${p.clientName} · ${p.projectName}`).join('\n')}> · {mo.prospects.length} potensi</span>}
             </span>
           </div>
           <div className="grid grid-cols-7 text-center text-[9px] text-gray-400">
@@ -180,7 +182,7 @@ function YearView({ year, events, prospectMonth, today, onPickMonth }) {
               const on = mo.list.filter(e => e.start <= d.ymd && e.end >= d.ymd)
               const kinds = [...new Map(on.map(e => [`${e.division}|${e.isProspect ? 'r' : e.isPitching ? 'p' : 'w'}`, e])).values()].slice(0, 3)
               return (
-                <span key={d.ymd} title={on.map(e => `${e.clientName || e.code} — ${eventTitle(e)}${e.isProspect ? ' (potensi)' : e.isPitching ? ' (pitching)' : ''}`).join('\n') || undefined} className="flex flex-col items-center justify-center min-h-[1.25rem] overflow-hidden">
+                <span key={d.ymd} title={on.map(e => `${e.clientName || e.code} · ${eventTitle(e)}${e.isProspect ? ' (potensi)' : e.isPitching ? ' (pitching)' : ''}`).join('\n') || undefined} className="flex flex-col items-center justify-center min-h-[1.25rem] overflow-hidden">
                   <span className={`text-[10px] leading-none px-1 rounded ${d.ymd === today ? 'bg-brand text-white font-bold' : i % 7 === 0 ? 'text-red-600' : 'text-gray-700'}`}>{d.day}</span>
                   <span className="flex flex-col gap-px w-full px-0.5 mt-px">
                     {kinds.map(e => {
@@ -293,7 +295,7 @@ export default function CalendarPage() {
 
         {editor && data?.staleProspects?.length > 0 && (
           <details className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5">
-            <summary className="text-xs font-semibold text-red-700 cursor-pointer">{data.staleProspects.length} potensi sudah lewat waktunya — klik untuk tindak lanjut</summary>
+            <summary className="text-xs font-semibold text-red-700 cursor-pointer">{data.staleProspects.length} potensi sudah lewat waktunya, klik untuk tindak lanjut</summary>
             <div className="flex flex-wrap gap-1.5 pt-1.5">
               {data.staleProspects.map(p => (
                 <button key={p.id} onClick={() => setModal({ initial: p })} className="text-xs rounded-md border border-red-200 bg-white px-2 py-1 text-gray-700 hover:bg-red-100">

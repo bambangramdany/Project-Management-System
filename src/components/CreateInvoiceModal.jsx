@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -124,7 +125,8 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl my-6">
+      <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-2xl w-full max-w-2xl my-6">
+        <DialogKeyboard onClose={onClose} />
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b">
@@ -132,7 +134,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
             <h2 className="font-bold text-gray-900 text-lg">Buat Invoice</h2>
             <p className="text-xs text-gray-400 font-mono mt-0.5">{quotation.quotationNumber}</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+          <button aria-label="Tutup" onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
         </div>
 
         <div className="px-6 py-5 space-y-5">
@@ -141,7 +143,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
           <div>
             <label className="label">
               Nomor Invoice
-              <span className="text-gray-400 font-normal ml-1">(otomatis urut — ubah jika perlu)</span>
+              <span className="text-gray-400 font-normal ml-1">(otomatis urut, ubah jika perlu)</span>
             </label>
             <input
               className="input font-mono"
@@ -157,7 +159,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
             <div className="border border-indigo-100 bg-indigo-50/40 rounded-lg p-3 space-y-2">
               <p className="text-sm font-medium text-gray-800">Add Cost project ini</p>
               {billing.carried.map(a => (
-                <p key={a.id} className="text-xs text-gray-600">✓ <span className="font-mono">{a.quotationNumber}</span> — sudah digabung di termin sebelumnya, ikut di invoice ini</p>
+                <p key={a.id} className="text-xs text-gray-600">✓ <span className="font-mono">{a.quotationNumber}</span>, sudah digabung di termin sebelumnya, ikut di invoice ini</p>
               ))}
               {billing.addCosts.map(a => (
                 <label key={a.id} className={`flex items-start gap-2 text-xs ${a.compatible ? 'cursor-pointer' : 'opacity-60'}`}>
@@ -166,9 +168,9 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
                     onChange={() => setCombineIds(ids => ids.includes(a.id) ? ids.filter(x => x !== a.id) : [...ids, a.id])} />
                   <span>
                     Gabungkan <span className="font-mono">{a.quotationNumber}</span>
-                    {a.eventName && <span className="text-gray-500"> — {a.eventName}</span>}
+                    {a.eventName && <span className="text-gray-500"> {a.eventName}</span>}
                     <span className="text-gray-500"> · {fmt(a.total)}</span>
-                    {!a.compatible && <span className="block text-[11px] text-amber-700">Tidak bisa digabung ({a.reason}) — buat invoice terpisah dari quotation Add Cost-nya.</span>}
+                    {!a.compatible && <span className="block text-[11px] text-amber-700">Tidak bisa digabung ({a.reason}), buat invoice terpisah dari quotation Add Cost-nya.</span>}
                   </span>
                 </label>
               ))}
@@ -215,7 +217,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
                     <label className="label">Nominal DP</label>
-                    <input type="number" className="input" value={dpAmount}
+                    <input aria-label="Nominal DP" type="number" className="input" value={dpAmount}
                       onChange={e => setDpAmount(e.target.value)}
                       placeholder={`contoh: ${Math.round(totals.grand * 0.3)}`} />
                   </div>
@@ -230,7 +232,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
                     <input type="checkbox" checked={dpExcludePpn} onChange={e => setDpExcludePpn(e.target.checked)} className="w-4 h-4" />
                     <span className="text-xs text-gray-600">
                       DP ini <strong>tidak termasuk PPN</strong>
-                      <span className="text-gray-400 ml-1">(PPN dibayar saat pelunasan — contoh: Panorama)</span>
+                      <span className="text-gray-400 ml-1">(PPN dibayar saat pelunasan, contoh: Panorama)</span>
                     </span>
                   </label>
                 )}
@@ -242,42 +244,42 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label">Nama Klien (versi Finance / klien) *</label>
-              <input className="input" value={financeClientName}
+              <input aria-label="Nama Klien (versi Finance / klien)" className="input" value={financeClientName}
                 onChange={e => setFinanceClientName(e.target.value)} />
             </div>
             <div>
               <label className="label">Nama Event / Project (versi Finance)</label>
-              <input className="input" value={financeEventName}
+              <input aria-label="Nama Event / Project (versi Finance)" className="input" value={financeEventName}
                 onChange={e => setFinanceEventName(e.target.value)} />
             </div>
             <div>
               <label className="label">No. PO Klien <span className="text-gray-400">(opsional)</span></label>
               <input className="input font-mono" value={poNumber}
-                onChange={e => setPoNumber(e.target.value)} placeholder="—" />
+                onChange={e => setPoNumber(e.target.value)} placeholder="-" />
             </div>
             <div>
               <label className="label">No. Faktur Pajak <span className="text-gray-400">(opsional)</span></label>
               <input className="input font-mono" value={taxInvoiceNumber}
-                onChange={e => setTaxInvoiceNumber(e.target.value)} placeholder="—" />
+                onChange={e => setTaxInvoiceNumber(e.target.value)} placeholder="-" />
             </div>
             <div>
               <label className="label">PIC Finance (nama di dokumen)</label>
-              <input className="input" value={picFinanceName}
+              <input aria-label="PIC Finance (nama di dokumen)" className="input" value={picFinanceName}
                 onChange={e => setPicFinanceName(e.target.value)} placeholder="Contoh: Antoni" />
             </div>
             <div>
               <label className="label">No. HP PIC Finance</label>
-              <input className="input" value={picFinancePhone}
+              <input aria-label="No. HP PIC Finance" className="input" value={picFinancePhone}
                 onChange={e => setPicFinancePhone(e.target.value)} placeholder="0812-xxxx" />
             </div>
             <div>
               <label className="label">Tanggal Invoice</label>
-              <input type="date" className="input" value={issueDate}
+              <input aria-label="Tanggal Invoice" type="date" className="input" value={issueDate}
                 onChange={e => setIssueDate(e.target.value)} />
             </div>
             <div>
               <label className="label">Jatuh Tempo</label>
-              <input type="date" className="input" value={dueDate}
+              <input aria-label="Jatuh Tempo" type="date" className="input" value={dueDate}
                 onChange={e => setDueDate(e.target.value)} />
             </div>
           </div>
@@ -285,7 +287,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
           {/* Total override */}
           <div>
             <label className="label">
-              Total Invoice <span className="text-gray-400">(default: {isDP && dpAmount ? `DP ${fmt(parseFloat(dpAmount))}` : fmt(totals.grand)}{' — ubah jika ada penyesuaian'})</span>
+              Total Invoice <span className="text-gray-400">(default: {isDP && dpAmount ? `DP ${fmt(parseFloat(dpAmount))}` : fmt(totals.grand)}{' · ubah jika ada penyesuaian'})</span>
             </label>
             <input type="number" className="input" value={totalOverride}
               onChange={e => setTotalOverride(e.target.value)}
@@ -294,7 +296,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
 
           <div>
             <label className="label">Catatan</label>
-            <textarea className="input h-16 resize-none" value={notes}
+            <textarea aria-label="Catatan" className="input h-16 resize-none" value={notes}
               onChange={e => setNotes(e.target.value)} />
           </div>
 

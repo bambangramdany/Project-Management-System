@@ -12,6 +12,7 @@ import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiPanel from '@/components/KpiPanel'
 import * as XLSX from 'xlsx'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
 
@@ -41,6 +42,7 @@ export default function WorkloadPage() {
   const [activeTab, setActiveTab] = useState('workload') // 'workload' | 'recap' | 'kpi'
   const [workload, setWorkload] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [selectedUser, setSelectedUser] = useState(null)
   const [filterDivisi, setFilterDivisi] = useState('')
   const [teamList, setTeamList] = useState([])
@@ -65,20 +67,24 @@ export default function WorkloadPage() {
   const fetchWorkload = (from, to) => {
     if (status !== 'authenticated') return
     setLoading(true)
+    setLoadError(false)
     const isManager = MANAGER_ROLES.includes(session?.user.role)
     const params = `dateFrom=${from}&dateTo=${to}`
-    fetch(`/api/workload?${params}`).then(r => r.json()).then(data => {
-      if (Array.isArray(data)) {
-        if (isManager) {
-          setWorkload(data.filter(w => w.user.id !== session?.user?.id))
-        } else {
-          const mine = data.filter(w => w.user.id === session?.user?.id)
-          setWorkload(mine)
-          if (mine.length > 0) setSelectedUser(mine[0])
+    fetch(`/api/workload?${params}`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(data => {
+        if (Array.isArray(data)) {
+          if (isManager) {
+            setWorkload(data.filter(w => w.user.id !== session?.user?.id))
+          } else {
+            const mine = data.filter(w => w.user.id === session?.user?.id)
+            setWorkload(mine)
+            if (mine.length > 0) setSelectedUser(mine[0])
+          }
         }
-      }
-      setLoading(false)
-    })
+      })
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   const fetchRecap = (month) => {
@@ -207,11 +213,11 @@ export default function WorkloadPage() {
             <div className="card p-3 flex flex-wrap items-end gap-3">
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-gray-500">Dari</label>
-                <input type="date" className="input text-sm py-1.5" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+                <input aria-label="Dari" type="date" className="input text-sm py-1.5" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
               </div>
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-gray-500">Sampai</label>
-                <input type="date" className="input text-sm py-1.5" value={dateTo} onChange={e => setDateTo(e.target.value)} />
+                <input aria-label="Sampai" type="date" className="input text-sm py-1.5" value={dateTo} onChange={e => setDateTo(e.target.value)} />
               </div>
               <button
                 onClick={() => fetchWorkload(dateFrom, dateTo)}
@@ -236,7 +242,7 @@ export default function WorkloadPage() {
             <div className="card p-4 flex flex-wrap items-end gap-3">
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-gray-500">Bulan</label>
-                <input
+                <input aria-label="Bulan"
                   type="month"
                   className="input text-sm py-1.5"
                   value={recapMonth}
@@ -331,8 +337,11 @@ export default function WorkloadPage() {
         )}
 
         {activeTab === 'workload' && loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat workload...</div>}
+        {activeTab === 'workload' && !loading && loadError && (
+          <div className="card"><LoadError what="data workload" onRetry={() => fetchWorkload(dateFrom, dateTo)} /></div>
+        )}
 
-        {activeTab === 'workload' && !loading && isManager && (
+        {activeTab === 'workload' && !loading && !loadError && isManager && (
           <>
             {/* Summary heatmap */}
             <details className="card border-t-4 border-blue-400 overflow-hidden">
@@ -414,7 +423,7 @@ export default function WorkloadPage() {
             <div className="card p-4 flex flex-wrap items-end gap-3">
               <div className="flex flex-col gap-1">
                 <label className="text-xs text-gray-500">Periode Penilaian</label>
-                <input
+                <input aria-label="Periode Penilaian"
                   type="month"
                   className="input text-sm py-1.5"
                   value={kpiPeriod}
@@ -850,7 +859,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
                         onMouseLeave={() => setHovered(null)}
                         className={`absolute rounded-sm text-white text-[10px] font-medium overflow-hidden whitespace-nowrap px-1 flex items-center cursor-default transition-all ${color} ${isHov ? 'z-20 shadow-lg ring-2 ring-white opacity-100' : 'opacity-80'}`}
                         style={{ ...style, top: `${pi * 20 + 4}px`, height: '16px' }}
-                        title={`${p.code} — ${p.name}\n${p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID') : '?'} → ${p.endDate ? new Date(p.endDate).toLocaleDateString('id-ID') : '?'}\nStatus: ${p.status}`}
+                        title={`${p.code} · ${p.name}\n${p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID') : '?'} → ${p.endDate ? new Date(p.endDate).toLocaleDateString('id-ID') : '?'}\nStatus: ${p.status}`}
                       >
                         {p.code}
                       </div>

@@ -255,15 +255,15 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <label className="label">Judul *</label>
-              <input className="input" value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="mis: Kirim Proposal Kreatif" />
+              <input aria-label="Judul" className="input" value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="mis: Kirim Proposal Kreatif" />
             </div>
             <div>
               <label className="label">Tanggal Mulai</label>
-              <input type="date" className="input" value={form.startDate} onChange={e => setForm(p => ({ ...p, startDate: e.target.value }))} />
+              <input aria-label="Tanggal Mulai" type="date" className="input" value={form.startDate} onChange={e => setForm(p => ({ ...p, startDate: e.target.value }))} />
             </div>
             <div>
               <label className="label">Due Date *</label>
-              <input type="date" className="input" value={form.date} onChange={e => setForm(p => ({ ...p, date: e.target.value }))} />
+              <input aria-label="Due Date" type="date" className="input" value={form.date} onChange={e => setForm(p => ({ ...p, date: e.target.value }))} />
             </div>
             <div className="col-span-2">
               <label className="label">Tim Terlibat</label>
@@ -292,7 +292,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
             </div>
             <div>
               <label className="label">Catatan</label>
-              <input className="input" value={form.note} onChange={e => setForm(p => ({ ...p, note: e.target.value }))} placeholder="Opsional" />
+              <input aria-label="Catatan" className="input" value={form.note} onChange={e => setForm(p => ({ ...p, note: e.target.value }))} placeholder="Opsional" />
             </div>
           </div>
           <div className="flex gap-2">
@@ -356,7 +356,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                               {item.done ? 'Batal' : '✓ Done'}
                             </button>
                             <button onClick={() => openEdit(item)} className="text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">Edit</button>
-                            <button onClick={() => handleDelete(item)} className="text-[11px] px-2 py-0.5 rounded-lg border border-red-100 text-red-400 hover:bg-red-50">✕</button>
+                            <button aria-label="Hapus" onClick={() => handleDelete(item)} className="text-[11px] px-2 py-0.5 rounded-lg border border-red-100 text-red-400 hover:bg-red-50">✕</button>
                           </div>
                         )}
                       </div>
@@ -388,28 +388,28 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="label">Tanggal Meeting</label>
-                <input type="date" className="input" value={momForm.date} onChange={e => setMomForm(f => ({ ...f, date: e.target.value }))} />
+                <input aria-label="Tanggal Meeting" type="date" className="input" value={momForm.date} onChange={e => setMomForm(f => ({ ...f, date: e.target.value }))} />
               </div>
               <div>
                 <label className="label">Tipe</label>
-                <select className="select" value={momForm.type} onChange={e => setMomForm(f => ({ ...f, type: e.target.value }))}>
+                <select aria-label="Tipe" className="select" value={momForm.type} onChange={e => setMomForm(f => ({ ...f, type: e.target.value }))}>
                   <option value="CLIENT">Meeting Klien</option>
                   <option value="INTERNAL">Brainstorming Internal</option>
                 </select>
               </div>
               <div>
                 <label className="label">Judul / Agenda Utama</label>
-                <input className="input" placeholder="cth: Kick-off Meeting" value={momForm.title} onChange={e => setMomForm(f => ({ ...f, title: e.target.value }))} />
+                <input aria-label="Judul / Agenda Utama" className="input" placeholder="cth: Kick-off Meeting" value={momForm.title} onChange={e => setMomForm(f => ({ ...f, title: e.target.value }))} />
               </div>
             </div>
             <div>
               <label className="label">Catatan / Hasil Diskusi</label>
-              <textarea className="input min-h-[80px] resize-none" placeholder="Tulis poin-poin pembahasan..." value={momForm.notes} onChange={e => setMomForm(f => ({ ...f, notes: e.target.value }))} />
+              <textarea aria-label="Catatan / Hasil Diskusi" className="input min-h-[80px] resize-none" placeholder="Tulis poin-poin pembahasan..." value={momForm.notes} onChange={e => setMomForm(f => ({ ...f, notes: e.target.value }))} />
             </div>
 
             {/* Tag orang — tanpa harus membuat action item */}
             <div>
-              <label className="label">Tag orang <span className="font-normal text-gray-500">(opsional — mereka dapat notifikasi & ringkasan MoM, tanpa perlu action item)</span></label>
+              <label className="label">Tag orang <span className="font-normal text-gray-500">(opsional, mereka dapat notifikasi & ringkasan MoM, tanpa perlu action item)</span></label>
               <div className="flex flex-wrap gap-1.5">
                 {projectPeople.map(u => {
                   const on = momForm.attendees.includes(u.id)
@@ -440,7 +440,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                   <p className="label">Action item yang sudah ada (tidak berubah)</p>
                   <ul className="space-y-0.5">
                     {editingNote.actionItems.map(a => (
-                      <li key={a.id} className="text-xs text-gray-600">• {a.description}{a.assignee ? ` — ${a.assignee.name}` : ''}</li>
+                      <li key={a.id} className="text-xs text-gray-600">• {a.description}{a.assignee ? ` · ${a.assignee.name}` : ''}</li>
                     ))}
                   </ul>
                 </div>
@@ -465,7 +465,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                   <div className="flex gap-1">
                     <input type="date" className="input text-sm flex-1" value={item.dueDate}
                       onChange={e => setMomForm(f => ({ ...f, actionItems: f.actionItems.map((a, i) => i === idx ? { ...a, dueDate: e.target.value } : a) }))} />
-                    <button onClick={() => setMomForm(f => ({ ...f, actionItems: f.actionItems.filter((_, i) => i !== idx) }))} className="text-gray-300 hover:text-red-400 text-sm px-1">✕</button>
+                    <button aria-label="Hapus" onClick={() => setMomForm(f => ({ ...f, actionItems: f.actionItems.filter((_, i) => i !== idx) }))} className="text-gray-300 hover:text-red-400 text-sm px-1">✕</button>
                   </div>
                 </div>
               ))}
