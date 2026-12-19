@@ -23,6 +23,8 @@ const DIV_LABEL = {
 function getTeamDivisions(user) {
   const { role, divisi } = user
   if (role === 'OWNER') return null
+  // Direktur Event juga memantau tim PH; PM/Producer Event tetap EO + Creative
+  if (role === 'DIRECTOR' && divisi === 'EVENT') return ['EVENT', 'CREATIVE', 'PH']
   if (role === 'DIRECTOR' || role === 'PROJECT_MANAGER' || role === 'PRODUCER') {
     if (divisi === 'EVENT')        return ['EVENT', 'CREATIVE']
     if (divisi === 'CREATIVE')     return ['CREATIVE']
