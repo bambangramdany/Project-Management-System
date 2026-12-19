@@ -8,6 +8,7 @@ import { MySharingSessionCard, AllSharingSessionsTable } from '@/components/Shar
 import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import DisciplineFloating from '@/components/DisciplineFloating'
+import BriefingInAppCard from '@/components/BriefingInAppCard'
 import BackButton from '@/components/BackButton'
 import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
@@ -1855,6 +1856,7 @@ function MyTasksPageBody() {
           </div>
 
           <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={ownerAllTasksDone} />
+          <BriefingInAppCard />
 
           <FinanceMeetingSection show={hasFinanceMeeting} />
 
@@ -2034,6 +2036,7 @@ function MyTasksPageBody() {
           </div>
 
           <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={teamLeadAllTasksDone} />
+          <BriefingInAppCard />
 
           <FinanceMeetingSection show={hasFinanceMeeting} />
 
@@ -2164,6 +2167,7 @@ function MyTasksPageBody() {
 
         {/* Check-in + Briefing */}
         <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={personalAllTasksDone} />
+        <BriefingInAppCard />
 
         {/* Finance Meeting Mingguan */}
         <FinanceMeetingSection show={hasFinanceMeeting} />

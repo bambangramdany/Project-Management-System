@@ -171,6 +171,23 @@ model BriefingLog {
   @@index([date])
 }
 
+// Kehadiran Morning Briefing lewat meeting di dalam app (JaaS). Satu baris = satu kali masuk ruang.
+// Tabel dibuat otomatis oleh lib/briefing.js (ensureBriefingTable) bila belum ada.
+model BriefingAttendance {
+  id         String    @id @default(cuid())
+  userId     String
+  date       String    // YYYY-MM-DD (WIB)
+  joinedAt   DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  leftAt     DateTime?
+  seconds    Int       @default(0) // total detik di ruang, dari detak tiap menit
+  device     String?   // iPhone/iPad | Android | Laptop/PC
+  createdAt  DateTime  @default(now())
+
+  @@index([date])
+  @@index([userId, date])
+}
+
 // Global audit trail of important changes across the system, for Direksi/Owner
 // and Finance Director oversight.
 model AuditLog {

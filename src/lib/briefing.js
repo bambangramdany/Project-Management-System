@@ -1,0 +1,238 @@
+import crypto from 'crypto'
+import { prisma } from '@/lib/prisma'
+
+// Meeting Morning Briefing di dalam app, lewat JaaS (Jitsi as a Service dari 8x8).
+// Kunci JaaS diisi di Vercel env: JAAS_APP_ID, JAAS_KEY_ID, JAAS_PRIVATE_KEY.
+
+export const JAAS_DOMAIN = '8x8.vc'
+export const DIREKSI_ROLES = ['OWNER', 'DIRECTOR']
+const ROOM_PREFIX = 'briefing-pagi'
+const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
+
+// Detak dari browser tiap 60 detik; jeda lebih panjang (HP terkunci, sinyal hilang) tidak dihitung penuh.
+export const PING_SECONDS = 60
+const MAX_PING_GAP_SECONDS = 90
+// Dianggap masih di ruang kalau detak terakhir kurang dari 2 menit lalu.
+const ONLINE_WINDOW_MS = 2 * 60 * 1000
+
+export function todayWIB() {
+  return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10)
+}
+
+export function isDireksi(user) {
+  return DIREKSI_ROLES.includes(user?.role)
+}
+
+export function canSeeBriefingRekap(user) {
+  return isDireksi(user) || !!user?.canHrdEvaluate
+}
+
+export function roomNameFor(date) {
+  return `${ROOM_PREFIX}-${date.replace(/-/g, '')}`
+}
+
+export function deviceLabel(ua = '') {
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone/iPad'
+  if (/Android/i.test(ua)) return 'Android'
+  return 'Laptop/PC'
+}
+
+// ── Tabel kehadiran ──────────────────────────────────────────────────────────
+// Dibuat otomatis (IF NOT EXISTS) supaya tidak perlu prisma db push manual.
+export const BRIEFING_TABLE_SQL = [
+  `CREATE TABLE IF NOT EXISTS "BriefingAttendance" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "userId" TEXT NOT NULL,
+    "date" TEXT NOT NULL,
+    "joinedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "lastSeenAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "leftAt" TIMESTAMP(3),
+    "seconds" INTEGER NOT NULL DEFAULT 0,
+    "device" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
+  'CREATE INDEX IF NOT EXISTS "BriefingAttendance_date_idx" ON "BriefingAttendance"("date")',
+  'CREATE INDEX IF NOT EXISTS "BriefingAttendance_userId_date_idx" ON "BriefingAttendance"("userId", "date")',
+]
+
+let tableReady = false
+export async function ensureBriefingTable() {
+  if (tableReady) return
+  for (const sql of BRIEFING_TABLE_SQL) await prisma.$executeRawUnsafe(sql) // SQL konstan di atas
+  tableReady = true
+}
+
+// ── Syarat masuk ─────────────────────────────────────────────────────────────
+// Task aktif = task project yang di-assign + task pribadi harian yang belum selesai
+// (sama dengan daftar "tugasmu" di halaman Tugas).
+export async function countActiveTasks(userId) {
+  const [taskCount, personalCount] = await Promise.all([
+    prisma.task.count({ where: { assigneeId: userId, status: { not: 'DONE' } } }),
+    prisma.personalTask.count({
+      where: { userId, status: { not: 'DONE' }, OR: [{ timing: null }, { timing: 'daily' }] },
+    }),
+  ])
+  return taskCount + personalCount
+}
+
+/** @returns {{ allowed: boolean, reason: string|null, activeTasks: number, direksi: boolean, configured: boolean }} */
+export async function checkBriefingGate(user) {
+  const configured = !!jaasConfig()
+  const direksi = isDireksi(user)
+  if (user?.impersonating) return { allowed: false, reason: 'IMPERSONATING', activeTasks: 0, direksi, configured }
+  const activeTasks = await countActiveTasks(user.id)
+  if (!configured) return { allowed: false, reason: 'NOT_CONFIGURED', activeTasks, direksi, configured }
+  if (!direksi && activeTasks < 1) return { allowed: false, reason: 'NO_TASK', activeTasks, direksi, configured }
+  return { allowed: true, reason: null, activeTasks, direksi, configured }
+}
+
+export async function countOnlineNow(date) {
+  await ensureBriefingTable()
+  const rows = await prisma.briefingAttendance.findMany({
+    where: { date, leftAt: null, lastSeenAt: { gte: new Date(Date.now() - ONLINE_WINDOW_MS) } },
+    select: { userId: true },
+    distinct: ['userId'],
+  })
+  return rows.length
+}
+
+// Catat detak / keluar untuk satu baris kehadiran milik user.
+export async function touchAttendance(id, userId, { leave = false } = {}) {
+  await ensureBriefingTable()
+  const row = await prisma.briefingAttendance.findFirst({ where: { id, userId } })
+  if (!row) return null
+  if (row.leftAt) return row
+  const now = new Date()
+  const gap = Math.max(0, Math.round((now.getTime() - row.lastSeenAt.getTime()) / 1000))
+  return prisma.briefingAttendance.update({
+    where: { id },
+    data: {
+      seconds: row.seconds + Math.min(gap, MAX_PING_GAP_SECONDS),
+      lastSeenAt: now,
+      ...(leave ? { leftAt: now } : {}),
+    },
+  })
+}
+
+// ── JaaS ─────────────────────────────────────────────────────────────────────
+export function jaasConfig() {
+  const appId = process.env.JAAS_APP_ID?.trim()
+  const keyIdRaw = process.env.JAAS_KEY_ID?.trim()
+  let privateKey = process.env.JAAS_PRIVATE_KEY
+  if (!appId || !keyIdRaw || !privateKey) return null
+  // Vercel env bisa menyimpan baris baru sebagai teks "\n"
+  if (privateKey.includes('\\n')) privateKey = privateKey.replace(/\\n/g, '\n')
+  privateKey = privateKey.trim()
+  // Key ID di console JaaS biasanya sudah berbentuk "<AppID>/<id>"
+  const kid = keyIdRaw.includes('/') ? keyIdRaw : `${appId}/${keyIdRaw}`
+  return { appId, kid, privateKey }
+}
+
+function base64url(input) {
+  return Buffer.from(input).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
+}
+
+// JWT JaaS (RS256). Hanya dibuat di server setelah syarat masuk lolos.
+export function signJaasJwt(cfg, { user, moderator }) {
+  const now = Math.floor(Date.now() / 1000)
+  const header = { alg: 'RS256', kid: cfg.kid, typ: 'JWT' }
+  const payload = {
+    aud: 'jitsi',
+    iss: 'chat',
+    sub: cfg.appId,
+    room: '*',
+    iat: now,
+    nbf: now - 10,
+    exp: now + 3 * 3600,
+    context: {
+      user: {
+        id: user.id,
+        name: user.name || 'Tim Watermark',
+        email: user.email || '',
+        moderator: moderator ? 'true' : 'false',
+      },
+      features: {
+        livestreaming: 'false',
+        recording: 'false',
+        transcription: 'false',
+        'outbound-call': 'false',
+        'sip-outbound-call': 'false',
+      },
+    },
+  }
+  const data = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(payload))}`
+  const signature = crypto.createSign('RSA-SHA256').update(data).sign(cfg.privateKey)
+  return `${data}.${base64url(signature)}`
+}
+
+// ── Rekap untuk HRD ──────────────────────────────────────────────────────────
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+export function parseRange(searchParams) {
+  const today = todayWIB()
+  let from = searchParams.get('from') || today
+  let to = searchParams.get('to') || from
+  if (!DATE_RE.test(from)) from = today
+  if (!DATE_RE.test(to)) to = from
+  if (to < from) [from, to] = [to, from]
+  return { from, to }
+}
+
+function fmtTimeWIB(d) {
+  if (!d) return ''
+  return new Date(d).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+}
+
+/**
+ * Rekap per tanggal per orang. Tanggal yang ada briefing-nya (minimal 1 orang masuk)
+ * juga mencantumkan staff aktif yang tidak masuk.
+ */
+export async function buildBriefingRekap(from, to) {
+  await ensureBriefingTable()
+  const [rows, users] = await Promise.all([
+    prisma.briefingAttendance.findMany({
+      where: { date: { gte: from, lte: to } },
+      orderBy: [{ date: 'asc' }, { joinedAt: 'asc' }],
+    }),
+    prisma.user.findMany({
+      where: { employeeStatus: 'ACTIVE', email: { notIn: HIDDEN_EMAILS } },
+      select: { id: true, name: true, role: true, divisi: true, jobTitle: true },
+      orderBy: [{ teamOrder: 'asc' }, { name: 'asc' }],
+    }),
+  ])
+  const userById = Object.fromEntries(users.map(u => [u.id, u]))
+
+  const byDate = {}
+  for (const r of rows) {
+    const day = (byDate[r.date] ||= {})
+    const e = (day[r.userId] ||= { firstJoin: r.joinedAt, lastOut: null, seconds: 0, sessions: 0, devices: new Set() })
+    if (r.joinedAt < e.firstJoin) e.firstJoin = r.joinedAt
+    const out = r.leftAt || r.lastSeenAt
+    if (!e.lastOut || out > e.lastOut) e.lastOut = out
+    e.seconds += r.seconds
+    e.sessions += 1
+    if (r.device) e.devices.add(r.device)
+  }
+
+  const days = Object.keys(byDate).sort().map(date => {
+    const entries = byDate[date]
+    const hadir = Object.entries(entries).map(([userId, e]) => {
+      const u = userById[userId]
+      return {
+        userId,
+        name: u?.name || '(akun tidak aktif)',
+        jobTitle: u?.jobTitle || '',
+        divisi: u?.divisi || '',
+        joinedAt: e.firstJoin,
+        leftAt: e.lastOut,
+        joinTime: fmtTimeWIB(e.firstJoin),
+        leaveTime: fmtTimeWIB(e.lastOut),
+        minutes: Math.round(e.seconds / 60),
+        sessions: e.sessions,
+        devices: [...e.devices].join(', '),
+      }
+    })
+    const tidakHadir = users.filter(u => !entries[u.id]).map(u => ({ userId: u.id, name: u.name, jobTitle: u.jobTitle || '', divisi: u.divisi || '' }))
+    return { date, hadir, tidakHadir }
+  })
+  return { from, to, days, totalStaff: users.length }
+}
