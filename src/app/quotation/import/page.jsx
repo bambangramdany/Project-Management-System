@@ -140,7 +140,7 @@ export default function QuotationImportPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
-      <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3">
+      <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3" style={{ top: 'env(safe-area-inset-top)' }}>
         <Link href="/quotation" className="text-gray-400 hover:text-gray-600 text-lg">←</Link>
         <div>
           <h1 className="text-base font-bold text-gray-900">Import Quotation Lama</h1>
