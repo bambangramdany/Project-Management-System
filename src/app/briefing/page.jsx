@@ -327,9 +327,7 @@ export default function BriefingPage() {
       <Navbar />
       <main className="mx-auto max-w-lg space-y-4 px-4 py-6">
         <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
-          <p className="text-xs text-brand-200">Uji coba · Zoom tetap dipakai selama tes</p>
-          <h1 className="mt-1 text-lg font-bold">Morning Briefing WTM</h1>
-          <p className="mt-1 text-sm text-brand-100">Suara, kamera, share screen, dan chat tanpa pindah ke Zoom.</p>
+          <h1 className="text-lg font-bold">Morning Briefing WTM</h1>
         </div>
 
         {loadError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</p>}
@@ -346,13 +344,6 @@ export default function BriefingPage() {
               </div>
             )}
             {reasonBox}
-
-            <div className="card space-y-1 p-4">
-              <p className="text-sm font-semibold text-gray-800">Sebelum masuk</p>
-              <p className="text-sm text-gray-600">Mic dan kamera mati saat masuk. Nyalakan sendiri di dalam ruang.</p>
-              <p className="text-sm text-gray-600">Share screen bisa dari laptop/PC. Dari HP bisa menonton layar yang dibagikan.</p>
-              <p className="text-sm text-gray-600">Jam masuk dan keluar tercatat otomatis untuk HRD.</p>
-            </div>
 
             {joinError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{joinError}</p>}
 
