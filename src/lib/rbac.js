@@ -46,6 +46,12 @@ export function isFinanceDirector(user) {
   return !!user && user.role === 'DIRECTOR' && user.divisi === 'FINANCE_HRGA'
 }
 
+// Penilaian Tim: Owner, Direktur Finance & HRGA, dan tim Finance/HR melihat semua divisi.
+// Pengguna lain hanya melihat divisinya sendiri.
+export function seesAllDivisi(user) {
+  return user?.role === 'OWNER' || isFinanceDirector(user) || ['FINANCE', 'FINANCE_STAFF'].includes(user?.role)
+}
+
 // Can view a project's budget forecast & payment amounts
 export function canViewBudget(user, project) {
   if (!user || !project) return false

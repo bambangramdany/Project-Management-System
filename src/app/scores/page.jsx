@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, WON_STATUSES } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
-import { isFinanceDirector } from '@/lib/rbac'
+import { seesAllDivisi } from '@/lib/rbac'
 import ProjectBonusTab from '@/components/ProjectBonusTab'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiPanel, { canScoreKpiClient } from '@/components/KpiPanel'
@@ -18,12 +18,6 @@ import LoadError from '@/components/LoadError'
 
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 const RATER_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER', 'PRODUCTION', 'MEMBER']
-
-// Owner, Direktur Finance & HRGA, dan tim Finance/HR melihat semua divisi.
-// Pengguna lain hanya melihat divisinya sendiri.
-function seesAllDivisi(user) {
-  return user?.role === 'OWNER' || isFinanceDirector(user) || ['FINANCE', 'FINANCE_STAFF'].includes(user?.role)
-}
 
 // Project yang menang: hasil pitching WIN atau sudah masuk tahap eksekusi, kecuali yang kalah/gagal/batal.
 function isWonProject(p) {
