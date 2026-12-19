@@ -128,8 +128,11 @@ export async function GET(req) {
   }
 
   // Attendance from morning check-in. date is YYYY-MM-DD string.
+  // Direksi (Owner, Director) tidak dihitung absensinya, meski mengisi check-in.
   let attendanceScore = null
-  try {
+  const target = await prisma.user.findUnique({ where: { id: targetUserId }, select: { role: true } })
+  const isDireksi = target?.role === 'OWNER' || target?.role === 'DIRECTOR'
+  if (!isDireksi) try {
     const startDate = `${periods[0]}-01`
     const endYear = periods[periods.length - 1].split('-')[0]
     const endMonth = periods[periods.length - 1].split('-')[1]

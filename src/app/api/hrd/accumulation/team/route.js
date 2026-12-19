@@ -55,7 +55,7 @@ export async function GET(req) {
     const [weightsRec, users, hrdEvals, sharingSessions, kpiAssessments, checkIns] = await Promise.all([
       prisma.evaluationWeight.findFirst({ orderBy: { updatedAt: 'desc' } }),
       prisma.user.findMany({
-        where: { role: { not: 'OWNER' } },
+        where: { role: { notIn: ['OWNER', 'DIRECTOR'] } }, // Direksi tidak ikut dinilai
         select: { id: true, name: true, role: true, jobTitle: true, divisi: true },
         orderBy: { name: 'asc' },
       }),

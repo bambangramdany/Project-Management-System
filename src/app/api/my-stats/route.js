@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
+import { isWorkDay } from '@/lib/holidays'
 
 // Finance meeting relevance: same logic as finance-meeting API
 const FINANCE_PM_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'OWNER']
@@ -86,11 +87,12 @@ export async function GET() {
   // Today check-in
   const todayCheckIn = checkIns.find(c => new Date(c.date) >= todayStart)
 
-  // Work days this month so far (Mon–Sat)
+  // Hari kerja bulan ini sampai hari ini: Senin–Jumat, bukan tanggal merah
+  const ymdLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
   let workDays = 0
   const iter = new Date(monthStart)
   while (iter <= now) {
-    if (iter.getDay() !== 0) workDays++
+    if (isWorkDay(ymdLocal(iter))) workDays++
     iter.setDate(iter.getDate() + 1)
   }
 
@@ -101,9 +103,8 @@ export async function GET() {
   let briefingTotal = 0
   const iterB = new Date(monthStart)
   while (iterB <= now) {
-    const day = iterB.getDay()
-    if (day !== 0 && day !== 6) { // Mon–Fri only for briefing
-      const key = iterB.toISOString().slice(0, 10)
+    if (isWorkDay(ymdLocal(iterB))) { // Senin–Jumat, bukan tanggal merah
+      const key = ymdLocal(iterB)
       const log = briefingByDate[key]
       if (log) {
         if (log.status === 'HADIR') {
@@ -143,8 +144,10 @@ export async function GET() {
     }
   }
 
-  const checkInRate = workDays > 0 ? Math.round((checkIns.filter(c => c.morningAckAt).length / workDays) * 100) : 0
-  const updateRate  = workDays > 0 ? Math.round((updateDays.size / workDays) * 100) : 0
+  const workDayCheckIns = checkIns.filter(c => c.morningAckAt && isWorkDay(c.date)).length
+  const workDayUpdates  = [...updateDays].filter(isWorkDay).length
+  const checkInRate = workDays > 0 ? Math.min(100, Math.round((workDayCheckIns / workDays) * 100)) : 0
+  const updateRate  = workDays > 0 ? Math.min(100, Math.round((workDayUpdates / workDays) * 100)) : 0
 
   return NextResponse.json({
     streak,
