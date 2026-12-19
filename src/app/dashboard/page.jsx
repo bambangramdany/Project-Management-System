@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import clsx from 'clsx'
 import Navbar from '@/components/Navbar'
+import TeamChipsGrouped from '@/components/TeamChipsGrouped'
 import { StatusBadge } from '@/components/StatusBadge'
 import { STATUS_LABEL, ACTIVE_STATUSES, WON_STATUSES, CATEGORY_LABEL, STATUS_GROUP_COLOR } from '@/lib/constants'
 import { HEALTH_LABEL, HEALTH_COLOR, HEALTH_DOT } from '@/lib/health'
@@ -985,14 +986,7 @@ function ProjectRow({ project: p, canEdit, onProjectUpdate, allUsers = [], pipel
           {allUsers.length > 0 && (
             <div>
               <label className="label">Anggota Tim</label>
-              <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 border border-gray-200 rounded-lg bg-white">
-                {allUsers.map(u => (
-                  <button key={u.id} type="button" onClick={() => toggleMember(u.id)}
-                    className={`text-xs px-2 py-1 rounded-full border transition-colors ${form.memberIds?.includes(u.id) ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200 hover:border-gray-300'}`}>
-                    {form.memberIds?.includes(u.id) && '✓ '}{u.name}
-                  </button>
-                ))}
-              </div>
+              <TeamChipsGrouped users={allUsers} selectedIds={form.memberIds || []} onToggle={toggleMember} />
             </div>
           )}
           <div>

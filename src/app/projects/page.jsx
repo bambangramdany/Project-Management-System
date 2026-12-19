@@ -13,6 +13,7 @@ import Link from 'next/link'
 import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import TeamChipsGrouped from '@/components/TeamChipsGrouped'
 import { AdjustmentsHorizontalIcon, XMarkIcon, PencilSquareIcon, TrashIcon, ArrowRightIcon } from '@heroicons/react/24/outline'
 
 export default function ProjectsPage() {
@@ -738,18 +739,7 @@ function ProjectsContent() {
                   {/* Baris 4: Anggota Tim */}
                   <div>
                     <label className="label">Anggota Tim</label>
-                    <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 border border-gray-200 rounded-lg">
-                      {allUsers.map(u => (
-                        <button
-                          key={u.id}
-                          type="button"
-                          onClick={() => toggleEditMember(u.id)}
-                          className={`text-xs px-2 py-1 rounded-full border transition-colors ${editForm.memberIds?.includes(u.id) ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
-                        >
-                          {editForm.memberIds?.includes(u.id) && '✓ '}{u.name}
-                        </button>
-                      ))}
-                    </div>
+                    <TeamChipsGrouped users={allUsers} selectedIds={editForm.memberIds || []} onToggle={toggleEditMember} />
                   </div>
                   <div className="flex items-center gap-2 pt-1">
                     <button onClick={(e) => saveQuickEdit(e, p.id)} disabled={savingEdit} className="btn-primary text-sm">

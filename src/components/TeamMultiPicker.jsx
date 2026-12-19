@@ -1,11 +1,9 @@
 'use client'
 import { useMemo, useState } from 'react'
-
-const DIV_LABEL = { EVENT: 'Event Organizer', CREATIVE: 'Creative', PH: 'Production House', FINANCE_HRGA: 'Finance & HRGA' }
-const DIV_ORDER = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
+import { groupTeam } from '@/lib/teamGroups'
 
 /**
- * Pilih banyak anggota tim sekaligus, dikelompokkan per divisi.
+ * Pilih banyak anggota tim sekaligus, dikelompokkan per jabatan.
  * props:
  *   team        semua user aktif ({ id, name, jobTitle, role, divisi })
  *   excludeIds  id yang sudah jadi anggota/PIC (tidak ditampilkan)
@@ -24,15 +22,8 @@ export default function TeamMultiPicker({ team, excludeIds = [], onAdd }) {
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const g = {}
-    for (const u of available) {
-      if (q && !`${u.name} ${u.jobTitle || ''} ${u.role || ''}`.toLowerCase().includes(q)) continue
-      ;(g[u.divisi || 'LAINNYA'] ||= []).push(u)
-    }
-    return Object.entries(g).sort(([a], [b]) => {
-      const ia = DIV_ORDER.indexOf(a), ib = DIV_ORDER.indexOf(b)
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)
-    })
+    const match = q ? available.filter(u => `${u.name} ${u.jobTitle || ''} ${u.role || ''}`.toLowerCase().includes(q)) : available
+    return groupTeam(match)
   }, [available, query])
 
   const toggle = id => setSelected(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
@@ -71,14 +62,14 @@ export default function TeamMultiPicker({ team, excludeIds = [], onAdd }) {
 
       <div className="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
         {groups.length === 0 && <p className="text-xs text-gray-500 py-4 text-center">Tidak ada yang cocok.</p>}
-        {groups.map(([div, users]) => {
+        {groups.map(({ key, label, users }) => {
           const allOn = users.every(u => selected.has(u.id))
           const countOn = users.filter(u => selected.has(u.id)).length
           return (
-            <div key={div}>
+            <div key={key}>
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <p className="text-xs font-bold text-gray-600">
-                  {DIV_LABEL[div] || div} <span className="font-normal normal-case text-gray-500">· {users.length} orang{countOn ? ` · ${countOn} dipilih` : ''}</span>
+                  {label} <span className="font-normal normal-case text-gray-500">· {users.length} orang{countOn ? ` · ${countOn} dipilih` : ''}</span>
                 </p>
                 <button type="button" onClick={() => toggleGroup(users)} className="text-xs text-brand-700 underline shrink-0">
                   {allOn ? 'batal pilih semua' : 'pilih semua'}
