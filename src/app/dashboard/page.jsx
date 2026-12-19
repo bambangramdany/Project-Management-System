@@ -9,7 +9,7 @@ import { HEALTH_LABEL, HEALTH_COLOR, HEALTH_DOT } from '@/lib/health'
 import { isFinanceDirector } from '@/lib/rbac'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { ChartBarIcon, UsersIcon, WalletIcon, BanknotesIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
+import { ChartBarIcon, UsersIcon, WalletIcon, BanknotesIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon, LockClosedIcon } from '@heroicons/react/24/outline'
 const RevenueTrendCharts = dynamic(() => import('@/components/RevenueTrendChart'), { ssr: false })
 
 function getHoroscope(birthDate) {
@@ -432,26 +432,27 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
         <AnnouncementBanner />
         <DisciplinaryBanner />
         <ProgramReminderBanner session={session} />
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
-            <p className="text-sm text-gray-500">Selamat datang, {session?.user.name}</p>
+        {/* Di HP judul dan tombol satu baris supaya tampilan awal Beranda muat tanpa scroll. */}
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold text-gray-900">Dashboard</h1>
+            <p className="text-xs sm:text-sm text-gray-500 truncate">Selamat datang, {session?.user.name}</p>
           </div>
-          <div className="flex gap-2 flex-wrap justify-end">
+          <div className="flex gap-1.5 sm:gap-2 shrink-0">
             {['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER'].includes(session?.user?.role) && (
               <Link href="/admin/audit"
-                className="text-sm px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 font-medium">
+                className="inline-flex items-center whitespace-nowrap text-xs sm:text-sm h-9 px-2.5 sm:px-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 font-medium">
                 Audit Data
               </Link>
             )}
             {isLeadRole && (
-              <Link href="/projects/new" className="btn-primary self-start sm:self-auto">
+              <Link href="/projects/new" className="btn-primary inline-flex items-center whitespace-nowrap h-9 py-0 max-sm:px-2.5 max-sm:text-xs">
                 + Project Baru
               </Link>
             )}
@@ -476,7 +477,7 @@ export default function DashboardPage() {
               </SummaryRow>
             )}
             {teamStats && (
-              <SummaryRow storageKey="dash_stats_open" defaultOpen icon={UsersIcon} title="Statistik Tim"
+              <SummaryRow storageKey="dash_stats_open" defaultOpen="desktop" icon={UsersIcon} title="Statistik Tim"
                 figure={`${teamStats.year} · ${teamStats.all.active} project aktif · win rate ${teamStats.all.winRate !== null && teamStats.all.winRate !== undefined ? `${teamStats.all.winRate}%` : '-'}`}>
                 <div className="pt-4">
           <div className="px-5 pb-5 space-y-4">
@@ -803,7 +804,13 @@ function FinanceHero({ data, range, setRange, role }) {
   return (
     <section aria-labelledby="finance-hero-title">
       <div className="flex items-center justify-between gap-3 mb-2">
-        <h2 id="finance-hero-title" className="text-base font-semibold text-gray-900">Keuangan</h2>
+        <div className="min-w-0">
+          <h2 id="finance-hero-title" className="text-base font-semibold text-gray-900">Keuangan</h2>
+          <p className="text-xs text-gray-400 flex items-center gap-1">
+            <LockClosedIcon className="w-3 h-3" aria-hidden="true" />
+            Direksi & Management
+          </p>
+        </div>
         <button type="button" onClick={() => setPickerOpen(v => !v)} aria-expanded={pickerOpen}
           className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white border border-gray-200 text-xs font-medium text-brand-700 hover:border-brand-300 active:scale-[0.97] transition-[transform,border-color] duration-150 ease-out">
           <CalendarDaysIcon className="w-4 h-4" aria-hidden="true" />
@@ -823,30 +830,31 @@ function FinanceHero({ data, range, setRange, role }) {
 
       <div className="lg:grid lg:grid-cols-3 lg:gap-4 space-y-3 lg:space-y-0">
         <div className="lg:col-span-2 space-y-3">
-          <div className="rounded-2xl bg-ink text-white p-5 sm:p-6">
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4">
-              <Link href="/finance" className="col-span-2 lg:col-span-1 pb-4 lg:pb-0 border-b lg:border-b-0 lg:border-r border-white/10 group">
+          <div className="rounded-2xl bg-ink text-white p-4 sm:p-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 sm:gap-y-4">
+              <Link href="/finance" className="col-span-2 lg:col-span-1 pb-3 sm:pb-4 lg:pb-0 border-b lg:border-b-0 lg:border-r border-white/10 group max-sm:flex max-sm:items-baseline max-sm:justify-between">
                 <p className="text-xs text-brand-200">Omset</p>
-                <p className="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums mt-1 group-hover:text-brand-100 transition-colors duration-150">{formatCompactRupiah(data.totalOmset)}</p>
+                <p className="text-2xl sm:text-4xl font-semibold tracking-tight tabular-nums sm:mt-1 group-hover:text-brand-100 transition-colors duration-150">{formatCompactRupiah(data.totalOmset)}</p>
               </Link>
               <Link href="/finance" className="group lg:pl-2">
                 <p className="text-xs text-brand-200">Nett profit</p>
-                <p className="text-lg font-semibold tabular-nums mt-0.5 group-hover:text-brand-100 transition-colors duration-150">{formatCompactRupiah(data.aktualNettProfit)}</p>
+                <p className="text-base sm:text-lg font-semibold tabular-nums mt-0.5 group-hover:text-brand-100 transition-colors duration-150">{formatCompactRupiah(data.aktualNettProfit)}</p>
                 <p className="text-xs text-brand-200 mt-0.5">ekspektasi {formatCompactRupiah(data.ekspektasiProfit)}</p>
               </Link>
               <Link href="/invoice" className="group">
                 <p className="text-xs text-brand-200">Piutang</p>
-                <p className="text-lg font-semibold tabular-nums mt-0.5 group-hover:text-brand-100 transition-colors duration-150">{formatCompactRupiah(data.piutang.amount)}</p>
+                <p className="text-base sm:text-lg font-semibold tabular-nums mt-0.5 group-hover:text-brand-100 transition-colors duration-150">{formatCompactRupiah(data.piutang.amount)}</p>
                 <p className="text-xs text-brand-200 mt-0.5">{data.piutang.count} invoice belum dibayar</p>
               </Link>
             </div>
+            {costsMissing && (
+              <p className="flex gap-1.5 mt-3 text-xs text-amber-300">
+                <ExclamationTriangleIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Biaya &amp; opex belum diisi, profit = omset</span>
+                <span className="hidden sm:inline">Biaya project dan opex belum diisi, jadi profit sama dengan omset.</span>
+              </p>
+            )}
           </div>
-          {costsMissing && (
-            <div className="flex gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-xs text-amber-800">
-              <ExclamationTriangleIcon className="w-4 h-4 shrink-0 mt-px" aria-hidden="true" />
-              <span>Biaya project dan opex belum diisi, jadi profit sama dengan omset.</span>
-            </div>
-          )}
         </div>
 
         <div className="card overflow-hidden self-start divide-y divide-gray-100">
@@ -862,7 +870,7 @@ function FinanceHero({ data, range, setRange, role }) {
           ))}
           {zero.length > 0 && (
             <button type="button" onClick={() => setShowAll(v => !v)} aria-expanded={showAll}
-              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
+              className="w-full flex items-center justify-between gap-3 px-4 py-2.5 sm:py-3 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
               <span className="text-xs text-gray-500">
                 {showAll ? 'Sembunyikan yang Rp 0' : `${zero.map(c => c.label).join(', ')}: Rp 0`}
               </span>
@@ -871,7 +879,6 @@ function FinanceHero({ data, range, setRange, role }) {
           )}
         </div>
       </div>
-      <p className="text-xs text-gray-400 mt-2">Hanya terlihat oleh Direksi & Management.</p>
     </section>
   )
 }
@@ -881,9 +888,11 @@ function FinanceHero({ data, range, setRange, role }) {
 function SummaryRow({ storageKey, icon: Icon, title, figure, extra, children, defaultOpen = false }) {
   const [open, setOpen] = useState(() => {
     try {
+      // defaultOpen="desktop": terbuka di laptop, tertutup di HP supaya tampilan awal muat tanpa scroll.
+      const fallback = defaultOpen === 'desktop' ? window.matchMedia('(min-width: 1024px)').matches : defaultOpen
       const saved = localStorage.getItem(storageKey)
-      return saved === null ? defaultOpen : saved === 'true'
-    } catch { return defaultOpen }
+      return saved === null ? fallback : saved === 'true'
+    } catch { return defaultOpen === true }
   })
   function toggle() {
     const next = !open
@@ -893,8 +902,8 @@ function SummaryRow({ storageKey, icon: Icon, title, figure, extra, children, de
   return (
     <div>
       <button type="button" onClick={toggle} aria-expanded={open}
-        className="w-full flex items-center gap-3 px-4 sm:px-5 py-3.5 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
-        <span className="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+        className="w-full flex items-center gap-3 px-4 sm:px-5 py-2.5 sm:py-3.5 text-left hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
+        <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
           <Icon className="w-5 h-5" aria-hidden="true" />
         </span>
         <span className="flex-1 min-w-0">
@@ -1132,7 +1141,7 @@ function DashboardSkeleton() {
   return (
     <div className="min-h-screen bg-surface">
       <div className="h-12 sticky top-0 z-50" style={{ background: '#0C2532' }} />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-2">
             <SkeletonBox className="h-6 w-32" />
