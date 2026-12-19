@@ -62,8 +62,10 @@ export async function GET(req) {
     ids.length && !seesAllProjects(session.user)
       ? prisma.project.findMany({ where: { id: { in: ids }, ...involvementWhere(session.user.id) }, select: { id: true } })
       : null,
-    prisma.project.count({ where: { status: { in: ACTIVE_UNDATED }, startDate: null, projectDates: { none: {} } } }),
+    prisma.project.groupBy({ by: ['division'], where: { status: { in: ACTIVE_UNDATED }, startDate: null, projectDates: { none: {} } }, _count: { _all: true } }),
   ])
+  const undatedByDivision = Object.fromEntries(undated.map(r => [r.division, r._count._all]))
+  const undatedCount = undated.reduce((s, r) => s + r._count._all, 0)
   const akb = new Set(akbRows.map(r => r.projectId))
   const canOpenSet = involved ? new Set(involved.map(r => r.id)) : null
 
@@ -120,5 +122,5 @@ export async function GET(req) {
   }
 
   events.sort((a, b) => a.start.localeCompare(b.start))
-  return NextResponse.json({ year, month, events, prospectMonth, staleProspects: stale, canEditProspects: editor, undatedCount: undated })
+  return NextResponse.json({ year, month, events, prospectMonth, staleProspects: stale, canEditProspects: editor, undatedCount, undatedByDivision })
 }
