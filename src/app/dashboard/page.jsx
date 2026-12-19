@@ -698,18 +698,17 @@ export default function DashboardPage() {
         <div className="card border-t-4 border-orange-400 overflow-hidden">
           <button onClick={() => toggleSection('dash_eo_open', setEoOpen)}
             className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
-            <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-              Event Organizer (EO)
-              <span className="text-xs font-normal text-gray-400">({eoProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING'].includes(p.status)).length} aktif)</span>
-              {!eoOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
-            </h3>
+            <div className="text-left">
+              <h3 className="text-sm font-semibold text-gray-700">Event Organizer (EO)</h3>
+              <p className="text-xs text-gray-500 mt-0.5">{divisionCountLine(eoProjects)}</p>
+            </div>
             <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${eoOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </button>
           {eoOpen && (
             <div className="border-t border-gray-100 p-5">
-              <DivisionSection title="Event Organizer (EO)" projects={eoProjects} isPH={false}
+              <DivisionSection projects={eoProjects} isPH={false}
                 onProjectUpdate={updated => setProjects(prev => prev.map(p => p.id === updated.id ? { ...p, ...updated } : p))} />
             </div>
           )}
@@ -718,18 +717,17 @@ export default function DashboardPage() {
         <div className="card border-t-4 border-blue-400 overflow-hidden">
           <button onClick={() => toggleSection('dash_ph_open', setPhOpen)}
             className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
-            <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-              Production House (PH)
-              <span className="text-xs font-normal text-gray-400">({phProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING','POST_PRODUCTION'].includes(p.status)).length} aktif)</span>
-              {!phOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk membuka</span>}
-            </h3>
+            <div className="text-left">
+              <h3 className="text-sm font-semibold text-gray-700">Production House (PH)</h3>
+              <p className="text-xs text-gray-500 mt-0.5">{divisionCountLine(phProjects)}</p>
+            </div>
             <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${phOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </button>
           {phOpen && (
             <div className="border-t border-gray-100 p-5">
-              <DivisionSection title="Production House (PH)" projects={phProjects} isPH={true}
+              <DivisionSection projects={phProjects} isPH={true}
                 onProjectUpdate={updated => setProjects(prev => prev.map(p => p.id === updated.id ? { ...p, ...updated } : p))} />
             </div>
           )}
@@ -793,7 +791,15 @@ function OverviewCard({ title, gradient, labelColor, data, linkBase }) {
   )
 }
 
-function DivisionSection({ title, projects, isPH, onProjectUpdate }) {
+// Satu definisi hitungan untuk judul divisi di Beranda:
+// berjalan = status aktif selain Hold, hold = status Hold, total = semua project divisi itu.
+function divisionCountLine(projects) {
+  const hold = projects.filter(p => p.status === 'HOLD').length
+  const running = projects.filter(p => p.status !== 'HOLD' && ACTIVE_STATUSES.includes(p.status)).length
+  return `${running} berjalan · ${hold} hold · ${projects.length} total`
+}
+
+function DivisionSection({ projects, isPH, onProjectUpdate }) {
   const { data: session } = useSession()
   const [allUsers, setAllUsers] = useState([])
   useEffect(() => {
@@ -810,11 +816,6 @@ function DivisionSection({ title, projects, isPH, onProjectUpdate }) {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-        {title}
-        <span className="text-xs font-normal text-gray-400">({active.length} aktif dari {projects.length})</span>
-      </h2>
-
       {/* Pipeline overview, ordered to end with Reporting & Invoicing for morning briefing */}
       <div className="card p-5 border-t-4 border-orange-400">
         <h3 className="text-sm font-semibold text-gray-700 mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">Pipeline Project</h3>
