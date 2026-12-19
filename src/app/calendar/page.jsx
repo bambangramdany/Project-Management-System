@@ -39,10 +39,13 @@ function EventBox({ ev, children, className = '', style, onProspect }) {
   return <EventLink ev={ev} onProspect={onProspect}><div className={`rounded-md ${className}`} style={boxStyle} title={title}>{children}</div></EventLink>
 }
 
-// Potensi → buka form (bagi yang boleh edit); project yang boleh dibuka → halaman project
-function EventLink({ ev, onProspect, children }) {
-  if (ev.isProspect && onProspect) return <button type="button" onClick={() => onProspect(ev)} className="block w-full h-full text-left hover:opacity-90">{children}</button>
-  return ev.canOpen ? <Link href={`/projects/${ev.projectId}`} className="block h-full hover:opacity-90">{children}</Link> : children
+// Potensi → buka form (bagi yang boleh edit); project yang boleh dibuka → halaman project.
+// fill: isi penuh tinggi sel (bar di grid laptop). Di daftar HP harus false: h-full di dalam
+// kolom flex membuat tiap kartu setinggi seluruh kolom, sehingga kartu di tanggal yang sama saling menumpuk.
+function EventLink({ ev, onProspect, children, fill = true }) {
+  const h = fill ? ' h-full' : ''
+  if (ev.isProspect && onProspect) return <button type="button" onClick={() => onProspect(ev)} className={`block w-full text-left hover:opacity-90${h}`}>{children}</button>
+  return ev.canOpen ? <Link href={`/projects/${ev.projectId}`} className={`block hover:opacity-90${h}`}>{children}</Link> : children
 }
 
 const EMPTY_PROSPECT = { clientId: '', client: null, name: '', division: 'EVENT', company: 'WATERMARK', dateMode: 'month', monthKey: '', startDate: '', endDate: '', notes: '' }
@@ -228,7 +231,7 @@ const barBorder = ev => {
 
 function MobileEventCard({ ev, onProspect }) {
   return (
-    <EventLink ev={ev} onProspect={onProspect}>
+    <EventLink ev={ev} onProspect={onProspect} fill={false}>
       <div className={`flex rounded-lg overflow-hidden ${ev.isProspect ? 'bg-gray-50' : 'bg-white'} border border-gray-100`}>
         <span className="shrink-0" style={{ borderLeft: barBorder(ev) }} />
         <div className="flex-1 min-w-0 px-3 py-2">
@@ -302,7 +305,7 @@ function MobileMonth({ grid, events, today, onProspect }) {
           {openLong && (
             <div className="card overflow-hidden divide-y divide-gray-100">
               {long.map(ev => (
-                <EventLink key={ev.id} ev={ev} onProspect={onProspect}>
+                <EventLink key={ev.id} ev={ev} onProspect={onProspect} fill={false}>
                   <div className="flex items-center gap-2 px-3 py-2 text-[13px]">
                     <span className="self-stretch shrink-0" style={{ borderLeft: barBorder(ev).replace('4px', '3px') }} />
                     <span className="flex-1 min-w-0 truncate"><b className="font-semibold text-gray-900">{eventTitle(ev)}</b> <span className="text-gray-500">· {ev.clientName || ev.code}</span></span>
