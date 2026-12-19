@@ -173,6 +173,11 @@ export default function BriefingPage() {
         <p className="text-sm font-bold text-gray-800">Meeting belum disetel</p>
         <p className="mt-1 text-sm text-gray-600">Kunci JaaS (JAAS_APP_ID, JAAS_KEY_ID, JAAS_PRIVATE_KEY) belum dipasang di Vercel. Sementara itu briefing tetap lewat Zoom.</p>
       </div>
+    ) : info.reason === 'KEY_FORMAT' ? (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
+        <p className="text-sm font-bold text-red-800">Private key JaaS tidak terbaca</p>
+        <p className="mt-1 text-sm text-red-800">Isi JAAS_PRIVATE_KEY di Vercel belum lengkap atau rusak. Salin ulang seluruh isi file private key, dari baris BEGIN sampai END, lalu deploy ulang.</p>
+      </div>
     ) : info.reason === 'IMPERSONATING' ? (
       <div className="rounded-2xl border border-gray-300 bg-white p-4">
         <p className="text-sm font-bold text-gray-800">Mode pengawasan</p>

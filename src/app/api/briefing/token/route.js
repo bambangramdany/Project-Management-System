@@ -9,6 +9,7 @@ const REASON_MESSAGE = {
   NO_TASK: 'Isi minimal 1 task harian dulu di halaman Tugas.',
   NOT_CONFIGURED: 'Meeting belum bisa dipakai: kunci JaaS belum dipasang di Vercel.',
   IMPERSONATING: 'Tidak bisa masuk briefing di mode pengawasan.',
+  KEY_FORMAT: 'Private key JaaS di Vercel tidak terbaca. Salin ulang seluruh isi file dari baris BEGIN sampai END.',
 }
 
 // POST: cek syarat masuk lagi di server, lalu buat tiket masuk (JWT) ruang briefing hari ini.
