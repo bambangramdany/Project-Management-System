@@ -59,3 +59,22 @@ export function sortProjectTeam(users = []) {
     .sort((a, b) => projectTeamRank(a.u) - projectTeamRank(b.u) || a.i - b.i)
     .map(x => x.u)
 }
+
+// Urutan hierarki untuk daftar lintas divisi (Nilai KPI, Rekap Bulanan, Laporan Kinerja):
+// per divisi (Event, PH, lainnya, Creative paling bawah), lalu jabatan seperti tab Tim.
+const HIERARCHY_DIV_ORDER = ['EVENT', 'PH', 'MARKETING', 'FINANCE_HRGA', 'NONE', 'CREATIVE']
+const hierarchyDivRank = d => {
+  const i = HIERARCHY_DIV_ORDER.indexOf(d || 'NONE')
+  return i < 0 ? HIERARCHY_DIV_ORDER.indexOf('NONE') : i
+}
+
+/** Urutkan list sesuai hierarki. `get` mengambil { role, divisi } dari tiap item. */
+export function sortByHierarchy(list = [], get = x => x) {
+  return list
+    .map((item, i) => ({ item, i, u: get(item) || {} }))
+    .sort((a, b) =>
+      hierarchyDivRank(a.u.divisi) - hierarchyDivRank(b.u.divisi) ||
+      projectTeamRank(a.u) - projectTeamRank(b.u) ||
+      a.i - b.i)
+    .map(x => x.item)
+}

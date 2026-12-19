@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
+import { sortByHierarchy } from '@/lib/teamGroups'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 
@@ -178,7 +179,7 @@ export default function ReportsPage() {
   const [loadError, setLoadError] = useState(false)
   const [month, setMonth]   = useState(() => new Date().toISOString().slice(0, 7))
   const [divisi, setDivisi] = useState('')
-  const [sortCol, setSortCol] = useState('totalScore')
+  const [sortCol, setSortCol] = useState('hierarchy')
   const [sortDir, setSortDir] = useState('desc')
   const [expanded, setExpanded] = useState({})
   const [search, setSearch]  = useState('')
@@ -220,10 +221,13 @@ export default function ReportsPage() {
     !search || u.name.toLowerCase().includes(search.toLowerCase())
   )
 
-  const sorted = [...filtered].sort((a, b) => {
-    const av = a[sortCol] ?? -1, bv = b[sortCol] ?? -1
-    return sortDir === 'desc' ? bv - av : av - bv
-  })
+  // Default: urut hierarki jabatan. Klik judul kolom untuk urut per skor.
+  const sorted = sortCol === 'hierarchy'
+    ? sortByHierarchy(filtered)
+    : [...filtered].sort((a, b) => {
+        const av = a[sortCol] ?? -1, bv = b[sortCol] ?? -1
+        return sortDir === 'desc' ? bv - av : av - bv
+      })
 
   // Group by divisi
   const grouped = {}
@@ -350,7 +354,10 @@ export default function ReportsPage() {
                 <table className="w-full min-w-[700px]">
                   <thead>
                     <tr className="border-b border-gray-100">
-                      <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-400">Nama</th>
+                      <th className={`px-4 py-2.5 text-left text-xs font-semibold cursor-pointer select-none hover:text-brand-600 transition-colors ${sortCol === 'hierarchy' ? 'text-brand-600' : 'text-gray-400'}`}
+                        onClick={() => setSortCol('hierarchy')} title="Urut sesuai jabatan">
+                        Nama
+                      </th>
                       <SortTh col="checkInRate" label="Check-in" />
                       <SortTh col="updateRate" label="Update" />
                       <SortTh col="onTimeRate" label="Tepat Waktu" />

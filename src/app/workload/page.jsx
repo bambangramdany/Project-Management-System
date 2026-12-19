@@ -7,7 +7,8 @@ import { StatusBadge } from '@/components/StatusBadge'
 import Link from 'next/link'
 import clsx from 'clsx'
 import { KPI_BY_ROLE, KPI_SCORE_LABEL, KPI_DEADLINE_DAY, resolveKpiPeriod, STATUS_PIPELINE, STATUS_LABEL } from '@/lib/constants'
-import { CROSS_TEAM_PM_EMAIL } from '@/lib/rbac'
+import { CROSS_TEAM_PM_EMAIL, canScoreKpi, isFinanceDirector } from '@/lib/rbac'
+import { sortByHierarchy } from '@/lib/teamGroups'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiPanel from '@/components/KpiPanel'
 import * as XLSX from 'xlsx'
@@ -100,7 +101,7 @@ export default function WorkloadPage() {
     const [y, m] = recap.month.split('-')
     const monthName = new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
 
-    const rows = recap.recap.map(r => ({
+    const rows = sortByHierarchy(recap.recap, r => ({ role: r.role, divisi: r.divisi === '-' ? null : r.divisi })).map(r => ({
       'Nama': r.nama,
       'Jabatan': r.jabatan,
       'Divisi': r.divisi,
@@ -141,8 +142,13 @@ export default function WorkloadPage() {
     fetch('/api/team').then(r => r.json()).then(data => {
       const list = Array.isArray(data) ? data : []
       setTeamList(list)
-      // KPI: tampilkan semua anggota, KpiPanel yang handle permission masing-masing
-      setKpiTeam(list.filter(m => !['OWNER', 'DIRECTOR'].includes(m.role)).sort((a, b) => a.name.localeCompare(b.name)))
+      // KPI: Owner dan Direktur Finance & HRGA lihat semua. Lainnya hanya divisinya sendiri,
+      // ditambah anggota yang memang boleh ia nilai (mis. PM lintas tim). Urut sesuai hierarki.
+      const viewer = session?.user
+      const seesAll = viewer?.role === 'OWNER' || isFinanceDirector(viewer)
+      const visible = list.filter(m => !['OWNER', 'DIRECTOR'].includes(m.role))
+        .filter(m => seesAll || m.divisi === viewer?.divisi || canScoreKpi(viewer, m))
+      setKpiTeam(sortByHierarchy(visible))
     })
     fetch('/api/projects?light=1').then(r => r.json()).then(data => setAllProjects(Array.isArray(data) ? data : []))
     fetchWorkload(dateFrom, dateTo)
@@ -284,7 +290,7 @@ export default function WorkloadPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
-                    {recap.recap.map(r => (
+                    {sortByHierarchy(recap.recap, r => ({ role: r.role, divisi: r.divisi === '-' ? null : r.divisi })).map(r => (
                       <tr key={r.userId} className="hover:bg-gray-50 transition-colors">
                         <td className="px-3 py-2.5 font-medium text-gray-900 whitespace-nowrap">{r.nama}</td>
                         <td className="px-3 py-2.5 text-gray-500 whitespace-nowrap">{r.jabatan}</td>
