@@ -293,7 +293,7 @@ export default function QuotationDetailPage() {
               onClick={() => setShowPreview(true)}
               className="btn-secondary text-sm flex items-center gap-1.5"
             >
-              👁 Preview PDF
+              Preview PDF
             </button>
             <a
               href={`/api/quotations/${q.id}/pdf`}
@@ -310,20 +310,20 @@ export default function QuotationDetailPage() {
                 title="Download PDF versi draft untuk review internal (berisi HPP & titipan)"
                 className="text-sm flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
               >
-                🔒 Draft Internal
+                Draft Internal
               </a>
             )}
 
             {/* Duplikasi — selalu tersedia untuk semua status */}
             {canManage(user) && (
               <button onClick={openDuplicate} className="btn-secondary text-sm flex items-center gap-1.5">
-                📋 Duplikasi
+                Duplikasi
               </button>
             )}
 
             {q.status === 'DRAFT' && canManage(user) && (
               <>
-                <button onClick={() => setEditing(true)} className="btn-secondary text-sm">✏ Edit</button>
+                <button onClick={() => setEditing(true)} className="btn-secondary text-sm">Edit</button>
                 <button onClick={() => action('submit')} disabled={acting} className="btn-primary text-sm">
                   {q.division === 'PH' ? 'Ajukan ke Guna' : 'Ajukan ke Wulan'}
                 </button>
@@ -358,7 +358,7 @@ export default function QuotationDetailPage() {
                   ✗ Lost
                 </button>
                 <button onClick={() => action('mark_won')} disabled={acting} className="btn-primary text-sm bg-green-600 hover:bg-green-700">
-                  🏆 Won
+                  Won
                 </button>
               </>
             )}
@@ -372,7 +372,7 @@ export default function QuotationDetailPage() {
             {q.status === 'WON' && !q.billedVia && (canManage(user) || ['FINANCE','FINANCE_STAFF'].includes(user?.role)) && (
               <button onClick={() => setShowInvoiceModal(true)}
                 className="btn-primary text-sm bg-emerald-600 hover:bg-emerald-700">
-                📄 Buat Invoice
+                Buat Invoice
               </button>
             )}
             {['DRAFT', 'LOST', 'CANCELLED'].includes(q.status) && canManage(user) && (
@@ -385,7 +385,7 @@ export default function QuotationDetailPage() {
                   <>
                     <a href={q.signedPdfUrl} target="_blank" rel="noreferrer"
                       className="text-xs text-brand-600 hover:underline max-w-[9rem] truncate" title={q.signedPdfName}>
-                      📎 {q.signedPdfName || 'Dok. Bertandatangan'}
+                      {q.signedPdfName || 'Dok. Bertandatangan'}
                     </a>
                     <label className="cursor-pointer text-xs px-2 py-1 rounded border border-gray-300 hover:bg-gray-50">
                       {uploadingPdf ? 'Upload...' : 'Ganti'}
@@ -395,7 +395,7 @@ export default function QuotationDetailPage() {
                   </>
                 ) : (
                   <label className="cursor-pointer text-sm px-3 py-1.5 rounded-lg border border-brand-300 text-brand-600 hover:bg-brand-50 flex items-center gap-1.5">
-                    {uploadingPdf ? 'Mengunggah...' : '📎 Upload Dok. TTD'}
+                    {uploadingPdf ? 'Mengunggah...' : 'Upload Dok. TTD'}
                     <input type="file" accept="application/pdf" className="hidden" onChange={uploadSignedPdf} />
                   </label>
                 )}
@@ -422,7 +422,7 @@ export default function QuotationDetailPage() {
                     approver1Id:    q.approver1Id    || '',
                   })
                   setEditingSig(true)
-                }} className="text-xs text-brand hover:underline">✏ Edit</button>
+                }} className="text-xs text-brand hover:underline">Edit</button>
               )}
               {editingSig && (
                 <div className="flex gap-2">
@@ -490,8 +490,8 @@ export default function QuotationDetailPage() {
                         <th className="px-2 py-2 text-center w-14">Qty</th>
                         <th className="px-2 py-2 text-center w-14 hidden md:table-cell">Days</th>
                         <th className="px-5 py-2 text-right w-36">Subtotal</th>
-                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-rose-400">HPP 🔒</th>}
-                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-amber-500">Titipan 🔒</th>}
+                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-rose-400">HPP </th>}
+                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-amber-500">Titipan </th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -575,7 +575,7 @@ export default function QuotationDetailPage() {
           {/* Breakdown internal — OWNER & DIRECTOR only, never shown on PDF */}
           {canSeeHpp && (totals.hppFilled > 0 || totals.titipanTotal > 0) && (
             <div className="mx-3 sm:mx-5 mb-4 rounded-lg border border-dashed border-rose-200 bg-rose-50/40 p-3 sm:p-4 space-y-1.5">
-              <p className="text-xs font-semibold text-rose-500">🔒 Breakdown Internal</p>
+              <p className="text-xs font-semibold text-rose-500">Breakdown Internal</p>
               {totals.hppFilled > 0 && (
                 <div className="flex justify-between text-sm gap-2">
                   <span className="text-gray-500 min-w-0">Total HPP/Modal ({totals.hppFilled}/{totals.itemCount} item diisi, incl. titipan)</span>
@@ -695,7 +695,7 @@ export default function QuotationDetailPage() {
                 disabled={duplicating}
                 className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                {duplicating ? 'Menduplikasi...' : '📋 Buat Duplikasi'}
+                {duplicating ? 'Menduplikasi...' : 'Buat Duplikasi'}
               </button>
             </div>
           </div>

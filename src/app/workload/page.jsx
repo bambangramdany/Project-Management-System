@@ -188,10 +188,10 @@ export default function WorkloadPage() {
           {isManager && (
             <div className="flex gap-1 border-b border-gray-200">
               {[
-                { key: 'workload', label: '📊 Workload Tim' },
-                { key: 'gantt', label: '📅 Timeline Project' },
-                { key: 'kpi', label: '⭐ Nilai KPI Tim' },
-                { key: 'recap', label: '📋 Rekap Bulanan' },
+                { key: 'workload', label: 'Workload Tim' },
+                { key: 'gantt', label: 'Timeline Project' },
+                { key: 'kpi', label: 'Nilai KPI Tim' },
+                { key: 'recap', label: 'Rekap Bulanan' },
               ].map(tab => (
                 <button
                   key={tab.key}
@@ -273,7 +273,7 @@ export default function WorkloadPage() {
                       <th className="text-left px-3 py-2.5 font-semibold text-gray-600 whitespace-nowrap">Divisi</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-gray-600 whitespace-nowrap">Total Tugas</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-green-700 whitespace-nowrap">✓ Selesai</th>
-                      <th className="text-center px-3 py-2.5 font-semibold text-amber-700 whitespace-nowrap">⏳ Belum</th>
+                      <th className="text-center px-3 py-2.5 font-semibold text-amber-700 whitespace-nowrap">Belum</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-red-600 whitespace-nowrap">⚠ Terlambat</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-gray-600 whitespace-nowrap">Completion %</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-gray-600 whitespace-nowrap">Hari Update</th>
@@ -346,7 +346,7 @@ export default function WorkloadPage() {
             {/* Summary heatmap */}
             <details className="card border-t-4 border-blue-400 overflow-hidden">
               <summary className="px-5 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors border-b border-gray-100">
-                <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">📊</span>Distribusi Beban Kerja</h2>
+                <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2">Distribusi Beban Kerja</h2>
                 <span className="text-xs text-gray-400">▼</span>
               </summary>
               <div className="p-5">
@@ -440,7 +440,6 @@ export default function WorkloadPage() {
 
             {kpiTeam.length === 0 ? (
               <div className="card p-8 text-center text-gray-400 space-y-2">
-                <p className="text-3xl">📋</p>
                 <p className="font-medium">Tidak ada anggota tim yang bisa dinilai</p>
                 <p className="text-xs">PM/Produser dapat menilai anggota yang berada di bawah koordinasinya.</p>
               </div>
@@ -798,7 +797,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
   return (
     <div className="card p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-bold text-gray-800 flex items-center gap-2">📅 Timeline Project</h2>
+        <h2 className="text-sm font-bold text-gray-800 flex items-center gap-2">Timeline Project</h2>
         <div className="flex gap-1 ml-auto">
           {[{k:'person',l:'Per Orang'},{k:'division',l:'Per Divisi'}].map(g => (
             <button key={g.k} onClick={() => setGroupBy(g.k)}

@@ -13,11 +13,11 @@ const LEVEL_STYLE = {
 }
 
 const GAP_ICON = {
-  overrate:       { icon: '⚠️', color: 'text-orange-600 bg-orange-50' },
-  'slight-overrate': { icon: '↑',  color: 'text-amber-600 bg-amber-50' },
-  underrate:      { icon: '💡', color: 'text-blue-600 bg-blue-50' },
-  'slight-underrate': { icon: '↗', color: 'text-teal-600 bg-teal-50' },
-  aligned:        { icon: '✓',  color: 'text-green-600 bg-green-50' },
+  overrate:       { color: 'text-orange-600 bg-orange-50' },
+  'slight-overrate': { color: 'text-amber-600 bg-amber-50' },
+  underrate:      { color: 'text-blue-600 bg-blue-50' },
+  'slight-underrate': { color: 'text-teal-600 bg-teal-50' },
+  aligned:        { color: 'text-green-600 bg-green-50' },
 }
 
 function ScoreBadge({ score }) {
@@ -115,7 +115,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
 
       {/* Header */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-bold text-gray-700">📋 Evaluasi & Rekomendasi Pengembangan</span>
+        <span className="text-sm font-bold text-gray-700">Evaluasi & Rekomendasi Pengembangan</span>
         <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${levelStyle}`}>
           {overallLevel?.label ?? '-'}
         </span>
@@ -135,7 +135,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
 
       {/* Strengths */}
       {strengths.length > 0 && (
-        <Section title="✅ Kekuatan yang Perlu Dipertahankan" color="emerald">
+        <Section title="Kekuatan yang Perlu Dipertahankan" color="emerald">
           <div className="space-y-2">
             {strengths.map(c => (
               <div key={c.key} className="flex items-start gap-2">
@@ -156,7 +156,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
 
       {/* Priority development areas */}
       {priorityAreas.length > 0 && (
-        <Section title="🎯 Area Prioritas Pengembangan" color="red">
+        <Section title="Area Prioritas Pengembangan" color="red">
           <div className="space-y-4">
             {priorityAreas.map(c => {
               const gi = c.gapInsight
@@ -198,7 +198,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
 
       {/* Development areas (mid) */}
       {developAreas.length > 0 && (
-        <Section title="📈 Area Pengembangan Lanjutan" color="amber">
+        <Section title="Area Pengembangan Lanjutan" color="amber">
           <div className="space-y-3">
             {developAreas.map(c => (
               <div key={c.key} className="space-y-1">
@@ -257,7 +257,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
       {/* Next level */}
       {nextLevel && (
         <div className="rounded-xl bg-brand-50 border border-brand-100 px-3 py-2.5">
-          <p className="text-xs font-bold text-brand-700 mb-1">🚀 Arah Pengembangan Berikutnya</p>
+          <p className="text-xs font-bold text-brand-700 mb-1">Arah Pengembangan Berikutnya</p>
           <p className="text-xs text-brand-800">{nextLevel}</p>
         </div>
       )}
@@ -265,7 +265,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
       {/* Supervisor note */}
       <div className="rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 bg-gray-50 border-b border-gray-100">
-          <p className="text-xs font-bold text-gray-600">💬 Catatan Atasan</p>
+          <p className="text-xs font-bold text-gray-600">Catatan Atasan</p>
         </div>
         <div className="px-3 py-3">
           {canEdit ? (

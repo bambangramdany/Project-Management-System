@@ -85,7 +85,7 @@ export default function QuotationListPage() {
             </div>
           )}
           {(['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
-            <Link href="/quotation/from-file" className="btn-secondary text-sm whitespace-nowrap">📄 Catat dari PDF PM</Link>
+            <Link href="/quotation/from-file" className="btn-secondary text-sm whitespace-nowrap">Catat dari PDF PM</Link>
           )}
         </div>
 

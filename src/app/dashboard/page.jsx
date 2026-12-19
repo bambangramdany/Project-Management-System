@@ -43,65 +43,65 @@ function getHoroscope(birthDate) {
   // Pick message variation based on today's date — rotates daily, no randomness for SSR safety
   const msgIdx = new Date().getDate() % 3
   const signs = [
-    { sign: 'Capricorn',   symbol: '♑', from: [12,22], to: [1,19],  msgs: [
-      "The stars have aligned perfectly for you today, Capricorn, your patience and perseverance are your greatest gifts. Wishing you a year full of well-deserved victories! 🏆",
-      "Capricorn, your quiet strength moves mountains. On this special day, may the universe return every ounce of dedication you've poured into your work and the people you love. 🌟",
-      "A true architect of dreams, Capricorn. Your ambition and discipline are legendary, here's to a birthday that marks the beginning of your greatest chapter yet! 🎯",
+    { sign: 'Capricorn',   symbol: '', from: [12,22], to: [1,19],  msgs: [
+      "The stars have aligned perfectly for you today, Capricorn, your patience and perseverance are your greatest gifts. Wishing you a year full of well-deserved victories! ",
+      "Capricorn, your quiet strength moves mountains. On this special day, may the universe return every ounce of dedication you've poured into your work and the people you love. ",
+      "A true architect of dreams, Capricorn. Your ambition and discipline are legendary, here's to a birthday that marks the beginning of your greatest chapter yet! ",
     ]},
-    { sign: 'Aquarius',    symbol: '♒', from: [1,20],  to: [2,18],  msgs: [
-      "Aquarius, your visionary spirit lights up every room you walk into. On your special day, may the universe reward your brilliant, boundless mind! 💡",
-      "You were born to change the world, Aquarius. Your originality and heart for humanity make you truly one of a kind, have a birthday as extraordinary as you are! 🌈",
-      "Dear Aquarius, your ideas spark revolutions and your kindness sparks connections. May this birthday be filled with the innovation and freedom your soul craves! ✨",
+    { sign: 'Aquarius',    symbol: '', from: [1,20],  to: [2,18],  msgs: [
+      "Aquarius, your visionary spirit lights up every room you walk into. On your special day, may the universe reward your brilliant, boundless mind! ",
+      "You were born to change the world, Aquarius. Your originality and heart for humanity make you truly one of a kind, have a birthday as extraordinary as you are! ",
+      "Dear Aquarius, your ideas spark revolutions and your kindness sparks connections. May this birthday be filled with the innovation and freedom your soul craves! ",
     ]},
-    { sign: 'Pisces',      symbol: '♓', from: [2,19],  to: [3,20],  msgs: [
-      "Dear Pisces, your creativity and empathy are truly a gift to everyone around you. May this birthday bring you the magic you so freely give to others! 🌊",
-      "Pisces, your imagination and compassion create ripples of beauty wherever you go. Here's to a birthday as dreamy and magical as your soul! 🎨",
-      "You feel the world more deeply than most, Pisces, and that sensitivity is your superpower. May this birthday fill your heart with all the wonder and love you deserve! 🌙",
+    { sign: 'Pisces',      symbol: '', from: [2,19],  to: [3,20],  msgs: [
+      "Dear Pisces, your creativity and empathy are truly a gift to everyone around you. May this birthday bring you the magic you so freely give to others! ",
+      "Pisces, your imagination and compassion create ripples of beauty wherever you go. Here's to a birthday as dreamy and magical as your soul! ",
+      "You feel the world more deeply than most, Pisces, and that sensitivity is your superpower. May this birthday fill your heart with all the wonder and love you deserve! ",
     ]},
-    { sign: 'Aries',       symbol: '♈', from: [3,21],  to: [4,19],  msgs: [
-      "Bold Aries, you lead the way with fire and courage! On your birthday, may your unstoppable energy open every door you've been meant to walk through. 🔥",
-      "Aries, your fearless spirit is the spark that ignites every room. Happy birthday to the trailblazer who never backs down from a challenge! ⚡",
-      "First and fiercest, Aries, your passion and drive inspire everyone around you. May this birthday charge you up for your most triumphant year yet! 🎉",
+    { sign: 'Aries',       symbol: '', from: [3,21],  to: [4,19],  msgs: [
+      "Bold Aries, you lead the way with fire and courage! On your birthday, may your unstoppable energy open every door you've been meant to walk through. ",
+      "Aries, your fearless spirit is the spark that ignites every room. Happy birthday to the trailblazer who never backs down from a challenge! ",
+      "First and fiercest, Aries, your passion and drive inspire everyone around you. May this birthday charge you up for your most triumphant year yet! ",
     ]},
-    { sign: 'Taurus',      symbol: '♉', from: [4,20],  to: [5,20],  msgs: [
-      "Steadfast Taurus, your loyalty and warmth make you irreplaceable. Here's to a birthday as beautiful and abundant as the world you build for those you love! 🌸",
-      "Taurus, you are the rock everyone leans on, dependable, generous, and wonderful. On your special day, it's time for others to celebrate YOU! 🌺",
-      "Dear Taurus, your strength and grace make the world a more beautiful place. May this birthday bring you every comfort, joy, and well-deserved indulgence! 🎂",
+    { sign: 'Taurus',      symbol: '', from: [4,20],  to: [5,20],  msgs: [
+      "Steadfast Taurus, your loyalty and warmth make you irreplaceable. Here's to a birthday as beautiful and abundant as the world you build for those you love! ",
+      "Taurus, you are the rock everyone leans on, dependable, generous, and wonderful. On your special day, it's time for others to celebrate YOU! ",
+      "Dear Taurus, your strength and grace make the world a more beautiful place. May this birthday bring you every comfort, joy, and well-deserved indulgence! ",
     ]},
-    { sign: 'Gemini',      symbol: '♊', from: [5,21],  to: [6,20],  msgs: [
-      "Gemini, your wit and adaptability are endlessly fascinating. May this birthday bring you twice the joy, twice the adventure, and twice the fun! 🎊",
-      "You light up every conversation and every room, Gemini. Your curiosity and charm make life so much more vibrant, here's to a birthday as lively as you! 🗣️",
-      "Gemini, your dual nature is your superpower, clever and kind, bold and playful. May this birthday be a beautiful mix of everything your wonderful soul loves! 🌟",
+    { sign: 'Gemini',      symbol: '', from: [5,21],  to: [6,20],  msgs: [
+      "Gemini, your wit and adaptability are endlessly fascinating. May this birthday bring you twice the joy, twice the adventure, and twice the fun! ",
+      "You light up every conversation and every room, Gemini. Your curiosity and charm make life so much more vibrant, here's to a birthday as lively as you! ",
+      "Gemini, your dual nature is your superpower, clever and kind, bold and playful. May this birthday be a beautiful mix of everything your wonderful soul loves! ",
     ]},
-    { sign: 'Cancer',      symbol: '♋', from: [6,21],  to: [7,22],  msgs: [
-      "Caring Cancer, your heart holds an ocean of love. May this birthday fill you with the same warmth and happiness you generously pour into everyone else! 🌊",
-      "Cancer, your nurturing spirit creates a safe harbor for everyone you love. On your birthday, let others be that haven for you, you deserve it! 🏠",
-      "Dear Cancer, your emotional depth and fierce loyalty are rare treasures. Wishing you a birthday as warm, cozy, and full of love as you make everything around you! 💙",
+    { sign: 'Cancer',      symbol: '', from: [6,21],  to: [7,22],  msgs: [
+      "Caring Cancer, your heart holds an ocean of love. May this birthday fill you with the same warmth and happiness you generously pour into everyone else! ",
+      "Cancer, your nurturing spirit creates a safe harbor for everyone you love. On your birthday, let others be that haven for you, you deserve it! ",
+      "Dear Cancer, your emotional depth and fierce loyalty are rare treasures. Wishing you a birthday as warm, cozy, and full of love as you make everything around you! ",
     ]},
-    { sign: 'Leo',         symbol: '♌', from: [7,23],  to: [8,22],  msgs: [
-      "Magnificent Leo, the whole world brightens when you shine. On your birthday, may you roar with joy and receive the royal celebration you deserve! 👑",
-      "Leo, your generosity, warmth, and unshakable confidence inspire everyone around you. Today, the spotlight is all yours, own it completely! 🌟",
-      "Born to lead and born to shine, Leo, your heart is as big as your presence. May this birthday be the grandest, most glorious day of your incredible year! 🎺",
+    { sign: 'Leo',         symbol: '', from: [7,23],  to: [8,22],  msgs: [
+      "Magnificent Leo, the whole world brightens when you shine. On your birthday, may you roar with joy and receive the royal celebration you deserve! ",
+      "Leo, your generosity, warmth, and unshakable confidence inspire everyone around you. Today, the spotlight is all yours, own it completely! ",
+      "Born to lead and born to shine, Leo, your heart is as big as your presence. May this birthday be the grandest, most glorious day of your incredible year! ",
     ]},
-    { sign: 'Virgo',       symbol: '♍', from: [8,23],  to: [9,22],  msgs: [
-      "Detail-perfect Virgo, your dedication and thoughtfulness inspire everyone around you. Wishing you a birthday as beautifully curated as everything you do! 🌿",
-      "Virgo, your precision and care elevate everything you touch. Today, may every detail of your birthday be as perfect as you always make things for others! ✨",
-      "Dear Virgo, your humble brilliance and servant heart make the world run better. Wishing you a birthday full of the peace, order, and beauty you bring to everyone else! 🌱",
+    { sign: 'Virgo',       symbol: '', from: [8,23],  to: [9,22],  msgs: [
+      "Detail-perfect Virgo, your dedication and thoughtfulness inspire everyone around you. Wishing you a birthday as beautifully curated as everything you do! ",
+      "Virgo, your precision and care elevate everything you touch. Today, may every detail of your birthday be as perfect as you always make things for others! ",
+      "Dear Virgo, your humble brilliance and servant heart make the world run better. Wishing you a birthday full of the peace, order, and beauty you bring to everyone else! ",
     ]},
-    { sign: 'Libra',       symbol: '♎', from: [9,23],  to: [10,22], msgs: [
-      "Harmonious Libra, you bring balance and grace wherever you go. May your birthday be surrounded by the beauty and love you always seek to create! ⚖️",
-      "Libra, your sense of fairness, charm, and elegance make you a joy to be around. On your special day, may the scales tip toward pure happiness for you! 🌸",
-      "Dear Libra, your artistic soul and peaceful heart create harmony in every space you occupy. Wishing you a birthday as lovely and balanced as you are! 🎨",
+    { sign: 'Libra',       symbol: '', from: [9,23],  to: [10,22], msgs: [
+      "Harmonious Libra, you bring balance and grace wherever you go. May your birthday be surrounded by the beauty and love you always seek to create! ",
+      "Libra, your sense of fairness, charm, and elegance make you a joy to be around. On your special day, may the scales tip toward pure happiness for you! ",
+      "Dear Libra, your artistic soul and peaceful heart create harmony in every space you occupy. Wishing you a birthday as lovely and balanced as you are! ",
     ]},
-    { sign: 'Scorpio',     symbol: '♏', from: [10,23], to: [11,21], msgs: [
-      "Intense Scorpio, your passion and determination are truly unmatched. On your birthday, may the depth of your spirit carry you to extraordinary new heights! 🦂",
-      "Scorpio, your magnetic presence and unwavering focus make you unstoppable. Today, may the universe reveal all the wonderful things your power has been building toward! 🔮",
-      "Dear Scorpio, beneath your strength lies a loyalty and sensitivity few ever see, those who do are truly blessed. Wishing you a birthday as deep and transformative as your soul! 🌙",
+    { sign: 'Scorpio',     symbol: '', from: [10,23], to: [11,21], msgs: [
+      "Intense Scorpio, your passion and determination are truly unmatched. On your birthday, may the depth of your spirit carry you to extraordinary new heights! ",
+      "Scorpio, your magnetic presence and unwavering focus make you unstoppable. Today, may the universe reveal all the wonderful things your power has been building toward! ",
+      "Dear Scorpio, beneath your strength lies a loyalty and sensitivity few ever see, those who do are truly blessed. Wishing you a birthday as deep and transformative as your soul! ",
     ]},
-    { sign: 'Sagittarius', symbol: '♐', from: [11,22], to: [12,21], msgs: [
-      "Free-spirited Sagittarius, your optimism and sense of adventure inspire everyone around you. May this birthday launch you toward your most exciting chapter yet! 🏹",
-      "Sagittarius, your laughter is contagious and your wanderlust is legendary. Here's to a birthday full of new horizons, bold discoveries, and pure joy! 🌍",
-      "Dear Sagittarius, your philosophical mind and adventurous heart make life so much bigger and brighter. Wishing you a birthday as limitless as your spirit! 🎉",
+    { sign: 'Sagittarius', symbol: '', from: [11,22], to: [12,21], msgs: [
+      "Free-spirited Sagittarius, your optimism and sense of adventure inspire everyone around you. May this birthday launch you toward your most exciting chapter yet! ",
+      "Sagittarius, your laughter is contagious and your wanderlust is legendary. Here's to a birthday full of new horizons, bold discoveries, and pure joy! ",
+      "Dear Sagittarius, your philosophical mind and adventurous heart make life so much bigger and brighter. Wishing you a birthday as limitless as your spirit! ",
     ]},
   ]
   for (const s of signs) {
@@ -139,7 +139,6 @@ function AnnouncementBanner() {
       tag: 'Peringatan',
       tagBg: 'rgba(251,191,36,.22)',
       tagColor: '#fde68a',
-      icon: '⚠️',
       textColor: '#fef3c7',
     },
     INFO: {
@@ -149,7 +148,6 @@ function AnnouncementBanner() {
       tag: 'Informasi',
       tagBg: 'rgba(150,182,200,.2)',
       tagColor: '#C2D5E0',
-      icon: 'ℹ️',
       textColor: '#E0EAF0',
     },
     EVENT: {
@@ -159,17 +157,15 @@ function AnnouncementBanner() {
       tag: 'Event',
       tagBg: 'rgba(56,189,248,.18)',
       tagColor: '#bae6fd',
-      icon: '📅',
       textColor: '#e0f2fe',
     },
     BIRTHDAY: {
       gradient: '#a21caf',
       rail: '#f9a8d4',
       ring: '#ec4899',
-      tag: 'Ulang Tahun Hari Ini 🎉',
+      tag: 'Ulang Tahun Hari Ini ',
       tagBg: 'rgba(249,168,212,.2)',
       tagColor: '#fbcfe8',
-      icon: '🎂',
       textColor: '#fdf2f8',
     },
   }
@@ -184,19 +180,12 @@ function AnnouncementBanner() {
             style={{ background: cfg.gradient }}>
             {/* Left rail */}
             <div className="w-1.5 flex-shrink-0" style={{ background: cfg.rail }} />
-            {/* Icon */}
-            <div className="flex-shrink-0 flex items-center justify-center px-3 py-3.5">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl"
-                style={{ background: cfg.ring }}>
-                {cfg.icon}
-              </div>
-            </div>
             {/* Content */}
             <div className="flex-1 min-w-0 py-3 pr-3">
               <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
                 style={{ background: cfg.tagBg, color: cfg.tagColor }}>{cfg.tag}</div>
               <p className="text-sm font-extrabold leading-snug" style={{ color: cfg.textColor }}>
-                Happy Birthday, {u.name}! 🥳
+                Happy Birthday, {u.name}! 
               </p>
               {horo && <p className="text-xs mt-1 leading-relaxed opacity-90" style={{ color: cfg.textColor }}>{horo.msg}</p>}
               <div className="flex items-center gap-2 mt-2 flex-wrap">
@@ -206,12 +195,11 @@ function AnnouncementBanner() {
                     {horo.symbol} {horo.sign}
                   </span>
                 )}
-                <span className="text-sm tracking-wider select-none" style={{ letterSpacing: '4px' }}>🎁🎈🎺🎶🪅</span>
+                <span className="text-sm tracking-wider select-none" style={{ letterSpacing: '4px' }}></span>
               </div>
             </div>
             {/* Confetti overlay */}
             <div className="absolute top-1.5 right-10 text-sm opacity-20 pointer-events-none select-none tracking-widest">
-              🎊 🎈 ✨ 🎉 ⭐
             </div>
           </div>
         )
@@ -223,13 +211,6 @@ function AnnouncementBanner() {
             style={{ background: cfg.gradient }}>
             {/* Left rail */}
             <div className="w-1.5 flex-shrink-0" style={{ background: cfg.rail }} />
-            {/* Icon */}
-            <div className="flex-shrink-0 flex items-center justify-center px-3 py-3.5">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl"
-                style={{ background: cfg.ring }}>
-                {cfg.icon}
-              </div>
-            </div>
             {/* Content */}
             <div className="flex-1 min-w-0 py-3 pr-2">
               <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
@@ -283,7 +264,7 @@ function ProgramReminderBanner({ session }) {
   if (!isWeekend && briefingLog === null) {
     banners.push({
       gradient: '#0369a1',
-      rail: '#38bdf8', icon: '☀️',
+      rail: '#38bdf8',
       tag: 'Morning Briefing 08:00 WIB',
       title: 'Catat kehadiran Morning Briefing hari ini',
       link: '/programs',
@@ -293,7 +274,7 @@ function ProgramReminderBanner({ session }) {
   if (needsFin && finLog === null) {
     banners.push({
       gradient: '#047857',
-      rail: '#6ee7b7', icon: '💼',
+      rail: '#6ee7b7',
       tag: 'Meeting Keuangan Jumat',
       title: 'Isi catatan AR/AP meeting keuangan minggu ini',
       link: '/programs',
@@ -309,12 +290,6 @@ function ProgramReminderBanner({ session }) {
           style={{ background: b.gradient }}>
           <div className="flex items-stretch">
             <div className="w-1.5 flex-shrink-0" style={{ background: b.rail }} />
-            <div className="flex-shrink-0 flex items-center justify-center px-3 py-3.5">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl"
-                style={{ background: 'rgba(255,255,255,.18)', border: '2px solid rgba(255,255,255,.3)' }}>
-                {b.icon}
-              </div>
-            </div>
             <div className="flex-1 min-w-0 py-3 pr-3">
               <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
                 style={{ background: 'rgba(255,255,255,.18)', color: 'rgba(255,255,255,.85)' }}>{b.tag}</div>
@@ -348,7 +323,6 @@ function DisciplinaryBanner() {
         <div className="w-1.5 flex-shrink-0" style={{ background: '#fca5a5' }} />
         <div className="flex-shrink-0 flex items-center justify-center px-3 py-3.5">
           <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl" style={{ background: 'rgba(252,165,165,.25)', border: '2px solid rgba(252,165,165,.4)' }}>
-            📋
           </div>
         </div>
         <div className="flex-1 min-w-0 py-3 pr-3">
@@ -506,7 +480,7 @@ export default function DashboardPage() {
             {['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER'].includes(session?.user?.role) && (
               <Link href="/admin/audit"
                 className="text-sm px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 font-medium">
-                🔍 Audit Data
+                Audit Data
               </Link>
             )}
             {isLeadRole && (
@@ -531,7 +505,6 @@ export default function DashboardPage() {
             <button onClick={() => toggleSection('dash_stats_open', setStatsOpen)}
               className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">📊</span>
                 Statistik Tim
                 {!statsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
               </h3>
@@ -545,7 +518,6 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <OverviewCard
                 title="Watermark Keseluruhan"
-                icon="🏢"
                 gradient="#163646"
                 labelColor="text-brand-200"
                 data={teamStats.all}
@@ -553,7 +525,6 @@ export default function DashboardPage() {
               />
               <OverviewCard
                 title="Tim Event Organizer"
-                icon="🎪"
                 gradient="#c2410c"
                 labelColor="text-orange-200"
                 data={teamStats.eo}
@@ -561,7 +532,6 @@ export default function DashboardPage() {
               />
               <OverviewCard
                 title="Tim Production House"
-                icon="🎬"
                 gradient="#1d4ed8"
                 labelColor="text-blue-200"
                 data={teamStats.ph}
@@ -574,7 +544,6 @@ export default function DashboardPage() {
               <div className="card overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-gray-100 flex items-center gap-2"
                   style={{ background: '#047857' }}>
-                  <span className="text-base">🙋</span>
                   <h3 className="text-sm font-bold text-white">Pencapaian Saya</h3>
                   <span className="ml-auto text-xs font-semibold text-emerald-200">{session?.user?.name?.split(' ')[0]}</span>
                 </div>
@@ -611,7 +580,7 @@ export default function DashboardPage() {
                       </p>
                       <p className="text-xs text-gray-400">
                         {myPitched > 0
-                          ? <>{myWon.length} menang dari {myPitched} pitch{myWinRate >= (teamStats.all.winRate ?? 0) ? ' 🔥' : ''}</>
+                          ? <>{myWon.length} menang dari {myPitched} pitch{myWinRate >= (teamStats.all.winRate ?? 0) ? ' ' : ''}</>
                           : 'belum ada pitch'}
                       </p>
                     </div>
@@ -654,7 +623,6 @@ export default function DashboardPage() {
             <button onClick={() => toggleSection('dash_alerts_open', setAlertsOpen)}
               className="w-full flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-xs">🚨</span>
                 Perlu Tindakan Segera
                 {!alertsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
               </h3>
@@ -665,7 +633,6 @@ export default function DashboardPage() {
             {alertsOpen && <div className="divide-y divide-gray-100">
               {(piutangAlerts?.count ?? 0) > 0 && (
                 <Link href="/finance" className="flex items-center gap-4 px-5 py-3 hover:bg-red-50 transition-colors group">
-                  <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-lg shrink-0">📄</div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900 group-hover:text-red-600">Piutang Jatuh Tempo</p>
                     <p className="text-xs text-gray-500">{piutangAlerts.count} invoice melewati batas waktu pembayaran</p>
@@ -680,7 +647,6 @@ export default function DashboardPage() {
               )}
               {(pendingPRCount?.count ?? 0) > 0 && (
                 <Link href="/finance" className="flex items-center gap-4 px-5 py-3 hover:bg-orange-50 transition-colors group">
-                  <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-lg shrink-0">⏳</div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900 group-hover:text-orange-600">Pengajuan Menunggu Approval</p>
                     <p className="text-xs text-gray-500">{pendingPRCount.count} payment request belum disetujui</p>
@@ -711,7 +677,7 @@ export default function DashboardPage() {
         {attentionProjects.length > 0 && (
           <div className="card border-t-4 border-blue-400">
             <div className="px-5 py-4 border-b border-gray-100">
-              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">⚠️</span>Project Perlu Perhatian ({attentionProjects.length})</h3>
+              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">⚠</span>Project Perlu Perhatian ({attentionProjects.length})</h3>
             </div>
             <div className="divide-y divide-gray-50">
               {attentionProjects.map(p => (
@@ -735,7 +701,6 @@ export default function DashboardPage() {
           <button onClick={() => toggleSection('dash_eo_open', setEoOpen)}
             className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
             <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs">🎪</span>
               Event Organizer (EO)
               <span className="text-xs font-normal text-gray-400">({eoProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING'].includes(p.status)).length} aktif)</span>
               {!eoOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
@@ -757,7 +722,6 @@ export default function DashboardPage() {
           <button onClick={() => toggleSection('dash_ph_open', setPhOpen)}
             className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
             <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">🎬</span>
               Production House (PH)
               <span className="text-xs font-normal text-gray-400">({phProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING','POST_PRODUCTION'].includes(p.status)).length} aktif)</span>
               {!phOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
@@ -779,7 +743,7 @@ export default function DashboardPage() {
   )
 }
 
-function OverviewCard({ title, icon, gradient, labelColor, data, linkBase }) {
+function OverviewCard({ title, gradient, labelColor, data, linkBase }) {
   const STAGE_LABEL = {
     HOLD: 'Hold', PITCHING: 'Pitching', WAITING_PITCH_RESULT: 'Waiting Result',
     PREPARATION: 'Preparation', EVENT_DAY: 'Project Day', POST_PRODUCTION: 'Post Production', REPORTING: 'Reporting', INVOICING: 'Invoicing',
@@ -787,7 +751,6 @@ function OverviewCard({ title, icon, gradient, labelColor, data, linkBase }) {
   return (
     <div className="card overflow-hidden">
       <div className="px-4 py-3 flex items-center gap-2" style={{ background: gradient }}>
-        <span className="text-sm">{icon}</span>
         <h3 className="text-xs font-bold text-white truncate">{title}</h3>
       </div>
       <div className="grid grid-cols-2 divide-x divide-y divide-gray-100">
@@ -857,7 +820,7 @@ function DivisionSection({ title, projects, isPH, onProjectUpdate }) {
 
       {/* Pipeline overview, ordered to end with Reporting & Invoicing for morning briefing */}
       <div className="card p-5 border-t-4 border-orange-400">
-        <h3 className="text-sm font-semibold text-gray-700 mb-4 pb-2 border-b border-gray-100 flex items-center gap-2"><span className="w-6 h-6 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs">📈</span>Pipeline Project</h3>
+        <h3 className="text-sm font-semibold text-gray-700 mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">Pipeline Project</h3>
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
           {PIPELINE_STAGES.map((stage, i) => (
             <Link key={stage.key} href={`/projects?status=${stage.key}`} className="group text-center shrink-0 min-w-[60px]">
@@ -878,7 +841,7 @@ function DivisionSection({ title, projects, isPH, onProjectUpdate }) {
       {/* Active projects list — ordered for morning briefing */}
       <div className="card border-t-4 border-emerald-400">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">📋</span>Project Aktif (urutan briefing)</h3>
+          <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">Project Aktif (urutan briefing)</h3>
           <Link href="/projects" className="text-xs text-orange-500 hover:text-orange-600">Lihat semua</Link>
         </div>
         <div className="divide-y divide-gray-100">
@@ -1107,14 +1070,14 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
   }
   const showDebt = DEBT_ROLES.includes(role)
   const cards = [
-    { key: 'omset', label: 'Total Omset', value: formatCompactRupiah(data.totalOmset), sub: `${MONTH_LABEL[Number(range.from.split('-')[1]) - 1]} ${range.from.split('-')[0]} – ${MONTH_LABEL[Number(range.to.split('-')[1]) - 1]} ${range.to.split('-')[0]}`, icon: '📈', color: 'blue', href: '/finance' },
-    { key: 'ekspektasi', label: 'Ekspektasi Profit', value: formatCompactRupiah(data.ekspektasiProfit), sub: 'estimasi margin vs forecast', icon: '📊', color: 'emerald', href: '/finance' },
-    { key: 'aktual', label: 'Aktual Nett Profit', value: formatCompactRupiah(data.aktualNettProfit), sub: 'margin aktual − opex', icon: '✅', color: 'emerald', href: '/finance' },
-    { key: 'opex', label: 'Total Opex', value: formatCompactRupiah(data.totalOpex), sub: 'biaya operasional', icon: '↙️', color: 'rose', href: '/opex' },
-    { key: 'piutang', label: 'Piutang', value: formatCompactRupiah(data.piutang.amount), sub: `${data.piutang.count} project invoicing`, icon: '📄', color: 'orange', href: '/invoice' },
-    { key: 'pitchgagal', label: 'Pitch Gagal', value: formatCompactRupiah(data.pitchGagal.value), sub: `Profit hilang: ${formatCompactRupiah(data.pitchGagal.lostProfit)}`, icon: '📉', color: 'rose', href: '/projects?pitchResult=LOSE' },
-    { key: 'aset', label: 'Total Nilai Aset', value: formatCompactRupiah(data.totalNilaiAset.value), sub: `${data.totalNilaiAset.count} aset tercatat`, icon: '🗂️', color: 'blue', href: '/assets' },
-    ...(showDebt ? [{ key: 'hutang', label: 'Total Hutang Aktif', value: formatCompactRupiah(data.totalHutangAktif.value), sub: `Bunga/bln: ${formatCompactRupiah(data.totalHutangAktif.monthlyInterest)}`, icon: '🏦', color: 'rose', href: '/debts' }] : []),
+    { key: 'omset', label: 'Total Omset', value: formatCompactRupiah(data.totalOmset), sub: `${MONTH_LABEL[Number(range.from.split('-')[1]) - 1]} ${range.from.split('-')[0]} – ${MONTH_LABEL[Number(range.to.split('-')[1]) - 1]} ${range.to.split('-')[0]}`, color: 'blue', href: '/finance' },
+    { key: 'ekspektasi', label: 'Ekspektasi Profit', value: formatCompactRupiah(data.ekspektasiProfit), sub: 'estimasi margin vs forecast', color: 'emerald', href: '/finance' },
+    { key: 'aktual', label: 'Aktual Nett Profit', value: formatCompactRupiah(data.aktualNettProfit), sub: 'margin aktual − opex', color: 'emerald', href: '/finance' },
+    { key: 'opex', label: 'Total Opex', value: formatCompactRupiah(data.totalOpex), sub: 'biaya operasional', color: 'rose', href: '/opex' },
+    { key: 'piutang', label: 'Piutang', value: formatCompactRupiah(data.piutang.amount), sub: `${data.piutang.count} project invoicing`, color: 'orange', href: '/invoice' },
+    { key: 'pitchgagal', label: 'Pitch Gagal', value: formatCompactRupiah(data.pitchGagal.value), sub: `Profit hilang: ${formatCompactRupiah(data.pitchGagal.lostProfit)}`, color: 'rose', href: '/projects?pitchResult=LOSE' },
+    { key: 'aset', label: 'Total Nilai Aset', value: formatCompactRupiah(data.totalNilaiAset.value), sub: `${data.totalNilaiAset.count} aset tercatat`, color: 'blue', href: '/assets' },
+    ...(showDebt ? [{ key: 'hutang', label: 'Total Hutang Aktif', value: formatCompactRupiah(data.totalHutangAktif.value), sub: `Bunga/bln: ${formatCompactRupiah(data.totalHutangAktif.monthlyInterest)}`, color: 'rose', href: '/debts' }] : []),
   ]
   const colorMap = {
     blue: { border: 'border-blue-400', bg: 'bg-blue-100', text: 'text-blue-600' },
@@ -1126,7 +1089,6 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
     <div className="card border-t-4 border-brand-400">
       <button onClick={toggle} className="w-full flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">💼</span>
           Overview Keuangan Perusahaan
           {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
@@ -1154,7 +1116,6 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
                 <Link key={c.key} href={c.href} className={`block p-3 rounded-xl border-t-4 ${cm.border} bg-gray-50 hover:bg-white hover:shadow-sm transition-all duration-150 group`}>
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-gray-500 group-hover:text-gray-700">{c.label}</p>
-                    <span className={`w-5 h-5 rounded-full ${cm.bg} ${cm.text} flex items-center justify-center text-xs`}>{c.icon}</span>
                   </div>
                   <p className="text-base sm:text-lg font-bold text-gray-900 mt-1 break-words">{c.value}</p>
                   <p className="text-xs text-gray-400 mt-0.5 truncate group-hover:text-gray-500">{c.sub}</p>
@@ -1183,7 +1144,6 @@ function TrendChartsCollapsible({ trendsData, trendsYear, setTrendsYear }) {
     <div className="card border-t-4 border-brand-500">
       <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">📈</span>
           Tren Revenue &amp; Profit
           {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
@@ -1207,7 +1167,6 @@ function CashPositionCard({ data }) {
     <div className="card border-t-4 border-brand-400 overflow-hidden">
       <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">💰</span>
           Posisi Kas
           {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
@@ -1320,7 +1279,6 @@ function CashConditionCard({ data }) {
     <div className="card border-t-4 border-pink-400 overflow-hidden">
       <button onClick={toggle} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <span className="w-6 h-6 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center text-xs">🏦</span>
           Kondisi Keuangan Watermark
           {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
@@ -1360,7 +1318,6 @@ function DebtSummaryCard({ data }) {
         className="w-full p-5 flex items-center justify-between text-left hover:bg-gray-50/60 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <span className="w-7 h-7 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center text-sm">📉</span>
           <div>
             <p className="text-sm font-semibold text-gray-700">Kewajiban Hutang</p>
             <p className="text-xs text-gray-400">{data.activeDebtCount} pinjaman · {dueItems.length} cicilan jatuh tempo{overdueCount > 0 && <span className="ml-1 text-red-500 font-medium">({overdueCount} lewat tenggat)</span>}</p>

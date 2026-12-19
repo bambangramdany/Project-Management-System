@@ -447,8 +447,8 @@ function ProjectsContent() {
                 <Link href={`/projects/${p.id}`} className="flex-1 min-w-0 block hover:-translate-y-0.5 transition-transform">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="text-xs text-gray-400 font-mono">{p.code} · {CATEGORY_LABEL[p.category] || p.category?.replace(/_/g, ' ')}</span>
-                    {p.recommendation === 'PRIORITIZE' && <span className="text-xs">🔥</span>}
-                    {p.recommendation === 'EVALUATE' && <span className="text-xs">⚠️</span>}
+                    {p.recommendation === 'PRIORITIZE' && <span className="text-xs font-semibold text-red-700">Prioritas</span>}
+                    {p.recommendation === 'EVALUATE' && <span className="text-xs">⚠</span>}
                     {p.health && p.health.level !== 'gray' && p.health.level !== 'green' && (
                       <span
                         className={`flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full font-medium ${p.health.level === 'red' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}
@@ -491,7 +491,6 @@ function ProjectsContent() {
                       title="Edit cepat"
                       className="text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-brand-600"
                     >
-                      ✏️
                     </button>
                   )}
                   {canDelete && (
@@ -512,7 +511,6 @@ function ProjectsContent() {
                         title="Hapus project"
                         className="text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
                       >
-                        🗑️
                       </button>
                     )
                   )}

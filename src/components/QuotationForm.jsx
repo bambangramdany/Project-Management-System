@@ -703,7 +703,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
             {(totals.hppFilled > 0 || totals.titipanTotal > 0) && (
               <div className="sm:row-start-1 sm:col-start-1 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4 space-y-2">
                 <p className="text-xs font-semibold text-gray-500">
-                  🔒 Breakdown Internal
+                  Breakdown Internal
                 </p>
                 {totals.hppFilled > 0 && (
                   <div className="flex justify-between text-sm">
@@ -763,7 +763,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
               onChange={e => setTermsConditions(e.target.value)}
             />
             <p className="text-xs text-gray-400 mt-1">
-              💡 Template ini akan otomatis terisi. Edit sesuai kebutuhan klien atau tambahkan poin baru di bawahnya.
+              Template ini akan otomatis terisi. Edit sesuai kebutuhan klien atau tambahkan poin baru di bawahnya.
             </p>
           </div>
         </div>
@@ -801,7 +801,7 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
         <Row label="Sub Total" value={totals.baseSubtotal} />
 
         {totals.titipanTotal > 0 && (
-          <Row label="Titipan Klien 🔒" value={totals.titipanTotal} cls="text-amber-600" />
+          <Row label="Titipan Klien " value={totals.titipanTotal} cls="text-amber-600" />
         )}
 
         {agencyFeePercent > 0 && (
@@ -847,7 +847,7 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
         <div className="bg-white border-t border-gray-200 px-4 py-3 space-y-1.5 text-xs">
           <Row label="Sub Total" value={totals.baseSubtotal} />
           {totals.titipanTotal > 0 && (
-            <Row label="Titipan Klien 🔒" value={totals.titipanTotal} cls="text-amber-600" />
+            <Row label="Titipan Klien " value={totals.titipanTotal} cls="text-amber-600" />
           )}
           {agencyFeePercent > 0 && (
             <Row label={`Agency Fee ${agencyFeePercent}%`} value={totals.agencyFeeAmt} cls="text-gray-500" />
@@ -1069,7 +1069,7 @@ const ItemRow = forwardRef(function ItemRow(
               {/* HPP, Margin %, Titipan — internal only, never on PDF */}
               <div className="flex gap-2 border-l border-dashed border-gray-200 pl-3 ml-1">
                 <div className="flex flex-col">
-                  <span className="text-xs text-rose-400 mb-0.5">HPP/Modal 🔒</span>
+                  <span className="text-xs text-rose-400 mb-0.5">HPP/Modal </span>
                   <input
                     ref={hppRef}
                     type="text"
@@ -1081,7 +1081,7 @@ const ItemRow = forwardRef(function ItemRow(
                   />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs text-brand-500 mb-0.5">Margin % 🔒</span>
+                  <span className="text-xs text-brand-500 mb-0.5">Margin % </span>
                   <div className="relative">
                     <input
                       ref={marginRef}
@@ -1101,7 +1101,7 @@ const ItemRow = forwardRef(function ItemRow(
                   )}
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs text-amber-500 mb-0.5">Titipan Klien 🔒</span>
+                  <span className="text-xs text-amber-500 mb-0.5">Titipan Klien </span>
                   <input
                     ref={titipanRef}
                     type="text"
@@ -1123,7 +1123,7 @@ const ItemRow = forwardRef(function ItemRow(
         {item.vendorId ? (
           <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded px-2 py-1 w-fit">
             {(() => { const v = vendors.find(x => x.id === item.vendorId); return v?.qualityTier ? <span className={`text-xs font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-brand-100 text-brand-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>{v.qualityTier}</span> : null })()}
-            <span className="text-xs text-emerald-700">🏢 {item.vendorName}</span>
+            <span className="text-xs text-emerald-700">{item.vendorName}</span>
             <button aria-label="Hapus vendor" onClick={clearVendor} className="text-emerald-400 hover:text-red-500 text-xs ml-1">✕</button>
           </div>
         ) : (
@@ -1131,7 +1131,7 @@ const ItemRow = forwardRef(function ItemRow(
             <input
               type="text"
               className="input text-xs py-1 pl-2 pr-6 w-full border-dashed text-gray-500 placeholder-gray-300"
-              placeholder="🏢 Pilih vendor (opsional)..."
+              placeholder="Pilih vendor (opsional)..."
               value={vendorSearch}
               onChange={e => { setVendorSearch(e.target.value); setShowVendorDrop(true) }}
               onFocus={() => setShowVendorDrop(true)}

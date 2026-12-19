@@ -42,7 +42,7 @@ export default function FileDrop({ value, onChange, accept, types, maxBytes, lab
         onChange={e => { take(e.target.files?.[0] || null); e.target.value = '' }} />
       {value ? (
         <div className="flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50/50 px-3 py-2">
-          <span className="text-lg" aria-hidden>📎</span>
+          <span className="text-lg" aria-hidden></span>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-gray-800 truncate">{value.name}</p>
             <p className="text-xs text-gray-500">{fmtSize(value.size)}</p>

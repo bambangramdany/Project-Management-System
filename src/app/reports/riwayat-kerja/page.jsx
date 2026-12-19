@@ -238,13 +238,13 @@ function RiwayatKerja() {
 
             <div className="grid sm:grid-cols-2 gap-3">
               <div className="bg-white rounded-2xl border border-gray-100 px-4 py-3">
-                <p className="text-xs font-semibold text-green-700 mb-1.5">⚡ Paling cepat dibanding rencana</p>
+                <p className="text-xs font-semibold text-green-700 mb-1.5">Paling cepat dibanding rencana</p>
                 {s.fastest.length ? s.fastest.map(t => (
                   <p key={t.id} className="text-xs text-gray-700 py-0.5">{t.title} <span className="text-gray-400">{t.actualDays}/{t.plannedDays} hari</span></p>
                 )) : <p className="text-xs text-gray-400">Belum ada tugas selesai sesuai/lebih cepat dari rencana.</p>}
               </div>
               <div className="bg-white rounded-2xl border border-gray-100 px-4 py-3">
-                <p className="text-xs font-semibold text-red-600 mb-1.5">🐢 Paling molor dibanding rencana</p>
+                <p className="text-xs font-semibold text-red-600 mb-1.5">Paling molor dibanding rencana</p>
                 {s.slowest.length ? s.slowest.map(t => (
                   <p key={t.id} className="text-xs text-gray-700 py-0.5">{t.title} <span className="text-gray-400">{t.actualDays}/{t.plannedDays} hari</span></p>
                 )) : <p className="text-xs text-gray-400">Tidak ada tugas selesai yang melebihi rencana.</p>}

@@ -200,7 +200,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
                   className={`px-4 py-2 text-sm font-medium transition-colors ${
                     mode === m ? 'bg-brand text-white' : 'text-gray-600 hover:bg-gray-50'
                   }`}>
-                  {m === 'DETAIL' ? '📋 Detail (item per item)' : '📄 Summary (1 baris)'}
+                  {m === 'DETAIL' ? 'Detail (item per item)' : 'Summary (1 baris)'}
                 </button>
               ))}
             </div>

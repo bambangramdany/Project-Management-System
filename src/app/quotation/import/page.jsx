@@ -160,7 +160,6 @@ export default function QuotationImportPage() {
                 onClick={() => setMode('bulk')}
                 className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'bulk' ? 'border-brand-500 bg-brand-50' : 'border-gray-200 hover:border-brand-300 bg-white'}`}
               >
-                <div className="text-2xl mb-2">📊</div>
                 <p className="font-bold text-gray-900 text-sm">Import Massal via Template</p>
                 <p className="text-xs text-gray-500 mt-1">Satu file Excel berisi banyak quotation, setiap baris = satu quotation. <strong>Cara tercepat</strong> untuk registrasi semua quotation lama sekaligus.</p>
                 {mode === 'bulk' && (
@@ -177,7 +176,6 @@ export default function QuotationImportPage() {
                 onClick={() => setMode('template')}
                 className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'template' ? 'border-brand-500 bg-brand-50' : 'border-gray-200 hover:border-brand-300 bg-white'}`}
               >
-                <div className="text-2xl mb-2">📄</div>
                 <p className="font-bold text-gray-900 text-sm">Import dari Template Watermark</p>
                 <p className="text-xs text-gray-500 mt-1">Upload langsung file Excel quotation format Watermark yang sudah ada. Sistem akan baca otomatis nama klien, event, dan semua item rincian.</p>
                 {mode === 'template' && (
@@ -201,7 +199,6 @@ export default function QuotationImportPage() {
                 </div>
               ) : (
                 <>
-                  <div className="text-4xl mb-3">📂</div>
                   <p className="font-semibold text-gray-700">Drag & drop file Excel di sini</p>
                   <p className="text-sm text-gray-400 mt-1">atau klik untuk pilih file (.xlsx, .xls, .csv)</p>
                 </>
@@ -212,7 +209,7 @@ export default function QuotationImportPage() {
 
             {/* Tips */}
             <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 space-y-2">
-              <p className="text-xs font-bold text-blue-800">💡 Tips sebelum upload</p>
+              <p className="text-xs font-bold text-blue-800">Tips sebelum upload</p>
               {mode === 'bulk' ? (
                 <ul className="text-xs text-blue-700 space-y-1 list-disc list-inside">
                   <li>Unduh template Excel di atas → isi data quotation lama (satu baris per quotation)</li>
@@ -442,7 +439,6 @@ export default function QuotationImportPage() {
         {step === 'done' && result && (
           <div className="space-y-6">
             <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-6 text-center space-y-3">
-              <div className="text-5xl">🎉</div>
               <p className="text-xl font-bold text-emerald-800">{result.created} Quotation Berhasil Diimport!</p>
               {result.failed.length > 0 && (
                 <p className="text-sm text-amber-700">{result.failed.length} gagal diimport (lihat detail di bawah)</p>

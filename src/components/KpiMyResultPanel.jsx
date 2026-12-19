@@ -76,7 +76,6 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
   if (loading) return <p className="text-sm text-gray-400 text-center py-6">Memuat...</p>
   if (!assessments.length) return (
     <div className="text-center py-8 text-gray-400 space-y-1">
-      <p className="text-2xl">📊</p>
       <p className="text-sm font-medium">Belum ada penilaian untuk periode ini</p>
       {onSelfAssess
         ? <button onClick={onSelfAssess} className="text-xs text-brand-600 underline hover:text-brand-800">Isi self-assessment sekarang</button>
@@ -210,7 +209,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
             {/* Group masukan from supervisor */}
             {masukanList.length > 0 && (
               <div className="px-3 py-2.5 bg-brand-50 border-t border-brand-100">
-                <p className="text-xs font-semibold text-brand-700 mb-1">💬 Masukan Atasan</p>
+                <p className="text-xs font-semibold text-brand-700 mb-1">Masukan Atasan</p>
                 {masukanList.map(a => (
                   <p key={a.id} className="text-xs text-gray-700">
                     {a.evaluator?.name && <span className="font-medium">{a.evaluator.name}: </span>}
@@ -250,7 +249,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
       {hasSup && (
         <div className="border border-brand-100 rounded-xl overflow-hidden">
           <div className="px-3 py-2 bg-brand-50 border-b border-brand-100">
-            <p className="text-xs font-bold text-brand-700">📋 Evaluasi & Rekomendasi Pengembangan</p>
+            <p className="text-xs font-bold text-brand-700">Evaluasi & Rekomendasi Pengembangan</p>
           </div>
           <div className="px-3 py-3">
             <KpiEvaluationCard

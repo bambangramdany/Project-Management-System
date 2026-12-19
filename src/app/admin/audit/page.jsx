@@ -93,9 +93,9 @@ export default function AuditPage() {
 
   const tabs = [
     { id: 'mismatch',  label: '⚠ Nilai Tidak Sesuai',  count: data?.summary.projectsWithMismatch, color: 'text-orange-600' },
-    { id: 'noquot',    label: '📋 Tanpa Quotation',     count: data?.summary.projectsNoQuotation,  color: 'text-blue-600' },
-    { id: 'orphan',    label: '🔗 Quotation Tak Tertaut', count: data?.summary.orphanQuotations,   color: 'text-brand-600' },
-    { id: 'clean',     label: '✅ Data Bersih',          count: data?.summary.projectsClean,       color: 'text-green-600' },
+    { id: 'noquot',    label: 'Tanpa Quotation',     count: data?.summary.projectsNoQuotation,  color: 'text-blue-600' },
+    { id: 'orphan',    label: 'Quotation Tak Tertaut', count: data?.summary.orphanQuotations,   color: 'text-brand-600' },
+    { id: 'clean',     label: 'Data Bersih',          count: data?.summary.projectsClean,       color: 'text-green-600' },
   ]
 
   const rows = tab === 'mismatch' ? data?.projectsWithMismatch
@@ -119,7 +119,7 @@ export default function AuditPage() {
 
         {/* Explanation box */}
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 space-y-1.5">
-          <p className="font-semibold">📌 Cara membaca halaman ini:</p>
+          <p className="font-semibold">Cara membaca halaman ini:</p>
           <ul className="space-y-1 list-disc pl-4 text-amber-700">
             <li><strong>Dashboard Overview Keuangan</strong> menggunakan <code className="bg-amber-100 px-1 rounded text-xs">project.projectValue</code>, bukan dari invoice. Kalau dua project berbeda untuk event yang sama, angkanya dihitung dua kali.</li>
             <li><strong>Data paling valid</strong> = quotation yang sudah WON dan ada invoice. Kolom "Total Quotation" adalah angka yang seharusnya.</li>
@@ -148,7 +148,7 @@ export default function AuditPage() {
           {tab === 'mismatch' && (
             <>
               {(!rows || rows.length === 0) && (
-                <div className="py-12 text-center text-sm text-gray-400">✅ Tidak ada ketidaksesuaian nilai, semua project match dengan quotation</div>
+                <div className="py-12 text-center text-sm text-gray-400">Tidak ada ketidaksesuaian nilai, semua project match dengan quotation</div>
               )}
               {rows?.map(p => (
                 <div key={p.id} className="px-5 py-4 space-y-2">
@@ -180,7 +180,7 @@ export default function AuditPage() {
                         onClick={() => fixValue(p.id, p.quotGrandTotal, p.name)}
                         disabled={fixing === p.id}
                         className="text-sm px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:opacity-50">
-                        {fixing === p.id ? 'Menyimpan...' : '🔄 Sinkronkan ke Quotation'}
+                        {fixing === p.id ? 'Menyimpan...' : 'Sinkronkan ke Quotation'}
                       </button>
                     </div>
                   </div>
@@ -190,7 +190,7 @@ export default function AuditPage() {
                       <Badge status={q.status} />
                       <span className="font-mono">{q.number}</span>
                       <span className="font-medium text-gray-700">{fmtShort(q.grandTotal)}</span>
-                      {q.invoiceCount > 0 && <span className="text-green-600">📄 {q.invoiceCount} invoice</span>}
+                      {q.invoiceCount > 0 && <span className="text-green-600">{q.invoiceCount} invoice</span>}
                       <Link href={`/quotation/${q.id}`} className="text-brand hover:underline ml-auto">Lihat</Link>
                     </div>
                   ))}
@@ -225,9 +225,9 @@ export default function AuditPage() {
                         <span>Nilai: <span className="font-medium text-gray-700">{fmtShort(p.projectValue)}</span></span>
                         <span className="text-gray-300">·</span>
                         {overdue
-                          ? <span className="font-semibold text-red-600">🔴 Target kirim sudah lewat {Math.abs(p.deadlineDiff)} hari!</span>
+                          ? <span className="font-semibold text-red-600">Target kirim sudah lewat {Math.abs(p.deadlineDiff)} hari!</span>
                           : urgent
-                          ? <span className="font-semibold text-amber-600">⏰ {p.deadlineDiff} hari lagi target kirim</span>
+                          ? <span className="font-semibold text-amber-600">{p.deadlineDiff} hari lagi target kirim</span>
                           : p.quotationDeadline
                           ? <span className="text-gray-400">Target: {new Date(p.quotationDeadline).toLocaleDateString('id-ID', {dateStyle:'medium'})}</span>
                           : old7
@@ -275,7 +275,7 @@ export default function AuditPage() {
                     <p className="text-sm text-gray-500">{q.clientName}</p>
                     <div className="text-sm mt-0.5">
                       <span className="font-medium text-brand-700">{fmtShort(q.grandTotal)}</span>
-                      {q.invoiceCount > 0 && <span className="ml-3 text-green-600 text-xs">📄 {q.invoiceCount} invoice · {fmtShort(q.invoiceTotal)}</span>}
+                      {q.invoiceCount > 0 && <span className="ml-3 text-green-600 text-xs">{q.invoiceCount} invoice · {fmtShort(q.invoiceTotal)}</span>}
                     </div>
                   </div>
                   <Link href={`/quotation/${q.id}`}
@@ -303,7 +303,7 @@ export default function AuditPage() {
                   <div className="text-sm text-gray-600 flex items-center gap-3 shrink-0">
                     <span>{fmtShort(p.projectValue)}</span>
                     {p.wonQuotCount > 0 && <span className="text-green-600 text-xs">✓ {p.wonQuotCount} quotation WON</span>}
-                    {p.hasInvoices && <span className="text-green-600 text-xs">📄 invoice</span>}
+                    {p.hasInvoices && <span className="text-green-600 text-xs">invoice</span>}
                   </div>
                 </div>
               ))}
@@ -313,22 +313,22 @@ export default function AuditPage() {
 
         {/* Action guide */}
         <div className="card p-5 space-y-3">
-          <h3 className="font-semibold text-gray-800 text-sm">📋 Panduan Tindakan</h3>
+          <h3 className="font-semibold text-gray-800 text-sm">Panduan Tindakan</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div className="bg-orange-50 rounded-lg p-3 space-y-1">
               <p className="font-medium text-orange-800">⚠ Nilai Tidak Sesuai</p>
               <p className="text-orange-700 text-xs">Klik "Sinkronkan ke Quotation" untuk update projectValue agar sesuai dengan total quotation WON. Ini akan memperbaiki angka di dashboard Overview Keuangan.</p>
             </div>
             <div className="bg-blue-50 rounded-lg p-3 space-y-1">
-              <p className="font-medium text-blue-800">📋 Project Tanpa Quotation</p>
+              <p className="font-medium text-blue-800">Project Tanpa Quotation</p>
               <p className="text-blue-700 text-xs">Cek apakah ada quotation untuk project ini dengan nama berbeda. Jika ya: buka quotation → edit → hubungkan ke project ini. Jika tidak ada → data ini input manual, verifikasi nilai-nya.</p>
             </div>
             <div className="bg-brand-50 rounded-lg p-3 space-y-1">
-              <p className="font-medium text-brand-800">🔗 Quotation Tak Tertaut</p>
+              <p className="font-medium text-brand-800">Quotation Tak Tertaut</p>
               <p className="text-brand-700 text-xs">Quotation WON yang belum punya project. Pertimbangkan untuk buat project baru dari quotation ini, atau hubungkan ke project yang sudah ada.</p>
             </div>
             <div className="bg-red-50 rounded-lg p-3 space-y-1">
-              <p className="font-medium text-red-800">🗑 Jika Ada Project Ganda</p>
+              <p className="font-medium text-red-800">Jika Ada Project Ganda</p>
               <p className="text-red-700 text-xs">Buka halaman Project yang merupakan duplikat → ubah status ke "Cancelled" atau hapus (jika tidak ada transaksi). Jangan hapus yang ada invoice-nya.</p>
             </div>
           </div>

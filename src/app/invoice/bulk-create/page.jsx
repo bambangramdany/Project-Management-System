@@ -174,7 +174,7 @@ export default function BulkCreateInvoicePage() {
           <div className={`rounded-xl p-4 text-sm flex items-start gap-3 ${
             result.failed?.length > 0 ? 'bg-yellow-50 border border-yellow-200' : 'bg-green-50 border border-green-200'
           }`}>
-            <span className="text-2xl">{result.failed?.length > 0 ? '⚠️' : '✅'}</span>
+            <span className="text-2xl">{result.failed?.length > 0 ? '⚠' : ''}</span>
             <div>
               <p className="font-semibold text-gray-800">{result.created} invoice berhasil dibuat</p>
               {result.failed?.length > 0 && (
@@ -200,7 +200,6 @@ export default function BulkCreateInvoicePage() {
           <div className="py-20 text-center text-gray-400 text-sm">Memuat daftar quotation...</div>
         ) : quotations.length === 0 ? (
           <div className="card py-16 text-center">
-            <p className="text-4xl mb-3">🎉</p>
             <p className="text-gray-700 font-medium">Semua quotation WON sudah memiliki invoice!</p>
             <Link href="/invoice" className="mt-3 inline-block text-sm text-blue-600 hover:underline">Lihat semua invoice</Link>
           </div>
@@ -208,7 +207,7 @@ export default function BulkCreateInvoicePage() {
           <>
             {/* Global settings */}
             <div className="card p-4 space-y-3">
-              <h3 className="text-sm font-semibold text-gray-700">⚡ Atur Semua Sekaligus</h3>
+              <h3 className="text-sm font-semibold text-gray-700">Atur Semua Sekaligus</h3>
               <div className="flex flex-wrap items-end gap-3">
                 <div>
                   <label className="text-xs text-gray-500 block mb-1">Tgl Invoice</label>
@@ -345,7 +344,7 @@ export default function BulkCreateInvoicePage() {
                   >
                     {creating
                       ? `Membuat ${selectedIds.length} invoice...`
-                      : `⚡ Generate ${selectedIds.length} Invoice`}
+                      : `Generate ${selectedIds.length} Invoice`}
                   </button>
                 </div>
               </div>

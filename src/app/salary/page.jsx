@@ -34,7 +34,7 @@ const DIV_LABEL = {
 
 const SCORE_LABEL = (s) => {
   if (s === null) return { text: '-', cls: 'text-gray-300' }
-  if (s >= 4.5) return { text: `⭐ ${s}`, cls: 'text-emerald-600 font-bold' }
+  if (s >= 4.5) return { text: `${s}`, cls: 'text-emerald-600 font-bold' }
   if (s >= 3.5) return { text: `✓ ${s}`, cls: 'text-green-600 font-medium' }
   if (s >= 2.5) return { text: `~ ${s}`, cls: 'text-yellow-600' }
   return { text: `▼ ${s}`, cls: 'text-red-500 font-bold' }
@@ -91,7 +91,7 @@ function EditPanel({ row, period, onSaved, onCancel }) {
       <td colSpan={15} className="p-4">
         <div className="space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <p className="font-bold text-gray-800">✏️ Edit Gaji · {row.name}</p>
+            <p className="font-bold text-gray-800">Edit Gaji · {row.name}</p>
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500">THP Preview:</span>
               <span className={`text-base font-bold ${previewTHP >= 0 ? 'text-brand-700' : 'text-red-600'}`}>{fmt(previewTHP)}</span>
@@ -162,7 +162,6 @@ function BonusProjectPanel({ period }) {
     <div className="card border-t-4 border-emerald-400">
       <button onClick={()=>setOpen(o=>!o)} className="w-full flex items-center justify-between px-5 py-4 bg-emerald-50 hover:bg-emerald-100 transition-colors rounded-t-xl">
         <div className="flex items-center gap-3">
-          <span className="text-xl">💰</span>
           <div className="text-left">
             <div className="font-bold text-gray-800">Panduan Bonus Project</div>
             <div className="text-xs text-gray-500">Project INVOICING bulan ini, dasar pemberian bonus project ke tim</div>
@@ -306,7 +305,7 @@ export default function SalaryPage() {
               <input ref={importRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImport} />
               <button onClick={() => importRef.current?.click()} disabled={importing}
                 className="btn-secondary text-sm flex items-center gap-1.5">
-                {importing ? '⏳ Mengimpor...' : '📤 Import Excel Payroll'}
+                {importing ? 'Mengimpor...' : 'Import Excel Payroll'}
               </button>
             </div>
           )}

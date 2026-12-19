@@ -161,7 +161,7 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
     <section>
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-base font-bold text-gray-800">☀️ Morning Briefing Harian</h2>
+          <h2 className="text-base font-bold text-gray-800">Morning Briefing Harian</h2>
           <p className="text-xs text-gray-500">Zoom online · Setiap hari kerja pukul <strong>08:00 WIB</strong> · Wajib semua tim</p>
         </div>
         {isAdmin && allLogs && (
@@ -180,7 +180,7 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
               <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold ${
                 hadir ? 'bg-green-100 text-green-700' : izin ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
               }`}>
-                {hadir ? '✅ Hadir' : izin ? '🔄 Izin Project' : '❌ Tidak Hadir'}
+                {hadir ? 'Hadir' : izin ? 'Izin Project' : 'Tidak Hadir'}
               </div>
               {log.note && <p className="text-xs text-gray-500 mt-1">{log.note}</p>}
               <p className="text-xs text-gray-400 mt-1">Dicatat {fmtDateTime(log.loggedAt)}</p>
@@ -193,15 +193,15 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
             <div className="flex gap-2 flex-wrap">
               <button onClick={() => submit('HADIR')} disabled={saving}
                 className="px-4 py-2 bg-green-700 text-white text-sm font-semibold rounded-lg hover:bg-green-800 disabled:opacity-50 transition-colors">
-                ✅ Hadir
+                Hadir
               </button>
               <button onClick={() => submit('IZIN_PROJECT')} disabled={saving}
                 className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
-                🔄 Izin · Ada Project Bersamaan
+                Izin · Ada Project Bersamaan
               </button>
               <button onClick={() => submit('TIDAK_HADIR')} disabled={saving}
                 className="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-300 disabled:opacity-50 transition-colors">
-                ❌ Tidak Hadir
+                Tidak Hadir
               </button>
             </div>
             <input value={note} onChange={e => setNote(e.target.value)}
@@ -296,7 +296,7 @@ function FinanceMeetingSection({ session, finOffset, finDate, onChangeWeek, init
     <section>
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-base font-bold text-gray-800">💼 Meeting Keuangan Mingguan (Jumat)</h2>
+          <h2 className="text-base font-bold text-gray-800">Meeting Keuangan Mingguan (Jumat)</h2>
           <p className="text-xs text-gray-500">Finance · PM Event · PM/Produser PH · Membahas AR minggu lalu & AP minggu depan</p>
         </div>
         <div className="flex items-center gap-1">
@@ -321,13 +321,13 @@ function FinanceMeetingSection({ session, finOffset, finDate, onChangeWeek, init
                 placeholder="Mis: Anung, Wulan, Bagastya, Jamaluddin..." />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">📥 Account Receivable · Minggu Lalu</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Account Receivable · Minggu Lalu</label>
               <textarea aria-label="Account Receivable minggu lalu" value={form.arSummary} onChange={e => setForm({...form, arSummary: e.target.value})}
                 rows={3} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 resize-none"
                 placeholder="Ringkasan piutang yang dibahas: project mana, nominal, status pembayaran klien..." />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">📤 Account Payable · Rencana Minggu Depan</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Account Payable · Rencana Minggu Depan</label>
               <textarea aria-label="Account Payable rencana minggu depan" value={form.apPlan} onChange={e => setForm({...form, apPlan: e.target.value})}
                 rows={3} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 resize-none"
                 placeholder="Pembayaran apa yang akan diproses minggu depan: vendor, nominal, project..." />
@@ -352,7 +352,7 @@ function FinanceMeetingSection({ session, finOffset, finDate, onChangeWeek, init
         ) : (
           <div className="space-y-4">
             <div className="flex items-start justify-between">
-              <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">✅ Tercatat</span>
+              <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-semibold">Tercatat</span>
               <button onClick={() => setEditing(true)} className="text-xs text-brand-600 hover:underline">Edit</button>
             </div>
             {log.attendees && (
@@ -360,11 +360,11 @@ function FinanceMeetingSection({ session, finOffset, finDate, onChangeWeek, init
               <p className="text-sm text-gray-700">{log.attendees}</p></div>
             )}
             {log.arSummary && (
-              <div><p className="text-xs font-semibold text-gray-500 mb-1">📥 Account Receivable</p>
+              <div><p className="text-xs font-semibold text-gray-500 mb-1">Account Receivable</p>
               <p className="text-sm text-gray-700 whitespace-pre-line">{log.arSummary}</p></div>
             )}
             {log.apPlan && (
-              <div><p className="text-xs font-semibold text-gray-500 mb-1">📤 Account Payable · Rencana</p>
+              <div><p className="text-xs font-semibold text-gray-500 mb-1">Account Payable · Rencana</p>
               <p className="text-sm text-gray-700 whitespace-pre-line">{log.apPlan}</p></div>
             )}
             {log.notes && (

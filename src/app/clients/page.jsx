@@ -301,9 +301,9 @@ export default function ClientsPage() {
                                   <p className="font-semibold text-gray-900 text-sm">{contact.name}</p>
                                   {contact.jobTitle && <p className="text-xs text-gray-500">{contact.jobTitle}</p>}
                                   <div className="mt-1 text-xs text-gray-400 space-y-0.5">
-                                    {contact.phone && <p>📞 {contact.phone}</p>}
-                                    {contact.email && <p>✉ {contact.email}</p>}
-                                    {contact.address && <p>📍 {contact.address}</p>}
+                                    {contact.phone && <p>{contact.phone}</p>}
+                                    {contact.email && <p>{contact.email}</p>}
+                                    {contact.address && <p>{contact.address}</p>}
                                   </div>
                                 </div>
                                 <div className="flex gap-1 shrink-0">

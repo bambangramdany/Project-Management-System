@@ -206,7 +206,7 @@ export default function InvoiceDetailPage() {
               onClick={() => setShowPreview(true)}
               className="btn-secondary text-sm flex items-center gap-1.5"
             >
-              👁 Preview PDF
+              Preview PDF
             </button>
             <a
               href={`/api/invoices/${id}/pdf`}
@@ -219,10 +219,10 @@ export default function InvoiceDetailPage() {
             {isDraft && canEdit && (
               <>
                 <button onClick={() => { setDisplay(null); setEditing(e => !e) }} className="btn-secondary text-sm">
-                  {editing ? '✕ Batal' : '✏ Edit'}
+                  {editing ? '✕ Batal' : 'Edit'}
                 </button>
                 <button onClick={issueInvoice} disabled={saving} className="btn-primary text-sm">
-                  📤 Issue Invoice
+                  Issue Invoice
                 </button>
               </>
             )}
@@ -264,7 +264,7 @@ export default function InvoiceDetailPage() {
               <>
                 <span className="text-sm font-semibold text-brand">{inv.mode === 'SUMMARY' ? 'Bulky (1 baris)' : 'Detail per item'}</span>
                 {canEdit && !editing && inv.status !== 'CANCELLED' && (
-                  <button onClick={startDisplay} className="text-xs text-brand hover:underline">✏ Atur tampilan PDF</button>
+                  <button onClick={startDisplay} className="text-xs text-brand hover:underline">Atur tampilan PDF</button>
                 )}
               </>
             )}
@@ -464,7 +464,7 @@ export default function InvoiceDetailPage() {
                     setRefForm({ poNumber: inv.poNumber || '', taxInvoiceNumber: inv.taxInvoiceNumber || '', notes: inv.notes || '' })
                     setEditingRef(true)
                   }} className="text-xs text-brand hover:underline">
-                    ✏ Edit No. PO, Faktur Pajak &amp; Keterangan
+                    Edit No. PO, Faktur Pajak &amp; Keterangan
                   </button>
                 )}
                 {inv.picFinanceName && <span className="text-xs text-gray-400 ml-auto">PIC Finance: {inv.picFinanceName}{inv.picFinancePhone && ` · ${inv.picFinancePhone}`}</span>}

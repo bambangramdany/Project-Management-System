@@ -40,7 +40,6 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
     <div className="rounded-xl border-2 border-brand-200 bg-brand-50 overflow-hidden">
       <div className="px-4 py-3 border-b border-brand-100 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-lg">🎤</span>
           <p className="font-semibold text-brand-800 text-sm">Sharing Session Kamu</p>
         </div>
         {next && (
@@ -54,7 +53,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
         <div className="px-4 py-3 space-y-2">
           <p className="text-xs text-gray-500">Jadwal berikutnya:</p>
           <p className="text-sm font-semibold text-gray-800">{fmtDate(next.scheduledDate)}</p>
-          {next.notes && <p className="text-xs text-gray-500 italic">📌 {next.notes}</p>}
+          {next.notes && <p className="text-xs text-gray-500 italic">{next.notes}</p>}
 
           {editingId === next.id ? (
             <div className="flex gap-2 mt-2">
@@ -74,7 +73,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
           ) : (
             <div className="flex items-center gap-2 mt-1">
               {next.topic
-                ? <p className="text-sm text-gray-700 flex-1">💡 <span className="font-medium">{next.topic}</span></p>
+                ? <p className="text-sm text-gray-700 flex-1"><span className="font-medium">{next.topic}</span></p>
                 : <p className="text-xs text-amber-600 flex-1">⚠ Belum ada topik, isi topik presentasimu</p>
               }
               <button
@@ -146,7 +145,6 @@ export function AllSharingSessionsTable({ sessions }) {
       {/* Tabel */}
       {sorted.length === 0 ? (
         <div className="text-center py-8 text-gray-400">
-          <p className="text-2xl mb-1">📅</p>
           <p className="text-sm">Belum ada jadwal sharing session</p>
         </div>
       ) : (

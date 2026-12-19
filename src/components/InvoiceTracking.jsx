@@ -104,7 +104,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
   return (
     <div className="card border-t-4 border-brand-400 overflow-hidden">
       <div className="px-5 py-3 border-b border-gray-100">
-        <p className="text-sm font-semibold text-gray-800">📋 Tracking Invoice</p>
+        <p className="text-sm font-semibold text-gray-800">Tracking Invoice</p>
         <p className="text-xs text-gray-400 mt-0.5">
           Kapan invoice diterbitkan, dikirim, diterima klien, dan asumsi tanggal pembayaran.
           {!canEdit && ' Diisi oleh Finance.'}
@@ -405,7 +405,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
         <p className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
           Project ini belum punya quotation berstatus WON, jadi form ini <strong>hanya mencatat piutang (tanpa dokumen/PDF invoice)</strong>.
           Untuk membuat PDF invoice dari aplikasi, catat dulu quotation dari PDF yang dibuat PM:{' '}
-          <a href={`/quotation/from-file?projectId=${p.id}`} className="font-semibold text-brand-700 underline">📄 Catat quotation dari PDF</a>
+          <a href={`/quotation/from-file?projectId=${p.id}`} className="font-semibold text-brand-700 underline">Catat quotation dari PDF</a>
         </p>
       )}
       <div className="space-y-3">
@@ -491,7 +491,7 @@ function AttachmentCell({ r, canEdit, onChanged, onError }) {
   }
   return (
     <div className="text-xs">
-      {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:underline break-all">📎 {r.fileName || 'Lampiran'}</a>}
+      {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:underline break-all">{r.fileName || 'Lampiran'}</a>}
       {canEdit && (
         <div className="flex items-center gap-2 mt-0.5">
           <input ref={inputRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden"

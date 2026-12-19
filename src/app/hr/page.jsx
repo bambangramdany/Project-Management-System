@@ -21,11 +21,11 @@ function fmtDate(d) {
 // TAB 1 — Pengumuman & HR
 // ══════════════════════════════════════════════════════════════════════════════
 const TYPE_CONFIG = {
-  INFO:     { label: 'Info',       color: 'bg-blue-100 text-blue-700 border-blue-200',       icon: 'ℹ️' },
-  REMINDER: { label: 'Reminder',   color: 'bg-yellow-100 text-yellow-700 border-yellow-200', icon: '⏰' },
-  WARNING:  { label: 'Peringatan', color: 'bg-orange-100 text-orange-700 border-orange-200', icon: '⚠️' },
-  EVENT:    { label: 'Event',      color: 'bg-purple-100 text-purple-700 border-purple-200', icon: '🎉' },
-  HOLIDAY:  { label: 'Libur',      color: 'bg-green-100 text-green-700 border-green-200',    icon: '🏖️' },
+  INFO:     { label: 'Info',       color: 'bg-blue-100 text-blue-700 border-blue-200' },
+  REMINDER: { label: 'Reminder',   color: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
+  WARNING:  { label: 'Peringatan', color: 'bg-orange-100 text-orange-700 border-orange-200' },
+  EVENT:    { label: 'Event',      color: 'bg-purple-100 text-purple-700 border-purple-200' },
+  HOLIDAY:  { label: 'Libur',      color: 'bg-green-100 text-green-700 border-green-200' },
 }
 
 const DR_CONFIG = {
@@ -89,14 +89,14 @@ function AnnouncementsAdmin({ items, users, onRefresh }) {
               <label className="block text-xs font-medium text-gray-600 mb-1">Tipe</label>
               <select aria-label="Tipe" value={form.type} onChange={e => setForm({...form, type: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30">
-                {Object.entries(TYPE_CONFIG).map(([v, c]) => <option key={v} value={v}>{c.icon} {c.label}</option>)}
+                {Object.entries(TYPE_CONFIG).map(([v, c]) => <option key={v} value={v}>{c.label}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Penerima</label>
               <select aria-label="Penerima" value={form.targetUserId} onChange={e => setForm({...form, targetUserId: e.target.value})}
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30">
-                <option value="">🌐 Semua Karyawan</option>
+                <option value="">Semua Karyawan</option>
                 {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
               </select>
             </div>
@@ -140,11 +140,11 @@ function AnnouncementsAdmin({ items, users, onRefresh }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    {item.pinned && <span className="text-xs text-amber-600 font-semibold">📌 Pin</span>}
-                    <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${cfg.color}`}>{cfg.icon} {cfg.label}</span>
+                    {item.pinned && <span className="text-xs text-amber-600 font-semibold">Pin</span>}
+                    <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${cfg.color}`}>{cfg.label}</span>
                     {item.targetUser
-                      ? <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200">🔒 Personal: {item.targetUser.name}</span>
-                      : <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 border border-gray-200">🌐 Semua</span>}
+                      ? <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200">Personal: {item.targetUser.name}</span>
+                      : <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 border border-gray-200">Semua</span>}
                     {expired && <span className="text-xs text-gray-400">Kedaluwarsa</span>}
                   </div>
                   <p className="font-semibold text-gray-800 text-sm">{item.title}</p>
@@ -157,9 +157,9 @@ function AnnouncementsAdmin({ items, users, onRefresh }) {
                 </div>
                 <div className="flex gap-1 shrink-0">
                   <button onClick={() => togglePin(item)} title={item.pinned ? 'Lepas pin' : 'Pin'}
-                    className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-amber-500 transition-colors text-sm">📌</button>
+                    className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-amber-600 transition-colors text-xs font-medium">{item.pinned ? 'Lepas pin' : 'Pin'}</button>
                   <button onClick={() => del(item.id)}
-                    className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors text-sm">🗑️</button>
+                    className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-600 transition-colors text-xs font-medium">Hapus</button>
                 </div>
               </div>
             </div>
@@ -286,8 +286,8 @@ function DisciplinaryAdmin({ items, users, onRefresh }) {
                         <span>Diterbitkan {fmtDate(r.createdAt)}</span>
                         {r.targetDate && <span>· Evaluasi ulang {fmtDate(r.targetDate)}</span>}
                         {r.acknowledgedAt
-                          ? <span className="text-green-600 font-medium">✅ Dikonfirmasi {fmtDate(r.acknowledgedAt)}</span>
-                          : <span className="text-amber-600 font-medium">⏳ Belum dikonfirmasi</span>}
+                          ? <span className="text-green-600 font-medium">Dikonfirmasi {fmtDate(r.acknowledgedAt)}</span>
+                          : <span className="text-amber-600 font-medium">Belum dikonfirmasi</span>}
                       </div>
                     </div>
                   </div>
@@ -322,7 +322,7 @@ function AdminView({ session }) {
   return (
     <div className="space-y-4">
       <div className="flex gap-2 border-b border-gray-200">
-        {[['announcements','📢 Pengumuman'],['disciplinary','📋 Surat Pembinaan']].map(([id, label]) => (
+        {[['announcements','Pengumuman'],['disciplinary','Surat Pembinaan']].map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)}
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${tab===id ? 'border-brand text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
             {label}
@@ -371,7 +371,7 @@ function EmployeeView({ session }) {
       {/* Pengumuman */}
       <div>
         <h2 className="text-sm font-semibold text-gray-700 mb-3">
-          📢 Pengumuman
+          Pengumuman
           {unread.length > 0 && <span className="ml-2 px-1.5 py-0.5 bg-red-600 text-white text-xs rounded-full">{unread.length}</span>}
         </h2>
         {announcements.length === 0 && <Empty text="Tidak ada pengumuman saat ini" />}
@@ -384,8 +384,8 @@ function EmployeeView({ session }) {
                 <div className="flex items-start gap-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      {item.pinned && <span className="text-xs text-amber-600 font-semibold">📌</span>}
-                      <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${cfg.color}`}>{cfg.icon} {cfg.label}</span>
+                      {item.pinned && <span className="text-xs text-amber-700 font-semibold">Disematkan</span>}
+                      <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${cfg.color}`}>{cfg.label}</span>
                       {!read && <span className="text-xs px-1.5 py-0.5 bg-blue-600 text-white rounded-full font-medium">Baru</span>}
                     </div>
                     <p className="font-semibold text-gray-800 text-sm">{item.title}</p>
@@ -407,7 +407,7 @@ function EmployeeView({ session }) {
 
       {/* Jadwal Sharing Session */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-700 mb-3">📅 Jadwal Sharing Session Mendatang</h2>
+        <h2 className="text-sm font-semibold text-gray-700 mb-3">Jadwal Sharing Session Mendatang</h2>
         {jadwalMendatang.length === 0
           ? <Empty text="Tidak ada jadwal sharing session mendatang" />
           : (
@@ -419,8 +419,8 @@ function EmployeeView({ session }) {
                     <p className="text-xs text-gray-500">
                       {new Date(s.scheduledDate).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>
-                    {s.topic && <p className="text-xs text-gray-400 mt-0.5">💡 {s.topic}</p>}
-                    {s.notes && <p className="text-xs text-gray-400 mt-0.5">📌 {s.notes}</p>}
+                    {s.topic && <p className="text-xs text-gray-400 mt-0.5">{s.topic}</p>}
+                    {s.notes && <p className="text-xs text-gray-400 mt-0.5">{s.notes}</p>}
                   </div>
                   <span className="text-xs px-2 py-0.5 rounded-full border bg-brand-100 text-brand-700 border-brand-200 shrink-0">Mendatang</span>
                 </div>
@@ -461,14 +461,14 @@ function StarInput({ value, onChange }) {
   )
 }
 
-function HrdSection({ title, icon, children, defaultOpen = false, onToggle }) {
+function HrdSection({ title, children, defaultOpen = false, onToggle }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
     <div className="card overflow-hidden">
       <button onClick={() => { setOpen(o => !o); onToggle?.() }}
         className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50 transition-colors">
         <span className="flex items-center gap-2 text-sm font-semibold text-ink-800">
-          {icon && <span>{icon}</span>}{title}
+          {title}
         </span>
         <span className="text-gray-400 text-xs">{open ? '▲' : '▼'}</span>
       </button>
@@ -512,7 +512,7 @@ function BobotSection() {
   ]
 
   return (
-    <HrdSection title="Bobot Komponen Penilaian" icon="⚖️">
+    <HrdSection title="Bobot Komponen Penilaian">
       <div className="mt-3 space-y-3">
         {fields.map(f => (
           <div key={f.key} className="flex items-center gap-3">
@@ -584,7 +584,7 @@ function JadwalSection() {
     .sort((a, b) => new Date(a.scheduledDate) - new Date(b.scheduledDate))
 
   return (
-    <HrdSection title="Jadwal Sharing Session" icon="📅">
+    <HrdSection title="Jadwal Sharing Session">
       <div className="mt-3 flex flex-wrap gap-2 items-center justify-between mb-3">
         <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
           {['UPCOMING', 'DONE', 'ALL'].map(s => (
@@ -634,8 +634,8 @@ function JadwalSection() {
             <div className="min-w-0">
               <p className="text-sm font-medium text-gray-800">{s.user?.name}</p>
               <p className="text-xs text-gray-500">{new Date(s.scheduledDate).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</p>
-              {s.topic && <p className="text-xs text-gray-600 mt-0.5">💡 {s.topic}</p>}
-              {s.notes && <p className="text-xs text-gray-400 mt-0.5">📌 {s.notes}</p>}
+              {s.topic && <p className="text-xs text-gray-600 mt-0.5">{s.topic}</p>}
+              {s.notes && <p className="text-xs text-gray-400 mt-0.5">{s.notes}</p>}
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <span className={`text-xs font-medium px-1.5 py-0.5 rounded border ${STATUS_COLOR[s.status]}`}>{STATUS_LABEL[s.status]}</span>
@@ -691,7 +691,7 @@ function SharingScoringSection() {
     ? ((form.scoreMateri + form.scorePenyampaian + form.scoreInteraksi + form.scoreWaktu) / 4).toFixed(2) : null
 
   return (
-    <HrdSection title="Penilaian Sharing Session" icon="🎤">
+    <HrdSection title="Penilaian Sharing Session">
       <div className="mt-3 flex gap-2 mb-3">
         {[['unscore', 'Belum dinilai'], ['all', 'Semua']].map(([v, l]) => (
           <button key={v} onClick={() => setFilter(v)}
@@ -813,7 +813,7 @@ function PenilaianBulananSection() {
   })
 
   return (
-    <HrdSection title="Penilaian Bulanan" icon="📋">
+    <HrdSection title="Penilaian Bulanan">
       <div className="mt-3 mb-4">
         <select className="border border-gray-200 rounded px-3 py-1.5 text-sm" value={period} onChange={e => setPeriod(e.target.value)}>
           {periodOptions.map(o => <option key={o.val} value={o.val}>{o.label}</option>)}
@@ -927,7 +927,7 @@ function RingkasanTimSection() {
   const needDev = withScore.filter(r => r.finalScore < 3)
 
   return (
-    <HrdSection title="Ringkasan Penilaian Tim" icon="📊">
+    <HrdSection title="Ringkasan Penilaian Tim">
       <div className="mt-3 flex flex-wrap gap-2 items-center mb-4">
         <div className="flex gap-1">
           {[['monthly', 'Bulanan'], ['quarterly', 'Per 3 Bulan'], ['yearly', 'Tahunan']].map(([v, l]) => (
@@ -950,13 +950,12 @@ function RingkasanTimSection() {
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             {[
-              { label: 'Rata-rata Tim', value: teamAvg, icon: '👥' },
-              { label: 'Tertinggi', value: top?.finalScore, sub: top?.user.name, icon: '🏆' },
-              { label: 'Perlu Pengembangan', value: needDev.length, isCount: true, sub: needDev.length ? needDev.map(r => r.user.name.split(' ')[0]).join(', ') : null, icon: '📈' },
-              { label: 'Data tersedia', value: withScore.length, isCount: true, sub: `dari ${sorted.length} anggota`, icon: '📋' },
+              { label: 'Rata-rata Tim', value: teamAvg },
+              { label: 'Tertinggi', value: top?.finalScore, sub: top?.user.name },
+              { label: 'Perlu Pengembangan', value: needDev.length, isCount: true, sub: needDev.length ? needDev.map(r => r.user.name.split(' ')[0]).join(', ') : null },
+              { label: 'Data tersedia', value: withScore.length, isCount: true, sub: `dari ${sorted.length} anggota` },
             ].map(({ label, value, sub, icon, isCount }) => (
               <div key={label} className="card p-3 text-center">
-                <p className="text-lg">{icon}</p>
                 <p className={`text-xl font-bold mt-1 ${isCount ? 'text-gray-700' : sc(value) || 'text-gray-400'}`}>
                   {value == null ? '-' : isCount ? value : value.toFixed(2)}
                 </p>
@@ -1039,7 +1038,7 @@ function BirthdaySection() {
   const todayMD = `${String(today.getMonth() + 1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`
 
   return (
-    <HrdSection title="Data Tanggal Lahir Tim" icon="🎂">
+    <HrdSection title="Data Tanggal Lahir Tim">
       <div className="mt-3">
         <input placeholder="Cari anggota..." value={search} onChange={e => setSearch(e.target.value)}
           className="w-full border border-gray-200 rounded px-3 py-1.5 text-sm mb-3 focus:outline-none focus:border-brand-400" />
@@ -1051,14 +1050,14 @@ function BirthdaySection() {
               return (
                 <div key={u.id} className={`flex items-center gap-3 rounded-lg px-3 py-2 ${isBdToday ? 'bg-yellow-50 border border-yellow-200' : 'bg-gray-50'}`}>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800 truncate">{u.name} {isBdToday && '🎉'}</p>
+                    <p className="text-sm font-medium text-gray-800 truncate">{u.name} {isBdToday && ''}</p>
                     <p className="text-xs text-gray-400">{u.divisi || u.jobTitle || ''}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {u.birthDate && <span className="text-xs text-gray-500 hidden sm:block">{formatBirthday(u.birthDate)}</span>}
                     <input type="date" value={bdStr} onChange={e => saveBirthday(u.id, e.target.value)}
                       className="border border-gray-200 rounded px-2 py-1 text-xs focus:outline-none focus:border-brand-400" />
-                    {saving[u.id] && <span className="text-xs text-gray-400">💾</span>}
+                    {saving[u.id] && <span className="text-xs text-gray-500">Menyimpan...</span>}
                   </div>
                 </div>
               )
@@ -1104,7 +1103,7 @@ function HrdAnnouncementSection() {
   }
 
   return (
-    <HrdSection title="Pengumuman HRD" icon="📢">
+    <HrdSection title="Pengumuman HRD">
       <div className="mt-3 space-y-3">
         {!showForm ? (
           <button onClick={() => setShowForm(true)} className="btn-primary text-sm py-1.5 px-4">+ Buat Pengumuman</button>
@@ -1147,7 +1146,7 @@ function HrdAnnouncementSection() {
               const tl = HRD_ANN_TYPES[ann.type] || HRD_ANN_TYPES.INFO
               return (
                 <div key={ann.id} className="flex items-start gap-3 border border-gray-200 rounded-lg px-3 py-2.5 bg-white">
-                  {ann.pinned && <span className="text-xs mt-0.5">📌</span>}
+                  {ann.pinned && <span className="text-xs mt-0.5 text-amber-700 font-semibold">Disematkan</span>}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${tl.color}`}>{tl.label}</span>
@@ -1160,7 +1159,7 @@ function HrdAnnouncementSection() {
                     </p>
                   </div>
                   <div className="flex gap-1 flex-shrink-0">
-                    <button onClick={() => togglePin(ann)} className="text-gray-400 hover:text-gray-600 text-xs px-1.5 py-1 rounded hover:bg-gray-100">📌</button>
+                    <button onClick={() => togglePin(ann)} className="text-gray-400 hover:text-gray-600 text-xs px-1.5 py-1 rounded hover:bg-gray-100">{ann.pinned ? 'Lepas pin' : 'Pin'}</button>
                     <button aria-label="Hapus" onClick={() => deleteAnn(ann.id)} className="text-red-400 hover:text-red-600 text-xs px-1.5 py-1 rounded hover:bg-red-50">✕</button>
                   </div>
                 </div>
@@ -1401,7 +1400,7 @@ function DataKaryawanSection() {
       {addingNew && <NewEmployeeModal onClose={() => setAddingNew(false)} onSaved={() => { reload(); setAddingNew(false) }} />}
       {editing && <EditModal user={editing} onClose={() => setEditing(null)} onSaved={() => { reload(); setEditing(null) }} />}
       <button onClick={toggle} className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50 transition-colors">
-        <span className="flex items-center gap-2 text-sm font-semibold text-ink-800">👥 Data Karyawan</span>
+        <span className="flex items-center gap-2 text-sm font-semibold text-ink-800">Data Karyawan</span>
         <span className="text-gray-400 text-xs">{open ? '▲' : '▼'}</span>
       </button>
       {open && (
@@ -1494,8 +1493,8 @@ export default function HrPage() {
   const canHrd = session.user?.canHrdEvaluate || session.user?.role === 'OWNER' || isFinanceDirector(session.user)
 
   const TABS = [
-    { key: 'pengumuman', label: '📢 Pengumuman & HR' },
-    ...(canHrd ? [{ key: 'hrd', label: '📋 Input HRD' }] : []),
+    { key: 'pengumuman', label: 'Pengumuman & HR' },
+    ...(canHrd ? [{ key: 'hrd', label: 'Input HRD' }] : []),
   ]
 
   return (

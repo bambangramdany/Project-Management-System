@@ -248,8 +248,8 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
           <Text style={s.toLabel}>Kepada Yth.</Text>
           <Text style={s.toName}>{q.clientName}</Text>
           <Text style={s.toEvent}>{q.eventName}</Text>
-          {q.venue    && <Text style={s.toDetail}>📍 {q.venue}</Text>}
-          {q.location && <Text style={s.toDetail}>🌏 {q.location}</Text>}
+          {q.venue    && <Text style={s.toDetail}>{q.venue}</Text>}
+          {q.location && <Text style={s.toDetail}>{q.location}</Text>}
         </View>
 
         {/* Items table */}
@@ -351,9 +351,9 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
               <View style={s.internalHead}>
                 <Text style={[s.internalThTxt, s.ciNo]}>No</Text>
                 <Text style={[s.internalThTxt, s.ciDesc]}>Item</Text>
-                <Text style={[s.internalThTxt, s.ciHpp]}>HPP/Modal 🔒</Text>
-                <Text style={[s.internalThTxt, s.ciTitipan]}>Titipan Klien 🔒</Text>
-                <Text style={[s.internalThTxt, s.ciMargin]}>Margin 🔒</Text>
+                <Text style={[s.internalThTxt, s.ciHpp]}>HPP/Modal </Text>
+                <Text style={[s.internalThTxt, s.ciTitipan]}>Titipan Klien </Text>
+                <Text style={[s.internalThTxt, s.ciMargin]}>Margin </Text>
                 <Text style={[s.internalThTxt, s.ciQuot]}>QUOT</Text>
               </View>
 
@@ -379,7 +379,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
                           <Text style={[s.internalTd, s.ciNo]}>{globalNoInternal++}</Text>
                           <View style={s.ciDesc}>
                             <Text style={[s.internalTd, { fontFamily: 'Helvetica-Bold' }]}>{it.description}</Text>
-                            {it.vendorName && <Text style={s.internalTdMuted}>🏢 {it.vendorName}</Text>}
+                            {it.vendorName && <Text style={s.internalTdMuted}>{it.vendorName}</Text>}
                             {titipan > 0 && <Text style={[s.internalTdMuted, { color: '#D97706' }]}>Titipan: {rp(titipan)}</Text>}
                           </View>
                           <Text style={[hppEff == null ? s.internalTdMuted : s.internalTd, s.ciHpp]}>
@@ -402,7 +402,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
 
             {/* Internal summary */}
             <View style={s.internalSummaryWrap}>
-              <Text style={s.internalSummaryTitle}>🔒 Ringkasan Internal</Text>
+              <Text style={s.internalSummaryTitle}>Ringkasan Internal</Text>
               {internal.totalHpp > 0 && (
                 <View style={s.internalSummaryRow}>
                   <Text style={s.internalSummaryLbl}>Total HPP/Modal ({internal.hppFilled}/{internal.itemCount} item, incl. titipan)</Text>
@@ -491,7 +491,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
         {/* Footer */}
         <View style={s.footer} fixed>
           <Text style={[s.footerText, isDraft && { color: '#DC2626', fontFamily: 'Helvetica-Bold' }]}>
-            {isDraft ? '🔒 DRAFT INTERNAL · RAHASIA  ·  ' : ''}{COMPANY.legalName}  ·  {q.quotationNumber}
+            {isDraft ? 'DRAFT INTERNAL · RAHASIA  ·  ' : ''}{COMPANY.legalName}  ·  {q.quotationNumber}
           </Text>
           <Text style={s.footerText} render={({ pageNumber, totalPages }) => `Halaman ${pageNumber} dari ${totalPages}`} />
         </View>

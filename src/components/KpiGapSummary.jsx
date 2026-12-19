@@ -15,9 +15,9 @@ function calcPriority(selfMap, supMap, kpiDefs) {
       maxAbs = Math.max(maxAbs, Math.abs(g))
     }
   })
-  if (maxAbs >= 2) return { level: 'Tinggi', emoji: '🔴', color: 'border-l-red-400 bg-red-50' }
-  if (maxAbs >= 1) return { level: 'Sedang', emoji: '🟡', color: 'border-l-amber-400 bg-amber-50' }
-  return { level: 'Rendah', emoji: '🟢', color: 'border-l-green-400 bg-green-50' }
+  if (maxAbs >= 2) return { level: 'Tinggi', dot: 'bg-red-500', color: 'border-l-red-400 bg-red-50' }
+  if (maxAbs >= 1) return { level: 'Sedang', dot: 'bg-amber-500', color: 'border-l-amber-400 bg-amber-50' }
+  return { level: 'Rendah', dot: 'bg-green-600', color: 'border-l-green-400 bg-green-50' }
 }
 
 export default function KpiGapSummary({ session, period: periodProp }) {
@@ -139,9 +139,9 @@ export default function KpiGapSummary({ session, period: periodProp }) {
       {!loading && data.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {[
-            { key: 'high', emoji: '🔴', label: 'Prioritas Tinggi', count: counts.high, color: 'border-red-200 bg-red-50 text-red-700' },
-            { key: 'med',  emoji: '🟡', label: 'Prioritas Sedang', count: counts.med,  color: 'border-amber-200 bg-amber-50 text-amber-700' },
-            { key: 'low',  emoji: '🟢', label: 'Prioritas Rendah', count: counts.low,  color: 'border-green-200 bg-green-50 text-green-700' },
+            { key: 'high', label: 'Prioritas Tinggi', count: counts.high, color: 'border-red-200 bg-red-50 text-red-700' },
+            { key: 'med', label: 'Prioritas Sedang', count: counts.med,  color: 'border-amber-200 bg-amber-50 text-amber-700' },
+            { key: 'low', label: 'Prioritas Rendah', count: counts.low,  color: 'border-green-200 bg-green-50 text-green-700' },
           ].map(c => (
             <button
               key={c.key}
@@ -171,7 +171,8 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                 onClick={() => setExpanded(isOpen ? null : user.id)}
                 className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/50 transition-colors"
               >
-                <span className="text-base">{priority.emoji}</span>
+                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${priority.dot}`} aria-hidden="true" />
+                <span className="sr-only">Prioritas {priority.level}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-900">{user.name}</p>
                   <p className="text-xs text-gray-500">{user.jobTitle || user.role} · {user.divisi}</p>

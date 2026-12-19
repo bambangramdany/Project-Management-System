@@ -126,7 +126,6 @@ function NewQuotationContent() {
               onClick={() => setMode('new')}
               className="text-left p-6 rounded-2xl border-2 border-gray-200 hover:border-brand hover:bg-brand-50 transition-all group"
             >
-              <div className="text-3xl mb-3">📝</div>
               <h2 className="font-semibold text-gray-900 group-hover:text-brand">Buat dari Nol</h2>
               <p className="text-sm text-gray-500 mt-1">Form kosong, isi semua detail dari awal.</p>
             </button>
@@ -136,7 +135,6 @@ function NewQuotationContent() {
               onClick={openCopyMode}
               className="text-left p-6 rounded-2xl border-2 border-gray-200 hover:border-brand-400 hover:bg-brand-50/40 transition-all group"
             >
-              <div className="text-3xl mb-3">📋</div>
               <h2 className="font-semibold text-gray-900 group-hover:text-brand-700">Salin dari Quotation Lain</h2>
               <p className="text-sm text-gray-500 mt-1">Pilih quotation yang sudah ada sebagai template, semua item ter-copy, tinggal ubah yang perlu.</p>
             </button>
@@ -146,7 +144,7 @@ function NewQuotationContent() {
               className="text-left p-6 rounded-2xl border-2 border-gray-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition-all group cursor-pointer"
               onClick={() => fileInputRef.current?.click()}
             >
-              <div className="text-3xl mb-3">{uploading ? '⏳' : '📊'}</div>
+              <div className="text-3xl mb-3">{uploading ? '' : ''}</div>
               <h2 className="font-semibold text-gray-900 group-hover:text-emerald-700">
                 {uploading ? 'Memproses...' : 'Upload dari Excel'}
               </h2>

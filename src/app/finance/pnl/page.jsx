@@ -50,7 +50,7 @@ function MarginBadge({ value }) {
   return <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${cls}`}>{pctStr(value)}</span>
 }
 
-function SummaryCard({ label, value, sub, icon, colorKey }) {
+function SummaryCard({ label, value, sub, colorKey }) {
   const colors = {
     blue:    { border: 'border-blue-400',    icon: 'bg-blue-100 text-blue-600',    val: 'text-blue-700' },
     orange:  { border: 'border-orange-400',  icon: 'bg-orange-100 text-orange-600',  val: 'text-orange-700' },
@@ -62,7 +62,6 @@ function SummaryCard({ label, value, sub, icon, colorKey }) {
   return (
     <div className={`card border-t-4 ${cl.border} p-4`}>
       <div className="flex items-center gap-2 mb-2">
-        <span className={`w-7 h-7 rounded-lg ${cl.icon} flex items-center justify-center text-sm`}>{icon}</span>
         <span className="text-xs text-gray-500 leading-tight">{label}</span>
       </div>
       <div className={`text-base sm:text-lg font-bold ${cl.val}`}>{value}</div>
@@ -133,17 +132,16 @@ export default function PnLPage() {
             {/* Summary Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <SummaryCard label="Total Revenue" value={fmtRp(totals.revenue)}
-                sub={`Terkumpul: ${fmtRp(totals.revenueCollected)}`} icon="📈" colorKey="blue" />
+                sub={`Terkumpul: ${fmtRp(totals.revenueCollected)}`} colorKey="blue" />
               <SummaryCard label="HPP (Biaya Project)" value={fmtRp(totals.hpp)}
-                sub={`PR: ${fmtRp(totals.hppPR)} · Langsung: ${fmtRp(totals.hppDirect)}`} icon="📤" colorKey="orange" />
+                sub={`PR: ${fmtRp(totals.hppPR)} · Langsung: ${fmtRp(totals.hppDirect)}`} colorKey="orange" />
               <SummaryCard label="Gross Profit" value={fmtRp(totals.grossProfit)}
-                sub={`Margin: ${pctStr(totals.grossMarginPct)}`} icon="💰"
+                sub={`Margin: ${pctStr(totals.grossMarginPct)}`}
                 colorKey={totals.grossProfit >= 0 ? 'emerald' : 'red'} />
               <SummaryCard label="Total Opex" value={fmtRp(totals.opex)}
-                sub="Biaya operasional" icon="🏢" colorKey="rose" />
+                sub="Biaya operasional" colorKey="rose" />
               <SummaryCard label="Net Profit" value={fmtRp(totals.netProfit)}
                 sub={`Margin nett: ${pctStr(totals.netMarginPct)}`}
-                icon={totals.netProfit >= 0 ? '✅' : '⚠️'}
                 colorKey={totals.netProfit >= 0 ? 'emerald' : 'red'} />
             </div>
 

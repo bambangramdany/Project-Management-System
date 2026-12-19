@@ -385,7 +385,7 @@ export default function ProjectDetailPage() {
           <div className="rounded-xl border border-green-300 bg-green-50 p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-green-800">🎉 Project berhasil dibuat! Langkah selanjutnya:</p>
+                <p className="font-semibold text-green-800">Project berhasil dibuat! Langkah selanjutnya:</p>
                 <p className="text-sm text-green-700 mt-0.5">Pastikan quotation dibuat dan dihubungkan ke project ini agar anggaran dan laporan keuangan akurat.</p>
               </div>
               <button aria-label="Tutup" onClick={() => setNextStepsDismissed(true)} className="text-green-400 hover:text-green-600 text-lg leading-none shrink-0">✕</button>
@@ -393,16 +393,16 @@ export default function ProjectDetailPage() {
             <div className="flex flex-wrap gap-2 mt-3">
               <Link href={`/quotation/new?projectId=${id}`}
                 className="text-sm px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 font-medium">
-                📄 Buat Quotation Baru untuk Project Ini
+                Buat Quotation Baru untuk Project Ini
               </Link>
               <button
                 onClick={() => { setActiveTab('finance'); setNextStepsDismissed(true) }}
                 className="text-sm px-4 py-2 rounded-lg border border-green-300 text-green-700 hover:bg-green-100">
-                🔗 Tautkan Quotation yang Sudah Ada
+                Tautkan Quotation yang Sudah Ada
               </button>
               <button onClick={() => setNextStepsDismissed(true)}
                 className="text-sm px-4 py-2 rounded-lg border border-green-200 text-green-600 hover:bg-green-50">
-                ⏭ Nanti saja
+                Nanti saja
               </button>
             </div>
           </div>
@@ -443,7 +443,7 @@ export default function ProjectDetailPage() {
             </p>
             <Link href={`/quotation/from-file?projectId=${id}`}
               className="shrink-0 text-xs px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 font-medium">
-              📄 Catat quotation dari PDF
+              Catat quotation dari PDF
             </Link>
           </div>
         )}
@@ -488,7 +488,7 @@ export default function ProjectDetailPage() {
                         onClick={() => { setCategoryValue(project.category || ''); setCustomCategory(''); setEditingCategory(true) }}
                         className="text-gray-300 hover:text-brand-600"
                         title="Ganti kategori"
-                      >✏️</button>
+                      ></button>
                     )}
                   </span>
                 )}
@@ -512,7 +512,7 @@ export default function ProjectDetailPage() {
                 <h1 className="text-lg font-bold text-gray-900 group flex items-center gap-2">
                   {project.name}
                   {isManager && (
-                    <button onClick={() => { setTitleValue(project.name); setEditingTitle(true) }} className="text-xs text-gray-300 hover:text-brand-600" title="Edit nama project">✏️</button>
+                    <button onClick={() => { setTitleValue(project.name); setEditingTitle(true) }} className="text-xs text-gray-300 hover:text-brand-600" title="Edit nama project"></button>
                   )}
                 </h1>
               )}
@@ -549,7 +549,7 @@ export default function ProjectDetailPage() {
                       }}
                       className="text-gray-300 hover:text-brand-600"
                       title="Edit info"
-                    >✏️</button>
+                    ></button>
                   )}
                 </div>
               )}
@@ -701,7 +701,7 @@ export default function ProjectDetailPage() {
               <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
                 <DialogKeyboard onClose={() => setConfirmStatusChange(null)} />
                 <p className="font-semibold text-gray-800">
-                  {confirmStatusChange === 'FAILED' ? '⚠️ Tandai project sebagai Failed?' : '⚠️ Batalkan project ini?'}
+                  {confirmStatusChange === 'FAILED' ? '⚠ Tandai project sebagai Failed?' : '⚠ Batalkan project ini?'}
                 </p>
                 <p className="text-sm text-gray-500">
                   {confirmStatusChange === 'FAILED'
@@ -911,7 +911,7 @@ export default function ProjectDetailPage() {
                 >
                   {task.status === 'DONE' && <span className="text-white text-xs">✓</span>}
                   {task.status === 'IN_PROGRESS' && <span className="w-2 h-2 bg-brand-500 rounded-full" />}
-                  {task.status === 'BLOCKED' && <span className="text-gray-400 text-xs">🔒</span>}
+                  {task.status === 'BLOCKED' && <span className="text-gray-500 text-xs">Terblokir</span>}
                 </button>
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm ${task.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-800'}`}>
@@ -953,7 +953,7 @@ export default function ProjectDetailPage() {
               {/* Comments / discussion */}
               <div className="mt-2 pl-8">
                 <button onClick={() => toggleComments(task.id)} className="text-xs text-gray-400 hover:text-brand-500">
-                  💬 {openCommentsTaskId === task.id ? 'Tutup diskusi' : `Diskusi${task._count?.comments ? ` (${task._count.comments})` : ''}`}
+                  {openCommentsTaskId === task.id ? 'Tutup diskusi' : `Diskusi${task._count?.comments ? ` (${task._count.comments})` : ''}`}
                 </button>
 
                 {openCommentsTaskId === task.id && (
@@ -1768,7 +1768,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
         {project.estimasiBudget != null && <p className="text-xs text-gray-600">Estimasi budget belanja: Rp {Number(project.estimasiBudget).toLocaleString('id-ID')}</p>}
         {project.quotationFileUrl && (
           <a href={project.quotationFileUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-brand font-medium hover:underline">
-            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download file quotation' : '🔗 Buka link quotation'}
+            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download file quotation' : 'Buka link quotation'}
           </a>
         )}
       </div>
@@ -1808,7 +1808,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
             return (
               <p className={`text-xs mt-1 font-semibold ${margin >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
                 Estimasi margin: {margin >= 0 ? '+' : ''}Rp {Math.abs(Math.round(margin)).toLocaleString('id-ID')} ({pct}%)
-                {margin < 0 && ' ⚠️ Budget melebihi nilai project'}
+                {margin < 0 && ' ⚠ Budget melebihi nilai project'}
               </p>
             )
           })()}
@@ -1841,7 +1841,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
           <span className="text-xs text-gray-700 truncate flex-1">{project.quotationFileName || 'File Quotation'}</span>
           <a href={project.quotationFileUrl} target="_blank" rel="noopener noreferrer"
             className="text-xs text-brand font-medium hover:underline shrink-0">
-            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download' : '🔗 Buka link'}
+            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download' : 'Buka link'}
           </a>
           {confirmDelete ? (
             <span className="inline-flex items-center gap-1 shrink-0">
@@ -1888,7 +1888,6 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
       <div className="card p-4 border-t-4 border-emerald-400">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-xl shrink-0">✅</span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-emerald-800">Nilai Final Project</p>
               <p className="text-sm font-bold text-gray-800 mt-0.5">
@@ -1921,7 +1920,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
               <p className="text-xs text-gray-400 mt-0.5">Tercatat di dashboard Finance &amp; Management</p>
             </div>
           </div>
-          <button onClick={bukaModeUbah} className="text-xs text-brand hover:underline shrink-0">✏ Ubah</button>
+          <button onClick={bukaModeUbah} className="text-xs text-brand hover:underline shrink-0">Ubah</button>
         </div>
         {fileSection}
         {open && formModal('Ubah Nilai Final Project')}
@@ -1933,7 +1932,6 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
   return (
     <div className="card p-5 border-t-4 border-amber-400 space-y-3">
       <div className="flex items-start gap-3">
-        <span className="text-2xl shrink-0">💰</span>
         <div>
           <p className="text-sm font-semibold text-amber-800">Catat Nilai Penawaran & Estimasi Budget</p>
           <p className="text-xs text-gray-500 mt-0.5">
@@ -1993,7 +1991,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
           <p className="text-xs text-gray-400 mt-0.5">Nomor quotation dan invoice dari sistem lama / sebelum launching</p>
         </div>
         {canEdit && !editing && (
-          <button onClick={() => setEditing(true)} className="text-xs text-brand hover:underline">✏ Edit</button>
+          <button onClick={() => setEditing(true)} className="text-xs text-brand hover:underline">Edit</button>
         )}
       </div>
 

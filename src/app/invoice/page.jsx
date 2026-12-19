@@ -105,7 +105,7 @@ export default function InvoiceListPage() {
           {session?.user && ['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session.user.role) && (
             <Link href="/invoice/bulk-create"
               className="text-sm px-4 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700 font-medium">
-              ⚡ Generate Invoice Massal
+              Generate Invoice Massal
             </Link>
           )}
         </div>
@@ -159,7 +159,7 @@ export default function InvoiceListPage() {
           <div className="card border-t-4 border-amber-400 overflow-hidden">
             <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-gray-100">
               <div>
-                <p className="text-sm font-semibold text-gray-800">⏳ Antrian Invoice · Perlu Segera Dibuat</p>
+                <p className="text-sm font-semibold text-gray-800">Antrian Invoice · Perlu Segera Dibuat</p>
                 <p className="text-xs text-gray-400 mt-0.5">Quotation WON yang tanggal pelaksanaannya sudah lewat &amp; belum ada invoice terkirim</p>
               </div>
               {!queueLoading && <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">{queue.length}</span>}

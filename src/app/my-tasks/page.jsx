@@ -153,7 +153,7 @@ function ReadOnlyTaskCard({ item }) {
               </Link>
             )}
             {item.timing && (() => {
-              const t = { daily: '☀️ Harian', weekly: '📅 Mingguan', monthly: '🗓️ Bulanan', yearly: '📆 Tahunan', periodic: '🔁 Berkala' }[item.timing]
+              const t = { daily: 'Harian', weekly: 'Mingguan', monthly: 'Bulanan', yearly: 'Tahunan', periodic: 'Berkala' }[item.timing]
               return t ? <span className="text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-200 px-1.5 py-0.5 rounded-md">{t}</span> : null
             })()}
           </div>
@@ -201,7 +201,6 @@ function ReadOnlyTaskCard({ item }) {
         onClick={toggleComments}
         className="w-full flex items-center gap-1.5 px-3 py-1.5 border-t border-gray-50 text-xs text-gray-400 hover:text-brand-500 hover:bg-gray-50 transition-colors rounded-b-xl"
       >
-        <span>💬</span>
         <span>{showComments ? 'Tutup komentar' : `Komentar${comments?.length ? ` (${comments.length})` : ''}`}</span>
       </button>
 
@@ -432,7 +431,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
           {!showNote && !needNote && (
             <button onClick={() => setShowNote(v => !v)}
               className="text-xs text-gray-400 hover:text-gray-600 flex items-center gap-1">
-              ✏ Catatan
+              Catatan
             </button>
           )}
           {item.latestUpdate?.savedAt && (
@@ -579,7 +578,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
           }`}>
             <div>
               <p className="font-bold text-white text-sm">
-                {isOnTime ? `☀️ Morning Briefing, check-in paling lambat ${MORNING_DEADLINE_LABEL} WIB` : '⚠️ Check-in pagi (terlambat)'}
+                {isOnTime ? `Morning Briefing, check-in paling lambat ${MORNING_DEADLINE_LABEL} WIB` : '⚠ Check-in pagi (terlambat)'}
               </p>
               <p className="text-xs text-white/75 mt-0.5">
                 {isOnTime ? 'Klik untuk konfirmasi kehadiran briefing & cek tugas hari ini'
@@ -617,9 +616,9 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                 <div className={`w-2 h-2 rounded-full shrink-0 ${briefingStatus.izin ? 'bg-blue-500' : briefingStatus.late ? 'bg-amber-500' : 'bg-green-500'}`} />
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm font-semibold ${briefingStatus.izin ? 'text-blue-700' : briefingStatus.late ? 'text-amber-700' : 'text-green-700'}`}>
-                    {briefingStatus.izin ? '🔄 Izin project, tercatat'
-                    : briefingStatus.late ? `⚠️ Hadir briefing (telat)${briefingStatus.time ? ` · ${briefingStatus.time} WIB` : ''}`
-                    : `☀️ Hadir briefing tepat waktu${briefingStatus.time ? ` · ${briefingStatus.time} WIB` : ''}`}
+                    {briefingStatus.izin ? 'Izin project, tercatat'
+                    : briefingStatus.late ? `⚠ Hadir briefing (telat)${briefingStatus.time ? ` · ${briefingStatus.time} WIB` : ''}`
+                    : `Hadir briefing tepat waktu${briefingStatus.time ? ` · ${briefingStatus.time} WIB` : ''}`}
                   </p>
                 </div>
               </div>
@@ -629,8 +628,8 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                   <div className={`w-2 h-2 rounded-full shrink-0 ${morningLate ? 'bg-amber-500' : 'bg-green-500'}`} />
                   <p className={`text-sm font-semibold ${morningLate ? 'text-amber-700' : 'text-green-700'}`}>
                     {morningLate
-                      ? `⚠️ Check-in pagi tercatat (terlambat) · ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
-                      : `☀️ Check-in pagi tercatat · ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
+                      ? `⚠ Check-in pagi tercatat (terlambat) · ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
+                      : `Check-in pagi tercatat · ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
                     }
                   </p>
                 </div>
@@ -646,7 +645,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                     : excuseStatus.morning === 'REJECTED' ? 'bg-red-100 text-red-700'
                     : 'bg-yellow-100 text-yellow-700'
                   }`}>
-                    {excuseStatus.morning === 'APPROVED' ? '✓ Alasan diterima' : excuseStatus.morning === 'REJECTED' ? '✗ Alasan ditolak' : '⏳ Alasan pending review'}
+                    {excuseStatus.morning === 'APPROVED' ? '✓ Alasan diterima' : excuseStatus.morning === 'REJECTED' ? '✗ Alasan ditolak' : 'Alasan pending review'}
                   </span>
                 )}
               </div>
@@ -678,7 +677,6 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
       {/* Reminder absensi aplikasi setelah check-in pagi */}
       {showAbsensiReminder && hasMorning && (
         <div className="rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 flex items-start gap-3">
-          <span className="text-lg shrink-0">⏰</span>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-amber-800">Jangan lupa melakukan absensi pada pukul 10.00 WIB di aplikasi Absensi Watermark Indonesia</p>
           </div>
@@ -710,7 +708,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                   : excuseStatus.evening === 'REJECTED' ? 'bg-red-100 text-red-700'
                   : 'bg-yellow-100 text-yellow-700'
                 }`}>
-                  {excuseStatus.evening === 'APPROVED' ? '✓ Alasan diterima' : excuseStatus.evening === 'REJECTED' ? '✗ Alasan ditolak' : '⏳ Alasan pending review'}
+                  {excuseStatus.evening === 'APPROVED' ? '✓ Alasan diterima' : excuseStatus.evening === 'REJECTED' ? '✗ Alasan ditolak' : 'Alasan pending review'}
                 </span>
               )}
             </div>
@@ -725,9 +723,9 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className={`font-bold text-sm ${isOverdue ? 'text-orange-700' : allTasksDone ? 'text-green-700' : 'text-blue-700'}`}>
-                  {isOverdue ? '⚠️ Terlambat, check-in harus dikirim sebelum 21:00'
-                  : !eveningOpen ? `🕔 Konfirmasi selesai kerja dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB`
-                  : allTasksDone ? '✅ Semua task sudah diupdate, konfirmasi selesai kerja'
+                  {isOverdue ? '⚠ Terlambat, check-in harus dikirim sebelum 21:00'
+                  : !eveningOpen ? `Konfirmasi selesai kerja dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB`
+                  : allTasksDone ? 'Semua task sudah diupdate, konfirmasi selesai kerja'
                   : 'Sudah selesai kerja hari ini?'}
                 </p>
                 <p className="text-xs text-gray-500 mt-0.5">
@@ -753,7 +751,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                 : isOverdue ? 'bg-orange-500 hover:bg-orange-600'
                 : 'bg-green-600 hover:bg-green-700'
               }`}>
-              {submitting ? 'Mengirim...' : !eveningOpen ? `🔒 Dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` : !allTasksDone ? '⏳ Update semua task dulu...' : '✓ Konfirmasi Selesai Kerja'}
+              {submitting ? 'Mengirim...' : !eveningOpen ? `Dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` : !allTasksDone ? 'Update semua task dulu...' : '✓ Konfirmasi Selesai Kerja'}
             </button>
           </div>
           {/* Evening excuse form */}
@@ -784,7 +782,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
             }`}>
               {excuseStatus.evening === 'APPROVED' ? '✓ Alasan laporan sore diterima Director'
               : excuseStatus.evening === 'REJECTED' ? '✗ Alasan laporan sore ditolak Director'
-              : '⏳ Alasan laporan sore menunggu review Director'}
+              : 'Alasan laporan sore menunggu review Director'}
             </div>
           )}
           </div>
@@ -835,7 +833,6 @@ function DisciplineLeaderboard({ currentUserId }) {
       <button onClick={toggle}
         className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
         <div className="flex items-center gap-2">
-          <span className="text-base">🏆</span>
           <div className="text-left">
             <p className="text-sm font-bold text-gray-800">Disiplin Tim · {monthLabel}</p>
           </div>
@@ -872,7 +869,7 @@ function DisciplineLeaderboard({ currentUserId }) {
               <div className="divide-y divide-gray-50">
                 {data.rows.map((row, i) => {
                   const isMe = row.userId === currentUserId
-                  const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : null
+                  const medal = i === 0 ? '' : i === 1 ? '' : i === 2 ? '' : null
                   const div = DIV_BADGE[row.divisi] || { label: '-', color: 'bg-gray-100 text-gray-500' }
                   const scoreColor = row.avgScore >= 75 ? 'text-green-600' : row.avgScore >= 50 ? 'text-amber-500' : 'text-red-400'
                   return (
@@ -991,7 +988,7 @@ function FinanceMeetingCard({ meetingType, weekDate, log: initialLog, potentialA
     <div className={`rounded-2xl border-2 p-4 space-y-3 ${cfg.color}`}>
       <div className="flex items-center justify-between">
         <div>
-          <p className={`text-sm font-bold ${cfg.header}`}>💼 Meeting {cfg.title} · Jumat, {fridayStr}</p>
+          <p className={`text-sm font-bold ${cfg.header}`}>Meeting {cfg.title} · Jumat, {fridayStr}</p>
           <p className={`text-xs mt-0.5 ${cfg.sub}`}>Rekap mingguan A/R · A/P · Catatan</p>
         </div>
         {log && !editing && canWrite && (
@@ -1217,12 +1214,12 @@ function FinanceMeetingSection({ show, onSaved }) {
 // ── AddTaskForm ───────────────────────────────────────────────────────────────
 
 const TIMING_OPTIONS = [
-  { value: 'daily',    label: '☀️ Harian',   color: 'bg-orange-100 text-orange-700 border-orange-300' },
-  { value: 'weekly',   label: '📅 Mingguan',  color: 'bg-blue-100 text-blue-700 border-blue-300' },
-  { value: 'monthly',  label: '🗓️ Bulanan',   color: 'bg-violet-100 text-violet-700 border-violet-300' },
-  { value: 'yearly',   label: '📆 Tahunan',   color: 'bg-emerald-100 text-emerald-700 border-emerald-300' },
-  { value: 'periodic', label: '🔁 Berkala',   color: 'bg-teal-100 text-teal-700 border-teal-300' },
-  { value: '',         label: '📝 Sekali jalan', color: 'bg-gray-100 text-gray-600 border-gray-300' },
+  { value: 'daily',    label: 'Harian',   color: 'bg-orange-100 text-orange-700 border-orange-300' },
+  { value: 'weekly',   label: 'Mingguan',  color: 'bg-blue-100 text-blue-700 border-blue-300' },
+  { value: 'monthly',  label: 'Bulanan',   color: 'bg-violet-100 text-violet-700 border-violet-300' },
+  { value: 'yearly',   label: 'Tahunan',   color: 'bg-emerald-100 text-emerald-700 border-emerald-300' },
+  { value: 'periodic', label: 'Berkala',   color: 'bg-teal-100 text-teal-700 border-teal-300' },
+  { value: '',         label: 'Sekali jalan', color: 'bg-gray-100 text-gray-600 border-gray-300' },
 ]
 
 function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
@@ -1306,7 +1303,7 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
       </div>
       {categoryKey && !timingTakesCategory(timing) && (
         <p className="text-xs text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
-          Tugas rutin ({activeTiming.label.replace(/^\S+\s/, '')}) tidak perlu kategori. Pilih <b>☀️ Harian</b> atau <b>📝 Sekali jalan</b> untuk pekerjaan yang ingin dicatat kategorinya.
+          Tugas rutin ({activeTiming.label.replace(/^\S+\s/, '')}) tidak perlu kategori. Pilih <b>Harian</b> atau <b>Sekali jalan</b> untuk pekerjaan yang ingin dicatat kategorinya.
         </p>
       )}
       {needCat && (
@@ -1464,7 +1461,6 @@ function MemberPersonalTaskTabs({ name, tasks }) {
                 className={`flex-shrink-0 flex items-center gap-1 px-3 py-2 text-xs font-medium transition-all border-b-2 ${
                   isActive ? tab.active : 'border-transparent text-gray-400 hover:text-gray-600'
                 }`}>
-                <span>{tab.icon}</span>
                 <span>{tab.label}</span>
                 <span className={`text-xs rounded-full px-1 py-0.5 font-semibold ${
                   allDone ? 'bg-green-100 text-green-700' : isActive ? tab.badge : 'bg-gray-100 text-gray-400'
@@ -1601,7 +1597,7 @@ function DivisionGroup({ group, onSave }) {
   )
 }
 
-function CollapsibleSection({ title, count, defaultOpen = false, icon, accent, children }) {
+function CollapsibleSection({ title, count, defaultOpen = false, accent, children }) {
   const [open, setOpen] = useState(defaultOpen)
   const headerCls = accent
     ? `w-full flex items-center justify-between px-4 py-3 text-left transition-colors ${accent}`
@@ -1613,7 +1609,6 @@ function CollapsibleSection({ title, count, defaultOpen = false, icon, accent, c
     <div className="rounded-2xl overflow-hidden border border-gray-100 bg-white shadow-sm">
       <button onClick={() => setOpen(o => !o)} className={headerCls}>
         <div className="flex items-center gap-2">
-          {icon && <span>{icon}</span>}
           <span className={titleCls}>{title}</span>
           {count != null && <span className={countCls}>{count}</span>}
         </div>
@@ -1676,22 +1671,22 @@ function MyProjectTaskList({ items, onSave, title }) {
 }
 
 const TIMING_TAB_DEFS = [
-  { key: 'daily',    label: 'Harian',   icon: '☀️',
+  { key: 'daily',    label: 'Harian',
     active: 'border-orange-400 text-orange-700 bg-orange-50',
     badge:  'bg-orange-100 text-orange-700' },
-  { key: 'weekly',   label: 'Mingguan', icon: '📅',
+  { key: 'weekly',   label: 'Mingguan',
     active: 'border-blue-500 text-blue-700 bg-blue-50',
     badge:  'bg-blue-100 text-blue-700' },
-  { key: 'monthly',  label: 'Bulanan',  icon: '🗓️',
+  { key: 'monthly',  label: 'Bulanan',
     active: 'border-violet-500 text-violet-700 bg-violet-50',
     badge:  'bg-violet-100 text-violet-700' },
-  { key: 'yearly',   label: 'Tahunan',  icon: '📆',
+  { key: 'yearly',   label: 'Tahunan',
     active: 'border-emerald-500 text-emerald-700 bg-emerald-50',
     badge:  'bg-emerald-100 text-emerald-700' },
-  { key: 'periodic', label: 'Berkala',  icon: '🔁',
+  { key: 'periodic', label: 'Berkala',
     active: 'border-teal-500 text-teal-700 bg-teal-50',
     badge:  'bg-teal-100 text-teal-700' },
-  { key: 'other',    label: 'Sekali jalan', icon: '📝',
+  { key: 'other',    label: 'Sekali jalan',
     active: 'border-gray-500 text-gray-700 bg-gray-50',
     badge:  'bg-gray-200 text-gray-600' },
 ]
@@ -1729,7 +1724,6 @@ function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
                 isActive ? tab.active : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-100/60'
               }`}
             >
-              <span>{tab.icon}</span>
               <span>{tab.label}</span>
               <span className={`text-xs rounded-full px-1.5 py-0.5 font-semibold ${
                 allDone ? 'bg-green-100 text-green-700' : isActive ? tab.badge : 'bg-gray-200 text-gray-500'
@@ -2000,7 +1994,7 @@ function MyTasksPageBody() {
 
           {data.deadlinePassed && myPending.length > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 21:00 · {myPending.length} tugasmu belum di-update</p>
+              <p className="text-sm font-bold text-red-700">Sudah lewat 21:00 · {myPending.length} tugasmu belum di-update</p>
             </div>
           )}
 
@@ -2048,7 +2042,7 @@ function MyTasksPageBody() {
             </div>
             {data.deadlinePassed && (teamItems.length - teamDone) > 0 && (
               <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3 mb-3">
-                <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 21:00 · {teamItems.length - teamDone} anggota belum update</p>
+                <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00 · {teamItems.length - teamDone} anggota belum update</p>
               </div>
             )}
             <div className="space-y-3">
@@ -2105,7 +2099,7 @@ function MyTasksPageBody() {
           </div>
           {data.deadlinePassed && (totalItems - totalDone) > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat jam 21:00 · {totalItems - totalDone} anggota belum update</p>
+              <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00 · {totalItems - totalDone} anggota belum update</p>
             </div>
           )}
           {data.groups.map(group => (
@@ -2183,7 +2177,7 @@ function MyTasksPageBody() {
           {/* Overdue alert */}
           {data.deadlinePassed && myPending.length > 0 && (
             <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">⏰ Sudah lewat 21:00 · {myPending.length} tugasmu belum di-update</p>
+              <p className="text-sm font-bold text-red-700">Sudah lewat 21:00 · {myPending.length} tugasmu belum di-update</p>
             </div>
           )}
 
@@ -2367,7 +2361,6 @@ function MyTasksPageBody() {
         {/* Empty state */}
         {allItems.length === 0 && personalTasks.length === 0 && (
           <div className="text-center py-12 text-gray-400">
-            <p className="text-4xl mb-3">🎯</p>
             <p className="font-semibold text-gray-500">Tidak ada tugas aktif</p>
             <p className="text-sm mt-1">Tambahkan to-do atau tunggu PM assign task baru</p>
           </div>

@@ -231,13 +231,13 @@ export default function QuotationFromFilePage() {
               <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2">
                 <span className="text-xs text-emerald-900 flex-1 min-w-0">PM sudah mengunggah file quotation ke project ini: <strong>{project.quotationFileName || 'quotation.pdf'}</strong></span>
                 <button type="button" onClick={() => readPdf(true)} disabled={parsing} className="btn-primary text-xs disabled:opacity-50">
-                  {parsing && useProjectFile ? 'Membaca…' : '📄 Baca file ini'}
+                  {parsing && useProjectFile ? 'Membaca…' : 'Baca file ini'}
                 </button>
               </div>
             )}
             {projectLink && (
               <p className="mb-3 text-xs text-gray-600">
-                Link quotation dari PM: <a href={projectLink} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">🔗 buka</a>, unduh sebagai PDF, lalu pilih di bawah.
+                Link quotation dari PM: <a href={projectLink} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">buka</a>, unduh sebagai PDF, lalu pilih di bawah.
               </p>
             )}
             <label className="block text-xs font-medium text-gray-600 mb-1">PDF quotation dari PM</label>
@@ -247,7 +247,7 @@ export default function QuotationFromFilePage() {
               onError={m => setParseErr(m)} />
             <div className="flex flex-wrap items-center gap-2 mt-2">
               <button type="button" onClick={() => readPdf(false)} disabled={!file || parsing} className="btn-primary text-sm disabled:opacity-50">
-                {parsing ? 'Membaca…' : '📄 Baca PDF'}
+                {parsing ? 'Membaca…' : 'Baca PDF'}
               </button>
               <span className="text-xs text-gray-400">atau</span>
               <button type="button" onClick={() => { setParsed(null); setUseProjectFile(false); startForm(null) }} className="btn-secondary text-sm">Isi manual</button>

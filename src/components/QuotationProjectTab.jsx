@@ -156,7 +156,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
           <button
             onClick={openLinkPicker}
             className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
-            🔗 Hubungkan Quotation
+            Hubungkan Quotation
           </button>
           <Link
             href={`/quotation/new?projectId=${project.id}`}
@@ -328,7 +328,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                   </button>
                   <button onClick={() => markWon(q.id)}
                     className="text-sm px-3 py-1.5 rounded-lg bg-green-700 text-white hover:bg-green-800">
-                    🏆 Won
+                    Won
                   </button>
                 </>
               )}

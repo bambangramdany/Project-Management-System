@@ -62,7 +62,6 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
         </div>
         {done ? (
           <div className="p-8 text-center">
-            <p className="text-4xl mb-2">✅</p>
             <p className="font-bold text-green-700">Laporan terkirim ke PIC & Direktur</p>
           </div>
         ) : (
@@ -214,8 +213,8 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                 {/* Tab buttons */}
                 <div className="flex border-b border-amber-200">
                   {[
-                    { key: 'rundown', label: '📋 Rundown', active: showRundown, toggle: () => { setShowRundown(true); setShowCrew(false); setShowIssues(false) } },
-                    { key: 'crew',    label: `👥 Crew (${checkedInCount}/${crew.length})`, active: showCrew,    toggle: () => { setShowCrew(true); setShowRundown(false); setShowIssues(false) } },
+                    { key: 'rundown', label: 'Rundown', active: showRundown, toggle: () => { setShowRundown(true); setShowCrew(false); setShowIssues(false) } },
+                    { key: 'crew',    label: `Crew (${checkedInCount}/${crew.length})`, active: showCrew,    toggle: () => { setShowCrew(true); setShowRundown(false); setShowIssues(false) } },
                     { key: 'issues',  label: `⚠ Masalah${issues.length > 0 ? ` (${issues.length})` : ''}`, active: showIssues, toggle: () => { setShowIssues(true); setShowRundown(false); setShowCrew(false) } },
                   ].map(tab => (
                     <button key={tab.key} onClick={tab.toggle}
@@ -311,7 +310,7 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                 {showIssues && (
                   <div className="p-3 space-y-2">
                     {issues.length === 0 ? (
-                      <p className="text-xs text-gray-400 text-center py-4">Tidak ada masalah aktif 🎉</p>
+                      <p className="text-xs text-gray-400 text-center py-4">Tidak ada masalah aktif </p>
                     ) : (
                       issues.map(issue => {
                         const urg = URGENCY[issue.urgency] || URGENCY.MEDIUM

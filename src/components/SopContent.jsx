@@ -324,7 +324,7 @@ export default function SopContent() {
 
         <H2>V. Catatan Penting</H2>
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-800">
-          <p className="font-bold mb-2">⚠️ Tidak semua kondisi di atas berarti perusahaan bisa langsung mem-PHK karyawan.</p>
+          <p className="font-bold mb-2">⚠ Tidak semua kondisi di atas berarti perusahaan bisa langsung mem-PHK karyawan.</p>
           <ul className="list-disc list-inside space-y-1">
             <li>Setiap kasus PHK wajib melalui proses yang sesuai hukum ketenagakerjaan yang berlaku.</li>
             <li>Hak-hak karyawan (pesangon, uang penghargaan masa kerja, uang penggantian hak) dihitung sesuai UU No. 6 Tahun 2023 dan PP No. 35 Tahun 2021.</li>
