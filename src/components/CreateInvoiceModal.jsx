@@ -170,12 +170,12 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
                     Gabungkan <span className="font-mono">{a.quotationNumber}</span>
                     {a.eventName && <span className="text-gray-500"> {a.eventName}</span>}
                     <span className="text-gray-500"> · {fmt(a.total)}</span>
-                    {!a.compatible && <span className="block text-[11px] text-amber-700">Tidak bisa digabung ({a.reason}), buat invoice terpisah dari quotation Add Cost-nya.</span>}
+                    {!a.compatible && <span className="block text-xs text-amber-700">Tidak bisa digabung ({a.reason}), buat invoice terpisah dari quotation Add Cost-nya.</span>}
                   </span>
                 </label>
               ))}
               {billing.addCosts.length > 0 && (
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs text-gray-500">
                   Dicentang = item Add Cost ditambahkan sesudah item quotation ini, total/agency fee/PPN dihitung gabungan, dan Add Cost tidak muncul lagi sebagai belum ditagih.
                   Tidak dicentang = Add Cost ditagih dengan invoice sendiri.
                 </p>

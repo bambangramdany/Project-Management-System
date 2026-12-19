@@ -274,11 +274,11 @@ function KasTab() {
               {!tx.paymentRequestId && (
                 confirmDeleteId === tx.id ? (
                   <span className="inline-flex items-center gap-1 mt-1">
-                    <button onClick={() => remove(tx.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
-                    <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
+                    <button onClick={() => remove(tx.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
+                    <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                   </span>
                 ) : (
-                  <button onClick={() => setConfirmDeleteId(tx.id)} className="text-[10px] text-gray-400 hover:text-red-500">Hapus</button>
+                  <button onClick={() => setConfirmDeleteId(tx.id)} className="text-xs text-gray-400 hover:text-red-500">Hapus</button>
                 )
               )}
             </div>
@@ -453,11 +453,11 @@ function OpexTab() {
                 {!isAuto && (
                   confirmDeleteId === e.id ? (
                     <span className="inline-flex items-center gap-1 mt-1">
-                      <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
-                      <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
+                      <button onClick={() => remove(e.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
+                      <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                     </span>
                   ) : (
-                    <button onClick={() => setConfirmDeleteId(e.id)} className="text-[10px] text-gray-400 hover:text-red-500">Hapus</button>
+                    <button onClick={() => setConfirmDeleteId(e.id)} className="text-xs text-gray-400 hover:text-red-500">Hapus</button>
                   )
                 )}
               </div>
@@ -509,8 +509,8 @@ function InterestRow({ p, debtId, canManage, onAction, now }) {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-gray-700 font-medium">Cicilan Bunga ke-{p.installmentNo}</span>
           <span className="text-gray-400 text-xs">{fmtDate(p.dueDate)}</span>
-          {overdue && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">Lewat Tenggat</span>}
-          {paid && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">Lunas</span>}
+          {overdue && <span className="text-xs px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">Lewat Tenggat</span>}
+          {paid && <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">Lunas</span>}
         </div>
         <p className="text-xs text-gray-400 mt-0.5">Bunga: {fmt(p.interestAmount)}</p>
       </div>
@@ -524,7 +524,7 @@ function InterestRow({ p, debtId, canManage, onAction, now }) {
         </div>
       )}
       {!canManage && (
-        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0 ${paid ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+        <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium shrink-0 ${paid ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
           {paid ? 'Lunas' : 'Belum'}
         </span>
       )}
@@ -541,14 +541,14 @@ function PrincipalRow({ p, debtId, canManage, onAction, now }) {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-gray-900 font-semibold">Pelunasan Pokok</span>
           <span className="text-gray-400 text-xs">{fmtDate(p.dueDate)}</span>
-          {overdue && !principalPaid && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">Lewat Tenggat</span>}
-          {principalPaid && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">Lunas</span>}
+          {overdue && !principalPaid && <span className="text-xs px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">Lewat Tenggat</span>}
+          {principalPaid && <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">Lunas</span>}
         </div>
         <p className="text-xs text-gray-400 mt-0.5">
           Hutang Pokok: <span className="font-semibold text-gray-700">{fmt(p.principalAmount)}</span>
           {principalPaid && p.principalPaidAt && <span className="text-green-600 ml-2">· dibayar {fmtDate(p.principalPaidAt)}</span>}
         </p>
-        <p className="text-[11px] text-amber-600 mt-0.5">Transfer terpisah dari cicilan bunga</p>
+        <p className="text-xs text-amber-600 mt-0.5">Transfer terpisah dari cicilan bunga</p>
       </div>
       {canManage && !principalPaid && (
         <button onClick={() => onAction(debtId, p.id, 'mark_principal_paid')}
@@ -559,7 +559,7 @@ function PrincipalRow({ p, debtId, canManage, onAction, now }) {
           className="text-xs px-2 py-1 rounded-md bg-green-100 text-green-700 hover:bg-green-200 shrink-0">Lunas ✓</button>
       )}
       {!canManage && (
-        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0 ${principalPaid ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+        <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium shrink-0 ${principalPaid ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
           {principalPaid ? 'Lunas' : 'Belum'}
         </span>
       )}
@@ -653,7 +653,7 @@ function HutangTab({ canManage }) {
             { label: 'Bunga Sudah Dibayar', val: grandTotals.bungaSudahDibayar, color: 'green' },
           ].map(({ label, val, color }) => (
             <div key={label} className={`card p-3 border-t-2 border-${color}-300`}>
-              <p className="text-[11px] text-gray-500">{label}</p>
+              <p className="text-xs text-gray-500">{label}</p>
               <p className={`text-sm font-bold text-${color}-700 mt-0.5`}>{fmt(val)}</p>
             </div>
           ))}
@@ -693,13 +693,13 @@ function HutangTab({ canManage }) {
                         {nextPayment ? (
                           <span>{fmtDate(nextPayment.dueDate)}
                             {countdown && (
-                              <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium ${countdown.tone === 'overdue' ? 'bg-red-100 text-red-700' : countdown.tone === 'soon' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'}`}>{countdown.text}</span>
+                              <span className={`ml-1 px-1.5 py-0.5 rounded-full text-xs font-medium ${countdown.tone === 'overdue' ? 'bg-red-100 text-red-700' : countdown.tone === 'soon' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'}`}>{countdown.text}</span>
                             )}
                           </span>
                         ) : '-'}
                       </td>
                       <td className="py-2 pr-3">
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+                        <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
                           {debt.status === 'PAID_OFF' ? 'Lunas' : 'Aktif'}
                         </span>
                       </td>
@@ -791,7 +791,7 @@ function HutangTab({ canManage }) {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-base font-semibold text-gray-900">{debt.lenderName}</h3>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+                  <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
                     {debt.status === 'PAID_OFF' ? 'Lunas' : 'Aktif'}
                   </span>
                 </div>
@@ -820,9 +820,9 @@ function HutangTab({ canManage }) {
                 { label: 'Bunga per Siklus', val: debt.monthlyInterest, bg: 'bg-gray-50', text: 'text-gray-900', sub: `${debt.interestRate}% × pokok` },
               ].map(({ label, val, bg, text, sub }) => (
                 <div key={label} className={`p-2.5 rounded-lg ${bg}`}>
-                  <p className="text-[11px] text-gray-500">{label}</p>
+                  <p className="text-xs text-gray-500">{label}</p>
                   <p className={`text-sm font-bold ${text}`}>{fmt(val)}</p>
-                  <p className="text-[10px] text-gray-400">{sub}</p>
+                  <p className="text-xs text-gray-400">{sub}</p>
                 </div>
               ))}
             </div>
@@ -834,14 +834,14 @@ function HutangTab({ canManage }) {
             {isExpanded && (
               <div className="mt-3 border-t border-gray-100">
                 <div className="mt-2">
-                  <p className="text-xs font-semibold text-brand-700 mb-1 uppercase tracking-wide">Cicilan Bunga ({paidInterestCount}/{interestPayments.length} lunas)</p>
+                  <p className="text-xs font-semibold text-brand-700 mb-1">Cicilan Bunga ({paidInterestCount}/{interestPayments.length} lunas)</p>
                   {interestPayments.map(p => (
                     <InterestRow key={p.id} p={p} debtId={debt.id} canManage={canManage} onAction={doAction} now={now} />
                   ))}
                 </div>
                 {principalPayment && (
                   <div className="mt-4 pt-3 border-t-2 border-dashed border-amber-200">
-                    <p className="text-xs font-semibold text-amber-700 mb-1 uppercase tracking-wide">Pelunasan Pokok · Transfer Terpisah</p>
+                    <p className="text-xs font-semibold text-amber-700 mb-1">Pelunasan Pokok · Transfer Terpisah</p>
                     <PrincipalRow p={principalPayment} debtId={debt.id} canManage={canManage} onAction={doAction} now={now} interestPayments={interestPayments} />
                   </div>
                 )}
@@ -868,7 +868,7 @@ function HutangTab({ canManage }) {
                 <div>
                   <label className="label">Pokok Pinjaman</label>
                   <div className="input bg-gray-50 text-gray-500 cursor-not-allowed">{fmt(editDebt.principal)}</div>
-                  <p className="text-[11px] text-gray-400 mt-1">Tidak bisa diubah</p>
+                  <p className="text-xs text-gray-400 mt-1">Tidak bisa diubah</p>
                 </div>
                 <div>
                   <label className="label">Bunga per Siklus (%)</label>
@@ -1044,7 +1044,7 @@ function AsetTab() {
                 <td className="px-4 py-3 font-medium text-gray-800">
                   {a.name}
                   {a.notes && <p className="text-xs text-gray-400 font-normal mt-0.5">{a.notes}</p>}
-                  <p className="text-[10px] text-gray-400 sm:hidden mt-0.5">{new Date(a.acquisitionDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</p>
+                  <p className="text-xs text-gray-400 sm:hidden mt-0.5">{new Date(a.acquisitionDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</p>
                 </td>
                 <td className="px-4 py-3 hidden sm:table-cell">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{ASSET_CATEGORY_LABEL[a.category]}</span>

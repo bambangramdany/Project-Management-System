@@ -41,13 +41,13 @@ function toInputDate(dateStr) {
 function InfoRow({ label, value }) {
   if (value === null || value === undefined || value === '') return (
     <div className="flex flex-col gap-0.5 py-2 border-b border-gray-100 last:border-0">
-      <p className="text-[10px] font-medium text-gray-400 uppercase tracking-wide">{label}</p>
+      <p className="text-xs font-medium text-gray-400">{label}</p>
       <p className="text-sm text-gray-400 italic">–</p>
     </div>
   )
   return (
     <div className="flex flex-col gap-0.5 py-2 border-b border-gray-100 last:border-0">
-      <p className="text-[10px] font-medium text-gray-400 uppercase tracking-wide">{label}</p>
+      <p className="text-xs font-medium text-gray-400">{label}</p>
       <p className="text-sm text-gray-800">{value}</p>
     </div>
   )
@@ -338,7 +338,7 @@ export default function ProfilePage() {
         {profile && (
           <div className="card p-5 space-y-1">
             <h2 className="text-sm font-semibold text-ink-800 mb-2">Identitas Kerja</h2>
-            <p className="text-[11px] text-gray-400 mb-2">Data ini dikelola oleh HR/Admin</p>
+            <p className="text-xs text-gray-400 mb-2">Data ini dikelola oleh HR/Admin</p>
             <InfoRow label="NPK" value={profile.npk} />
             <InfoRow label="Jabatan" value={profile.jobTitle} />
             <InfoRow label="Role" value={ROLE_LABEL[profile.role] || profile.role} />

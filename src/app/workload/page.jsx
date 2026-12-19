@@ -640,7 +640,7 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
 
       {/* Active task list — for delegation/reassignment */}
       <div className="mb-4">
-        <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">Tugas Berjalan ({tasks.length})</h3>
+        <h3 className="text-xs font-semibold text-gray-600 mb-2">Tugas Berjalan ({tasks.length})</h3>
         {tasks.length === 0 ? (
           <p className="text-sm text-gray-400">Tidak ada tugas berjalan.</p>
         ) : (
@@ -679,7 +679,7 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
       </div>
 
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+        <h3 className="text-xs font-semibold text-gray-600">
           {showAll ? 'Semua Project' : 'Project Aktif'}
         </h3>
         <button onClick={() => setShowAll(!showAll)} className="text-xs text-brand-500 hover:text-brand-600">
@@ -823,12 +823,12 @@ function GanttView({ workload, dateFrom, dateTo }) {
             {monthTicks.map((t, i) => (
               <div key={i} className="absolute top-0 flex flex-col items-start" style={{ left: `${t.pct}%` }}>
                 <div className="h-full border-l border-dashed border-gray-200" />
-                <span className="text-[10px] text-gray-400 pl-1 whitespace-nowrap">{t.label}</span>
+                <span className="text-xs text-gray-400 pl-1 whitespace-nowrap">{t.label}</span>
               </div>
             ))}
             {todayPct >= 0 && todayPct <= 100 && (
               <div className="absolute top-0 bottom-0 border-l-2 border-red-400 border-dashed" style={{ left: `${todayPct}%` }}>
-                <span className="absolute -top-0 left-1 text-[9px] text-red-400 font-semibold whitespace-nowrap">Hari ini</span>
+                <span className="absolute -top-0 left-1 text-xs text-red-400 font-semibold whitespace-nowrap">Hari ini</span>
               </div>
             )}
           </div>
@@ -840,7 +840,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
                 {/* Person label */}
                 <div className="w-36 shrink-0 pt-1">
                   <p className="text-xs font-semibold text-gray-800 truncate">{row.label}</p>
-                  <p className="text-[10px] text-gray-400 truncate">{row.sub}</p>
+                  <p className="text-xs text-gray-400 truncate">{row.sub}</p>
                 </div>
                 {/* Bars track */}
                 <div className="flex-1 relative h-8 rounded bg-gray-50 border border-gray-100" style={{ minHeight: `${Math.max(32, row.projects.length * 20)}px` }}>
@@ -857,7 +857,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
                       <div key={p.id}
                         onMouseEnter={() => setHovered(p.id)}
                         onMouseLeave={() => setHovered(null)}
-                        className={`absolute rounded-sm text-white text-[10px] font-medium overflow-hidden whitespace-nowrap px-1 flex items-center cursor-default transition-all ${color} ${isHov ? 'z-20 shadow-lg ring-2 ring-white opacity-100' : 'opacity-80'}`}
+                        className={`absolute rounded-sm text-white text-xs font-medium overflow-hidden whitespace-nowrap px-1 flex items-center cursor-default transition-all ${color} ${isHov ? 'z-20 shadow-lg ring-2 ring-white opacity-100' : 'opacity-80'}`}
                         style={{ ...style, top: `${pi * 20 + 4}px`, height: '16px' }}
                         title={`${p.code} · ${p.name}\n${p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID') : '?'} → ${p.endDate ? new Date(p.endDate).toLocaleDateString('id-ID') : '?'}\nStatus: ${p.status}`}
                       >
@@ -867,7 +867,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
                   })}
                 </div>
                 {/* Load badge */}
-                <div className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded mt-1 ${LOAD_COLOR(row.loadScore)}`}>
+                <div className={`shrink-0 text-xs font-bold px-1.5 py-0.5 rounded mt-1 ${LOAD_COLOR(row.loadScore)}`}>
                   {formatScore(row.loadScore)}
                 </div>
               </div>
@@ -875,7 +875,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-3 mt-3 text-[10px] text-gray-500">
+          <div className="flex flex-wrap gap-3 mt-3 text-xs text-gray-500">
             {Object.entries(STATUS_GANTT_COLOR).map(([s, c]) => (
               <span key={s} className="flex items-center gap-1">
                 <span className={`w-3 h-2 rounded-sm inline-block ${c}`} />

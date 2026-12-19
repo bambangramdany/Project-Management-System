@@ -72,9 +72,9 @@ export default function ProjectProfitabilityTab({ project }) {
           { label: 'Realisasi Pengeluaran', value: actualCost > 0 ? fmtRp(actualCost) : '–', sub: actualCost > 0 ? pct(actualCost, revenue) + ' dari nilai' : 'Belum ada realisasi', color: actualCost > 0 ? 'text-orange-600' : 'text-gray-400' },
         ].map(c => (
           <div key={c.label} className="card p-3">
-            <p className="text-[11px] text-gray-400 uppercase tracking-wide">{c.label}</p>
+            <p className="text-xs text-gray-400">{c.label}</p>
             <p className={`text-lg font-bold mt-0.5 ${c.color}`}>{c.value}</p>
-            <p className="text-[11px] text-gray-400 mt-0.5">{c.sub}</p>
+            <p className="text-xs text-gray-400 mt-0.5">{c.sub}</p>
           </div>
         ))}
       </div>
@@ -87,7 +87,7 @@ export default function ProjectProfitabilityTab({ project }) {
             <p className={`text-xl font-bold mt-0.5 ${cls(actualMargin)}`}>{fmtRp(actualMargin)}</p>
           </div>
           <div className="text-right">
-            <p className="text-[11px] text-gray-500">vs Forecast</p>
+            <p className="text-xs text-gray-500">vs Forecast</p>
             <p className={`font-bold text-sm ${cls(actualMargin - forecastMargin)}`}>
               {actualMargin - forecastMargin > 0 ? '+' : ''}{fmtRp(actualMargin - forecastMargin)}
             </p>
@@ -129,10 +129,10 @@ export default function ProjectProfitabilityTab({ project }) {
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50 text-gray-400">
-                  <th className="py-2 px-3 text-left font-semibold uppercase tracking-wide">Item</th>
-                  <th className="py-2 px-3 text-right font-semibold uppercase tracking-wide">RAB</th>
-                  <th className="py-2 px-3 text-right font-semibold uppercase tracking-wide">Realisasi</th>
-                  <th className="py-2 px-3 text-right font-semibold uppercase tracking-wide">Selisih</th>
+                  <th className="py-2 px-3 text-left font-semibold">Item</th>
+                  <th className="py-2 px-3 text-right font-semibold">RAB</th>
+                  <th className="py-2 px-3 text-right font-semibold">Realisasi</th>
+                  <th className="py-2 px-3 text-right font-semibold">Selisih</th>
                 </tr>
               </thead>
               <tbody>
@@ -193,7 +193,7 @@ function CostRow({ label, forecast, actual, max, note }) {
       </div>
       <Bar value={forecast} max={max} color="bg-blue-400" />
       {actual != null && actual > 0 && <Bar value={actual} max={max} color="bg-orange-400" />}
-      {note && <p className="text-[11px] text-gray-400 mt-0.5">{note}</p>}
+      {note && <p className="text-xs text-gray-400 mt-0.5">{note}</p>}
     </div>
   )
 }

@@ -33,7 +33,7 @@ function CheckInScoreCard({ title, data }) {
           <p className="text-xs text-gray-500 mb-1">☀️ Check-in Pagi (batas 08:10)</p>
           <p className={`text-2xl font-bold ${scoreColor(data.morning.pct)}`}>{data.morning.pct}%</p>
           <p className="text-xs text-gray-400 mt-0.5">KPI: {data.morning.kpiScore}/5 · {KPI_LABEL[data.morning.kpiScore]}</p>
-          <div className="mt-2 text-[10px] text-gray-400 space-y-0.5">
+          <div className="mt-2 text-xs text-gray-400 space-y-0.5">
             <p>✅ Tepat waktu: {data.morning.onTime} hari</p>
             <p>🕐 Terlambat: {data.morning.late} hari (50%)</p>
             <p>❌ Tidak hadir: {data.morning.missed} hari (0%)</p>
@@ -44,14 +44,14 @@ function CheckInScoreCard({ title, data }) {
           <p className="text-xs text-gray-500 mb-1">🌙 Laporan Progress Sore (17:00–21:00)</p>
           <p className={`text-2xl font-bold ${scoreColor(data.evening.pct)}`}>{data.evening.pct}%</p>
           <p className="text-xs text-gray-400 mt-0.5">KPI: {data.evening.kpiScore}/5 · {KPI_LABEL[data.evening.kpiScore]}</p>
-          <div className="mt-2 text-[10px] text-gray-400 space-y-0.5">
+          <div className="mt-2 text-xs text-gray-400 space-y-0.5">
             <p>✅ Tepat waktu: {data.evening.onTime} hari</p>
             <p>🕐 Terlambat: {data.evening.late} hari (50%)</p>
             <p>❌ Tidak hadir: {data.evening.missed} hari (0%)</p>
           </div>
         </div>
       </div>
-      <p className="text-[10px] text-gray-400 mt-2">Periode {data.period} · {data.workDays} hari kerja · Skor 1–5 otomatis dihitung dari riwayat check-in</p>
+      <p className="text-xs text-gray-400 mt-2">Periode {data.period} · {data.workDays} hari kerja · Skor 1–5 otomatis dihitung dari riwayat check-in</p>
     </div>
   )
 }
@@ -438,7 +438,7 @@ export default function ScoresPage() {
               {/* Penilaian Diri — tampil paling atas */}
               {team.filter(m => m.id === session.user.id).map(m => (
                 <div key={m.id} className="rounded-xl border-2 border-brand-200 bg-brand-50/40 p-3 mb-1">
-                  <p className="text-[10px] font-bold text-brand-600 uppercase tracking-wide mb-2">👤 Penilaian Diri</p>
+                  <p className="text-xs font-bold text-brand-600 mb-2">👤 Penilaian Diri</p>
                   <KpiPanel user={m} session={session} period={teamKpiPeriod} projects={allProjects} />
                 </div>
               ))}
@@ -446,7 +446,7 @@ export default function ScoresPage() {
               {/* Penilaian Tim */}
               {team.filter(m => m.id !== session.user.id).length > 0 && (
                 <div className="space-y-3">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide pt-1">👥 Penilaian Tim</p>
+                  <p className="text-xs font-bold text-gray-400 pt-1">👥 Penilaian Tim</p>
                   {team.filter(m => m.id !== session.user.id).map(m => (
                     <KpiPanel key={m.id} user={m} session={session} period={teamKpiPeriod} projects={allProjects} />
                   ))}
@@ -494,16 +494,16 @@ export default function ScoresPage() {
                             </div>
                             <div className="flex gap-3 text-right">
                               <div>
-                                <p className="text-[10px] text-gray-400">Pagi</p>
+                                <p className="text-xs text-gray-400">Pagi</p>
                                 <p className="text-sm font-bold text-teal-700">{s.morning.score}%</p>
                               </div>
                               <div>
-                                <p className="text-[10px] text-gray-400">Sore</p>
+                                <p className="text-xs text-gray-400">Sore</p>
                                 <p className="text-sm font-bold text-teal-700">{s.evening.score}%</p>
                               </div>
                             </div>
                           </div>
-                          <div className="grid grid-cols-2 gap-2 text-[10px] text-gray-500">
+                          <div className="grid grid-cols-2 gap-2 text-xs text-gray-500">
                             <p>Pagi: {s.morning.onTime} tepat · {s.morning.late} terlambat · {s.morning.missed} tidak hadir</p>
                             <p>Sore: {s.evening.onTime} tepat · {s.evening.late} terlambat · {s.evening.missed} tidak hadir</p>
                           </div>
@@ -738,7 +738,7 @@ export default function ScoresPage() {
                                       <p key={r.id} className="text-xs text-gray-400 pl-3">
                                         {r.evaluator?.name}: <span className="font-medium text-gray-600">{r.score}</span>
                                         {r.comment && <> · {r.comment}</>}
-                                        {r.late && <span className="ml-2 px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[10px] font-medium">Telat input</span>}
+                                        {r.late && <span className="ml-2 px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-xs font-medium">Telat input</span>}
                                       </p>
                                     ))}
                                   </div>
@@ -785,7 +785,7 @@ export default function ScoresPage() {
                   {data.myNotes.map(n => (
                     <li key={n.id} className="text-sm bg-gray-50 rounded-lg p-2.5 text-gray-700">
                       {n.message}
-                      <p className="text-[10px] text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
+                      <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
                     </li>
                   ))}
                 </ul>
@@ -805,7 +805,7 @@ export default function ScoresPage() {
                     <li key={n.id} className="text-sm bg-gray-50 rounded-lg p-2.5 text-gray-700">
                       <p className="text-xs text-gray-500 mb-1">Untuk <strong>{n.director?.name}</strong> dari <strong>{n.author?.name}</strong> ({n.author?.jobTitle})</p>
                       {n.message}
-                      <p className="text-[10px] text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
+                      <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
                     </li>
                   ))}
                 </ul>
@@ -1127,7 +1127,7 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
           {/* Notes */}
           {result.notes?.length > 0 && (
             <div className="card p-4 space-y-2">
-              <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Catatan HRD</p>
+              <p className="text-xs font-semibold text-gray-600">Catatan HRD</p>
               {result.notes.map((n, i) => (
                 <div key={i} className="text-xs text-gray-600 border-l-2 border-orange-200 pl-3 py-1">{n}</div>
               ))}

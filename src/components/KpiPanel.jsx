@@ -173,7 +173,7 @@ export default function KpiPanel({ user, session, defaultOpen = false, period: p
                 <div key={groupKey}>
                   {/* Group header */}
                   <div className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border mb-2 ${colors.header}`}>
-                    <span className="text-xs font-bold tracking-wide uppercase">{meta?.label || groupKey}</span>
+                    <span className="text-xs font-bold">{meta?.label || groupKey}</span>
                   </div>
 
                   <div className="space-y-2">
@@ -191,7 +191,7 @@ export default function KpiPanel({ user, session, defaultOpen = false, period: p
                           <div key={it.key} className="bg-teal-50 rounded-lg p-2.5 border border-teal-100">
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 shrink-0">AUTO</span>
+                                <span className="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 shrink-0">AUTO</span>
                                 <p className="text-xs text-gray-700">{it.label}</p>
                               </div>
                               {pct != null ? (
@@ -204,7 +204,7 @@ export default function KpiPanel({ user, session, defaultOpen = false, period: p
                               )}
                             </div>
                             {totalDays > 0 && (
-                              <p className="text-[10px] text-gray-400 mt-1">
+                              <p className="text-xs text-gray-400 mt-1">
                                 {onTime} tepat · {late} terlambat · {missed} tidak hadir dari {totalDays} hari kerja
                               </p>
                             )}

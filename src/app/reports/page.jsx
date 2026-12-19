@@ -87,7 +87,7 @@ function UserRow({ user, expanded, onToggle, canSeeHistory }) {
         onClick={onToggle}>
         <td className="px-4 py-3">
           <p className="text-sm font-semibold text-gray-900">{user.name}</p>
-          <p className="text-[11px] text-gray-400">{user.jobTitle || ROLE_LABEL[user.role] || user.role}</p>
+          <p className="text-xs text-gray-400">{user.jobTitle || ROLE_LABEL[user.role] || user.role}</p>
         </td>
         <td className="px-4 py-3 text-center">
           <ScoreBadge value={user.checkInRate} dim={user.checkInRate} />
@@ -103,12 +103,12 @@ function UserRow({ user, expanded, onToggle, canSeeHistory }) {
         </td>
         <td className="px-4 py-3 text-center">
           {user.kpiAvg !== null
-            ? <><span className={`text-sm font-bold tabular-nums ${pctColor(kpiDim)}`}>{user.kpiAvg.toFixed(1)}</span><span className="text-[10px] text-gray-400">/5</span></>
+            ? <><span className={`text-sm font-bold tabular-nums ${pctColor(kpiDim)}`}>{user.kpiAvg.toFixed(1)}</span><span className="text-xs text-gray-400">/5</span></>
             : <span className="text-xs text-gray-300">-</span>}
         </td>
         <td className="px-4 py-3 text-center">
           {user.attitudeScore !== null
-            ? <><span className={`text-sm font-bold tabular-nums ${pctColor(attDim)}`}>{user.attitudeScore.toFixed(1)}</span><span className="text-[10px] text-gray-400">/5</span></>
+            ? <><span className={`text-sm font-bold tabular-nums ${pctColor(attDim)}`}>{user.attitudeScore.toFixed(1)}</span><span className="text-xs text-gray-400">/5</span></>
             : <span className="text-xs text-gray-300">-</span>}
         </td>
         <td className="px-4 py-3 text-center">
@@ -234,7 +234,7 @@ export default function ReportsPage() {
   })
 
   const SortTh = ({ col, label }) => (
-    <th className={`px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wide cursor-pointer select-none hover:text-brand-600 transition-colors ${sortCol === col ? 'text-brand-600' : 'text-gray-400'}`}
+    <th className={`px-4 py-3 text-center text-xs font-semibold cursor-pointer select-none hover:text-brand-600 transition-colors ${sortCol === col ? 'text-brand-600' : 'text-gray-400'}`}
       onClick={() => toggleSort(col)}>
       {label} {sortCol === col ? (sortDir === 'desc' ? '↓' : '↑') : ''}
     </th>
@@ -309,7 +309,7 @@ export default function ReportsPage() {
 
         {/* Weight legend */}
         {data?.weights && (
-          <div className="flex items-center gap-3 flex-wrap text-[11px] text-gray-400">
+          <div className="flex items-center gap-3 flex-wrap text-xs text-gray-400">
             <span className="font-semibold text-gray-500">Bobot skor:</span>
             <span>KPI {data.weights.kpiWeight}%</span>
             <span>·</span>
@@ -347,14 +347,14 @@ export default function ReportsPage() {
             <details key={div} className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
               <summary className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 flex items-center gap-2 cursor-pointer select-none list-none hover:bg-gray-100 transition-colors">
                 <div className="w-1 h-4 rounded-full bg-brand-400" />
-                <span className="text-xs font-bold text-gray-600 uppercase tracking-wide">{DIVISI_LABEL[div] || div}</span>
-                <span className="text-[11px] text-gray-400">{divUsers.length} orang</span>
+                <span className="text-xs font-bold text-gray-600">{DIVISI_LABEL[div] || div}</span>
+                <span className="text-xs text-gray-400">{divUsers.length} orang</span>
               </summary>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px]">
                   <thead>
                     <tr className="border-b border-gray-100">
-                      <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Nama</th>
+                      <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-400">Nama</th>
                       <SortTh col="checkInRate" label="Check-in" />
                       <SortTh col="updateRate" label="Update" />
                       <SortTh col="onTimeRate" label="Tepat Waktu" />
@@ -378,7 +378,7 @@ export default function ReportsPage() {
         )}
 
         {/* Footnote */}
-        <p className="text-[11px] text-gray-400 text-center pb-4">
+        <p className="text-xs text-gray-400 text-center pb-4">
           Data real-time · {data?.workDays ?? 0} hari kerja dihitung sampai hari ini · Skor total dihitung berdasarkan bobot yang dikonfigurasi di pengaturan evaluasi
         </p>
       </main>

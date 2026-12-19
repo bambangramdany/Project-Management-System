@@ -451,7 +451,7 @@ function ProjectsContent() {
                     {p.recommendation === 'EVALUATE' && <span className="text-xs">⚠️</span>}
                     {p.health && p.health.level !== 'gray' && p.health.level !== 'green' && (
                       <span
-                        className={`flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-medium ${p.health.level === 'red' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}
+                        className={`flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full font-medium ${p.health.level === 'red' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}
                         title={p.health.reasons.join(' · ')}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${HEALTH_DOT[p.health.level]}`} />
@@ -471,10 +471,10 @@ function ProjectsContent() {
                 </Link>
                 <div className="flex items-center gap-2 shrink-0">
                   {p.pitchResult === 'WIN' && p.status === 'FAILED' && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold" title="Status tidak sinkron: Pitch menang tapi project berstatus Failed">⚠ Cek Status</span>
+                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold" title="Status tidak sinkron: Pitch menang tapi project berstatus Failed">⚠ Cek Status</span>
                   )}
                   {/* Badge status individual — penting saat 1 group menampung >1 status */}
-                  <span className={clsx('text-[10px] px-2 py-0.5 rounded-full font-medium', STATUS_GROUP_COLOR[p.status])}>
+                  <span className={clsx('text-xs px-2 py-0.5 rounded-full font-medium', STATUS_GROUP_COLOR[p.status])}>
                     {STATUS_LABEL[p.status]}
                   </span>
                   {p.pitchResult && (

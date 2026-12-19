@@ -193,7 +193,7 @@ function AnnouncementBanner() {
             </div>
             {/* Content */}
             <div className="flex-1 min-w-0 py-3 pr-3">
-              <div className="text-[9px] font-extrabold tracking-widest uppercase rounded px-1.5 py-0.5 inline-block mb-1"
+              <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
                 style={{ background: cfg.tagBg, color: cfg.tagColor }}>{cfg.tag}</div>
               <p className="text-sm font-extrabold leading-snug" style={{ color: cfg.textColor }}>
                 Happy Birthday, {u.name}! 🥳
@@ -201,7 +201,7 @@ function AnnouncementBanner() {
               {horo && <p className="text-xs mt-1 leading-relaxed opacity-90" style={{ color: cfg.textColor }}>{horo.msg}</p>}
               <div className="flex items-center gap-2 mt-2 flex-wrap">
                 {horo && (
-                  <span className="text-[10px] font-bold rounded-full px-2 py-0.5 inline-flex items-center gap-1"
+                  <span className="text-xs font-bold rounded-full px-2 py-0.5 inline-flex items-center gap-1"
                     style={{ background: 'rgba(255,255,255,.18)', border: '1px solid rgba(255,255,255,.28)', color: cfg.textColor }}>
                     {horo.symbol} {horo.sign}
                   </span>
@@ -232,7 +232,7 @@ function AnnouncementBanner() {
             </div>
             {/* Content */}
             <div className="flex-1 min-w-0 py-3 pr-2">
-              <div className="text-[9px] font-extrabold tracking-widest uppercase rounded px-1.5 py-0.5 inline-block mb-1"
+              <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
                 style={{ background: cfg.tagBg, color: cfg.tagColor }}>{cfg.tag}</div>
               <p className="text-sm font-extrabold leading-snug" style={{ color: cfg.textColor }}>{ann.title}</p>
               {ann.content && <p className="text-xs mt-0.5 leading-relaxed line-clamp-2 opacity-85" style={{ color: cfg.textColor }}>{ann.content}</p>}
@@ -240,7 +240,7 @@ function AnnouncementBanner() {
             {/* Dismiss */}
             <div className="flex-shrink-0 flex items-start pt-3 pr-3">
               <button onClick={() => setDismissed(d => new Set([...d, ann.id]))}
-                className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] transition-all"
+                className="w-6 h-6 rounded-full flex items-center justify-center text-xs transition-all"
                 style={{ background: 'rgba(255,255,255,.18)', border: '1px solid rgba(255,255,255,.25)', color: cfg.textColor }}
                 aria-label="Tutup">✕</button>
             </div>
@@ -316,7 +316,7 @@ function ProgramReminderBanner({ session }) {
               </div>
             </div>
             <div className="flex-1 min-w-0 py-3 pr-3">
-              <div className="text-[9px] font-extrabold tracking-widest uppercase rounded px-1.5 py-0.5 inline-block mb-1"
+              <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
                 style={{ background: 'rgba(255,255,255,.18)', color: 'rgba(255,255,255,.85)' }}>{b.tag}</div>
               <p className="text-sm font-extrabold text-white">{b.title}</p>
               <p className="text-xs text-white/70 mt-0.5">Klik untuk buka Program Mingguan →</p>
@@ -352,7 +352,7 @@ function DisciplinaryBanner() {
           </div>
         </div>
         <div className="flex-1 min-w-0 py-3 pr-3">
-          <div className="text-[9px] font-extrabold tracking-widest uppercase rounded px-1.5 py-0.5 inline-block mb-1" style={{ background: 'rgba(252,165,165,.2)', color: '#fca5a5' }}>
+          <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1" style={{ background: 'rgba(252,165,165,.2)', color: '#fca5a5' }}>
             Dokumen Pembinaan
           </div>
           <p className="text-sm font-extrabold text-red-100">
@@ -533,7 +533,7 @@ export default function DashboardPage() {
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                 <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">📊</span>
                 Statistik Tim
-                {!statsOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
+                {!statsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
               </h3>
               <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${statsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -576,7 +576,7 @@ export default function DashboardPage() {
                   style={{ background: '#047857' }}>
                   <span className="text-base">🙋</span>
                   <h3 className="text-sm font-bold text-white">Pencapaian Saya</h3>
-                  <span className="ml-auto text-[10px] font-semibold text-emerald-200 uppercase tracking-wide">{session?.user?.name?.split(' ')[0]}</span>
+                  <span className="ml-auto text-xs font-semibold text-emerald-200">{session?.user?.name?.split(' ')[0]}</span>
                 </div>
                 {myProjects.length === 0 ? (
                   <div className="p-6 text-center">
@@ -590,7 +590,7 @@ export default function DashboardPage() {
                     <div className="p-4">
                       <p className="text-xs text-gray-400">Project Saya</p>
                       <p className="text-2xl font-extrabold text-gray-900 mt-0.5">{myProjects.length}</p>
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-xs text-gray-400">
                         dari {teamStats.all.total} total
                         {teamStats.all.total > 0 && <span className="ml-1 font-semibold text-emerald-600">({Math.round(myProjects.length/teamStats.all.total*100)}%)</span>}
                       </p>
@@ -598,7 +598,7 @@ export default function DashboardPage() {
                     <div className="p-4">
                       <p className="text-xs text-gray-400">Aktif Sekarang</p>
                       <p className="text-2xl font-extrabold text-orange-500 mt-0.5">{myActive.length}</p>
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-xs text-gray-400">
                         dari {teamStats.all.active} aktif tim
                         {teamStats.all.active > 0 && <span className="ml-1 font-semibold text-orange-500">({Math.round(myActive.length/teamStats.all.active*100)}%)</span>}
                       </p>
@@ -609,7 +609,7 @@ export default function DashboardPage() {
                         style={{ color: myPitched === 0 ? '#9ca3af' : myWinRate >= (teamStats.all.winRate ?? 0) ? '#16a34a' : '#dc2626' }}>
                         {myPitched > 0 ? `${myWinRate}%` : '-'}
                       </p>
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-xs text-gray-400">
                         {myPitched > 0
                           ? <>{myWon.length} menang dari {myPitched} pitch{myWinRate >= (teamStats.all.winRate ?? 0) ? ' 🔥' : ''}</>
                           : 'belum ada pitch'}
@@ -620,21 +620,21 @@ export default function DashboardPage() {
                       <p className="text-2xl font-extrabold text-blue-600 mt-0.5">
                         {isLeadRole ? myAsPic.length : myProjects.filter(p => p.status === 'DONE').length}
                       </p>
-                      <p className="text-[11px] text-gray-400">{isLeadRole ? 'project dipimpin' : 'project lunas'}</p>
+                      <p className="text-xs text-gray-400">{isLeadRole ? 'project dipimpin' : 'project lunas'}</p>
                     </div>
                     {myActive.length > 0 && (
                       <div className="col-span-2 sm:col-span-4 px-5 py-3 border-t border-gray-100 bg-gray-50">
-                        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Project aktif saya</p>
+                        <p className="text-xs font-semibold text-gray-400 mb-2">Project aktif saya</p>
                         <div className="flex flex-wrap gap-2">
                           {myActive.slice(0, 5).map(p => (
                             <Link key={p.id} href={`/projects/${p.id}`}
-                              className="flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300 hover:text-brand-700 transition-colors">
+                              className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300 hover:text-brand-700 transition-colors">
                               <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${p.health?.level === 'red' ? 'bg-red-400' : p.health?.level === 'yellow' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
                               <span className="truncate max-w-[160px]">{p.name}</span>
                             </Link>
                           ))}
                           {myActive.length > 5 && (
-                            <Link href="/my-tasks" className="text-[11px] text-brand-500 hover:underline self-center">+{myActive.length - 5} lainnya →</Link>
+                            <Link href="/my-tasks" className="text-xs text-brand-500 hover:underline self-center">+{myActive.length - 5} lainnya →</Link>
                           )}
                         </div>
                       </div>
@@ -656,7 +656,7 @@ export default function DashboardPage() {
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                 <span className="w-6 h-6 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-xs">🚨</span>
                 Perlu Tindakan Segera
-                {!alertsOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
+                {!alertsOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
               </h3>
               <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${alertsOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -674,7 +674,7 @@ export default function DashboardPage() {
                     <p className="text-sm font-bold text-red-600">
                       Rp {Math.round(piutangAlerts.total).toLocaleString('id-ID')}
                     </p>
-                    <span className="text-[10px] text-red-400">overdue</span>
+                    <span className="text-xs text-red-400">overdue</span>
                   </div>
                 </Link>
               )}
@@ -689,7 +689,7 @@ export default function DashboardPage() {
                     <p className="text-sm font-bold text-orange-600">
                       Rp {Math.round(pendingPRCount.total).toLocaleString('id-ID')}
                     </p>
-                    <span className="text-[10px] text-orange-400">pending</span>
+                    <span className="text-xs text-orange-400">pending</span>
                   </div>
                 </Link>
               )}
@@ -721,7 +721,7 @@ export default function DashboardPage() {
                     <p className="text-sm font-medium text-gray-900 truncate">{p.name}</p>
                     <p className="text-xs text-gray-500 truncate">{p.health.reasons.join(' · ')}</p>
                   </div>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0 ${HEALTH_COLOR[p.health.level]}`}>
+                  <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium shrink-0 ${HEALTH_COLOR[p.health.level]}`}>
                     {HEALTH_LABEL[p.health.level]}
                   </span>
                 </Link>
@@ -737,8 +737,8 @@ export default function DashboardPage() {
             <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs">🎪</span>
               Event Organizer (EO)
-              <span className="text-[10px] font-normal text-gray-400">({eoProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING'].includes(p.status)).length} aktif)</span>
-              {!eoOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
+              <span className="text-xs font-normal text-gray-400">({eoProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING'].includes(p.status)).length} aktif)</span>
+              {!eoOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
             </h3>
             <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${eoOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -759,8 +759,8 @@ export default function DashboardPage() {
             <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">🎬</span>
               Production House (PH)
-              <span className="text-[10px] font-normal text-gray-400">({phProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING','POST_PRODUCTION'].includes(p.status)).length} aktif)</span>
-              {!phOpen && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
+              <span className="text-xs font-normal text-gray-400">({phProjects.filter(p => ['PREPARATION','EVENT_DAY','PITCHING','WAITING_PITCH_RESULT','REPORTING','INVOICING','POST_PRODUCTION'].includes(p.status)).length} aktif)</span>
+              {!phOpen && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
             </h3>
             <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${phOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -792,24 +792,24 @@ function OverviewCard({ title, icon, gradient, labelColor, data, linkBase }) {
       </div>
       <div className="grid grid-cols-2 divide-x divide-y divide-gray-100">
         <div className="p-3">
-          <p className="text-[11px] text-gray-400">Total Project</p>
+          <p className="text-xs text-gray-400">Total Project</p>
           <p className="text-xl font-extrabold text-gray-900">{data.total}</p>
-          <p className="text-[10px] text-gray-400">sepanjang tahun ini</p>
+          <p className="text-xs text-gray-400">sepanjang tahun ini</p>
         </div>
         <div className="p-3">
-          <p className="text-[11px] text-gray-400">Sedang Berjalan</p>
+          <p className="text-xs text-gray-400">Sedang Berjalan</p>
           <p className="text-xl font-extrabold text-orange-500">{data.active}</p>
-          <p className="text-[10px] text-gray-400">project aktif</p>
+          <p className="text-xs text-gray-400">project aktif</p>
         </div>
         <div className="p-3">
-          <p className="text-[11px] text-gray-400">Win Rate</p>
+          <p className="text-xs text-gray-400">Win Rate</p>
           <p className="text-xl font-extrabold text-green-600">{data.winRate !== null ? `${data.winRate}%` : '-'}</p>
-          <p className="text-[10px] text-gray-400">{data.won} menang dari {data.pitched} pitch</p>
+          <p className="text-xs text-gray-400">{data.won} menang dari {data.pitched} pitch</p>
         </div>
         <div className="p-3">
-          <p className="text-[11px] text-gray-400">Selesai</p>
+          <p className="text-xs text-gray-400">Selesai</p>
           <p className="text-xl font-extrabold text-blue-600">{data.done}</p>
-          <p className="text-[10px] text-gray-400">project lunas</p>
+          <p className="text-xs text-gray-400">project lunas</p>
         </div>
       </div>
       <div className="px-4 py-2.5 border-t border-gray-100 bg-gray-50">
@@ -818,14 +818,14 @@ function OverviewCard({ title, icon, gradient, labelColor, data, linkBase }) {
             if (cnt === 0) return null
             return (
               <Link key={key} href={`${linkBase}${linkBase.includes('?') ? '&' : '?'}status=${key}`}
-                className="flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:border-brand-300 hover:text-brand-700 transition-colors">
+                className="flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:border-brand-300 hover:text-brand-700 transition-colors">
                 <span className="w-3.5 h-3.5 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-[8px]">{cnt}</span>
                 {STAGE_LABEL[key]}
               </Link>
             )
           })}
           {Object.values(data.pipeline).every(v => v === 0) && (
-            <span className="text-[10px] text-gray-400">Tidak ada project aktif</span>
+            <span className="text-xs text-gray-400">Tidak ada project aktif</span>
           )}
         </div>
       </div>
@@ -869,7 +869,7 @@ function DivisionSection({ title, projects, isPH, onProjectUpdate }) {
                   <div className="hidden sm:block absolute top-1/2 -right-1 w-2 h-0.5 bg-gray-200" />
                 )}
               </div>
-              <p className="text-[10px] sm:text-xs text-gray-500 mt-1 leading-tight">{stage.label}</p>
+              <p className="text-xs sm:text-xs text-gray-500 mt-1 leading-tight">{stage.label}</p>
             </Link>
           ))}
         </div>
@@ -1128,7 +1128,7 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">💼</span>
           Overview Keuangan Perusahaan
-          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
+          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
         <div className="flex items-center gap-2">
           {open && (
@@ -1154,16 +1154,16 @@ function FinanceOverviewCard({ data, range, setRange, role }) {
                 <Link key={c.key} href={c.href} className={`block p-3 rounded-xl border-t-4 ${cm.border} bg-gray-50 hover:bg-white hover:shadow-sm transition-all duration-150 group`}>
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-gray-500 group-hover:text-gray-700">{c.label}</p>
-                    <span className={`w-5 h-5 rounded-full ${cm.bg} ${cm.text} flex items-center justify-center text-[10px]`}>{c.icon}</span>
+                    <span className={`w-5 h-5 rounded-full ${cm.bg} ${cm.text} flex items-center justify-center text-xs`}>{c.icon}</span>
                   </div>
                   <p className="text-base sm:text-lg font-bold text-gray-900 mt-1 break-words">{c.value}</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5 truncate group-hover:text-gray-500">{c.sub}</p>
-                  <p className={`text-[10px] font-medium mt-1.5 ${cm.text} opacity-0 group-hover:opacity-100 transition-opacity`}>Lihat detail →</p>
+                  <p className="text-xs text-gray-400 mt-0.5 truncate group-hover:text-gray-500">{c.sub}</p>
+                  <p className={`text-xs font-medium mt-1.5 ${cm.text} opacity-0 group-hover:opacity-100 transition-opacity`}>Lihat detail →</p>
                 </Link>
               )
             })}
           </div>
-          <p className="text-[11px] text-gray-400 mt-3">Hanya terlihat oleh Direksi & Management.</p>
+          <p className="text-xs text-gray-400 mt-3">Hanya terlihat oleh Direksi & Management.</p>
         </div>
       )}
     </div>
@@ -1185,7 +1185,7 @@ function TrendChartsCollapsible({ trendsData, trendsYear, setTrendsYear }) {
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">📈</span>
           Tren Revenue &amp; Profit
-          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
+          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
         <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -1209,7 +1209,7 @@ function CashPositionCard({ data }) {
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           <span className="w-6 h-6 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center text-xs">💰</span>
           Posisi Kas
-          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
+          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
         <div className="flex items-center gap-3">
           <Link href="/cashflow" onClick={e => e.stopPropagation()} className="text-xs font-medium text-brand hover:underline">Kelola Kas →</Link>
@@ -1243,7 +1243,7 @@ function CashPositionCard({ data }) {
 
       {data.upcoming.length > 0 && (
         <div>
-          <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">Jatuh Tempo 14 Hari ke Depan</p>
+          <p className="text-xs font-semibold text-gray-600 mb-2">Jatuh Tempo 14 Hari ke Depan</p>
           <div className="space-y-1.5">
             {data.upcoming.map(item => (
               <Link key={item.id} href={`/projects/${item.project.id}`} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-gray-100 hover:bg-gray-50 hover:shadow-sm transition-all duration-200">
@@ -1254,9 +1254,9 @@ function CashPositionCard({ data }) {
                 <div className="text-right shrink-0">
                   <p className="text-sm font-semibold text-gray-800">{formatRupiah(item.amount)}</p>
                   {item.hasPendingPayment ? (
-                    <p className="text-[10px] text-blue-500">Sudah diajukan</p>
+                    <p className="text-xs text-blue-500">Sudah diajukan</p>
                   ) : (
-                    <p className="text-[10px] text-red-500">Belum diajukan</p>
+                    <p className="text-xs text-red-500">Belum diajukan</p>
                   )}
                 </div>
               </Link>
@@ -1302,7 +1302,7 @@ function DivisionSummaryCard({ title, projects }) {
         <div>
           <p className="text-xs text-gray-500">Win Rate</p>
           <p className="text-xl font-bold text-green-600">{winRate}%</p>
-          <p className="text-[11px] text-gray-400">{won.length} dari {pitchedTotal} pitch</p>
+          <p className="text-xs text-gray-400">{won.length} dari {pitchedTotal} pitch</p>
         </div>
         <div>
           <p className="text-xs text-gray-500">Selesai</p>
@@ -1322,7 +1322,7 @@ function CashConditionCard({ data }) {
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           <span className="w-6 h-6 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center text-xs">🏦</span>
           Kondisi Keuangan Watermark
-          {!open && <span className="text-[10px] font-normal text-gray-400 ml-1">klik untuk expand</span>}
+          {!open && <span className="text-xs font-normal text-gray-400 ml-1">klik untuk expand</span>}
         </h3>
         <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -1393,7 +1393,7 @@ function DebtSummaryCard({ data }) {
 
           {dueItems.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Cicilan Jatuh Tempo</p>
+              <p className="text-xs font-semibold text-gray-500 mb-2">Cicilan Jatuh Tempo</p>
               <div className="space-y-2">
                 {dueItems.map(item => {
                   const overdue = new Date(item.dueDate) < new Date()
@@ -1403,7 +1403,7 @@ function DebtSummaryCard({ data }) {
                       <div className="min-w-0">
                         <p className="text-sm text-gray-800">
                           <span className="break-words">{item.lenderName} · cicilan ke-{item.installmentNo}</span>
-                          {overdue && <span className="ml-2 inline-block text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium align-middle">Lewat Tenggat</span>}
+                          {overdue && <span className="ml-2 inline-block text-xs px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium align-middle">Lewat Tenggat</span>}
                         </p>
                         <p className="text-xs text-gray-400">Jatuh tempo {new Date(item.dueDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</p>
                       </div>

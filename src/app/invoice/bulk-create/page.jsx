@@ -288,7 +288,7 @@ export default function BulkCreateInvoicePage() {
                           <td className="px-4 py-2.5 font-medium text-gray-900 max-w-[160px] truncate" title={q.clientName}>{q.clientName}</td>
                           <td className="px-4 py-2.5 text-gray-600 max-w-[200px] truncate hidden md:table-cell" title={q.eventName}>{q.eventName}</td>
                           <td className="px-4 py-2.5 text-center hidden sm:table-cell">
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
+                            <span className="text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
                               {DIVISION_LABEL[q.division] || q.division}
                             </span>
                           </td>

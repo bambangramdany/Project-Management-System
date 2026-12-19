@@ -27,7 +27,7 @@ const STATUS_COLOR = {
 
 function Badge({ status }) {
   return (
-    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${STATUS_COLOR[status] || 'bg-gray-100 text-gray-500'}`}>
+    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLOR[status] || 'bg-gray-100 text-gray-500'}`}>
       {status}
     </span>
   )
@@ -36,9 +36,9 @@ function Badge({ status }) {
 function DiffBadge({ a, b }) {
   if (a == null || b == null) return null
   const diff = Math.abs(a - b)
-  if (diff < 1000) return <span className="text-[10px] text-green-600">✓ match</span>
+  if (diff < 1000) return <span className="text-xs text-green-600">✓ match</span>
   const pct = ((a - b) / b * 100).toFixed(0)
-  return <span className="text-[10px] text-red-500">selisih {pct > 0 ? '+' : ''}{pct}%</span>
+  return <span className="text-xs text-red-500">selisih {pct > 0 ? '+' : ''}{pct}%</span>
 }
 
 export default function AuditPage() {

@@ -865,7 +865,7 @@ export default function FinancePage() {
                 <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold shrink-0">{urgentPayments.length}</span>
                 <div>
                   <p className="text-xs font-semibold text-amber-800">Pengajuan menunggu tindakan</p>
-                  <p className="text-[10px] text-amber-600">Klik untuk langsung ke daftar →</p>
+                  <p className="text-xs text-amber-600">Klik untuk langsung ke daftar →</p>
                 </div>
               </button>
             )}
@@ -877,7 +877,7 @@ export default function FinancePage() {
                 <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-red-500 text-white text-xs font-bold shrink-0">{overdueReceivables.length}</span>
                 <div>
                   <p className="text-xs font-semibold text-red-800">Piutang lewat jatuh tempo</p>
-                  <p className="text-[10px] text-red-600">Total: {formatRupiah(overdueReceivables.reduce((s, r) => s + r.amount, 0))} →</p>
+                  <p className="text-xs text-red-600">Total: {formatRupiah(overdueReceivables.reduce((s, r) => s + r.amount, 0))} →</p>
                 </div>
               </button>
             )}
@@ -898,10 +898,10 @@ export default function FinancePage() {
             >
               {t.label}
               {t.key === 'finance' && urgentPayments.length > 0 && (
-                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-bold">{urgentPayments.length}</span>
+                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-xs font-bold">{urgentPayments.length}</span>
               )}
               {t.key === 'finance' && overdueReceivables.length > 0 && (
-                <span className="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-bold">{overdueReceivables.length}</span>
+                <span className="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-orange-500 text-white text-xs font-bold">{overdueReceivables.length}</span>
               )}
             </button>
           ))}
@@ -1049,7 +1049,7 @@ export default function FinancePage() {
             >
               🔴 Perlu Ditindaki
               {urgentPayments.length > 0 && (
-                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-bold">{urgentPayments.length}</span>
+                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-xs font-bold">{urgentPayments.length}</span>
               )}
             </button>
             <button
@@ -1177,7 +1177,7 @@ export default function FinancePage() {
                 <span className="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-600 flex items-center justify-center text-xs">📄</span>
                 Piutang / Invoice Klien
                 {overdueReceivables.length > 0 && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-semibold animate-pulse">{overdueReceivables.length} lewat jatuh tempo</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-semibold animate-pulse">{overdueReceivables.length} lewat jatuh tempo</span>
                 )}
               </h2>
               {(role === 'OWNER' || role === 'FINANCE' || role === 'DIRECTOR' || isFinanceDirector(session.user)) && (
@@ -1308,10 +1308,10 @@ export default function FinancePage() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            {r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 font-semibold border border-cyan-200">Draft</span>}
-                            {r.status === 'PAID' && !r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Lunas ✓</span>}
-                            {r.status === 'PAID' && r.paidWithoutKas && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600" title="Lunas dicatat tanpa membuat Kas Masuk, pembayarannya sudah tercatat di kas secara terpisah">kas dicatat terpisah</span>}
-                            {overdue && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium animate-pulse">⚠ Lewat Tenggat</span>}
+                            {r.isVirtual && <span className="text-xs px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 font-semibold border border-cyan-200">Draft</span>}
+                            {r.status === 'PAID' && !r.isVirtual && <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Lunas ✓</span>}
+                            {r.status === 'PAID' && r.paidWithoutKas && <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600" title="Lunas dicatat tanpa membuat Kas Masuk, pembayarannya sudah tercatat di kas secara terpisah">kas dicatat terpisah</span>}
+                            {overdue && <span className="text-xs px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium animate-pulse">⚠ Lewat Tenggat</span>}
                             <p className="text-sm font-semibold text-gray-800">{r.clientName}</p>
                           </div>
                           <p className="text-xs text-gray-500 mt-0.5">
@@ -1319,12 +1319,12 @@ export default function FinancePage() {
                             {r.project && <span className="text-gray-400"> · {r.project.code}</span>}
                           </p>
                           <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
-                            {r.invoiceNumber && <span className="text-[11px] text-gray-500">Invoice: <span className="font-medium">{r.invoiceNumber}</span></span>}
-                            {r.poNumber && <span className="text-[11px] text-gray-500">PO: <span className="font-medium">{r.poNumber}</span></span>}
-                            {r.taxInvoiceNumber && <span className="text-[11px] text-gray-500">Faktur Pajak: <span className="font-medium">{r.taxInvoiceNumber}</span></span>}
-                            {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-brand-600 hover:underline">📎 {r.fileName || 'Lampiran'}</a>}
+                            {r.invoiceNumber && <span className="text-xs text-gray-500">Invoice: <span className="font-medium">{r.invoiceNumber}</span></span>}
+                            {r.poNumber && <span className="text-xs text-gray-500">PO: <span className="font-medium">{r.poNumber}</span></span>}
+                            {r.taxInvoiceNumber && <span className="text-xs text-gray-500">Faktur Pajak: <span className="font-medium">{r.taxInvoiceNumber}</span></span>}
+                            {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-600 hover:underline">📎 {r.fileName || 'Lampiran'}</a>}
                           </div>
-                          <p className="text-[11px] text-gray-400 mt-0.5">
+                          <p className="text-xs text-gray-400 mt-0.5">
                             {r.dueDate ? `Jatuh tempo ${new Date(r.dueDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}` : ''}
                             {r.status === 'PAID' && r.paidAt ? `${r.dueDate ? ' · ' : ''}Dibayar ${new Date(r.paidAt).toLocaleDateString('id-ID', { dateStyle: 'medium' })}` : ''}
                             {r.notes ? ` · ${r.notes}` : ''}
@@ -1334,7 +1334,7 @@ export default function FinancePage() {
                         <div className="text-right shrink-0">
                           <p className="text-sm font-bold text-gray-800">{formatRupiah(r.amount)}</p>
                           {r.status === 'PAID' && r.paidAmount && r.paidAmount !== r.amount && (
-                            <p className="text-[11px] text-emerald-600">Diterima {formatRupiah(r.paidAmount)}</p>
+                            <p className="text-xs text-emerald-600">Diterima {formatRupiah(r.paidAmount)}</p>
                           )}
                         </div>
                       </div>
@@ -1529,7 +1529,7 @@ export default function FinancePage() {
                 >
                   {label}
                   {key === 'expenses' && directExpenses.length > 0 && (
-                    <span className="ml-1.5 bg-brand-100 text-brand-700 rounded-full px-1.5 py-0.5 text-[10px]">{directExpenses.length}</span>
+                    <span className="ml-1.5 bg-brand-100 text-brand-700 rounded-full px-1.5 py-0.5 text-xs">{directExpenses.length}</span>
                   )}
                 </button>
               ))}
@@ -1548,15 +1548,15 @@ export default function FinancePage() {
                 return (
                   <div className="grid grid-cols-3 gap-3">
                     <div className="rounded-xl bg-blue-50 border border-blue-100 p-3">
-                      <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Forecast Budget</p>
+                      <p className="text-xs text-gray-500 font-medium">Forecast Budget</p>
                       <p className="text-lg font-bold text-blue-700 mt-0.5">{formatRupiah(totalFore)}</p>
                     </div>
                     <div className="rounded-xl bg-amber-50 border border-amber-100 p-3">
-                      <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Dibayar via PR</p>
+                      <p className="text-xs text-gray-500 font-medium">Dibayar via PR</p>
                       <p className="text-lg font-bold text-amber-700 mt-0.5">{formatRupiah(totalPaid)}</p>
                     </div>
                     <div className="rounded-xl bg-brand-50 border border-brand-100 p-3">
-                      <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Input Manual / Import</p>
+                      <p className="text-xs text-gray-500 font-medium">Input Manual / Import</p>
                       <p className="text-lg font-bold text-brand-700 mt-0.5">{formatRupiah(totalDE)}</p>
                     </div>
                   </div>
@@ -1648,7 +1648,7 @@ export default function FinancePage() {
                   ).map(([cat, items]) => (
                     <div key={cat}>
                       <div className="flex items-center justify-between px-2 py-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{EXPENSE_CATEGORY_LABEL[cat] || cat}</span>
+                        <span className="text-xs font-bold text-gray-400">{EXPENSE_CATEGORY_LABEL[cat] || cat}</span>
                         <span className="text-xs font-semibold text-gray-600">{formatRupiah(items.reduce((s,e) => s + e.amount, 0))}</span>
                       </div>
                       {items.map(e => (
@@ -1657,7 +1657,7 @@ export default function FinancePage() {
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-semibold text-gray-800">{e.description}</span>
                               {e.source !== 'manual' && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600 font-medium">{e.source}</span>
+                                <span className="text-xs px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600 font-medium">{e.source}</span>
                               )}
                             </div>
                             <div className="flex flex-wrap gap-x-3 text-gray-400 mt-0.5">
@@ -1671,11 +1671,11 @@ export default function FinancePage() {
                             <p className="font-bold text-gray-900">{formatRupiah(e.amount)}</p>
                             {confirmDeleteExpenseId === e.id ? (
                               <span className="inline-flex gap-1 mt-0.5">
-                                <button onClick={() => deleteExpense(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
-                                <button onClick={() => setConfirmDeleteExpenseId(null)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
+                                <button onClick={() => deleteExpense(e.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                                <button onClick={() => setConfirmDeleteExpenseId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                               </span>
                             ) : (
-                              <button onClick={() => setConfirmDeleteExpenseId(e.id)} className="text-[10px] text-gray-300 hover:text-red-400 mt-0.5">hapus</button>
+                              <button onClick={() => setConfirmDeleteExpenseId(e.id)} className="text-xs text-gray-300 hover:text-red-400 mt-0.5">hapus</button>
                             )}
                           </div>
                         </div>
@@ -1698,7 +1698,7 @@ export default function FinancePage() {
                   <li>Lihat sheet <strong>"Referensi Kategori"</strong> untuk daftar kategori yang valid</li>
                   <li>Klik <strong>"⬆ Import dari Excel"</strong> dan pilih file yang sudah diisi</li>
                 </ol>
-                <p className="text-[11px] text-blue-500">Kolom wajib: Deskripsi dan Nominal. Kolom lain opsional.</p>
+                <p className="text-xs text-blue-500">Kolom wajib: Deskripsi dan Nominal. Kolom lain opsional.</p>
               </div>
             </div>
           )}
@@ -2196,12 +2196,12 @@ export default function FinancePage() {
                 <div>
                   <label className="label">Nominal Diterima (Rp) *</label>
                   <ThousandsInput className="input" value={payModal.paidAmount} onChange={v => setPayModal(m => ({ ...m, paidAmount: v }))} />
-                  <p className="text-[11px] text-gray-400 mt-0.5">Nilai invoice: {formatRupiah(payModal.receivable.amount)}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">Nilai invoice: {formatRupiah(payModal.receivable.amount)}</p>
                 </div>
                 <div>
                   <label className="label">PPh Dipotong Klien (Rp)</label>
                   <ThousandsInput className="input" value={payModal.pphAmount} onChange={v => setPayModal(m => ({ ...m, pphAmount: v }))} placeholder="0 jika tidak ada pemotongan" />
-                  <p className="text-[11px] text-gray-400 mt-0.5">Akan dicatat sebagai Kas Keluar (beban pajak)</p>
+                  <p className="text-xs text-gray-400 mt-0.5">Akan dicatat sebagai Kas Keluar (beban pajak)</p>
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
@@ -2321,7 +2321,7 @@ function InvoicePanel({ payment: p, onUpdated, canEdit }) {
         </div>
         {canEdit && !editing && (
           <button onClick={() => { setForm({ invoiceNumber: p.invoiceNumber || '', invoiceDate: p.invoiceDate ? p.invoiceDate.slice(0, 10) : '', invoiceUrl: p.invoiceUrl || '' }); setEditing(true) }}
-            className="text-[11px] px-2 py-1 rounded-lg border border-gray-200 text-gray-500 hover:bg-white">
+            className="text-xs px-2 py-1 rounded-lg border border-gray-200 text-gray-500 hover:bg-white">
             {hasInvoice ? 'Edit' : '+ Lampirkan'}
           </button>
         )}
@@ -2446,20 +2446,20 @@ function ApprovalTimeline({ payment: p }) {
               </div>
               {/* Labels below node */}
               <div className="text-center mt-1.5 px-0.5 min-w-0 w-full">
-                <p className={`text-[10px] font-semibold leading-tight truncate ${isActive ? 'text-brand-700' : isDone ? 'text-emerald-700' : 'text-gray-400'}`}>
+                <p className={`text-xs font-semibold leading-tight truncate ${isActive ? 'text-brand-700' : isDone ? 'text-emerald-700' : 'text-gray-400'}`}>
                   {step.role}
                 </p>
                 {step.person && (
-                  <p className="text-[10px] text-gray-600 leading-tight truncate font-medium">{step.person}</p>
+                  <p className="text-xs text-gray-600 leading-tight truncate font-medium">{step.person}</p>
                 )}
                 {step.at && (
-                  <p className="text-[9px] text-gray-400 leading-tight">{step.at}</p>
+                  <p className="text-xs text-gray-400 leading-tight">{step.at}</p>
                 )}
                 {step.note && (
-                  <p className="text-[10px] text-amber-600 leading-tight mt-0.5 italic">"{step.note}"</p>
+                  <p className="text-xs text-amber-600 leading-tight mt-0.5 italic">"{step.note}"</p>
                 )}
                 {isActive && !step.person && (
-                  <p className="text-[10px] text-brand-500 font-medium">Menunggu…</p>
+                  <p className="text-xs text-brand-500 font-medium">Menunggu…</p>
                 )}
               </div>
             </div>
@@ -2493,12 +2493,12 @@ function PaymentStepper({ status, hasOwnerStage, hasDivisionStage }) {
           <div key={stage.key} className="flex items-center flex-1 last:flex-none">
             <div className="flex flex-col items-center gap-1 shrink-0">
               <div className={clsx(
-                'w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors',
+                'w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition-colors',
                 done ? 'bg-emerald-500 text-white' : active ? 'bg-brand-500 text-white animate-pulse' : 'bg-gray-200 text-gray-400'
               )}>
                 {done ? '✓' : idx + 1}
               </div>
-              <span className={clsx('text-[10px] whitespace-nowrap', active ? 'text-brand-700 font-semibold' : 'text-gray-400')}>
+              <span className={clsx('text-xs whitespace-nowrap', active ? 'text-brand-700 font-semibold' : 'text-gray-400')}>
                 {stage.label}
               </span>
             </div>
@@ -2532,7 +2532,7 @@ function ProfitabilityCard({ title, rows, labelMap }) {
               </div>
               <div className="text-right shrink-0">
                 <p className={clsx('text-sm font-black whitespace-nowrap', r.totalMargin >= 0 ? 'text-emerald-600' : 'text-red-500')}>{formatRupiah(r.totalMargin)}</p>
-                <span className="inline-block text-[10px] font-semibold bg-emerald-50 text-emerald-600 rounded-full px-2 py-0.5 mt-0.5">{r.marginPct.toFixed(1)}% margin</span>
+                <span className="inline-block text-xs font-semibold bg-emerald-50 text-emerald-600 rounded-full px-2 py-0.5 mt-0.5">{r.marginPct.toFixed(1)}% margin</span>
               </div>
             </div>
           ))}
@@ -2554,10 +2554,10 @@ function RevenueClientTable({ rows, accentColor = 'violet' }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left border-b-2 border-gray-200 bg-gray-50">
-            <th className="py-2.5 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Klien</th>
-            <th className="hidden sm:table-cell py-2.5 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">Project</th>
-            <th className="py-2.5 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">Total Revenue</th>
-            <th className="hidden sm:table-cell py-2.5 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">Porsi</th>
+            <th className="py-2.5 px-3 text-xs font-bold text-gray-400">Klien</th>
+            <th className="hidden sm:table-cell py-2.5 px-3 text-xs font-bold text-gray-400 text-right">Project</th>
+            <th className="py-2.5 px-3 text-xs font-bold text-gray-400 text-right">Total Revenue</th>
+            <th className="hidden sm:table-cell py-2.5 px-3 text-xs font-bold text-gray-400 text-right">Porsi</th>
           </tr>
         </thead>
         <tbody>
@@ -2567,7 +2567,7 @@ function RevenueClientTable({ rows, accentColor = 'violet' }) {
               <tr key={r.id} className={clsx('border-b border-gray-100 transition-colors group', hoverRow)}>
                 <td className="py-2.5 px-3">
                   <div className="flex items-center gap-2">
-                    <span className={clsx('w-5 h-5 rounded-full bg-gray-100 text-gray-400 text-[10px] font-bold flex items-center justify-center shrink-0 transition-colors', rankHover)}>{i + 1}</span>
+                    <span className={clsx('w-5 h-5 rounded-full bg-gray-100 text-gray-400 text-xs font-bold flex items-center justify-center shrink-0 transition-colors', rankHover)}>{i + 1}</span>
                     <span className="font-semibold text-gray-800 text-sm truncate max-w-[140px] sm:max-w-none">{r.label}</span>
                   </div>
                 </td>
@@ -2705,12 +2705,12 @@ function ProfitabilityByProjectCard({ rows }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b-2 border-gray-200">
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-left">Project</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-left hidden sm:table-cell">Klien</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right hidden md:table-cell">Nilai Project</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right hidden md:table-cell">Biaya Aktual</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">Margin</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">%</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-left">Project</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-left hidden sm:table-cell">Klien</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-right hidden md:table-cell">Nilai Project</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-right hidden md:table-cell">Biaya Aktual</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-right">Margin</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-right">%</th>
               </tr>
             </thead>
             <tbody>
@@ -2718,7 +2718,7 @@ function ProfitabilityByProjectCard({ rows }) {
                 <tr key={r.projectId} className="border-b border-gray-100 hover:bg-brand-50/30 transition-colors">
                   <td className="py-3 px-4">
                     <Link href={`/projects/${r.projectId}`} className="hover:text-brand-700 transition-colors">
-                      <span className="text-[10px] font-bold text-brand-500 bg-brand-50 rounded px-1.5 py-0.5 mr-1.5 font-mono">{r.projectCode}</span>
+                      <span className="text-xs font-bold text-brand-500 bg-brand-50 rounded px-1.5 py-0.5 mr-1.5 font-mono">{r.projectCode}</span>
                       <span className="text-sm font-semibold text-gray-800">{r.projectName}</span>
                     </Link>
                   </td>
@@ -2734,7 +2734,7 @@ function ProfitabilityByProjectCard({ rows }) {
                   </td>
                   <td className={clsx('py-3 px-4 text-right font-bold text-sm whitespace-nowrap', r.margin >= 0 ? 'text-emerald-600' : 'text-red-500')}>{formatRupiah(r.margin)}</td>
                   <td className="py-3 px-4 text-right">
-                    <span className={clsx('inline-flex items-center justify-center text-[11px] font-bold rounded-full px-2.5 py-1', r.marginPct >= 50 ? 'bg-emerald-50 text-emerald-700' : r.marginPct >= 20 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600')}>
+                    <span className={clsx('inline-flex items-center justify-center text-xs font-bold rounded-full px-2.5 py-1', r.marginPct >= 50 ? 'bg-emerald-50 text-emerald-700' : r.marginPct >= 20 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600')}>
                       {r.marginPct.toFixed(1)}%
                     </span>
                   </td>
@@ -2749,7 +2749,7 @@ function ProfitabilityByProjectCard({ rows }) {
                 <td className="py-2.5 px-4 text-right text-xs text-gray-800 hidden md:table-cell">{formatRupiah(totalActual)}</td>
                 <td className={clsx('py-2.5 px-4 text-right text-sm', totalMargin >= 0 ? 'text-emerald-600' : 'text-red-500')}>{formatRupiah(totalMargin)}</td>
                 <td className="py-2.5 px-4 text-right">
-                  <span className={clsx('inline-flex items-center justify-center text-[11px] font-bold rounded-full px-2.5 py-1', avgPct >= 50 ? 'bg-emerald-50 text-emerald-700' : avgPct >= 20 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600')}>
+                  <span className={clsx('inline-flex items-center justify-center text-xs font-bold rounded-full px-2.5 py-1', avgPct >= 50 ? 'bg-emerald-50 text-emerald-700' : avgPct >= 20 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600')}>
                     {avgPct.toFixed(1)}%
                   </span>
                 </td>

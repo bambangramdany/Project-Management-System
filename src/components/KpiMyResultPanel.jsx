@@ -15,11 +15,11 @@ const SCORE_COLOR = {
 
 function GapBadge({ gap }) {
   if (gap == null) return <span className="text-xs text-gray-300">-</span>
-  if (gap > 1)  return <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">Self +{gap}</span>
-  if (gap < -1) return <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Sup +{Math.abs(gap)}</span>
-  if (gap > 0)  return <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">↑{gap}</span>
-  if (gap < 0)  return <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-600">↓{Math.abs(gap)}</span>
-  return <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-50 text-gray-400">Selaras</span>
+  if (gap > 1)  return <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">Self +{gap}</span>
+  if (gap < -1) return <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">Sup +{Math.abs(gap)}</span>
+  if (gap > 0)  return <span className="text-xs px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">↑{gap}</span>
+  if (gap < 0)  return <span className="text-xs px-1.5 py-0.5 rounded bg-teal-50 text-teal-600">↓{Math.abs(gap)}</span>
+  return <span className="text-xs px-1.5 py-0.5 rounded bg-gray-50 text-gray-400">Selaras</span>
 }
 
 function ScorePill({ score, label }) {
@@ -27,7 +27,7 @@ function ScorePill({ score, label }) {
   return (
     <div className={`flex items-center gap-1.5 rounded-lg px-2 py-1 ${color}`}>
       <span className="text-sm font-bold">{score ?? '-'}</span>
-      {label && <span className="text-[10px] hidden sm:inline">{label}</span>}
+      {label && <span className="text-xs hidden sm:inline">{label}</span>}
     </div>
   )
 }
@@ -150,7 +150,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
 
       {/* Legend */}
       {hasSelf && hasSup && (
-        <div className="flex gap-4 text-[10px] text-gray-400 flex-wrap">
+        <div className="flex gap-4 text-xs text-gray-400 flex-wrap">
           <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-brand-100 inline-block" />Self</span>
           <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-emerald-100 inline-block" />Atasan</span>
           <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-red-100 inline-block" />Gap tinggi (≥2)</span>
@@ -168,7 +168,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
         return (
           <div key={groupKey} className="border border-gray-100 rounded-xl overflow-hidden">
             <div className="px-3 py-2 bg-gray-50 border-b border-gray-100">
-              <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">{meta?.label || groupKey}</p>
+              <p className="text-xs font-bold text-gray-600">{meta?.label || groupKey}</p>
             </div>
             <div className="divide-y divide-gray-50">
               {groupDefs.map(def => {
@@ -195,7 +195,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
                       return (
                         <div className="mt-1.5 space-y-1">
                           {supComments.map(a => (
-                            <p key={a.id} className="text-[10px] text-gray-500 pl-2 border-l-2 border-gray-200">
+                            <p key={a.id} className="text-xs text-gray-500 pl-2 border-l-2 border-gray-200">
                               {a.evaluator?.name}: {a.comment}
                             </p>
                           ))}
@@ -210,7 +210,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
             {/* Group masukan from supervisor */}
             {masukanList.length > 0 && (
               <div className="px-3 py-2.5 bg-brand-50 border-t border-brand-100">
-                <p className="text-[10px] font-semibold text-brand-700 mb-1">💬 Masukan Atasan</p>
+                <p className="text-xs font-semibold text-brand-700 mb-1">💬 Masukan Atasan</p>
                 {masukanList.map(a => (
                   <p key={a.id} className="text-xs text-gray-700">
                     {a.evaluator?.name && <span className="font-medium">{a.evaluator.name}: </span>}
@@ -235,7 +235,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
             <div className="px-3 py-2.5 space-y-1.5">
               {selfMasukan.map(a => (
                 <p key={a.id} className="text-xs text-gray-700">
-                  <span className="text-[10px] text-gray-400 font-medium uppercase mr-1.5">
+                  <span className="text-xs text-gray-400 font-medium uppercase mr-1.5">
                     {a.kpiKey.replace(MASUKAN_PREFIX, '')}:
                   </span>
                   {a.comment}
@@ -250,7 +250,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
       {hasSup && (
         <div className="border border-brand-100 rounded-xl overflow-hidden">
           <div className="px-3 py-2 bg-brand-50 border-b border-brand-100">
-            <p className="text-xs font-bold text-brand-700 uppercase tracking-wide">📋 Evaluasi & Rekomendasi Pengembangan</p>
+            <p className="text-xs font-bold text-brand-700">📋 Evaluasi & Rekomendasi Pengembangan</p>
           </div>
           <div className="px-3 py-3">
             <KpiEvaluationCard
@@ -263,7 +263,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
         </div>
       )}
 
-      <p className="text-[10px] text-gray-400 text-center pt-1">
+      <p className="text-xs text-gray-400 text-center pt-1">
         Periode {period} · Self = penilaian diri sendiri · Atasan = rata-rata penilaian dari supervisor
       </p>
     </div>

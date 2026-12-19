@@ -173,7 +173,7 @@ export default function ClientsPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-gray-900">{c.name}</span>
-                        {c.repeatOrder && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-bold">Repeat</span>}
+                        {c.repeatOrder && <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-bold">Repeat</span>}
                         {c.industry && <span className="text-xs text-gray-500">{c.industry}</span>}
                       </div>
                       <div className="flex gap-3 mt-0.5 text-xs text-gray-400 flex-wrap">
@@ -213,19 +213,19 @@ export default function ClientsPage() {
                             { label: 'NPWP', value: c.npwp },
                           ].map(f => f.value ? (
                             <div key={f.label}>
-                              <p className="text-[11px] text-gray-400 uppercase tracking-wide">{f.label}</p>
+                              <p className="text-xs text-gray-400">{f.label}</p>
                               <p className="text-gray-900 font-medium mt-0.5 break-words">{f.value}</p>
                             </div>
                           ) : null)}
                           {c.address && (
                             <div className="col-span-2 sm:col-span-3">
-                              <p className="text-[11px] text-gray-400 uppercase tracking-wide">Alamat</p>
+                              <p className="text-xs text-gray-400">Alamat</p>
                               <p className="text-gray-900 mt-0.5">{c.address}</p>
                             </div>
                           )}
                           {c.notes && (
                             <div className="col-span-2 sm:col-span-3 border-t border-gray-100 pt-3">
-                              <p className="text-[11px] text-gray-400 uppercase tracking-wide">Catatan</p>
+                              <p className="text-xs text-gray-400">Catatan</p>
                               <p className="text-gray-700 mt-0.5">{c.notes}</p>
                             </div>
                           )}
@@ -246,10 +246,10 @@ export default function ClientsPage() {
                               <table className="w-full text-xs">
                                 <thead>
                                   <tr className="border-b border-gray-100 text-gray-400">
-                                    <th className="py-2 text-left font-semibold uppercase tracking-wide">Project</th>
-                                    <th className="py-2 text-left font-semibold uppercase tracking-wide">Status</th>
-                                    <th className="py-2 text-left font-semibold uppercase tracking-wide">Tanggal</th>
-                                    <th className="py-2 text-right font-semibold uppercase tracking-wide">Nilai</th>
+                                    <th className="py-2 text-left font-semibold">Project</th>
+                                    <th className="py-2 text-left font-semibold">Status</th>
+                                    <th className="py-2 text-left font-semibold">Tanggal</th>
+                                    <th className="py-2 text-right font-semibold">Nilai</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -308,9 +308,9 @@ export default function ClientsPage() {
                                 </div>
                                 <div className="flex gap-1 shrink-0">
                                   <button onClick={() => setContactForm({ clientId: c.id, contactId: contact.id, name: contact.name, jobTitle: contact.jobTitle || '', email: contact.email || '', phone: contact.phone || '', address: contact.address || '', religion: contact.religion || '', notes: contact.notes || '' })}
-                                    className="text-[11px] px-2 py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50">Edit</button>
+                                    className="text-xs px-2 py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50">Edit</button>
                                   <button aria-label="Hapus" onClick={() => deleteContact(contact.id)}
-                                    className="text-[11px] px-2 py-1 rounded-lg border border-red-100 text-red-400 hover:bg-red-50">✕</button>
+                                    className="text-xs px-2 py-1 rounded-lg border border-red-100 text-red-400 hover:bg-red-50">✕</button>
                                 </div>
                               </div>
                             )

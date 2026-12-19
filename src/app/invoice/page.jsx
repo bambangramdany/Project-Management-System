@@ -117,7 +117,7 @@ export default function InvoiceListPage() {
             <div className="card p-4 border-t-4 border-brand-400 col-span-2 sm:col-span-1">
               <p className="text-xs text-gray-500">Belum ditagih (estimasi)</p>
               <p className="text-xl font-bold text-brand-700 mt-0.5">{fmt(sumPending.pendingValue)}</p>
-              <p className="text-[11px] text-gray-400">
+              <p className="text-xs text-gray-400">
                 {sumPending.pendingCount} project selesai, belum ada invoice
                 {sumPending.pendingNoValue > 0 && ` · ${sumPending.pendingNoValue} belum ada nilainya`}
               </p>
@@ -126,12 +126,12 @@ export default function InvoiceListPage() {
           <div className="card p-4 border-t-4 border-amber-400">
             <p className="text-xs text-gray-500">Piutang belum dibayar</p>
             <p className="text-xl font-bold text-amber-700 mt-0.5">{fmt(sumRec.totalUnpaid)}</p>
-            <p className="text-[11px] text-gray-400">{sumRec.unpaidCount} invoice</p>
+            <p className="text-xs text-gray-400">{sumRec.unpaidCount} invoice</p>
           </div>
           <div className="card p-4 border-t-4 border-green-400">
             <p className="text-xs text-gray-500">Sudah dibayar</p>
             <p className="text-xl font-bold text-green-700 mt-0.5">{fmt(sumRec.totalPaid)}</p>
-            <p className="text-[11px] text-gray-400">{sumRec.paidCount} invoice · nilai invoice</p>
+            <p className="text-xs text-gray-400">{sumRec.paidCount} invoice · nilai invoice</p>
           </div>
         </div>
         ) : (
@@ -176,9 +176,9 @@ export default function InvoiceListPage() {
                       <p className="font-medium text-gray-800 truncate">{q.eventName}</p>
                       <p className="text-sm text-gray-500">{q.clientName}</p>
                       <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                        <span className="text-[10px] text-gray-400 font-mono">{q.quotationNumber}</span>
-                        {q.execDate && <span className="text-[10px] text-amber-600">Selesai: {fmtDate(q.execDate)}</span>}
-                        {q.draftInvoiceNumber && <span className="text-[10px] text-blue-500">Draft: {q.draftInvoiceNumber}</span>}
+                        <span className="text-xs text-gray-400 font-mono">{q.quotationNumber}</span>
+                        {q.execDate && <span className="text-xs text-amber-600">Selesai: {fmtDate(q.execDate)}</span>}
+                        {q.draftInvoiceNumber && <span className="text-xs text-blue-500">Draft: {q.draftInvoiceNumber}</span>}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -256,9 +256,9 @@ export default function InvoiceListPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-xs text-gray-400">{inv.invoiceNumber}</span>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${st.color}`}>{st.label}</span>
-                    {inv.isDP && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">DP</span>}
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">{inv.mode}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${st.color}`}>{st.label}</span>
+                    {inv.isDP && <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">DP</span>}
+                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">{inv.mode}</span>
                   </div>
                   <p className="font-medium text-gray-800 mt-0.5">{inv.financeEventName || inv.quotation?.eventName}</p>
                   <p className="text-sm text-gray-500">{inv.financeClientName || inv.quotation?.clientName}</p>

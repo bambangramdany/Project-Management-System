@@ -125,7 +125,7 @@ export default function TargetsPage() {
                       <div className="h-2 rounded-full bg-brand-500 transition-all" style={{ width: `${revenuePct}%` }} />
                     </div>
                   )}
-                  {!editing && <p className="text-[10px] text-gray-400 mt-1">{revenuePct.toFixed(0)}% tercapai</p>}
+                  {!editing && <p className="text-xs text-gray-400 mt-1">{revenuePct.toFixed(0)}% tercapai</p>}
                 </div>
 
                 <div>
@@ -144,7 +144,7 @@ export default function TargetsPage() {
                       <div className="h-2 rounded-full bg-emerald-500 transition-all" style={{ width: `${countPct}%` }} />
                     </div>
                   )}
-                  {!editing && <p className="text-[10px] text-gray-400 mt-1">{countPct.toFixed(0)}% tercapai</p>}
+                  {!editing && <p className="text-xs text-gray-400 mt-1">{countPct.toFixed(0)}% tercapai</p>}
                 </div>
               </div>
             )

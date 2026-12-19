@@ -175,11 +175,11 @@ export default function QuotationListPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       {isSubRow && <span className="text-brand-500 text-xs">↳</span>}
                       <span className="font-mono text-xs text-gray-400">{q.quotationNumber}</span>
-                      <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${st.color}`}>{st.label}</span>
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{q.division === 'PH' ? 'PH' : 'EO'}</span>
-                      {q.isAddCost && <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">Add Cost</span>}
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${st.color}`}>{st.label}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{q.division === 'PH' ? 'PH' : 'EO'}</span>
+                      {q.isAddCost && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">Add Cost</span>}
                       {!isSubRow && subs.has(q.id) && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-brand-100 text-brand-600 font-medium">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-brand-100 text-brand-600 font-medium">
                           {subs.get(q.id).length} sub-quot
                         </span>
                       )}
@@ -197,9 +197,9 @@ export default function QuotationListPage() {
                   </div>
                   <div className="text-right shrink-0">
                     <p className="font-bold text-gray-900">{fmt(total)}</p>
-                    {q.includesPpn && <p className="text-[11px] text-gray-400">incl. PPN</p>}
+                    {q.includesPpn && <p className="text-xs text-gray-400">incl. PPN</p>}
                     {q._count?.invoices > 0 && (
-                      <p className="text-[11px] text-blue-500 mt-0.5">{q._count.invoices} invoice</p>
+                      <p className="text-xs text-blue-500 mt-0.5">{q._count.invoices} invoice</p>
                     )}
                   </div>
                 </Link>

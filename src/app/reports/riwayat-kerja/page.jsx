@@ -31,9 +31,9 @@ function fmtDate(ymd) {
 function Stat({ label, value, sub, tone = 'text-gray-900' }) {
   return (
     <div className="bg-white rounded-2xl px-4 py-3 border border-gray-100">
-      <p className="text-[11px] text-gray-400 font-medium">{label}</p>
+      <p className="text-xs text-gray-400 font-medium">{label}</p>
       <p className={`text-xl font-black mt-0.5 tabular-nums ${tone}`}>{value ?? '-'}</p>
-      {sub && <p className="text-[11px] text-gray-400 mt-0.5">{sub}</p>}
+      {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
     </div>
   )
 }
@@ -47,15 +47,15 @@ function ItemCard({ a }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-gray-900 break-words">{a.title}</p>
-            {a.category && <span className="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">{a.category}</span>}
-            <p className="text-[11px] text-gray-400 mt-0.5">
+            {a.category && <span className="inline-block mt-1 text-xs font-semibold px-1.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">{a.category}</span>}
+            <p className="text-xs text-gray-400 mt-0.5">
               {a.projectName || (a.kind === 'personal' ? 'Tugas pribadi' : 'Tanpa project')}
               {' · '}{a.isDone ? `Selesai ${fmtDate(a.doneDate)}${a.doneApprox ? ' (perkiraan)' : ''}` : 'Masih berjalan'}
             </p>
           </div>
-          <span className={`shrink-0 text-[11px] font-semibold px-2 py-1 rounded-lg border ${f.cls}`}>{f.short}</span>
+          <span className={`shrink-0 text-xs font-semibold px-2 py-1 rounded-lg border ${f.cls}`}>{f.short}</span>
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-gray-500">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-gray-500">
           <span>Lama: <b className="text-gray-800">{a.actualDays} hari</b>{a.plannedDays ? ` / rencana ${a.plannedDays}` : ''}</span>
           {a.overdueDays > 0 && <span className="text-red-600">Lewat deadline {a.overdueDays} hari</span>}
           {a.responseDays !== null && <span>Respons: {a.responseDays} hari</span>}
@@ -64,13 +64,13 @@ function ItemCard({ a }) {
         </div>
         {a.reasons.length > 0 && (
           <ul className="mt-2 space-y-0.5">
-            {a.reasons.map((r, i) => <li key={i} className="text-[11px] text-gray-600">• {r}</li>)}
+            {a.reasons.map((r, i) => <li key={i} className="text-xs text-gray-600">• {r}</li>)}
           </ul>
         )}
       </button>
       {open && (
         <div className="border-t border-gray-100 px-4 py-3 bg-gray-50/50">
-          <p className="text-[11px] text-gray-400 mb-2">
+          <p className="text-xs text-gray-400 mb-2">
             Diberikan {fmtDate(a.assignedDate)} · Mulai {fmtDate(a.startDate)} · Deadline {fmtDate(a.dueDate)}
           </p>
           {a.timeline.length === 0 ? (
@@ -80,13 +80,13 @@ function ItemCard({ a }) {
               {a.timeline.map((u, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs">
                   <span className="w-14 shrink-0 text-gray-400 tabular-nums">{fmtDate(u.date)}</span>
-                  <span className={`shrink-0 px-1.5 py-0.5 rounded font-semibold text-[10px] ${STATUS_CLS[u.status] || 'bg-gray-100'}`}>
+                  <span className={`shrink-0 px-1.5 py-0.5 rounded font-semibold text-xs ${STATUS_CLS[u.status] || 'bg-gray-100'}`}>
                     {STATUS_LABEL[u.status] || u.status}
                   </span>
                   <span className="text-gray-700 break-words min-w-0">
                     {u.reason && <b className="text-gray-800">{u.reason}: </b>}
                     {u.note || <span className="text-gray-300">-</span>}
-                    {u.late && <span className="ml-1 text-[10px] text-orange-600">(telat)</span>}
+                    {u.late && <span className="ml-1 text-xs text-orange-600">(telat)</span>}
                   </span>
                 </li>
               ))}
@@ -188,7 +188,7 @@ function RiwayatKerja() {
                   <span className={`font-semibold tabular-nums ${c.pct >= 90 ? 'text-green-600' : c.pct >= 60 ? 'text-amber-600' : 'text-red-500'}`}>{c.pct ?? '-'}% <span className="font-normal text-gray-500">({c.filled}/{c.total})</span></span>
                 </div>
               ))}
-              <p className="text-[11px] text-gray-500 mt-1.5">Finance &amp; HRGA tidak dihitung. Tugas lama terisi saat update berikutnya.</p>
+              <p className="text-xs text-gray-500 mt-1.5">Finance &amp; HRGA tidak dihitung. Tugas lama terisi saat update berikutnya.</p>
             </div>
             <div className="bg-white rounded-2xl border border-gray-100 px-4 py-3">
               <p className="text-xs font-semibold text-gray-700 mb-2">Isian “Lainnya” yang sering muncul</p>
@@ -255,7 +255,7 @@ function RiwayatKerja() {
               <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between gap-2 flex-wrap">
                   <p className="text-xs font-semibold text-gray-700">Per kategori, dibanding rata-rata tim</p>
-                  <p className="text-[11px] text-gray-500">rata-rata tim = anggota lain, kategori sama, selesai dalam periode ini</p>
+                  <p className="text-xs text-gray-500">rata-rata tim = anggota lain, kategori sama, selesai dalam periode ini</p>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs min-w-[640px]">
@@ -274,7 +274,7 @@ function RiwayatKerja() {
                         <tr key={c.key} className="border-b border-gray-50 text-center align-top">
                           <td className="text-left px-4 py-2 text-gray-800">
                             <span className={c.key === 'Tanpa kategori' ? 'text-gray-500 italic' : 'font-semibold'}>{c.key}</span>
-                            {c.others.length > 0 && <span className="block text-[10px] text-gray-500">{c.others.join(', ')}</span>}
+                            {c.others.length > 0 && <span className="block text-xs text-gray-500">{c.others.join(', ')}</span>}
                           </td>
                           <td className="py-2">{c.total}<span className="text-gray-500"> ({c.done} selesai)</span></td>
                           <td className={`py-2 font-semibold ${slower ? 'text-red-600' : faster ? 'text-green-600' : 'text-gray-800'}`}>{c.avgDays !== null ? `${c.avgDays} hari` : '-'}</td>
@@ -286,7 +286,7 @@ function RiwayatKerja() {
                     })}</tbody>
                   </table>
                 </div>
-                <p className="px-4 py-2 text-[11px] text-gray-500">Merah = &gt;25% lebih lama dari rata-rata tim; hijau = &gt;20% lebih cepat. Pembanding dengan n kecil (1–2 tugas) belum bisa dijadikan patokan.</p>
+                <p className="px-4 py-2 text-xs text-gray-500">Merah = &gt;25% lebih lama dari rata-rata tim; hijau = &gt;20% lebih cepat. Pembanding dengan n kecil (1–2 tugas) belum bisa dijadikan patokan.</p>
               </div>
             )}
 
@@ -321,7 +321,7 @@ function RiwayatKerja() {
                 : items.map(a => <ItemCard key={`${a.kind}-${a.id}`} a={a} />)}
             </div>
 
-            <details className="bg-white rounded-2xl border border-gray-100 px-4 py-3 text-[11px] text-gray-500">
+            <details className="bg-white rounded-2xl border border-gray-100 px-4 py-3 text-xs text-gray-500">
               <summary className="cursor-pointer select-none font-semibold text-gray-600">Cara membaca & keterbatasan data</summary>
               <ul className="mt-2 space-y-1 list-disc pl-4">
                 <li>Semua hitungan hari = <b>hari kerja</b> (Senin–Jumat). Tugas diurutkan dari yang paling perlu perhatian.</li>

@@ -361,9 +361,9 @@ export default function SalaryPage() {
               { label: 'Diisi', value: `${summary.recordCount}/${allRows.length}`, sub: 'karyawan diinput', border: 'border-gray-200', color: 'text-gray-600' },
             ].map(c=>(
               <div key={c.label} className={`card p-3 sm:p-4 border-t-4 ${c.border} ${c.span || ''}`}>
-                <p className="text-[10px] sm:text-xs text-gray-500 truncate">{c.label}</p>
+                <p className="text-xs sm:text-xs text-gray-500 truncate">{c.label}</p>
                 <p className={`text-base sm:text-lg font-bold mt-0.5 ${c.color}`}>{c.value}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5 truncate">{c.sub}</p>
+                <p className="text-xs text-gray-400 mt-0.5 truncate">{c.sub}</p>
               </div>
             ))}
           </div>
@@ -434,7 +434,7 @@ export default function SalaryPage() {
                               <span className={`inline-flex items-center gap-2`}>
                                 <span className={`w-2 h-2 rounded-full ${color.dot}`} />
                                 {DIV_LABEL[row.divisi]}
-                                <span className={`px-2 py-0.5 rounded-full text-[10px] ${color.badge}`}>{sub.count} orang · {sub.filled}/{sub.count} diisi</span>
+                                <span className={`px-2 py-0.5 rounded-full text-xs ${color.badge}`}>{sub.count} orang · {sub.filled}/{sub.count} diisi</span>
                               </span>
                             </td>
                           </tr>
@@ -447,11 +447,11 @@ export default function SalaryPage() {
                           <td className="px-3 py-2.5 text-gray-400">{no++}</td>
                           <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">
                             {row.name}
-                            {row.jobTitle && <span className="ml-1 text-[10px] text-gray-400">({row.jobTitle})</span>}
-                            {row.employeeId && <span className="ml-1 text-[10px] text-gray-300">#{row.employeeId}</span>}
+                            {row.jobTitle && <span className="ml-1 text-xs text-gray-400">({row.jobTitle})</span>}
+                            {row.employeeId && <span className="ml-1 text-xs text-gray-300">#{row.employeeId}</span>}
                           </td>
                           <td className="px-2 py-2.5">
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${color.badge}`}>{row.divisi==='FINANCE_HRGA'?'Finance+GA':row.divisi}</span>
+                            <span className={`text-xs px-1.5 py-0.5 rounded-full ${color.badge}`}>{row.divisi==='FINANCE_HRGA'?'Finance+GA':row.divisi}</span>
                           </td>
                           <td className="px-2 py-2.5 text-right text-gray-600">{row.gajiPokok ? fmt(row.gajiPokok) : <span className="text-gray-300">-</span>}</td>
                           <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganJabatan ? fmt(row.tunjanganJabatan) : <span className="text-gray-300">-</span>}</td>
@@ -462,12 +462,12 @@ export default function SalaryPage() {
                           <td className="px-2 py-2.5 text-right text-blue-600 hidden lg:table-cell">{row.thrBonus ? fmt(row.thrBonus) : <span className="text-gray-300">-</span>}</td>
                           <td className="px-2 py-2.5 text-right text-red-500 hidden lg:table-cell">{totalPotongan ? fmt(totalPotongan) : <span className="text-gray-300">-</span>}</td>
                           <td className="px-2 py-2.5 text-right font-bold bg-gray-50 text-gray-900 whitespace-nowrap">
-                            {row.thp !== null ? fmt(row.thp) : <span className="text-gray-300 font-normal text-[10px]">Belum diisi</span>}
+                            {row.thp !== null ? fmt(row.thp) : <span className="text-gray-300 font-normal text-xs">Belum diisi</span>}
                           </td>
                           <td className={`px-2 py-2.5 text-center hidden lg:table-cell ${scoreInfo.cls}`}>{scoreInfo.text}</td>
                           <td className="px-2 py-2.5 text-center hidden lg:table-cell">
                             {assetInfo
-                              ? <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${assetInfo.cls}`}>{assetInfo.text}</span>
+                              ? <span className={`text-xs px-1.5 py-0.5 rounded-full ${assetInfo.cls}`}>{assetInfo.text}</span>
                               : <span className="text-gray-300">-</span>}
                           </td>
                           <td className="px-3 py-2.5 text-right whitespace-nowrap">
@@ -517,7 +517,7 @@ export default function SalaryPage() {
                   {/* GRAND TOTAL */}
                   {summary && (
                     <tr className="bg-brand-900 text-white text-xs font-bold border-t-4 border-brand-600">
-                      <td colSpan={3} className="px-4 py-3 text-brand-200 uppercase tracking-wider">
+                      <td colSpan={3} className="px-4 py-3 text-brand-200">
                         TOTAL BEBAN PERUSAHAAN · {MONTHS[pm-1].toUpperCase()} {py}
                       </td>
                       <td className="px-2 py-3 text-right">{fmt(summary.totalGajiPokok)}</td>
@@ -541,7 +541,7 @@ export default function SalaryPage() {
                       <td className="px-2 py-3 text-right text-xl text-white bg-brand-700 whitespace-nowrap">
                         {fmtK(summary.totalTHP)}
                       </td>
-                      <td colSpan={3} className="px-2 py-3 text-center text-brand-300 text-[10px] hidden lg:table-cell">
+                      <td colSpan={3} className="px-2 py-3 text-center text-brand-300 text-xs hidden lg:table-cell">
                         → dicatat sebagai<br />"Beban Project Reguler"
                       </td>
                     </tr>

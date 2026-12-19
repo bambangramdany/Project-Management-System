@@ -604,7 +604,7 @@ function JadwalSection() {
           <p className="text-xs font-semibold text-brand-700">Jadwal Baru</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[10px] text-gray-500 mb-1 block">Presenter</label>
+              <label className="text-xs text-gray-500 mb-1 block">Presenter</label>
               <select aria-label="Presenter" className="select w-full text-sm" value={form.userId} onChange={e => setForm(f => ({ ...f, userId: e.target.value }))}>
                 <option value="">Pilih anggota tim...</option>
                 {allUsers.sort((a, b) => a.name.localeCompare(b.name)).map(u => (
@@ -613,7 +613,7 @@ function JadwalSection() {
               </select>
             </div>
             <div>
-              <label className="text-[10px] text-gray-500 mb-1 block">Tanggal</label>
+              <label className="text-xs text-gray-500 mb-1 block">Tanggal</label>
               <input aria-label="Tanggal" type="date" className="input w-full text-sm" value={form.scheduledDate} onChange={e => setForm(f => ({ ...f, scheduledDate: e.target.value }))} />
             </div>
           </div>
@@ -638,11 +638,11 @@ function JadwalSection() {
               {s.notes && <p className="text-xs text-gray-400 mt-0.5">📌 {s.notes}</p>}
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${STATUS_COLOR[s.status]}`}>{STATUS_LABEL[s.status]}</span>
+              <span className={`text-xs font-medium px-1.5 py-0.5 rounded border ${STATUS_COLOR[s.status]}`}>{STATUS_LABEL[s.status]}</span>
               {s.status === 'UPCOMING' && (
-                <button onClick={() => markDone(s.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-green-50 text-green-700 hover:bg-green-100 border border-green-100 whitespace-nowrap">✓ Selesai</button>
+                <button onClick={() => markDone(s.id)} className="text-xs px-1.5 py-0.5 rounded bg-green-50 text-green-700 hover:bg-green-100 border border-green-100 whitespace-nowrap">✓ Selesai</button>
               )}
-              <button aria-label="Hapus" onClick={() => del(s.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-500 hover:bg-red-100 border border-red-100">✕</button>
+              <button aria-label="Hapus" onClick={() => del(s.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-50 text-red-500 hover:bg-red-100 border border-red-100">✕</button>
             </div>
           </div>
         ))}
@@ -853,12 +853,12 @@ function PenilaianBulananSection() {
             </div>
             <div className="p-4 space-y-5">
               <div className="space-y-3">
-                <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Attitude / Kedisiplinan</p>
+                <p className="text-xs font-semibold text-gray-700">Attitude / Kedisiplinan</p>
                 <div><label className="text-xs text-gray-600 block mb-1">Nilai (1–5)</label><StarInput value={form.attitudeScore} onChange={v => setForm(f => ({ ...f, attitudeScore: v }))} /></div>
                 <div><label className="text-xs text-gray-600 block mb-1">Catatan</label><textarea aria-label="Catatan" rows={2} className="w-full border border-gray-200 rounded px-3 py-2 text-sm resize-none" placeholder="Catatan attitude / kedisiplinan" value={form.attitudeNotes} onChange={e => setForm(f => ({ ...f, attitudeNotes: e.target.value }))} /></div>
               </div>
               <div className="space-y-3">
-                <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Skill Development</p>
+                <p className="text-xs font-semibold text-gray-700">Skill Development</p>
                 <div><label className="text-xs text-gray-600 block mb-1">Nilai (1–5)</label><StarInput value={form.skillScore} onChange={v => setForm(f => ({ ...f, skillScore: v }))} /></div>
                 <div><label className="text-xs text-gray-600 block mb-1">Aktivitas / Training</label><input aria-label="Aktivitas / Training" type="text" className="w-full border border-gray-200 rounded px-3 py-2 text-sm" placeholder="Contoh: Workshop Figma, Kursus Excel" value={form.skillActivities} onChange={e => setForm(f => ({ ...f, skillActivities: e.target.value }))} /></div>
                 <div><label className="text-xs text-gray-600 block mb-1">Catatan</label><textarea aria-label="Catatan" rows={2} className="w-full border border-gray-200 rounded px-3 py-2 text-sm resize-none" placeholder="Catatan skill development" value={form.skillNotes} onChange={e => setForm(f => ({ ...f, skillNotes: e.target.value }))} /></div>
@@ -907,7 +907,7 @@ function RingkasanTimSection() {
   const SortBtn = ({ col, label }) => (
     <button onClick={() => toggleSort(col)}
       className={`flex items-center gap-0.5 hover:text-gray-700 transition-colors ${sortBy === col ? 'text-orange-600 font-semibold' : ''}`}>
-      {label}<span className="text-[9px]">{sortBy === col ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}</span>
+      {label}<span className="text-xs">{sortBy === col ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}</span>
     </button>
   )
 
@@ -960,8 +960,8 @@ function RingkasanTimSection() {
                 <p className={`text-xl font-bold mt-1 ${isCount ? 'text-gray-700' : sc(value) || 'text-gray-400'}`}>
                   {value == null ? '-' : isCount ? value : value.toFixed(2)}
                 </p>
-                <p className="text-[10px] text-gray-500 mt-0.5">{label}</p>
-                {sub && <p className="text-[10px] text-gray-400 truncate mt-0.5">{sub}</p>}
+                <p className="text-xs text-gray-500 mt-0.5">{label}</p>
+                {sub && <p className="text-xs text-gray-400 truncate mt-0.5">{sub}</p>}
               </div>
             ))}
           </div>
@@ -971,7 +971,7 @@ function RingkasanTimSection() {
             <div className="overflow-x-auto rounded-xl border border-gray-100">
               <table className="w-full text-sm min-w-[700px]">
                 <thead>
-                  <tr className="bg-gray-50 border-b border-gray-100 text-[10px] text-gray-500 uppercase tracking-wide">
+                  <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-500">
                     <th className="text-left px-3 py-2.5"><SortBtn col="name" label="Nama" /></th>
                     <th className="px-3 py-2.5 text-center"><SortBtn col="final" label="Akhir" /></th>
                     <th className="px-3 py-2.5 text-center hidden sm:table-cell"><SortBtn col="kpi" label={`KPI (${data.weights?.kpi}%)`} /></th>
@@ -986,7 +986,7 @@ function RingkasanTimSection() {
                     <tr key={user.id} className="hover:bg-orange-50/30 transition-colors">
                       <td className="px-3 py-2.5">
                         <p className="text-xs font-semibold text-gray-800">{user.name}</p>
-                        <p className="text-[10px] text-gray-400">{user.jobTitle || user.role}{user.divisi ? ` · ${DIVISI_LABEL[user.divisi] || user.divisi}` : ''}</p>
+                        <p className="text-xs text-gray-400">{user.jobTitle || user.role}{user.divisi ? ` · ${DIVISI_LABEL[user.divisi] || user.divisi}` : ''}</p>
                       </td>
                       <td className="px-3 py-2.5 text-center">
                         <span className={`text-sm font-bold ${sc(finalScore) || 'text-gray-300'}`}>{finalScore != null ? finalScore.toFixed(2) : '-'}</span>
@@ -1196,7 +1196,7 @@ function EmployeeFormFields({ form, set, isNew }) {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Identitas Utama</p>
+        <p className="text-xs font-semibold text-gray-500 mb-3">Identitas Utama</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label className="text-xs text-gray-500 block mb-1">NPK</label><input aria-label="NPK" className={inp} value={form.npk} onChange={e => set('npk', e.target.value)} /></div>
           <div><label className="text-xs text-gray-500 block mb-1">Nama Lengkap *</label><input aria-label="Nama Lengkap" className={inp} value={form.name} onChange={e => set('name', e.target.value)} /></div>
@@ -1224,7 +1224,7 @@ function EmployeeFormFields({ form, set, isNew }) {
         </div>
       </div>
       <div>
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Data Pribadi</p>
+        <p className="text-xs font-semibold text-gray-500 mb-3">Data Pribadi</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label className="text-xs text-gray-500 block mb-1">Tempat Lahir</label><input aria-label="Tempat Lahir" className={inp} value={form.birthPlace} onChange={e => set('birthPlace', e.target.value)} /></div>
           <div><label className="text-xs text-gray-500 block mb-1">Tanggal Lahir</label><input aria-label="Tanggal Lahir" type="date" className={inp} value={form.birthDate} onChange={e => set('birthDate', e.target.value)} /></div>
@@ -1237,7 +1237,7 @@ function EmployeeFormFields({ form, set, isNew }) {
         </div>
       </div>
       <div>
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Kontak & Kepegawaian</p>
+        <p className="text-xs font-semibold text-gray-500 mb-3">Kontak & Kepegawaian</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label className="text-xs text-gray-500 block mb-1">No. HP Kerja</label><input aria-label="No. HP Kerja" className={inp} value={form.phone} onChange={e => set('phone', e.target.value)} /></div>
           <div><label className="text-xs text-gray-500 block mb-1">Email Pribadi</label><input aria-label="Email Pribadi" className={inp} type="email" value={form.personalEmail} onChange={e => set('personalEmail', e.target.value)} /></div>
@@ -1247,7 +1247,7 @@ function EmployeeFormFields({ form, set, isNew }) {
         </div>
       </div>
       <div>
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Dokumen & Bank</p>
+        <p className="text-xs font-semibold text-gray-500 mb-3">Dokumen & Bank</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label className="text-xs text-gray-500 block mb-1">No. KTP</label><input aria-label="No. KTP" className={inp} value={form.ktpNumber} onChange={e => set('ktpNumber', e.target.value)} /></div>
           <div><label className="text-xs text-gray-500 block mb-1">No. NPWP</label><input aria-label="No. NPWP" className={inp} value={form.npwpNumber} onChange={e => set('npwpNumber', e.target.value)} /></div>
@@ -1256,7 +1256,7 @@ function EmployeeFormFields({ form, set, isNew }) {
         </div>
       </div>
       <div>
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Alamat</p>
+        <p className="text-xs font-semibold text-gray-500 mb-3">Alamat</p>
         <div className="space-y-3">
           <div><label className="text-xs text-gray-500 block mb-1">Alamat KTP</label><textarea aria-label="Alamat KTP" rows={2} className={inp + ' resize-none'} value={form.addressKtp} onChange={e => set('addressKtp', e.target.value)} /></div>
           <div><label className="text-xs text-gray-500 block mb-1">Alamat Domisili</label><textarea aria-label="Alamat Domisili" rows={2} className={inp + ' resize-none'} value={form.addressDomicili} onChange={e => set('addressDomicili', e.target.value)} /></div>
@@ -1376,7 +1376,7 @@ function DataKaryawanSection() {
     const active = sort.col === col
     return (
       <th onClick={() => cycleSort(col)}
-          className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer select-none whitespace-nowrap hover:text-gray-700">
+          className="px-3 py-2 text-left text-xs font-semibold text-gray-500 cursor-pointer select-none whitespace-nowrap hover:text-gray-700">
         {label}{active ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
       </th>
     )
@@ -1430,7 +1430,7 @@ function DataKaryawanSection() {
                   <tr>
                     <SortTh col="name" label="Nama" />
                     <SortTh col="divisi" label="Divisi" />
-                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Jabatan</th>
+                    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500">Jabatan</th>
                     <SortTh col="joinDate" label="Masuk" />
                     <SortTh col="completeness" label="Kelengkapan" />
                     <th className="px-3 py-2" />

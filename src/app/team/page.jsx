@@ -83,7 +83,7 @@ export default function TeamPage() {
           <>
             {/* Manajemen: owners + division directors together */}
             <div>
-              <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3 text-center">Manajemen</h2>
+              <h2 className="text-sm font-semibold text-gray-600 mb-3 text-center">Manajemen</h2>
               <div className="flex flex-wrap justify-center gap-3">
                 {owners.map(u => <PersonCard key={u.id} u={u} canDelete={canDelete} onDelete={removeUser} />)}
                 {divisionMembers.filter(d => d.director).map(d => <PersonCard key={d.director.id} u={d.director} />)}
@@ -94,7 +94,7 @@ export default function TeamPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {divisionMembers.map(d => (
                 <div key={d.key} className="space-y-3">
-                  <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide text-center">{d.title}</h2>
+                  <h2 className="text-sm font-semibold text-gray-600 text-center">{d.title}</h2>
                   <div className="space-y-2">
                     {d.rest.map(u => <PersonCard key={u.id} u={u} canDelete={canDelete} onDelete={removeUser} />)}
                   </div>
@@ -104,7 +104,7 @@ export default function TeamPage() {
 
             {others.length > 0 && (
               <div>
-                <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3">Lainnya</h2>
+                <h2 className="text-sm font-semibold text-gray-600 mb-3">Lainnya</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {others.map(u => <PersonCard key={u.id} u={u} canDelete={canDelete} onDelete={removeUser} />)}
                 </div>

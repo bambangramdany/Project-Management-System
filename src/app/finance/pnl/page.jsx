@@ -47,7 +47,7 @@ function MarginBadge({ value }) {
     : value >= 10 ? 'bg-yellow-100 text-yellow-700'
     : value >= 0  ? 'bg-orange-100 text-orange-700'
     : 'bg-red-100 text-red-700'
-  return <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls}`}>{pctStr(value)}</span>
+  return <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${cls}`}>{pctStr(value)}</span>
 }
 
 function SummaryCard({ label, value, sub, icon, colorKey }) {
@@ -66,7 +66,7 @@ function SummaryCard({ label, value, sub, icon, colorKey }) {
         <span className="text-xs text-gray-500 leading-tight">{label}</span>
       </div>
       <div className={`text-base sm:text-lg font-bold ${cl.val}`}>{value}</div>
-      <div className="text-[10px] text-gray-400 mt-0.5 leading-tight">{sub}</div>
+      <div className="text-xs text-gray-400 mt-0.5 leading-tight">{sub}</div>
     </div>
   )
 }

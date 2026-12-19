@@ -154,7 +154,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                     <td className="py-2 pr-3">
                       <p className="font-medium text-gray-800">{r.project?.name || r.financeProjectName || '–'}</p>
                       <p className="text-gray-500">{r.clientName}</p>
-                      {r.invoiceNumber && <p className="font-mono text-[10px] text-gray-400">{r.invoiceNumber}</p>}
+                      {r.invoiceNumber && <p className="font-mono text-xs text-gray-400">{r.invoiceNumber}</p>}
                       <AttachmentCell r={r} canEdit={canEdit} onChanged={changed} onError={setMsg} />
                     </td>
                     <td className="py-2 pr-3 whitespace-nowrap text-gray-700">{fmt(r.amount)}</td>
@@ -179,8 +179,8 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                       <span className={`inline-block px-2 py-0.5 rounded-full font-medium ${overdue ? 'bg-red-50 text-red-700' : STAGE_COLOR[r.stage]}`}>
                         {overdue ? 'Lewat asumsi bayar' : r.stageLabel}
                       </span>
-                      {r.stage === 6 && r.paidAt && <p className="text-[10px] text-gray-400 mt-0.5">{fmtYmd(ymd(r.paidAt))}</p>}
-                      {r.stage === 6 && r.paidWithoutKas && <p className="text-[10px] text-gray-400">kas dicatat terpisah</p>}
+                      {r.stage === 6 && r.paidAt && <p className="text-xs text-gray-400 mt-0.5">{fmtYmd(ymd(r.paidAt))}</p>}
+                      {r.stage === 6 && r.paidWithoutKas && <p className="text-xs text-gray-400">kas dicatat terpisah</p>}
                       {canEdit && !r.invoiceId && <DeleteReceivable r={r} onDeleted={changed} onError={setMsg} />}
                     </td>
                   </tr>
@@ -213,7 +213,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-800">
                     {p.name}
-                    {p.addCostOnly && <span className="ml-1.5 align-middle text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">Add Cost belum ditagih</span>}
+                    {p.addCostOnly && <span className="ml-1.5 align-middle text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">Add Cost belum ditagih</span>}
                   </p>
                   <p className="text-xs text-gray-500">
                     {[p.code, DIV[p.division] || p.division, p.client, p.pic && `PIC: ${p.pic}`].filter(Boolean).join(' · ')}
@@ -223,7 +223,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                     {p.estValue > 0 && <> · estimasi {fmt(p.estValue)}</>}
                   </p>
                   {(p.quotations || []).length > 0 && (
-                    <p className="text-[11px] text-gray-400">
+                    <p className="text-xs text-gray-400">
                       {p.addCostOnly ? 'Invoice utama sudah tercatat · ' : ''}Quotation belum ditagih:{' '}
                       {p.quotations.map(q => `${q.quotationNumber}${q.isAddCost ? ' (Add Cost)' : ''}${q.claimed ? ' · draft invoice' : ''}`).join(', ')}
                     </p>
@@ -320,13 +320,13 @@ function QuotationCoverage({ quotations, value, onChange, title, note }) {
           <input type="checkbox" className="mt-0.5" disabled={q.claimed} checked={value.includes(q.id)} onChange={() => toggle(q.id)} />
           <span>
             <span className="font-mono text-gray-800">{q.quotationNumber}</span>
-            {q.isAddCost && <span className="ml-1 text-[10px] px-1 py-0.5 rounded bg-amber-100 text-amber-800">Add Cost</span>}
+            {q.isAddCost && <span className="ml-1 text-xs px-1 py-0.5 rounded bg-amber-100 text-amber-800">Add Cost</span>}
             {q.total > 0 && <span className="text-gray-500"> · {fmt(q.total)}</span>}
-            {q.claimed && <span className="block text-[11px] text-gray-500">sudah ada draft invoice-nya</span>}
+            {q.claimed && <span className="block text-xs text-gray-500">sudah ada draft invoice-nya</span>}
           </span>
         </label>
       ))}
-      {note && <p className="text-[11px] text-gray-500">{note}</p>}
+      {note && <p className="text-xs text-gray-500">{note}</p>}
     </div>
   )
 }
@@ -397,7 +397,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
           ].map(([k, l, d]) => (
             <label key={k} className={`flex gap-2 items-start p-2 rounded-lg border cursor-pointer ${mode === k ? 'border-brand-400 bg-brand-50/60' : 'border-gray-200'}`}>
               <input type="radio" name="rec-mode" className="mt-0.5" checked={mode === k} onChange={() => setMode(k)} />
-              <span><span className="text-sm font-medium text-gray-800">{l}</span><span className="block text-[11px] text-gray-500">{d}</span></span>
+              <span><span className="text-sm font-medium text-gray-800">{l}</span><span className="block text-xs text-gray-500">{d}</span></span>
             </label>
           ))}
         </div>
@@ -420,7 +420,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
                   </option>
                 ))}
               </select>
-              {selected?.isAddCost && <p className="text-[11px] text-gray-500 mt-1">Invoice terpisah khusus Add Cost ini.</p>}
+              {selected?.isAddCost && <p className="text-xs text-gray-500 mt-1">Invoice terpisah khusus Add Cost ini.</p>}
             </div>
             {mode === 'quotation' && combinable.length > 0 && (
               <QuotationCoverage quotations={combinable} value={combineIds} onChange={setCombineIds}
@@ -490,7 +490,7 @@ function AttachmentCell({ r, canEdit, onChanged, onError }) {
     else onError('Gagal menghapus lampiran')
   }
   return (
-    <div className="text-[10px]">
+    <div className="text-xs">
       {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:underline break-all">📎 {r.fileName || 'Lampiran'}</a>}
       {canEdit && (
         <div className="flex items-center gap-2 mt-0.5">
@@ -526,9 +526,9 @@ function DeleteReceivable({ r, onDeleted, onError }) {
     if (res.ok) onDeleted('Catatan piutang dihapus ✓, project kembali ke daftar belum ada invoice bila belum ada invoice lain')
     else { const d = await res.json().catch(() => ({})); onError(d.error || 'Gagal menghapus') }
   }
-  if (!asking) return <button onClick={() => setAsking(true)} className="block mt-1 text-[10px] text-gray-400 hover:text-red-600">Hapus catatan</button>
+  if (!asking) return <button onClick={() => setAsking(true)} className="block mt-1 text-xs text-gray-400 hover:text-red-600">Hapus catatan</button>
   return (
-    <div className="mt-1 text-[10px] max-w-[180px] space-y-1">
+    <div className="mt-1 text-xs max-w-[180px] space-y-1">
       <p className="text-gray-600">
         Hapus catatan piutang ini?{r.status === 'PAID' && !r.paidWithoutKas ? ' Kas Masuk dari pelunasannya ikut terhapus.' : ''}
       </p>
@@ -639,7 +639,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
           <button key={k} type="button" onClick={() => setMode(k)}
             className={`text-left rounded-lg border px-3 py-2 ${mode === k ? 'border-brand-500 bg-brand-50' : 'border-gray-200 hover:bg-gray-50'}`}>
             <p className={`text-sm font-medium ${mode === k ? 'text-brand-700' : 'text-gray-700'}`}>{l}</p>
-            <p className="text-[11px] text-gray-500">{d}</p>
+            <p className="text-xs text-gray-500">{d}</p>
           </button>
         ))}
       </div>

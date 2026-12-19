@@ -92,7 +92,7 @@ export default function ClientPicker({ value, onChange, label = 'Klien *', hint 
                 </li>
               ))}
               {clients && filtered.length === 0 && <li className="text-xs text-gray-400 px-3 py-1.5">Tidak ada klien yang cocok.</li>}
-              {filtered.length > 50 && <li className="text-[11px] text-gray-400 px-3 py-1">…ketik lebih spesifik untuk mempersempit</li>}
+              {filtered.length > 50 && <li className="text-xs text-gray-400 px-3 py-1">…ketik lebih spesifik untuk mempersempit</li>}
             </ul>
           )}
           {q.trim().length >= 2 && !exact && !adding && (
@@ -132,7 +132,7 @@ export default function ClientPicker({ value, onChange, label = 'Klien *', hint 
         </div>
       )}
       {err && <p className="text-xs text-red-600 mt-1">{err}</p>}
-      {hint && <p className="text-[11px] text-gray-500 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
     </div>
   )
 }

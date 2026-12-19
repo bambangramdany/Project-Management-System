@@ -198,11 +198,11 @@ export default function CashflowPage() {
                 {!tx.paymentRequestId && (
                   confirmDeleteId === tx.id ? (
                     <span className="inline-flex items-center gap-1 mt-1">
-                      <button onClick={() => remove(tx.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
-                      <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
+                      <button onClick={() => remove(tx.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
+                      <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                     </span>
                   ) : (
-                    <button onClick={() => setConfirmDeleteId(tx.id)} className="text-[10px] text-gray-400 hover:text-red-500">Hapus</button>
+                    <button onClick={() => setConfirmDeleteId(tx.id)} className="text-xs text-gray-400 hover:text-red-500">Hapus</button>
                   )
                 )}
               </div>

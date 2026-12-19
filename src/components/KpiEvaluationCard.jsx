@@ -34,7 +34,7 @@ function Section({ title, color = 'gray', children }) {
   return (
     <div className={`rounded-xl border overflow-hidden border-${color}-100`}>
       <div className={`px-3 py-2 bg-${color}-50 border-b border-${color}-100`}>
-        <p className={`text-xs font-bold text-${color}-700 uppercase tracking-wide`}>{title}</p>
+        <p className={`text-xs font-bold text-${color}-700`}>{title}</p>
       </div>
       <div className="px-3 py-3">{children}</div>
     </div>
@@ -145,7 +145,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
                     <span className="ml-2 font-normal text-gray-400">({c.supScore?.toFixed(1)})</span>
                   </p>
                   {c.actions[0] && (
-                    <p className="text-[11px] text-gray-500 mt-0.5">{c.actions[0]}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{c.actions[0]}</p>
                   )}
                 </div>
               </div>
@@ -167,11 +167,11 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
                     <p className="text-xs font-bold text-gray-800">{c.label}</p>
                     <ScoreBadge score={c.supScore} />
                   </div>
-                  <p className="text-[11px] text-gray-500 italic">{c.issue}</p>
+                  <p className="text-xs text-gray-500 italic">{c.issue}</p>
 
                   {/* Gap insight */}
                   {gi && gi.type !== 'aligned' && (
-                    <div className={`flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-[11px] ${giStyle.color}`}>
+                    <div className={`flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-xs ${giStyle.color}`}>
                       <span className="shrink-0">{giStyle.icon}</span>
                       <div>
                         <p>{gi.note}</p>
@@ -183,7 +183,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
                   {/* Action items */}
                   <ul className="space-y-1">
                     {c.actions.map((act, i) => (
-                      <li key={i} className="flex items-start gap-1.5 text-[11px] text-gray-700">
+                      <li key={i} className="flex items-start gap-1.5 text-xs text-gray-700">
                         <span className="text-red-300 shrink-0 mt-0.5">›</span>
                         <span>{act}</span>
                       </li>
@@ -208,7 +208,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
                 </div>
                 <ul className="space-y-0.5">
                   {c.actions.slice(0, 2).map((act, i) => (
-                    <li key={i} className="flex items-start gap-1.5 text-[11px] text-gray-600">
+                    <li key={i} className="flex items-start gap-1.5 text-xs text-gray-600">
                       <span className="text-amber-300 shrink-0 mt-0.5">›</span>
                       <span>{act}</span>
                     </li>
@@ -236,12 +236,12 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-xs font-semibold text-gray-800">{c.label}</p>
                     <ScoreBadge score={c.supScore} />
-                    {c.selfScore != null && <span className="text-[10px] text-gray-400">Self: {c.selfScore.toFixed(1)}</span>}
+                    {c.selfScore != null && <span className="text-xs text-gray-400">Self: {c.selfScore.toFixed(1)}</span>}
                   </div>
-                  <p className="text-[11px] text-gray-500 italic">{c.issue}</p>
+                  <p className="text-xs text-gray-500 italic">{c.issue}</p>
                   <ul className="space-y-0.5">
                     {c.actions.map((act, i) => (
-                      <li key={i} className="flex items-start gap-1.5 text-[11px] text-gray-600">
+                      <li key={i} className="flex items-start gap-1.5 text-xs text-gray-600">
                         <span className="text-gray-300 shrink-0">›</span>
                         <span>{act}</span>
                       </li>
@@ -257,7 +257,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
       {/* Next level */}
       {nextLevel && (
         <div className="rounded-xl bg-brand-50 border border-brand-100 px-3 py-2.5">
-          <p className="text-[10px] font-bold text-brand-700 uppercase tracking-wide mb-1">🚀 Arah Pengembangan Berikutnya</p>
+          <p className="text-xs font-bold text-brand-700 mb-1">🚀 Arah Pengembangan Berikutnya</p>
           <p className="text-xs text-brand-800">{nextLevel}</p>
         </div>
       )}
@@ -265,7 +265,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
       {/* Supervisor note */}
       <div className="rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-3 py-2 bg-gray-50 border-b border-gray-100">
-          <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">💬 Catatan Atasan</p>
+          <p className="text-xs font-bold text-gray-600">💬 Catatan Atasan</p>
         </div>
         <div className="px-3 py-3">
           {canEdit ? (
@@ -293,7 +293,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
         </div>
       </div>
 
-      <p className="text-[10px] text-gray-400 text-center">
+      <p className="text-xs text-gray-400 text-center">
         Rekomendasi dihasilkan berdasarkan skor penilaian aktual · Framework: 70-20-10, Situational Leadership, IDP
       </p>
     </div>

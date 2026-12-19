@@ -385,7 +385,7 @@ export default function InvoiceDetailPage() {
                 <input aria-label="Teks baris di PDF" className="input w-full" maxLength={200} value={display.summaryLabel}
                   onChange={e => setDisplay(d => ({ ...d, summaryLabel: e.target.value }))}
                   placeholder={q?.division === 'PH' ? 'Jasa Production House' : 'Jasa Event Organizer'} />
-                <p className="text-[11px] text-gray-400 mt-1">Kosongkan untuk teks bawaan. Nama event tetap tampil di bawahnya.</p>
+                <p className="text-xs text-gray-400 mt-1">Kosongkan untuk teks bawaan. Nama event tetap tampil di bawahnya.</p>
               </div>
             ) : (
               <p className="text-xs text-gray-500">Centang item yang ditampilkan di PDF pada kolom <strong>Tampil di PDF</strong> di tabel Rincian Item.</p>
@@ -488,7 +488,7 @@ export default function InvoiceDetailPage() {
             <div className="min-w-[640px]">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-[11px] text-gray-400 border-b border-gray-100 bg-gray-50/50">
+                  <tr className="text-xs text-gray-400 border-b border-gray-100 bg-gray-50/50">
                     <th className="px-4 py-2 text-left">Item</th>
                     <th className="px-2 py-2 text-right w-28 hidden md:table-cell">Rate</th>
                     <th className="px-2 py-2 text-center w-16">Qty</th>
@@ -506,7 +506,7 @@ export default function InvoiceDetailPage() {
                         <td className="px-4 py-2.5 align-top">
                           <p className="font-medium text-gray-800">{item.description}</p>
                           {item.detailText && <p className="text-xs text-gray-400 whitespace-pre-line mt-0.5">{item.detailText}</p>}
-                          {item.includeAgencyFee && <span className="text-[10px] text-brand-500 mt-0.5 block">AF</span>}
+                          {item.includeAgencyFee && <span className="text-xs text-brand-500 mt-0.5 block">AF</span>}
                         </td>
                         <td className="px-2 py-2.5 text-right text-gray-600 align-top hidden md:table-cell">
                           {item.rate == null ? <span className="text-amber-500 text-xs">by client</span> : fmt(item.rate)}
@@ -551,7 +551,7 @@ export default function InvoiceDetailPage() {
         {/* Terms & Conditions (read-only) */}
         {!editing && inv.termsConditions && (
           <div className="card p-4">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Terms &amp; Conditions</p>
+            <p className="text-xs font-semibold text-gray-500 mb-2">Terms &amp; Conditions</p>
             <pre className="text-xs text-gray-600 whitespace-pre-wrap font-mono leading-relaxed">{inv.termsConditions}</pre>
           </div>
         )}

@@ -90,7 +90,7 @@ function ProgressRing({ done, total }) {
       </svg>
       <div className="absolute text-center">
         <p className="text-sm font-bold text-gray-800 leading-none">{done}</p>
-        <p className="text-[10px] text-gray-400">/{total}</p>
+        <p className="text-xs text-gray-400">/{total}</p>
       </div>
     </div>
   )
@@ -144,52 +144,52 @@ function ReadOnlyTaskCard({ item }) {
       {/* Baris utama task */}
       <div className="flex items-start gap-3 px-3 py-3">
         <div className="flex-1 min-w-0">
-          {item.assignee && <p className="text-[11px] font-semibold text-brand-600 mb-0.5">{item.assignee.name}</p>}
+          {item.assignee && <p className="text-xs font-semibold text-brand-600 mb-0.5">{item.assignee.name}</p>}
           <p className="text-sm font-medium text-gray-900 leading-tight">{item.title}</p>
           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
             {item.project && (
-              <Link href={`/projects/${item.project.id}`} className="text-[11px] text-brand-500 hover:underline">
+              <Link href={`/projects/${item.project.id}`} className="text-xs text-brand-500 hover:underline">
                 {item.project.code} · {item.project.name}
               </Link>
             )}
             {item.timing && (() => {
               const t = { daily: '☀️ Harian', weekly: '📅 Mingguan', monthly: '🗓️ Bulanan', yearly: '📆 Tahunan', periodic: '🔁 Berkala' }[item.timing]
-              return t ? <span className="text-[10px] font-semibold bg-orange-50 text-orange-600 border border-orange-200 px-1.5 py-0.5 rounded-md">{t}</span> : null
+              return t ? <span className="text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-200 px-1.5 py-0.5 rounded-md">{t}</span> : null
             })()}
           </div>
-          {savedAtStr && <p className="text-[10px] text-gray-400 mt-0.5">Update: {savedAtStr}</p>}
+          {savedAtStr && <p className="text-xs text-gray-400 mt-0.5">Update: {savedAtStr}</p>}
         </div>
         {lastStatus ? (
           <div className="flex flex-col items-end gap-1 shrink-0">
-            <span className={`text-[11px] px-2 py-1 rounded-lg font-semibold ${lastStatus.bg} ${lastStatus.text} border ${lastStatus.border}`}>
+            <span className={`text-xs px-2 py-1 rounded-lg font-semibold ${lastStatus.bg} ${lastStatus.text} border ${lastStatus.border}`}>
               {lastStatus.label}
             </span>
             {item.latestUpdate?.note && (
-              <p className="text-[10px] text-gray-400 max-w-[120px] text-right line-clamp-2">{item.latestUpdate.note}</p>
+              <p className="text-xs text-gray-400 max-w-[120px] text-right line-clamp-2">{item.latestUpdate.note}</p>
             )}
             {(() => {
               if (!item.dueDate) return null
               const overdueDays = Math.floor((Date.now() - new Date(item.dueDate)) / 86400000)
               return overdueDays > 0 ? (
-                <span className="text-[10px] font-semibold text-red-500">⚠ Terlambat {overdueDays} hari</span>
+                <span className="text-xs font-semibold text-red-500">⚠ Terlambat {overdueDays} hari</span>
               ) : null
             })()}
           </div>
         ) : (
           <div className="flex flex-col items-end gap-0.5 shrink-0">
-            <span className="text-[11px] px-2 py-1 rounded-lg font-semibold bg-gray-100 text-gray-400">Belum update</span>
+            <span className="text-xs px-2 py-1 rounded-lg font-semibold bg-gray-100 text-gray-400">Belum update</span>
             {(() => {
               if (item.dueDate) {
                 const overdueDays = Math.floor((Date.now() - new Date(item.dueDate)) / 86400000)
                 if (overdueDays > 0) return (
-                  <span className="text-[10px] font-semibold text-red-500">⚠ Terlambat {overdueDays} hari</span>
+                  <span className="text-xs font-semibold text-red-500">⚠ Terlambat {overdueDays} hari</span>
                 )
               }
               const ref = item.latestUpdate?.savedAt || item.createdAt
               if (!ref) return null
               const days = Math.floor((Date.now() - new Date(ref)) / 86400000)
               return days > 0 ? (
-                <span className="text-[10px] text-red-400">{days === 1 ? '1 hari lalu' : `${days} hari lalu`}</span>
+                <span className="text-xs text-red-400">{days === 1 ? '1 hari lalu' : `${days} hari lalu`}</span>
               ) : null
             })()}
           </div>
@@ -199,7 +199,7 @@ function ReadOnlyTaskCard({ item }) {
       {/* Tombol komentar */}
       <button
         onClick={toggleComments}
-        className="w-full flex items-center gap-1.5 px-3 py-1.5 border-t border-gray-50 text-[11px] text-gray-400 hover:text-brand-500 hover:bg-gray-50 transition-colors rounded-b-xl"
+        className="w-full flex items-center gap-1.5 px-3 py-1.5 border-t border-gray-50 text-xs text-gray-400 hover:text-brand-500 hover:bg-gray-50 transition-colors rounded-b-xl"
       >
         <span>💬</span>
         <span>{showComments ? 'Tutup komentar' : `Komentar${comments?.length ? ` (${comments.length})` : ''}`}</span>
@@ -209,18 +209,18 @@ function ReadOnlyTaskCard({ item }) {
       {showComments && (
         <div className="border-t border-gray-100 px-3 pt-2 pb-3 space-y-2 bg-gray-50/50 rounded-b-xl">
           {comments === null ? (
-            <p className="text-[11px] text-gray-400 py-1">Memuat...</p>
+            <p className="text-xs text-gray-400 py-1">Memuat...</p>
           ) : comments.length === 0 ? (
-            <p className="text-[11px] text-gray-400 py-1 italic">Belum ada komentar</p>
+            <p className="text-xs text-gray-400 py-1 italic">Belum ada komentar</p>
           ) : (
             <div className="space-y-2">
               {comments.map(c => (
                 <div key={c.id} className="flex gap-2">
                   <div className="w-5 h-5 rounded-full bg-brand-100 flex items-center justify-center shrink-0 mt-0.5">
-                    <span className="text-[9px] font-bold text-brand-600">{c.author.name.charAt(0)}</span>
+                    <span className="text-xs font-bold text-brand-600">{c.author.name.charAt(0)}</span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11px] font-semibold text-gray-700">{c.author.name}
+                    <p className="text-xs font-semibold text-gray-700">{c.author.name}
                       <span className="font-normal text-gray-400 ml-1">
                         {new Date(c.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB
                       </span>
@@ -243,7 +243,7 @@ function ReadOnlyTaskCard({ item }) {
             <button
               type="submit"
               disabled={sending || !commentText.trim()}
-              className="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-[11px] font-semibold disabled:opacity-40 hover:bg-brand-700 transition-colors shrink-0"
+              className="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold disabled:opacity-40 hover:bg-brand-700 transition-colors shrink-0"
             >
               {sending ? '...' : 'Kirim'}
             </button>
@@ -338,35 +338,35 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
             {categoryApplies && (
               <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                 {hasCategory ? (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">{categoryLabel(item)}</span>
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">{categoryLabel(item)}</span>
                 ) : (
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Kategori belum diisi</span>
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Kategori belum diisi</span>
                 )}
                 {hasCategory && !editingCat && (
-                  <button type="button" onClick={() => setEditingCat(true)} className="text-[11px] text-brand-600 underline">ubah</button>
+                  <button type="button" onClick={() => setEditingCat(true)} className="text-xs text-brand-600 underline">ubah</button>
                 )}
               </div>
             )}
           </div>
           <div className="flex flex-col items-end gap-1 shrink-0">
             {item.hasTodayUpdate && !saved && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-600">✓ Updated</span>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-600">✓ Updated</span>
             )}
             {saved && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-700 text-white">Tersimpan</span>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-green-700 text-white">Tersimpan</span>
             )}
             {dateInfo && (
-              <span className={`text-[11px] font-semibold ${dateInfo.urgent ? 'text-red-500' : 'text-gray-400'}`}>
+              <span className={`text-xs font-semibold ${dateInfo.urgent ? 'text-red-500' : 'text-gray-400'}`}>
                 {dateInfo.urgent ? '⚠ ' : ''}{dateInfo.label}
               </span>
             )}
             {onDelete && !confirmDel && (
-              <button aria-label="Hapus" onClick={() => setConfirmDel(true)} className="text-[11px] text-gray-300 hover:text-red-400 mt-1">✕</button>
+              <button aria-label="Hapus" onClick={() => setConfirmDel(true)} className="text-xs text-gray-300 hover:text-red-400 mt-1">✕</button>
             )}
             {confirmDel && (
               <div className="flex gap-1 mt-1">
-                <button onClick={() => onDelete(item.id)} className="text-[10px] px-1.5 py-0.5 bg-red-600 text-white rounded">Hapus</button>
-                <button onClick={() => setConfirmDel(false)} className="text-[10px] text-gray-400">Batal</button>
+                <button onClick={() => onDelete(item.id)} className="text-xs px-1.5 py-0.5 bg-red-600 text-white rounded">Hapus</button>
+                <button onClick={() => setConfirmDel(false)} className="text-xs text-gray-400">Batal</button>
               </div>
             )}
           </div>
@@ -404,7 +404,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
 
       {showReason && (
         <div className="px-4 pb-2">
-          <label className="block text-[11px] font-semibold text-gray-700">Alasan tertunda
+          <label className="block text-xs font-semibold text-gray-700">Alasan tertunda
             <select className="select w-full mt-1" value={reason} onChange={e => setReason(e.target.value)}>
               <option value="">Pilih alasan…</option>
               {INVOICE_DELAY_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
@@ -431,22 +431,22 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
         <div className="flex items-center gap-2">
           {!showNote && !needNote && (
             <button onClick={() => setShowNote(v => !v)}
-              className="text-[11px] text-gray-400 hover:text-gray-600 flex items-center gap-1">
+              className="text-xs text-gray-400 hover:text-gray-600 flex items-center gap-1">
               ✏ Catatan
             </button>
           )}
           {item.latestUpdate?.savedAt && (
-            <span className="text-[11px] text-gray-400">
+            <span className="text-xs text-gray-400">
               {new Date(item.latestUpdate.savedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB
             </span>
           )}
           {lastStatus && (
-            <span className="text-[11px] text-gray-400 hidden sm:block">
+            <span className="text-xs text-gray-400 hidden sm:block">
               · <span className={`font-semibold ${lastStatus.text}`}>{lastStatus.label}</span>
             </span>
           )}
         </div>
-        {error && <p className="text-[11px] text-red-500">{error}</p>}
+        {error && <p className="text-xs text-red-500">{error}</p>}
         <button onClick={save} disabled={saving || !statusVal}
           className={`px-5 py-2 rounded-xl text-sm font-bold transition-all duration-150 active:scale-95 ${
             !statusVal ? 'bg-gray-100 text-gray-400 cursor-not-allowed' :
@@ -862,7 +862,7 @@ function DisciplineLeaderboard({ currentUserId }) {
           {data && (
             <>
               {/* Header tabel */}
-              <div className="flex items-center px-4 py-1.5 text-[10px] text-gray-400 font-semibold uppercase tracking-wide border-b border-gray-50">
+              <div className="flex items-center px-4 py-1.5 text-xs text-gray-400 font-semibold border-b border-gray-50">
                 <span className="w-6 shrink-0">#</span>
                 <span className="flex-1">Nama</span>
                 <span className="w-8 text-center text-brand-500">Pagi</span>
@@ -885,8 +885,8 @@ function DisciplineLeaderboard({ currentUserId }) {
                         <span className={`text-sm font-medium truncate ${isMe ? 'text-brand-700 font-semibold' : 'text-gray-800'}`}>
                           {row.name.split(' ')[0]}
                         </span>
-                        <span className={`text-[9px] font-bold px-1 py-0.5 rounded ${div.color} shrink-0`}>{div.label}</span>
-                        {isMe && <span className="text-[9px] text-brand-500 shrink-0">kamu</span>}
+                        <span className={`text-xs font-bold px-1 py-0.5 rounded ${div.color} shrink-0`}>{div.label}</span>
+                        {isMe && <span className="text-xs text-brand-500 shrink-0">kamu</span>}
                       </div>
                       <span className="w-8 text-center text-xs tabular-nums text-brand-500">{row.morningScore}</span>
                       <span className="w-8 text-center text-xs tabular-nums text-amber-500">{row.eveningScore}</span>
@@ -895,7 +895,7 @@ function DisciplineLeaderboard({ currentUserId }) {
                   )
                 })}
               </div>
-              <p className="text-[10px] text-gray-400 text-center py-2 border-t border-gray-50">
+              <p className="text-xs text-gray-400 text-center py-2 border-t border-gray-50">
                 {data.workDays} hari kerja · Pagi ≤{MORNING_DEADLINE_LABEL} = 100 · Sore 17–21 = 100 · Terlambat = 50
               </p>
             </>
@@ -927,7 +927,7 @@ function AttendeePicker({ potentialAttendees, selected, onChange }) {
     <div className="space-y-2">
       {Object.entries(groups).map(([divisi, users]) => (
         <div key={divisi}>
-          <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mb-1">{DIV_LABEL[divisi] || divisi}</p>
+          <p className="text-xs font-semibold text-gray-500 mb-1">{DIV_LABEL[divisi] || divisi}</p>
           <div className="flex flex-wrap gap-2">
             {users.map(u => {
               const checked = selected.includes(u.id)
@@ -1005,7 +1005,7 @@ function FinanceMeetingCard({ meetingType, weekDate, log: initialLog, potentialA
           {/* Attendees chip list */}
           {attendees.length > 0 && (
             <div className="bg-white/70 rounded-xl px-3 py-2">
-              <p className={`text-[10px] font-semibold uppercase tracking-wide mb-1.5 ${cfg.sub}`}>Yang Hadir ({attendees.length})</p>
+              <p className={`text-xs font-semibold mb-1.5 ${cfg.sub}`}>Yang Hadir ({attendees.length})</p>
               <div className="space-y-1">
                 {Object.entries(attendeesByDiv).map(([div, names]) => (
                   <p key={div} className="text-xs text-gray-700">
@@ -1017,30 +1017,30 @@ function FinanceMeetingCard({ meetingType, weekDate, log: initialLog, potentialA
           )}
           {log.arSummary && (
             <div className="bg-white/70 rounded-xl px-3 py-2">
-              <p className={`text-[10px] font-semibold uppercase tracking-wide ${cfg.sub}`}>A/R Minggu Ini</p>
+              <p className={`text-xs font-semibold ${cfg.sub}`}>A/R Minggu Ini</p>
               <p className="text-sm text-gray-700 mt-0.5 whitespace-pre-line">{log.arSummary}</p>
             </div>
           )}
           {log.apPlan && (
             <div className="bg-white/70 rounded-xl px-3 py-2">
-              <p className={`text-[10px] font-semibold uppercase tracking-wide ${cfg.sub}`}>A/P Minggu Depan</p>
+              <p className={`text-xs font-semibold ${cfg.sub}`}>A/P Minggu Depan</p>
               <p className="text-sm text-gray-700 mt-0.5 whitespace-pre-line">{log.apPlan}</p>
             </div>
           )}
           {log.notes && (
             <div className="bg-white/70 rounded-xl px-3 py-2">
-              <p className={`text-[10px] font-semibold uppercase tracking-wide ${cfg.sub}`}>Catatan & Tindak Lanjut</p>
+              <p className={`text-xs font-semibold ${cfg.sub}`}>Catatan & Tindak Lanjut</p>
               <p className="text-sm text-gray-700 mt-0.5 whitespace-pre-line">{log.notes}</p>
             </div>
           )}
-          <p className={`text-[10px] ${cfg.sub}`}>
+          <p className={`text-xs ${cfg.sub}`}>
             Dicatat oleh {log.author?.name} · {new Date(log.submittedAt).toLocaleDateString('id-ID')}
           </p>
         </div>
       ) : canWrite ? (
         <div className="space-y-2.5">
           <div>
-            <p className={`text-[10px] font-semibold uppercase tracking-wide mb-1.5 ${cfg.sub}`}>Yang Hadir</p>
+            <p className={`text-xs font-semibold mb-1.5 ${cfg.sub}`}>Yang Hadir</p>
             <AttendeePicker
               potentialAttendees={potentialAttendees}
               selected={form.attendeeIds}
@@ -1048,19 +1048,19 @@ function FinanceMeetingCard({ meetingType, weekDate, log: initialLog, potentialA
             />
           </div>
           <div>
-            <p className={`text-[10px] font-semibold uppercase tracking-wide mb-1 ${cfg.sub}`}>A/R Minggu Ini</p>
+            <p className={`text-xs font-semibold mb-1 ${cfg.sub}`}>A/R Minggu Ini</p>
             <textarea value={form.arSummary} onChange={e => setForm({...form, arSummary: e.target.value})}
               rows={2} placeholder="Ringkasan piutang yang dibahas, tagihan masuk, dll..."
               className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 resize-none" />
           </div>
           <div>
-            <p className={`text-[10px] font-semibold uppercase tracking-wide mb-1 ${cfg.sub}`}>A/P Minggu Depan</p>
+            <p className={`text-xs font-semibold mb-1 ${cfg.sub}`}>A/P Minggu Depan</p>
             <textarea value={form.apPlan} onChange={e => setForm({...form, apPlan: e.target.value})}
               rows={2} placeholder="Rencana pembayaran minggu depan..."
               className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 resize-none" />
           </div>
           <div>
-            <p className={`text-[10px] font-semibold uppercase tracking-wide mb-1 ${cfg.sub}`}>Catatan & Tindak Lanjut</p>
+            <p className={`text-xs font-semibold mb-1 ${cfg.sub}`}>Catatan & Tindak Lanjut</p>
             <textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}
               rows={2} placeholder="Keputusan, tindak lanjut, hal yang perlu difollow-up..."
               className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 resize-none" />
@@ -1180,8 +1180,8 @@ function FinanceMeetingSection({ show, onSaved }) {
                     className="w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors text-sm font-bold shrink-0">‹</button>
                   <div className="flex-1 text-center">
                     <p className="text-xs font-semibold text-gray-700">Jumat, {displayDate}</p>
-                    {isThisWeek && <p className="text-[10px] text-emerald-600 font-medium">Minggu ini</p>}
-                    {!isThisWeek && <button onClick={goThisWeek} className="text-[10px] text-brand-500 hover:underline">↩ Kembali ke minggu ini</button>}
+                    {isThisWeek && <p className="text-xs text-emerald-600 font-medium">Minggu ini</p>}
+                    {!isThisWeek && <button onClick={goThisWeek} className="text-xs text-brand-500 hover:underline">↩ Kembali ke minggu ini</button>}
                   </div>
                   <button onClick={() => navigate(1)} disabled={isFuture}
                     className="w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors text-sm font-bold shrink-0 disabled:opacity-30">›</button>
@@ -1291,11 +1291,11 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
       <input className="input w-full" placeholder="Nama tugas..." value={title} onChange={e => setTitle(e.target.value)} autoFocus />
       <div className="flex gap-2">
         <label className="flex-1 min-w-0">
-          <span className="block text-[11px] font-semibold text-gray-600 mb-1">Deadline <span className="font-normal text-gray-500">(opsional)</span></span>
+          <span className="block text-xs font-semibold text-gray-600 mb-1">Deadline <span className="font-normal text-gray-500">(opsional)</span></span>
           <input type="date" className="input w-full" value={due} onChange={e => setDue(e.target.value)} />
         </label>
         <label className="flex-1 min-w-0">
-          <span className="block text-[11px] font-semibold text-gray-600 mb-1">Project <span className="font-normal text-gray-500">(opsional)</span></span>
+          <span className="block text-xs font-semibold text-gray-600 mb-1">Project <span className="font-normal text-gray-500">(opsional)</span></span>
           <select className="select w-full" value={projectId} onChange={e => setProjectId(e.target.value)}>
             <option value="">Tanpa project</option>
             {(projectOptions || []).map(p => (
@@ -1305,7 +1305,7 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
         </label>
       </div>
       {categoryKey && !timingTakesCategory(timing) && (
-        <p className="text-[11px] text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
+        <p className="text-xs text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
           Tugas rutin ({activeTiming.label.replace(/^\S+\s/, '')}) tidak perlu kategori. Pilih <b>☀️ Harian</b> atau <b>📝 Sekali jalan</b> untuk pekerjaan yang ingin dicatat kategorinya.
         </p>
       )}
@@ -1416,7 +1416,7 @@ function ProjectSubGroup({ projectKey, items, onSave }) {
         className="w-full flex items-center justify-between px-3 py-2 bg-gray-50 hover:bg-gray-100 transition-colors text-left">
         <span className="text-xs font-bold text-gray-700 truncate">{projectKey}</span>
         <div className="flex items-center gap-2 shrink-0 ml-2">
-          <span className="text-[11px] text-gray-400">{doneCount}/{items.length}</span>
+          <span className="text-xs text-gray-400">{doneCount}/{items.length}</span>
           <span className={`text-gray-400 text-xs transition-transform duration-150 ${open ? 'rotate-180' : ''}`}>⌄</span>
         </div>
       </button>
@@ -1451,7 +1451,7 @@ function MemberPersonalTaskTabs({ name, tasks }) {
     <div className="rounded-xl border border-gray-100 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 bg-gray-50 border-b border-gray-100">
         <span className="text-xs font-bold text-gray-700">{name}</span>
-        {allDoneAll && <span className="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">✓ Semua selesai</span>}
+        {allDoneAll && <span className="text-xs font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">✓ Semua selesai</span>}
       </div>
       {tabDefs.length > 0 && (
         <div className="flex overflow-x-auto border-b border-gray-100 bg-white">
@@ -1466,7 +1466,7 @@ function MemberPersonalTaskTabs({ name, tasks }) {
                 }`}>
                 <span>{tab.icon}</span>
                 <span>{tab.label}</span>
-                <span className={`text-[10px] rounded-full px-1 py-0.5 font-semibold ${
+                <span className={`text-xs rounded-full px-1 py-0.5 font-semibold ${
                   allDone ? 'bg-green-100 text-green-700' : isActive ? tab.badge : 'bg-gray-100 text-gray-400'
                 }`}>{allDone ? '✓' : count}</span>
               </button>
@@ -1556,7 +1556,7 @@ function DivisionGroup({ group, onSave }) {
             <div className="flex gap-1">
               {[['all','Semua'],['updated','Sudah update'],['pending','Belum update']].map(([val, label]) => (
                 <button key={val} onClick={() => setStatusFilter(val)}
-                  className={`text-[11px] px-2.5 py-1.5 rounded-xl font-semibold border transition-colors ${
+                  className={`text-xs px-2.5 py-1.5 rounded-xl font-semibold border transition-colors ${
                     statusFilter === val ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
                   }`}>{label}</button>
               ))}
@@ -1566,7 +1566,7 @@ function DivisionGroup({ group, onSave }) {
           {/* Task project */}
           {projectItems.length > 0 && (
             <div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">Task Project</p>
+              <p className="text-xs font-bold text-gray-400 mb-2">Task Project</p>
               <div className="space-y-2">
                 {projectGroups.length === 0
                   ? <p className="text-sm text-gray-400 text-center py-4">{search || statusFilter !== 'all' ? 'Tidak ada yang cocok.' : ''}</p>
@@ -1581,7 +1581,7 @@ function DivisionGroup({ group, onSave }) {
           {/* Tugas rutin per anggota (personal tasks dengan timing) */}
           {memberNames.length > 0 && (
             <div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2 mt-1">Tugas Individu Anggota</p>
+              <p className="text-xs font-bold text-gray-400 mb-2 mt-1">Tugas Individu Anggota</p>
               <div className="space-y-2">
                 {memberNames
                   .filter(name => !search || name.toLowerCase().includes(search.toLowerCase()))

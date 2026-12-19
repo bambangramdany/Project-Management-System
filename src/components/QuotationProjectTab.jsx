@@ -190,7 +190,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-xs text-gray-400">{q.quotationNumber}</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${st.color}`}>{st.label}</span>
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full ${st.color}`}>{st.label}</span>
                         </div>
                         <p className="text-sm font-medium text-gray-800 truncate">{q.eventName}</p>
                         <p className="text-xs text-gray-500">{q.clientName} · {fmt(totals.grand)}</p>
@@ -241,7 +241,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
               </div>
               <div className="text-right shrink-0">
                 <p className="font-bold text-gray-900">{fmt(totals.grand)}</p>
-                {q.includesPpn && <p className="text-[11px] text-gray-400">incl. PPN {q.ppnPercent}%</p>}
+                {q.includesPpn && <p className="text-xs text-gray-400">incl. PPN {q.ppnPercent}%</p>}
                 <Link href={`/quotation/${q.id}`} className="text-xs text-brand hover:underline mt-1 block">
                   Lihat Detail →
                 </Link>

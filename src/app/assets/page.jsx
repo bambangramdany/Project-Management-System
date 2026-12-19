@@ -208,7 +208,7 @@ export default function AssetsPage() {
                   <td className="px-4 py-3 font-medium text-gray-800">
                     {a.name}
                     {a.notes && <p className="text-xs text-gray-400 font-normal mt-0.5">{a.notes}</p>}
-                    <p className="text-[10px] text-gray-400 sm:hidden mt-0.5">{new Date(a.acquisitionDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</p>
+                    <p className="text-xs text-gray-400 sm:hidden mt-0.5">{new Date(a.acquisitionDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</p>
                   </td>
                   <td className="px-4 py-3 hidden sm:table-cell">
                     <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{ASSET_CATEGORY_LABEL[a.category]}</span>

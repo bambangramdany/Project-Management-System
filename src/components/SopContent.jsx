@@ -4,7 +4,7 @@ export default function SopContent() {
 
       {/* ── Cover ─────────────────────────────────────────────────────── */}
       <div className="text-center mb-8 pb-6 border-b-2 border-gray-200">
-        <div className="text-xs text-gray-400 uppercase tracking-widest mb-2">PT Sinematik Anak Bangsa</div>
+        <div className="text-xs text-gray-400 mb-2">PT Sinematik Anak Bangsa</div>
         <h1 className="text-2xl font-bold text-gray-900 mb-1">Pedoman & Standard Operating Procedure</h1>
         <p className="text-lg font-semibold text-brand-700">Watermark Indonesia</p>
         <div className="mt-4 inline-flex gap-6 text-xs text-gray-500">
@@ -381,7 +381,7 @@ function Section({ title, color, children }) {
 }
 
 function H2({ children }) {
-  return <h3 className="text-sm font-bold text-gray-800 mt-5 mb-2 uppercase tracking-wide">{children}</h3>
+  return <h3 className="text-sm font-bold text-gray-800 mt-5 mb-2">{children}</h3>
 }
 
 function Table({ headers, rows }) {

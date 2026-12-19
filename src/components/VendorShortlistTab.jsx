@@ -14,7 +14,7 @@ const tierStyle = t => VENDOR_TIER_COLOR?.[t] ?? { bg: 'bg-gray-100', text: 'tex
 function TierBadge({ tier }) {
   if (!tier) return null
   const s = tierStyle(tier)
-  return <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold ${s.badge}`}>Tier {tier}</span>
+  return <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-bold ${s.badge}`}>Tier {tier}</span>
 }
 
 // Simple vendor search & pick popup
@@ -114,7 +114,7 @@ function VendorPickerPopup({ budgetItem, projectId, onClose, onLinked }) {
                     <span className="text-sm font-semibold text-gray-900 truncate">{v.name}</span>
                     <TierBadge tier={v.qualityTier} />
                   </div>
-                  <p className="text-[11px] text-gray-500">{v.vendorType}{v.subCategory ? ` · ${v.subCategory}` : ''}{v.city ? ` · ${v.city}` : ''}</p>
+                  <p className="text-xs text-gray-500">{v.vendorType}{v.subCategory ? ` · ${v.subCategory}` : ''}{v.city ? ` · ${v.city}` : ''}</p>
                 </div>
                 {v.scorecardAvg != null && (
                   <span className="text-xs font-semibold text-amber-600 shrink-0">★ {v.scorecardAvg.toFixed(1)}</span>
@@ -202,11 +202,11 @@ export default function VendorShortlistTab({ project, readOnly = false }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Budget Item</th>
-                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Kategori</th>
-                {showPrices && <th className="px-3 py-2.5 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Nilai</th>}
-                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Vendor AVL</th>
-                {!readOnly && <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide w-24"></th>}
+                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500">Budget Item</th>
+                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500">Kategori</th>
+                {showPrices && <th className="px-3 py-2.5 text-right text-xs font-semibold text-gray-500">Nilai</th>}
+                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500">Vendor AVL</th>
+                {!readOnly && <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 w-24"></th>}
               </tr>
             </thead>
             <tbody>
@@ -234,7 +234,7 @@ export default function VendorShortlistTab({ project, readOnly = false }) {
                             <TierBadge tier={tier} />
                           </div>
                           {v?.scorecardAvg != null && (
-                            <span className="text-[11px] text-amber-600">★ {v.scorecardAvg.toFixed(1)}</span>
+                            <span className="text-xs text-amber-600">★ {v.scorecardAvg.toFixed(1)}</span>
                           )}
                         </div>
                       ) : (
@@ -245,7 +245,7 @@ export default function VendorShortlistTab({ project, readOnly = false }) {
                     <td className="px-3 py-2.5 text-right">
                       <button
                         onClick={() => setPickerFor(b)}
-                        className={`text-[11px] px-2.5 py-1 rounded-lg border transition-colors ${b.vendorId ? 'border-brand-200 text-brand-600 hover:bg-brand-50' : 'border-orange-200 text-orange-600 hover:bg-orange-50'}`}
+                        className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${b.vendorId ? 'border-brand-200 text-brand-600 hover:bg-brand-50' : 'border-orange-200 text-orange-600 hover:bg-orange-50'}`}
                       >
                         {b.vendorId ? 'Ganti' : 'Pilih Vendor'}
                       </button>

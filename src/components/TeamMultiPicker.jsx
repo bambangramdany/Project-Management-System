@@ -77,10 +77,10 @@ export default function TeamMultiPicker({ team, excludeIds = [], onAdd }) {
           return (
             <div key={div}>
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">
+                <p className="text-xs font-bold text-gray-600">
                   {DIV_LABEL[div] || div} <span className="font-normal normal-case text-gray-500">· {users.length} orang{countOn ? ` · ${countOn} dipilih` : ''}</span>
                 </p>
-                <button type="button" onClick={() => toggleGroup(users)} className="text-[11px] text-brand-700 underline shrink-0">
+                <button type="button" onClick={() => toggleGroup(users)} className="text-xs text-brand-700 underline shrink-0">
                   {allOn ? 'batal pilih semua' : 'pilih semua'}
                 </button>
               </div>
@@ -91,7 +91,7 @@ export default function TeamMultiPicker({ team, excludeIds = [], onAdd }) {
                     <button key={u.id} type="button" onClick={() => toggle(u.id)} aria-pressed={on}
                       className={`text-left px-3 py-2 rounded-xl border text-xs transition-colors ${on ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-gray-200 text-gray-800 hover:border-brand-300'}`}>
                       <span className="font-semibold">{on ? '✓ ' : ''}{u.name}</span>
-                      <span className={`block text-[10px] ${on ? 'text-brand-100' : 'text-gray-500'}`}>{u.jobTitle || u.role}</span>
+                      <span className={`block text-xs ${on ? 'text-brand-100' : 'text-gray-500'}`}>{u.jobTitle || u.role}</span>
                     </button>
                   )
                 })}

@@ -213,7 +213,7 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
 
       {isAdmin && showAll && allLogs && (
         <div className="mt-2 bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-          <div className="px-4 py-2 bg-gray-50 border-b text-xs font-semibold text-gray-600 uppercase tracking-wider">
+          <div className="px-4 py-2 bg-gray-50 border-b text-xs font-semibold text-gray-600">
             Rekap Kehadiran Briefing · {fmtDate(today)}
           </div>
           {allLogs.logs?.length === 0
@@ -356,19 +356,19 @@ function FinanceMeetingSection({ session, finOffset, finDate, onChangeWeek, init
               <button onClick={() => setEditing(true)} className="text-xs text-brand-600 hover:underline">Edit</button>
             </div>
             {log.attendees && (
-              <div><p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Yang Hadir</p>
+              <div><p className="text-xs font-semibold text-gray-500 mb-1">Yang Hadir</p>
               <p className="text-sm text-gray-700">{log.attendees}</p></div>
             )}
             {log.arSummary && (
-              <div><p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">📥 Account Receivable</p>
+              <div><p className="text-xs font-semibold text-gray-500 mb-1">📥 Account Receivable</p>
               <p className="text-sm text-gray-700 whitespace-pre-line">{log.arSummary}</p></div>
             )}
             {log.apPlan && (
-              <div><p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">📤 Account Payable · Rencana</p>
+              <div><p className="text-xs font-semibold text-gray-500 mb-1">📤 Account Payable · Rencana</p>
               <p className="text-sm text-gray-700 whitespace-pre-line">{log.apPlan}</p></div>
             )}
             {log.notes && (
-              <div><p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Catatan Lain</p>
+              <div><p className="text-xs font-semibold text-gray-500 mb-1">Catatan Lain</p>
               <p className="text-sm text-gray-700 whitespace-pre-line">{log.notes}</p></div>
             )}
             <p className="text-xs text-gray-400">Diisi oleh {log.author?.name} · {fmtDateTime(log.submittedAt)}</p>
