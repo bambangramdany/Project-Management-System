@@ -65,8 +65,8 @@ const CUTI_BERSAMA = {
   '2027-12-24': 'Cuti bersama Natal',
 }
 
-// Ubah ke false bila kantor tetap masuk saat cuti bersama.
-export const CUTI_BERSAMA_LIBUR = true
+// Kantor tetap masuk saat cuti bersama (keputusan Owner, 19 Des 2026). Ubah ke true bila cuti bersama ikut libur.
+export const CUTI_BERSAMA_LIBUR = false
 
 /** Nama hari libur untuk tanggal YYYY-MM-DD, atau null bila bukan hari libur nasional/cuti bersama. */
 export function holidayName(ymd) {
