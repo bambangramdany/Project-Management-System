@@ -69,6 +69,7 @@ const TABLES = [
    'CREATE INDEX IF NOT EXISTS "EventProspect_status_idx" ON "EventProspect"("status")'],
   // Kehadiran meeting briefing di app (juga dibuat otomatis oleh lib/briefing.js)
   ['BriefingAttendance', ...BRIEFING_TABLE_SQL],
+  ['BriefingExcuse'],
 ]
 
 function authorized(req) {
@@ -79,7 +80,7 @@ function authorized(req) {
 async function status() {
   const rows = await prisma.$queryRaw`
     SELECT table_name, column_name FROM information_schema.columns
-    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable', 'InvoiceSkip', 'Invoice', 'Quotation', 'EventProspect', 'BriefingAttendance')`
+    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable', 'InvoiceSkip', 'Invoice', 'Quotation', 'EventProspect', 'BriefingAttendance', 'BriefingExcuse')`
   const have = new Set(rows.map(r => `${r.table_name}.${r.column_name}`))
   const haveTable = new Set(rows.map(r => r.table_name))
   return [

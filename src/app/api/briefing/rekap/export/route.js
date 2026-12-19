@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import * as XLSX from 'xlsx'
-import { buildBriefingRekap, canSeeBriefingRekap, parseRange } from '@/lib/briefing'
+import { buildBriefingRekap, canSeeBriefingRekap, parseRange, EXCUSE_LABEL } from '@/lib/briefing'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,17 +22,19 @@ export async function GET(req) {
       rows.push(h.present ? {
         Tanggal: day.date, Nama: h.name, Jabatan: h.jobTitle, Divisi: DIV_LABEL[h.divisi] || h.divisi,
         Status: 'Hadir', 'Jam masuk': h.joinTime, 'Jam keluar': h.leaveTime,
-        'Total menit': h.minutes, 'Jumlah masuk': h.sessions, Perangkat: h.devices,
+        'Total menit': h.minutes, 'Jumlah masuk': h.sessions, Perangkat: h.devices, Catatan: '',
       } : {
         Tanggal: day.date, Nama: h.name, Jabatan: h.jobTitle, Divisi: DIV_LABEL[h.divisi] || h.divisi,
-        Status: 'Tidak hadir', 'Jam masuk': '', 'Jam keluar': '', 'Total menit': 0, 'Jumlah masuk': 0, Perangkat: '',
+        Status: h.excuse ? (EXCUSE_LABEL[h.excuse.status] || h.excuse.status) : 'Mangkir',
+        'Jam masuk': '', 'Jam keluar': '', 'Total menit': 0, 'Jumlah masuk': 0, Perangkat: '',
+        Catatan: h.excuse?.note || '',
       })
     }
   }
   if (rows.length === 0) rows.push({ Tanggal: '', Nama: 'Belum ada data briefing di rentang ini' })
 
   const ws = XLSX.utils.json_to_sheet(rows)
-  ws['!cols'] = [{ wch: 11 }, { wch: 24 }, { wch: 20 }, { wch: 13 }, { wch: 11 }, { wch: 9 }, { wch: 10 }, { wch: 11 }, { wch: 12 }, { wch: 18 }]
+  ws['!cols'] = [{ wch: 11 }, { wch: 24 }, { wch: 20 }, { wch: 13 }, { wch: 11 }, { wch: 9 }, { wch: 10 }, { wch: 11 }, { wch: 12 }, { wch: 18 }, { wch: 30 }]
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Kehadiran Briefing')
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' })

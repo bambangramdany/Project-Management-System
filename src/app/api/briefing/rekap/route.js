@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { NextResponse } from 'next/server'
-import { buildBriefingRekap, canSeeBriefingRekap, parseRange } from '@/lib/briefing'
+import { buildBriefingRekap, canSeeBriefingRekap, canEditBriefingExcuse, parseRange } from '@/lib/briefing'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +12,7 @@ export async function GET(req) {
   if (!canSeeBriefingRekap(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   try {
     const { from, to } = parseRange(new URL(req.url).searchParams)
-    return NextResponse.json(await buildBriefingRekap(from, to))
+    return NextResponse.json({ ...(await buildBriefingRekap(from, to)), canEditExcuse: canEditBriefingExcuse(session.user) })
   } catch (e) {
     console.error('briefing rekap', e)
     return NextResponse.json({ error: 'Gagal memuat rekap' }, { status: 500 })
