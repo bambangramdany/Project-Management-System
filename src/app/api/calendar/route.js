@@ -85,7 +85,7 @@ export async function GET(req) {
     }
   }
 
-  // ── Potensi event (belum jadi project) ──
+  // Potensi event (belum jadi project)
   const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`
   const editor = canEditProspects(session.user)
   const prospectRows = await prisma.eventProspect.findMany({

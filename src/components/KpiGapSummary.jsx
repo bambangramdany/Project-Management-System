@@ -15,9 +15,9 @@ function calcPriority(selfMap, supMap, kpiDefs) {
       maxAbs = Math.max(maxAbs, Math.abs(g))
     }
   })
-  if (maxAbs >= 2) return { level: 'Tinggi', emoji: '🔴', color: 'border-l-red-400 bg-red-50' }
-  if (maxAbs >= 1) return { level: 'Sedang', emoji: '🟡', color: 'border-l-amber-400 bg-amber-50' }
-  return { level: 'Rendah', emoji: '🟢', color: 'border-l-green-400 bg-green-50' }
+  if (maxAbs >= 2) return { level: 'Tinggi', dot: 'bg-red-500', color: 'border-l-red-400 bg-red-50' }
+  if (maxAbs >= 1) return { level: 'Sedang', dot: 'bg-amber-500', color: 'border-l-amber-400 bg-amber-50' }
+  return { level: 'Rendah', dot: 'bg-green-600', color: 'border-l-green-400 bg-green-50' }
 }
 
 export default function KpiGapSummary({ session, period: periodProp }) {
@@ -128,20 +128,18 @@ export default function KpiGapSummary({ session, period: periodProp }) {
 
   return (
     <div className="space-y-3">
-      {/* Auto-fallback period notice */}
       {!loading && data.length > 0 && effectivePeriod !== period && (
         <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
           Tidak ada data untuk periode {period} · Menampilkan periode terakhir yang tersedia: <strong>{effectivePeriod}</strong>
         </div>
       )}
 
-      {/* Summary strip */}
       {!loading && data.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {[
-            { key: 'high', emoji: '🔴', label: 'Prioritas Tinggi', count: counts.high, color: 'border-red-200 bg-red-50 text-red-700' },
-            { key: 'med',  emoji: '🟡', label: 'Prioritas Sedang', count: counts.med,  color: 'border-amber-200 bg-amber-50 text-amber-700' },
-            { key: 'low',  emoji: '🟢', label: 'Prioritas Rendah', count: counts.low,  color: 'border-green-200 bg-green-50 text-green-700' },
+            { key: 'high', label: 'Prioritas Tinggi', count: counts.high, color: 'border-red-200 bg-red-50 text-red-700' },
+            { key: 'med', label: 'Prioritas Sedang', count: counts.med,  color: 'border-amber-200 bg-amber-50 text-amber-700' },
+            { key: 'low', label: 'Prioritas Rendah', count: counts.low,  color: 'border-green-200 bg-green-50 text-green-700' },
           ].map(c => (
             <button
               key={c.key}
@@ -149,7 +147,7 @@ export default function KpiGapSummary({ session, period: periodProp }) {
               className={`border rounded-lg p-2.5 text-left transition-all ${c.color} ${filter === c.key ? 'ring-2 ring-offset-1 ring-current' : 'opacity-80 hover:opacity-100'}`}
             >
               <p className="text-lg font-bold">{c.count}</p>
-              <p className="text-[10px] font-medium">{c.label}</p>
+              <p className="text-xs font-medium">{c.label}</p>
             </button>
           ))}
         </div>
@@ -171,7 +169,8 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                 onClick={() => setExpanded(isOpen ? null : user.id)}
                 className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/50 transition-colors"
               >
-                <span className="text-base">{priority.emoji}</span>
+                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${priority.dot}`} aria-hidden="true" />
+                <span className="sr-only">Prioritas {priority.level}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-900">{user.name}</p>
                   <p className="text-xs text-gray-500">{user.jobTitle || user.role} · {user.divisi}</p>
@@ -179,13 +178,13 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                 <div className="flex items-center gap-3 shrink-0">
                   {hasSelf && (
                     <div className="text-right">
-                      <p className="text-[10px] text-gray-400">Self</p>
+                      <p className="text-xs text-gray-400">Self</p>
                       <p className="text-sm font-bold text-gray-700">{selfOverall?.toFixed(1) ?? '-'}</p>
                     </div>
                   )}
                   {hasSup && (
                     <div className="text-right">
-                      <p className="text-[10px] text-gray-400">Atasan</p>
+                      <p className="text-xs text-gray-400">Atasan</p>
                       <p className="text-sm font-bold text-gray-700">{supOverall?.toFixed(1) ?? '-'}</p>
                     </div>
                   )}
@@ -194,8 +193,8 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                       {gapOverall > 0 ? '+' : ''}{gapOverall.toFixed(1)}
                     </div>
                   )}
-                  {!hasSelf && <span className="text-[10px] text-gray-400">Belum self-assess</span>}
-                  {!hasSup  && <span className="text-[10px] text-gray-400">Belum dinilai</span>}
+                  {!hasSelf && <span className="text-xs text-gray-400">Belum self-assess</span>}
+                  {!hasSup  && <span className="text-xs text-gray-400">Belum dinilai</span>}
                   <span className="text-gray-400 text-xs">{isOpen ? '▲' : '▼'}</span>
                 </div>
               </button>
@@ -208,7 +207,6 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                     </p>
                   )}
 
-                  {/* Criteria gap table */}
                   <div className="space-y-1.5">
                     {criteriaGaps.filter(c => c.selfScore != null || c.supScore != null).map(c => {
                       const absGap = c.gap != null ? Math.abs(c.gap) : 0
@@ -235,15 +233,14 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                     })}
                   </div>
 
-                  {/* Masukan per group */}
                   {Object.entries(masukan).some(([, list]) => list.length) && (
                     <div className="space-y-2 pt-1 border-t border-gray-100">
-                      <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Masukan Atasan</p>
+                      <p className="text-xs font-semibold text-gray-500">Masukan Atasan</p>
                       {Object.entries(masukan).map(([group, list]) => {
                         if (!list.length) return null
                         return (
                           <div key={group}>
-                            <p className="text-[10px] text-gray-400 uppercase mb-0.5">{group}</p>
+                            <p className="text-xs text-gray-400 uppercase mb-0.5">{group}</p>
                             {list.map((m, i) => (
                               <p key={i} className="text-xs text-gray-700 bg-brand-50 border border-brand-100 rounded px-2 py-1.5">
                                 {m.evaluator && <span className="font-medium">{m.evaluator}: </span>}{m.text}
@@ -255,11 +252,10 @@ export default function KpiGapSummary({ session, period: periodProp }) {
                     </div>
                   )}
 
-                  <div className="text-[10px] text-gray-400 pt-1">
+                  <div className="text-xs text-gray-400 pt-1">
                     Self = self-assessment · Atasan = rata-rata penilaian supervisor · Gap = Self − Atasan
                   </div>
 
-                  {/* Evaluation & recommendations card */}
                   <div className="pt-3 border-t border-gray-100">
                     <KpiEvaluationCard
                       user={user}

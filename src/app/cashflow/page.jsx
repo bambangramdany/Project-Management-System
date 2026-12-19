@@ -73,14 +73,14 @@ export default function CashflowPage() {
 
   if (status !== 'authenticated' || !allowed) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-4">
         <div className="flex items-center gap-3">
@@ -187,7 +187,7 @@ export default function CashflowPage() {
                 <p className="text-xs text-gray-400 mt-0.5">
                   {new Date(tx.date).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
                   {tx.recordedBy && ` · dicatat oleh ${tx.recordedBy.name}`}
-                  {tx.invoiceRef && tx.invoiceRef !== '-' && <span className="text-blue-400"> · inv {tx.invoiceRef}</span>}
+                  {tx.invoiceRef && tx.invoiceRef !== '-' && <span className="text-blue-600"> · inv {tx.invoiceRef}</span>}
                   {tx.pph23 > 0 && <span className="text-amber-500"> · PPh23 -{formatRupiah(tx.pph23)}</span>}
                 </p>
               </div>
@@ -198,11 +198,11 @@ export default function CashflowPage() {
                 {!tx.paymentRequestId && (
                   confirmDeleteId === tx.id ? (
                     <span className="inline-flex items-center gap-1 mt-1">
-                      <button onClick={() => remove(tx.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
-                      <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
+                      <button onClick={() => remove(tx.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
+                      <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                     </span>
                   ) : (
-                    <button onClick={() => setConfirmDeleteId(tx.id)} className="text-[10px] text-gray-400 hover:text-red-500">Hapus</button>
+                    <button onClick={() => setConfirmDeleteId(tx.id)} className="text-xs text-gray-400 hover:text-red-500">Hapus</button>
                   )
                 )}
               </div>

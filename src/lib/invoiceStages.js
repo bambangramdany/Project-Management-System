@@ -97,7 +97,7 @@ export function planInvoiceStages({ today, staff, projects, receivables, tasks, 
   const legacyOpen = (userId, projectId) => tasks.filter(t => t.userId === userId && t.projectId === projectId &&
     t.status !== 'DONE' && !(t.description || '').includes(STAGE_MARK))
 
-  // ── Tahap 1: per project yang selesai (H+1) ──
+  // Tahap 1: per project yang selesai (H+1)
   const scoped = []
   for (const p of projects) {
     const end = projectEndYmd(p)
@@ -133,7 +133,7 @@ export function planInvoiceStages({ today, staff, projects, receivables, tasks, 
     if (newlyTracked && end >= notifyStart) plan.notifyProjects.push({ ...p, end })
   }
 
-  // ── Tahap 2–5: per piutang ──
+  // Tahap 2–5: per piutang
   const inScope = new Set(scoped)
   const refId = t => ((t.description || '').match(/\[inv-queue:stage[2-5]:r:([^\]]+)\]/) || [])[1]
   const referenced = new Set(tasks.map(refId).filter(Boolean))

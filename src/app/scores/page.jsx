@@ -28,30 +28,28 @@ function CheckInScoreCard({ title, data }) {
     <div className="card p-4 border-t-4 border-teal-400">
       <p className="text-sm font-semibold text-ink-800 mb-3">{title}</p>
       <div className="grid sm:grid-cols-2 gap-3">
-        {/* Morning */}
         <div className="rounded-lg bg-teal-50 border border-teal-100 p-3">
-          <p className="text-xs text-gray-500 mb-1">☀️ Check-in Pagi (batas 08:10)</p>
+          <p className="text-xs text-gray-500 mb-1">Check-in Pagi (batas 08:10)</p>
           <p className={`text-2xl font-bold ${scoreColor(data.morning.pct)}`}>{data.morning.pct}%</p>
           <p className="text-xs text-gray-400 mt-0.5">KPI: {data.morning.kpiScore}/5 · {KPI_LABEL[data.morning.kpiScore]}</p>
-          <div className="mt-2 text-[10px] text-gray-400 space-y-0.5">
-            <p>✅ Tepat waktu: {data.morning.onTime} hari</p>
-            <p>🕐 Terlambat: {data.morning.late} hari (50%)</p>
-            <p>❌ Tidak hadir: {data.morning.missed} hari (0%)</p>
+          <div className="mt-2 text-xs text-gray-400 space-y-0.5">
+            <p>Tepat waktu: {data.morning.onTime} hari</p>
+            <p>Terlambat: {data.morning.late} hari (50%)</p>
+            <p>Tidak hadir: {data.morning.missed} hari (0%)</p>
           </div>
         </div>
-        {/* Evening */}
         <div className="rounded-lg bg-teal-50 border border-teal-100 p-3">
-          <p className="text-xs text-gray-500 mb-1">🌙 Laporan Progress Sore (17:00–21:00)</p>
+          <p className="text-xs text-gray-500 mb-1">Laporan Progress Sore (17:00–21:00)</p>
           <p className={`text-2xl font-bold ${scoreColor(data.evening.pct)}`}>{data.evening.pct}%</p>
           <p className="text-xs text-gray-400 mt-0.5">KPI: {data.evening.kpiScore}/5 · {KPI_LABEL[data.evening.kpiScore]}</p>
-          <div className="mt-2 text-[10px] text-gray-400 space-y-0.5">
-            <p>✅ Tepat waktu: {data.evening.onTime} hari</p>
-            <p>🕐 Terlambat: {data.evening.late} hari (50%)</p>
-            <p>❌ Tidak hadir: {data.evening.missed} hari (0%)</p>
+          <div className="mt-2 text-xs text-gray-400 space-y-0.5">
+            <p>Tepat waktu: {data.evening.onTime} hari</p>
+            <p>Terlambat: {data.evening.late} hari (50%)</p>
+            <p>Tidak hadir: {data.evening.missed} hari (0%)</p>
           </div>
         </div>
       </div>
-      <p className="text-[10px] text-gray-400 mt-2">Periode {data.period} · {data.workDays} hari kerja · Skor 1–5 otomatis dihitung dari riwayat check-in</p>
+      <p className="text-xs text-gray-400 mt-2">Periode {data.period} · {data.workDays} hari kerja · Skor 1–5 otomatis dihitung dari riwayat check-in</p>
     </div>
   )
 }
@@ -194,7 +192,7 @@ export default function ScoresPage() {
 
   if (status === 'authenticated' && !loading && loadError) {
     return (
-      <div className="min-h-screen bg-brand-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-surface flex items-center justify-center p-4">
         <div className="card w-full max-w-md"><LoadError what="data penilaian" onRetry={() => setReloadKey(k => k + 1)} /></div>
       </div>
     )
@@ -202,7 +200,7 @@ export default function ScoresPage() {
 
   if (status !== 'authenticated' || loading || !data) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -308,27 +306,26 @@ export default function ScoresPage() {
   const tabs = [
     // PM/Producer/Admin/Ops → bisa nilai tim atau per project
     ...(team.length > 0 || KPI_SUMMARY_ROLES.includes(session.user.role) || RATER_ROLES.includes(session.user.role)
-      ? [{ key: 'nilai-tim', label: '⭐ Nilai Tim', desc: 'Beri & lihat penilaian anggota tim' }]
+      ? [{ key: 'nilai-tim', label: 'Nilai Tim', desc: 'Beri & lihat penilaian anggota tim' }]
       : []),
     // Semua (kecuali Owner & Director yang fokus ke penilaian tim) → lihat skor diri
     ...(!['OWNER', 'DIRECTOR'].includes(session.user.role)
-      ? [{ key: 'penilaian-saya', label: '👤 Penilaian Saya', desc: 'Skor, KPI & disiplin saya sendiri' }]
+      ? [{ key: 'penilaian-saya', label: 'Penilaian Saya', desc: 'Skor, KPI & disiplin saya sendiri' }]
       : []),
     // Semua bisa lihat akumulasi penilaian
-    { key: 'akumulasi', label: '📊 Akumulasi', desc: 'Nilai akhir bulanan, kuartalan, tahunan' },
+    { key: 'akumulasi', label: 'Akumulasi', desc: 'Nilai akhir bulanan, kuartalan, tahunan' },
     // Director bisa review alasan keterlambatan
     ...(['OWNER', 'DIRECTOR'].includes(session.user.role)
-      ? [{ key: 'review-alasan', label: '📋 Review Alasan', desc: 'Tinjau alasan terlambat/absen tim' }]
+      ? [{ key: 'review-alasan', label: 'Review Alasan', desc: 'Tinjau alasan terlambat/absen tim' }]
       : []),
   ]
   // Owner punya tab Nilai Tim saja (+ Semua Catatan), tidak ada tab diri sendiri
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-        {/* Header + Tab Nav */}
         <div className="space-y-3">
           <BackButton />
           <div className="flex items-start justify-between gap-3">
@@ -377,7 +374,6 @@ export default function ScoresPage() {
         {(activeTab === 'nilai-tim' || tabs.length === 1) && (
         <div className="space-y-5">
 
-          {/* Context helper untuk PM/Producer */}
           {RATER_ROLES.includes(session.user.role) && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-sm text-emerald-700">
               <span className="font-semibold">Cara memberi penilaian:</span>{' '}
@@ -385,11 +381,10 @@ export default function ScoresPage() {
             </div>
           )}
 
-          {/* Berikan penilaian per project */}
           <details className="card border-t-4 border-emerald-400 overflow-hidden">
             <summary className="px-4 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
               <div>
-                <p className="text-sm font-semibold text-ink-800">⭐ Nilai Per Project / Event</p>
+                <p className="text-sm font-semibold text-ink-800">Nilai Per Project / Event</p>
                 <p className="text-xs text-gray-500 mt-0.5">Pilih project → nilai anggota tim yang terlibat. Penilaian bersifat anonim untuk penerima.</p>
               </div>
               <span className="text-xs text-gray-400 ml-3 shrink-0">▼</span>
@@ -408,7 +403,7 @@ export default function ScoresPage() {
                 {scoreProject && (
                   <div className="mt-3">
                     <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1">
-                      📁 {scoreProject.code} · {scoreProject.name}
+                      {scoreProject.code} · {scoreProject.name}
                     </div>
                     <ProjectBonusTab project={scoreProject} session={session} />
                   </div>
@@ -423,7 +418,7 @@ export default function ScoresPage() {
             <details className="card border-t-4 border-brand-400 overflow-hidden">
               <summary className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
                 <div>
-                  <p className="text-sm font-semibold text-ink-800">📊 KPI Bulanan · Tim Saya</p>
+                  <p className="text-sm font-semibold text-ink-800">KPI Bulanan · Tim Saya</p>
                   <p className="text-xs text-gray-500 mt-0.5">Isi penilaian KPI untuk anggota tim yang bisa Anda nilai.</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -438,15 +433,14 @@ export default function ScoresPage() {
               {/* Penilaian Diri — tampil paling atas */}
               {team.filter(m => m.id === session.user.id).map(m => (
                 <div key={m.id} className="rounded-xl border-2 border-brand-200 bg-brand-50/40 p-3 mb-1">
-                  <p className="text-[10px] font-bold text-brand-600 uppercase tracking-wide mb-2">👤 Penilaian Diri</p>
+                  <p className="text-xs font-bold text-brand-600 mb-2">Penilaian Diri</p>
                   <KpiPanel user={m} session={session} period={teamKpiPeriod} projects={allProjects} />
                 </div>
               ))}
 
-              {/* Penilaian Tim */}
               {team.filter(m => m.id !== session.user.id).length > 0 && (
                 <div className="space-y-3">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide pt-1">👥 Penilaian Tim</p>
+                  <p className="text-xs font-bold text-gray-400 pt-1">Penilaian Tim</p>
                   {team.filter(m => m.id !== session.user.id).map(m => (
                     <KpiPanel key={m.id} user={m} session={session} period={teamKpiPeriod} projects={allProjects} />
                   ))}
@@ -462,7 +456,7 @@ export default function ScoresPage() {
               <button onClick={() => setDisiplinOpen(o => !o)}
                 className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
                 <div>
-                  <p className="text-sm font-semibold text-ink-800 text-left">🕐 Disiplin Harian Tim</p>
+                  <p className="text-sm font-semibold text-ink-800 text-left">Disiplin Harian Tim</p>
                   <p className="text-xs text-gray-500 text-left">Rekap check-in pagi & laporan progress sore per anggota</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -494,16 +488,16 @@ export default function ScoresPage() {
                             </div>
                             <div className="flex gap-3 text-right">
                               <div>
-                                <p className="text-[10px] text-gray-400">Pagi</p>
+                                <p className="text-xs text-gray-400">Pagi</p>
                                 <p className="text-sm font-bold text-teal-700">{s.morning.score}%</p>
                               </div>
                               <div>
-                                <p className="text-[10px] text-gray-400">Sore</p>
+                                <p className="text-xs text-gray-400">Sore</p>
                                 <p className="text-sm font-bold text-teal-700">{s.evening.score}%</p>
                               </div>
                             </div>
                           </div>
-                          <div className="grid grid-cols-2 gap-2 text-[10px] text-gray-500">
+                          <div className="grid grid-cols-2 gap-2 text-xs text-gray-500">
                             <p>Pagi: {s.morning.onTime} tepat · {s.morning.late} terlambat · {s.morning.missed} tidak hadir</p>
                             <p>Sore: {s.evening.onTime} tepat · {s.evening.late} terlambat · {s.evening.missed} tidak hadir</p>
                           </div>
@@ -521,7 +515,7 @@ export default function ScoresPage() {
             <div className="card border-t-4 border-pink-400 overflow-hidden">
               <button onClick={() => setRingkasanOpen(o => !o)}
                 className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
-                <p className="text-sm font-semibold text-ink-800">📋 Ringkasan Penilaian Tim</p>
+                <p className="text-sm font-semibold text-ink-800">Ringkasan Penilaian Tim</p>
                 <svg className={`w-4 h-4 text-gray-400 transition-transform ${ringkasanOpen ? 'rotate-180' : ''}`}
                   fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -534,7 +528,6 @@ export default function ScoresPage() {
                 "KPI Bulanan" = akumulasi dari penilaian KPI.
                 "Gabungan" = rata-rata keduanya.
               </p>
-              {/* Mobile */}
               <div className="sm:hidden space-y-3">
                 {data.team.map(({ user, summary }) => (
                   <div key={user.id} className="border border-gray-100 rounded-lg p-3">
@@ -583,7 +576,6 @@ export default function ScoresPage() {
                   </div>
                 ))}
               </div>
-              {/* Desktop */}
               <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -669,13 +661,13 @@ export default function ScoresPage() {
               <div className="card p-4 border-t-4 border-teal-400">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-gray-100">
                   <div>
-                    <p className="text-sm font-semibold text-ink-800">📑 Detail KPI Bulanan</p>
+                    <p className="text-sm font-semibold text-ink-800">Detail KPI Bulanan</p>
                     <p className="text-xs text-gray-500">Rincian penilaian KPI per anggota tim</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <input type="month" className="input w-auto" value={kpiPeriod} onChange={e => setKpiPeriod(e.target.value)} />
                     <button onClick={sendReminders} disabled={reminding} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 whitespace-nowrap">
-                      {reminding ? 'Mengirim...' : '🔔 Reminder Belum Isi'}
+                      {reminding ? 'Mengirim...' : 'Reminder Belum Isi'}
                     </button>
                   </div>
                 </div>
@@ -738,7 +730,7 @@ export default function ScoresPage() {
                                       <p key={r.id} className="text-xs text-gray-400 pl-3">
                                         {r.evaluator?.name}: <span className="font-medium text-gray-600">{r.score}</span>
                                         {r.comment && <> · {r.comment}</>}
-                                        {r.late && <span className="ml-2 px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[10px] font-medium">Telat input</span>}
+                                        {r.late && <span className="ml-2 px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-xs font-medium">Telat input</span>}
                                       </p>
                                     ))}
                                   </div>
@@ -757,10 +749,10 @@ export default function ScoresPage() {
 
           {/* Analisis Gap (Director/Owner only) */}
           {KPI_SUMMARY_ROLES.includes(session.user.role) && (
-            <div className="card p-4 border-t-4 border-indigo-400">
+            <div className="card p-4 border-t-4 border-brand-400">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-gray-100">
                 <div>
-                  <p className="text-sm font-semibold text-ink-800">🔍 Analisis Gap · Self vs Atasan</p>
+                  <p className="text-sm font-semibold text-ink-800">Analisis Gap · Self vs Atasan</p>
                   <p className="text-xs text-gray-500">Identifikasi ketidakselarasan penilaian diri dan supervisor per anggota tim</p>
                 </div>
                 <input
@@ -776,8 +768,8 @@ export default function ScoresPage() {
 
           {/* Catatan dari tim untuk direktur */}
           {['DIRECTOR', 'OWNER'].includes(session.user.role) && (
-            <div className="card p-4 border-t-4 border-purple-400">
-              <p className="text-sm font-semibold text-ink-800 mb-2">💬 Catatan dari Tim (Anonim)</p>
+            <div className="card p-4 border-t-4 border-brand-400">
+              <p className="text-sm font-semibold text-ink-800 mb-2">Catatan dari Tim (Anonim)</p>
               {(!data.myNotes || data.myNotes.length === 0) ? (
                 <p className="text-sm text-gray-400">Belum ada catatan.</p>
               ) : (
@@ -785,7 +777,7 @@ export default function ScoresPage() {
                   {data.myNotes.map(n => (
                     <li key={n.id} className="text-sm bg-gray-50 rounded-lg p-2.5 text-gray-700">
                       {n.message}
-                      <p className="text-[10px] text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
+                      <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
                     </li>
                   ))}
                 </ul>
@@ -795,8 +787,8 @@ export default function ScoresPage() {
 
           {/* Owner: semua catatan dengan nama pengirim */}
           {allNotes && (
-            <div className="card p-4 border-t-4 border-indigo-400">
-              <p className="text-sm font-semibold text-ink-800 mb-2">📩 Semua Catatan Tim untuk Direktur</p>
+            <div className="card p-4 border-t-4 border-brand-400">
+              <p className="text-sm font-semibold text-ink-800 mb-2">Semua Catatan Tim untuk Direktur</p>
               {allNotes.length === 0 ? (
                 <p className="text-sm text-gray-400">Belum ada catatan.</p>
               ) : (
@@ -805,7 +797,7 @@ export default function ScoresPage() {
                     <li key={n.id} className="text-sm bg-gray-50 rounded-lg p-2.5 text-gray-700">
                       <p className="text-xs text-gray-500 mb-1">Untuk <strong>{n.director?.name}</strong> dari <strong>{n.author?.name}</strong> ({n.author?.jobTitle})</p>
                       {n.message}
-                      <p className="text-[10px] text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
+                      <p className="text-xs text-gray-400 mt-1">{new Date(n.createdAt).toLocaleDateString('id-ID')}</p>
                     </li>
                   ))}
                 </ul>
@@ -816,7 +808,6 @@ export default function ScoresPage() {
           {/* Empty state: PM/Producer belum punya project */}
           {RATER_ROLES.includes(session.user.role) && myProjects.length === 0 && team.length === 0 && (
             <div className="card p-8 text-center text-gray-400 space-y-2">
-              <p className="text-3xl">📋</p>
               <p className="font-medium">Belum ada yang bisa dinilai</p>
               <p className="text-xs">Project yang sudah WIN/DONE akan muncul di sini untuk dinilai tim-nya.</p>
             </div>
@@ -831,12 +822,10 @@ export default function ScoresPage() {
         {activeTab === 'penilaian-saya' && !['OWNER', 'DIRECTOR'].includes(session.user.role) && (
         <div className="space-y-5">
 
-          {/* Skor per project */}
           <div className="card p-4 border-t-4 border-blue-400">
-            <p className="text-sm font-semibold text-ink-800 mb-3">⭐ Penilaian Saya (Per Project)</p>
+            <p className="text-sm font-semibold text-ink-800 mb-3">Penilaian Saya (Per Project)</p>
             {data.mine.count === 0 ? (
               <div className="text-center py-6 text-gray-400 space-y-1">
-                <p className="text-2xl">📊</p>
                 <p className="text-sm">Belum ada penilaian dari tim.</p>
                 <p className="text-xs">Identitas penilai selalu dirahasiakan.</p>
               </div>
@@ -860,7 +849,7 @@ export default function ScoresPage() {
             <div className="card p-4 border-t-4 border-brand-400">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <p className="text-sm font-semibold text-ink-800">📊 KPI Bulanan Saya</p>
+                  <p className="text-sm font-semibold text-ink-800">KPI Bulanan Saya</p>
                   <p className="text-xs text-gray-500 mt-0.5">Perbandingan penilaian diri & atasan per kriteria</p>
                 </div>
                 <input
@@ -874,9 +863,8 @@ export default function ScoresPage() {
             </div>
           )}
 
-          {/* Disiplin Harian Saya */}
           {!KPI_SUMMARY_ROLES.includes(session.user.role) && myCheckIn && (
-            <CheckInScoreCard title="🕐 Disiplin Harian Saya" data={myCheckIn} />
+            <CheckInScoreCard title="Disiplin Harian Saya" data={myCheckIn} />
           )}
 
 
@@ -903,7 +891,7 @@ export default function ScoresPage() {
                   {['PENDING', 'APPROVED', 'REJECTED', 'all'].map(s => (
                     <button key={s} onClick={() => setExcuseFilter(s)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${excuseFilter === s ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
-                      {s === 'PENDING' ? '⏳ Pending' : s === 'APPROVED' ? '✓ Diterima' : s === 'REJECTED' ? '✗ Ditolak' : '📋 Semua'}
+                      {s === 'PENDING' ? 'Pending' : s === 'APPROVED' ? '✓ Diterima' : s === 'REJECTED' ? '✗ Ditolak' : 'Semua'}
                     </button>
                   ))}
                 </div>
@@ -933,8 +921,8 @@ export default function ScoresPage() {
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-semibold text-sm text-gray-900">{c.user?.name}</span>
                                 <span className="text-xs text-gray-500">{c.user?.divisi}</span>
-                                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${item.type === 'morning' ? 'bg-violet-100 text-violet-700' : 'bg-blue-100 text-blue-700'}`}>
-                                  {item.type === 'morning' ? '☀️ Pagi' : '🌆 Sore'}
+                                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${item.type === 'morning' ? 'bg-brand-100 text-brand-700' : 'bg-blue-100 text-blue-700'}`}>
+                                  {item.type === 'morning' ? 'Pagi' : 'Sore'}
                                 </span>
                                 <span className="text-xs text-gray-400">{c.date}</span>
                               </div>
@@ -945,7 +933,7 @@ export default function ScoresPage() {
                               : item.status === 'REJECTED' ? 'bg-red-100 text-red-700'
                               : 'bg-yellow-100 text-yellow-700'
                             }`}>
-                              {item.status === 'APPROVED' ? '✓ Diterima' : item.status === 'REJECTED' ? '✗ Ditolak' : '⏳ Pending'}
+                              {item.status === 'APPROVED' ? '✓ Diterima' : item.status === 'REJECTED' ? '✗ Ditolak' : 'Pending'}
                             </span>
                           </div>
 
@@ -992,7 +980,7 @@ export default function ScoresPage() {
         {/* Kirim catatan ke direktur — selalu muncul di bawah untuk semua non-direktur */}
         {canSubmitNote && directors.length > 0 && (
           <div className="card p-4 border-t-4 border-amber-400">
-            <p className="text-sm font-semibold text-ink-800 mb-1">💬 Sampaikan Catatan ke Direktur</p>
+            <p className="text-sm font-semibold text-ink-800 mb-1">Sampaikan Catatan ke Direktur</p>
             <p className="text-xs text-gray-500 mb-3">Identitas Anda dirahasiakan dari direktur penerima.</p>
             <form onSubmit={submitNote} className="space-y-2">
               <select className="select" value={noteForm.directorId} onChange={e => setNoteForm(f => ({ ...f, directorId: e.target.value }))} required>
@@ -1011,7 +999,7 @@ export default function ScoresPage() {
   )
 }
 
-// ── Akumulasi Tab ────────────────────────────────────────────────────────────
+// Akumulasi Tab
 function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
   const today = new Date()
   const [viewType, setViewType] = useState('monthly') // monthly | quarterly | yearly
@@ -1052,7 +1040,6 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
 
   return (
     <div className="space-y-4">
-      {/* Filter bar */}
       <div className="card p-3 flex flex-wrap gap-3 items-center">
         <div className="flex gap-1">
           {[['monthly', 'Per Bulan'], ['quarterly', 'Per 3 Bulan'], ['yearly', 'Per Tahun']].map(([v, l]) => (
@@ -1087,7 +1074,6 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
 
       {!loading && result && (
         <>
-          {/* Score summary card */}
           <div className="card p-5 border-t-4 border-orange-400">
             <div className="text-center mb-4">
               <p className="text-xs text-gray-500 mb-1">Nilai Akhir Tertimbang</p>
@@ -1100,7 +1086,6 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
               <p className="text-xs text-gray-400 mt-1">{result.periodLabel}</p>
             </div>
 
-            {/* Component breakdown */}
             <div className="space-y-2">
               {[
                 { label: 'KPI', score: result.components?.kpi, weight: result.weights?.kpi },
@@ -1124,10 +1109,9 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
             </div>
           </div>
 
-          {/* Notes */}
           {result.notes?.length > 0 && (
             <div className="card p-4 space-y-2">
-              <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Catatan HRD</p>
+              <p className="text-xs font-semibold text-gray-600">Catatan HRD</p>
               {result.notes.map((n, i) => (
                 <div key={i} className="text-xs text-gray-600 border-l-2 border-orange-200 pl-3 py-1">{n}</div>
               ))}

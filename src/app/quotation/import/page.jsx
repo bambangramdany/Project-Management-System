@@ -19,7 +19,7 @@ function formatRupiah(n) {
   return 'Rp ' + Number(n).toLocaleString('id-ID')
 }
 
-// ── Generate bulk template Excel ──────────────────────────────────────────────
+// Generate bulk template Excel
 function downloadBulkTemplate() {
   const headers = [
     'No. Quotation',
@@ -132,7 +132,7 @@ export default function QuotationImportPage() {
         <div className="text-center space-y-2">
           <p className="text-lg font-semibold text-gray-700">Akses ditolak</p>
           <p className="text-sm text-gray-400">Halaman ini hanya untuk Project Manager, Direktur, dan Owner.</p>
-          <Link href="/quotation" className="text-sm text-violet-600 hover:underline">← Kembali</Link>
+          <Link href="/quotation" className="text-sm text-brand-600 hover:underline">← Kembali</Link>
         </div>
       </div>
     )
@@ -140,7 +140,6 @@ export default function QuotationImportPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16">
-      {/* Header */}
       <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3">
         <Link href="/quotation" className="text-gray-400 hover:text-gray-600 text-lg">←</Link>
         <div>
@@ -151,22 +150,20 @@ export default function QuotationImportPage() {
 
       <div className="max-w-4xl mx-auto px-4 pt-6 space-y-6">
 
-        {/* ── Step: Upload ────────────────────────────────────────────────── */}
+        {/* Step: Upload */}
         {step === 'upload' && (
           <>
-            {/* Mode selector */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button
                 onClick={() => setMode('bulk')}
-                className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'bulk' ? 'border-violet-500 bg-violet-50' : 'border-gray-200 hover:border-violet-300 bg-white'}`}
+                className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'bulk' ? 'border-brand-500 bg-brand-50' : 'border-gray-200 hover:border-brand-300 bg-white'}`}
               >
-                <div className="text-2xl mb-2">📊</div>
                 <p className="font-bold text-gray-900 text-sm">Import Massal via Template</p>
                 <p className="text-xs text-gray-500 mt-1">Satu file Excel berisi banyak quotation, setiap baris = satu quotation. <strong>Cara tercepat</strong> untuk registrasi semua quotation lama sekaligus.</p>
                 {mode === 'bulk' && (
                   <button
                     onClick={e => { e.stopPropagation(); downloadBulkTemplate() }}
-                    className="mt-3 text-xs px-3 py-1.5 rounded-lg bg-violet-600 text-white hover:bg-violet-700 font-medium"
+                    className="mt-3 text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 font-medium"
                   >
                     ⬇ Unduh Template Excel
                   </button>
@@ -175,33 +172,30 @@ export default function QuotationImportPage() {
 
               <button
                 onClick={() => setMode('template')}
-                className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'template' ? 'border-violet-500 bg-violet-50' : 'border-gray-200 hover:border-violet-300 bg-white'}`}
+                className={`rounded-2xl border-2 p-5 text-left transition-all ${mode === 'template' ? 'border-brand-500 bg-brand-50' : 'border-gray-200 hover:border-brand-300 bg-white'}`}
               >
-                <div className="text-2xl mb-2">📄</div>
                 <p className="font-bold text-gray-900 text-sm">Import dari Template Watermark</p>
                 <p className="text-xs text-gray-500 mt-1">Upload langsung file Excel quotation format Watermark yang sudah ada. Sistem akan baca otomatis nama klien, event, dan semua item rincian.</p>
                 {mode === 'template' && (
-                  <p className="mt-2 text-xs text-violet-700 font-medium">Upload satu file per quotation ↓</p>
+                  <p className="mt-2 text-xs text-brand-700 font-medium">Upload satu file per quotation ↓</p>
                 )}
               </button>
             </div>
 
-            {/* Drop zone */}
             <div
               onDragOver={e => { e.preventDefault(); setDragOver(true) }}
               onDragLeave={() => setDragOver(false)}
               onDrop={handleDrop}
-              className={`rounded-2xl border-2 border-dashed transition-all p-12 text-center cursor-pointer ${dragOver ? 'border-violet-400 bg-violet-50' : 'border-gray-300 hover:border-violet-400 hover:bg-violet-50/40 bg-white'}`}
+              className={`rounded-2xl border-2 border-dashed transition-all p-12 text-center cursor-pointer ${dragOver ? 'border-brand-400 bg-brand-50' : 'border-gray-300 hover:border-brand-400 hover:bg-brand-50/40 bg-white'}`}
               onClick={() => (mode === 'bulk' ? fileInputBulk : fileInputTemplate).current?.click()}
             >
               {parsing ? (
                 <div className="flex flex-col items-center gap-3">
-                  <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                  <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
                   <p className="text-sm text-gray-500">Membaca file...</p>
                 </div>
               ) : (
                 <>
-                  <div className="text-4xl mb-3">📂</div>
                   <p className="font-semibold text-gray-700">Drag & drop file Excel di sini</p>
                   <p className="text-sm text-gray-400 mt-1">atau klik untuk pilih file (.xlsx, .xls, .csv)</p>
                 </>
@@ -210,9 +204,8 @@ export default function QuotationImportPage() {
               <input ref={fileInputTemplate} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleFileChange} />
             </div>
 
-            {/* Tips */}
             <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 space-y-2">
-              <p className="text-xs font-bold text-blue-800">💡 Tips sebelum upload</p>
+              <p className="text-xs font-bold text-blue-800">Tips sebelum upload</p>
               {mode === 'bulk' ? (
                 <ul className="text-xs text-blue-700 space-y-1 list-disc list-inside">
                   <li>Unduh template Excel di atas → isi data quotation lama (satu baris per quotation)</li>
@@ -232,7 +225,7 @@ export default function QuotationImportPage() {
           </>
         )}
 
-        {/* ── Step: Preview ────────────────────────────────────────────────── */}
+        {/* Step: Preview */}
         {step === 'preview' && (
           <>
             {warnings.length > 0 && (
@@ -261,25 +254,25 @@ export default function QuotationImportPage() {
 
             {/* Select all / deselect all */}
             <div className="flex items-center gap-3">
-              <button onClick={() => setRows(r => r.map(q => ({ ...q, _include: true })))} className="text-xs text-violet-600 hover:underline">Pilih Semua</button>
+              <button onClick={() => setRows(r => r.map(q => ({ ...q, _include: true })))} className="text-xs text-brand-600 hover:underline">Pilih Semua</button>
               <button onClick={() => setRows(r => r.map(q => ({ ...q, _include: false })))} className="text-xs text-gray-400 hover:underline">Batal Semua</button>
             </div>
 
             <div className="space-y-4">
               {rows.map((q, idx) => (
-                <div key={q._key} className={`rounded-2xl border-2 p-4 transition-all ${q._include ? 'border-violet-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
+                <div key={q._key} className={`rounded-2xl border-2 p-4 transition-all ${q._include ? 'border-brand-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
                   <div className="flex items-start gap-3">
                     <input
                       type="checkbox"
                       checked={!!q._include}
                       onChange={e => updateRow(idx, { _include: e.target.checked })}
-                      className="mt-1 w-4 h-4 accent-violet-600 shrink-0"
+                      className="mt-1 w-4 h-4 accent-brand-600 shrink-0"
                     />
                     <div className="flex-1 space-y-3">
                       {/* Row 1: quotation number + division + status */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">No. Quotation</label>
+                          <label className="text-xs font-bold text-gray-400">No. Quotation</label>
                           <input aria-label="No. Quotation"
                             className="input mt-0.5 text-xs font-mono"
                             value={q.quotationNumber || ''}
@@ -288,13 +281,13 @@ export default function QuotationImportPage() {
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Divisi</label>
+                          <label className="text-xs font-bold text-gray-400">Divisi</label>
                           <select aria-label="Divisi" className="select mt-0.5 text-xs" value={q.division || 'EVENT'} onChange={e => updateRow(idx, { division: e.target.value })}>
                             {Object.entries(DIVISION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                           </select>
                         </div>
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Status</label>
+                          <label className="text-xs font-bold text-gray-400">Status</label>
                           <select aria-label="Status" className="select mt-0.5 text-xs" value={q.status || 'WON'} onChange={e => updateRow(idx, { status: e.target.value })}>
                             {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                           </select>
@@ -304,7 +297,7 @@ export default function QuotationImportPage() {
                       {/* Row 2: client + event */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Nama Klien *</label>
+                          <label className="text-xs font-bold text-gray-400">Nama Klien *</label>
                           <input aria-label="Nama Klien"
                             className={`input mt-0.5 text-sm ${!q.clientName ? 'border-red-300 bg-red-50' : ''}`}
                             value={q.clientName || ''}
@@ -313,7 +306,7 @@ export default function QuotationImportPage() {
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Nama Event / Project *</label>
+                          <label className="text-xs font-bold text-gray-400">Nama Event / Project *</label>
                           <input aria-label="Nama Event / Project"
                             className={`input mt-0.5 text-sm ${!q.eventName ? 'border-red-300 bg-red-50' : ''}`}
                             value={q.eventName || ''}
@@ -326,11 +319,11 @@ export default function QuotationImportPage() {
                       {/* Row 3: venue + event date */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Venue</label>
+                          <label className="text-xs font-bold text-gray-400">Venue</label>
                           <input aria-label="Venue" className="input mt-0.5 text-xs" value={q.venue || ''} onChange={e => updateRow(idx, { venue: e.target.value })} placeholder="opsional" />
                         </div>
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Tanggal Event</label>
+                          <label className="text-xs font-bold text-gray-400">Tanggal Event</label>
                           <input aria-label="Tanggal Event" className="input mt-0.5 text-xs" value={q.eventDate || ''} onChange={e => updateRow(idx, { eventDate: e.target.value })} placeholder="cth. 15-16 Maret 2025" />
                         </div>
                       </div>
@@ -338,7 +331,7 @@ export default function QuotationImportPage() {
                       {/* Agency fee + PPN toggles */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div>
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Agency Fee %</label>
+                          <label className="text-xs font-bold text-gray-400">Agency Fee %</label>
                           <input aria-label="Agency Fee %"
                             type="number" min="0" max="100" step="0.5"
                             className="input mt-0.5 text-xs"
@@ -349,7 +342,7 @@ export default function QuotationImportPage() {
                         </div>
                         <div className="flex flex-col justify-end">
                           <label className="flex items-center gap-2 text-xs cursor-pointer pb-1">
-                            <input type="checkbox" checked={!!q.includesPpn} onChange={e => updateRow(idx, { includesPpn: e.target.checked })} className="accent-violet-600" />
+                            <input type="checkbox" checked={!!q.includesPpn} onChange={e => updateRow(idx, { includesPpn: e.target.checked })} className="accent-brand-600" />
                             <span className="text-gray-700 font-medium">Include PPN 11%</span>
                           </label>
                         </div>
@@ -358,13 +351,13 @@ export default function QuotationImportPage() {
                       {/* Items summary + grand total breakdown */}
                       {q.sections && q.sections.length > 0 && (
                         <div className="rounded-xl bg-gray-50 border border-gray-100 p-3">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">
+                          <p className="text-xs font-bold text-gray-400 mb-2">
                             Rincian Item ({q.sections.reduce((s, sec) => s + sec.items.length, 0)} item, {q.sections.length} seksi)
                           </p>
                           <div className="space-y-2 max-h-48 overflow-y-auto">
                             {q.sections.map((sec, si) => (
                               <div key={si}>
-                                <p className="text-[11px] font-bold text-violet-700">{sec.letter}. {sec.name}</p>
+                                <p className="text-xs font-bold text-brand-700">{sec.letter}. {sec.name}</p>
                                 {sec.items.map((item, ii) => (
                                   <div key={ii} className="flex justify-between text-xs text-gray-600 py-0.5 pl-3">
                                     <span className="truncate flex-1 pr-2">{item.description}</span>
@@ -409,9 +402,8 @@ export default function QuotationImportPage() {
                         </div>
                       )}
 
-                      {/* Notes */}
                       <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Catatan</label>
+                        <label className="text-xs font-bold text-gray-400">Catatan</label>
                         <input aria-label="Catatan" className="input mt-0.5 text-xs" value={q.notes || ''} onChange={e => updateRow(idx, { notes: e.target.value })} placeholder="opsional" />
                       </div>
                     </div>
@@ -420,12 +412,11 @@ export default function QuotationImportPage() {
               ))}
             </div>
 
-            {/* Bottom action bar */}
             <div className="sticky bottom-4 flex justify-end">
               <button
                 onClick={doImport}
                 disabled={importing || rows.filter(r => r._include).length === 0}
-                className="btn-primary px-8 py-3 text-sm shadow-xl disabled:opacity-60"
+                className="btn-primary px-8 py-3 text-sm shadow-sm disabled:opacity-60"
               >
                 {importing ? (
                   <span className="flex items-center gap-2">
@@ -438,11 +429,10 @@ export default function QuotationImportPage() {
           </>
         )}
 
-        {/* ── Step: Done ───────────────────────────────────────────────────── */}
+        {/* Step: Done */}
         {step === 'done' && result && (
           <div className="space-y-6">
             <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-6 text-center space-y-3">
-              <div className="text-5xl">🎉</div>
               <p className="text-xl font-bold text-emerald-800">{result.created} Quotation Berhasil Diimport!</p>
               {result.failed.length > 0 && (
                 <p className="text-sm text-amber-700">{result.failed.length} gagal diimport (lihat detail di bawah)</p>
@@ -453,23 +443,21 @@ export default function QuotationImportPage() {
               </div>
             </div>
 
-            {/* Success list */}
             {result.records.length > 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-bold text-gray-700">✓ Berhasil diimport:</p>
                 {result.records.map(r => (
                   <div key={r.id} className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50/40 px-4 py-2.5">
                     <div>
-                      <span className="text-xs font-mono text-violet-600 font-bold mr-2">{r.quotationNumber}</span>
+                      <span className="text-xs font-mono text-brand-600 font-bold mr-2">{r.quotationNumber}</span>
                       <span className="text-sm text-gray-800">{r.clientName} · {r.eventName}</span>
                     </div>
-                    <Link href={`/quotation/${r.id}`} className="text-xs text-violet-600 hover:underline shrink-0">Buka ↗</Link>
+                    <Link href={`/quotation/${r.id}`} className="text-xs text-brand-600 hover:underline shrink-0">Buka ↗</Link>
                   </div>
                 ))}
               </div>
             )}
 
-            {/* Failed list */}
             {result.failed.length > 0 && (
               <div className="space-y-2">
                 <p className="text-sm font-bold text-red-700">✗ Gagal:</p>

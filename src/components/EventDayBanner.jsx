@@ -25,11 +25,11 @@ function NowIndicator({ rundown }) {
       }`}>
         <div className="flex flex-col items-center gap-1 shrink-0 w-10">
           <span className={`text-xs font-bold ${isCurrent ? 'text-white' : 'text-amber-200'}`}>{item.time}</span>
-          {isCurrent && <span className="text-[9px] bg-white text-amber-700 rounded-full px-1.5 font-bold">NOW</span>}
+          {isCurrent && <span className="text-xs bg-white text-amber-700 rounded-full px-1.5 font-bold">NOW</span>}
         </div>
         <div className="flex-1 min-w-0">
           <p className={`text-sm font-semibold leading-tight ${isCurrent ? 'text-white' : 'text-amber-50'}`}>{item.title}</p>
-          {item.note && <p className="text-[11px] text-amber-200 mt-0.5">{item.note}</p>}
+          {item.note && <p className="text-xs text-amber-200 mt-0.5">{item.note}</p>}
         </div>
       </div>
     )
@@ -56,13 +56,12 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" className="bg-white rounded-2xl w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
         <DialogKeyboard onClose={onClose} />
-        <div className="bg-gradient-to-r from-red-700 to-orange-700 rounded-t-2xl px-5 py-4">
+        <div className="bg-orange-700 rounded-t-2xl px-5 py-4">
           <p className="font-bold text-white">Laporan Masalah</p>
           <p className="text-xs text-red-100">{project.name}</p>
         </div>
         {done ? (
           <div className="p-8 text-center">
-            <p className="text-4xl mb-2">✅</p>
             <p className="font-bold text-green-700">Laporan terkirim ke PIC & Direktur</p>
           </div>
         ) : (
@@ -168,9 +167,8 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
         const checkedInCount = crew.filter(c => c.checkedIn).length
 
         return (
-          <div key={event.id} className="rounded-2xl overflow-hidden shadow-lg">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-amber-700 via-orange-700 to-red-700 px-5 py-4">
+          <div key={event.id} className="rounded-2xl overflow-hidden shadow-sm">
+            <div className="bg-red-700 px-5 py-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-white font-black text-lg">
@@ -178,10 +176,10 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold bg-white/20 text-white rounded-full px-2 py-0.5 uppercase tracking-wide">
+                      <span className="text-xs font-bold bg-white/20 text-white rounded-full px-2 py-0.5">
                         Hari Event
                       </span>
-                      <span className="text-[10px] text-amber-100">{event.code}</span>
+                      <span className="text-xs text-amber-100">{event.code}</span>
                     </div>
                     <p className="font-bold text-white text-base leading-tight mt-0.5">{event.name}</p>
                   </div>
@@ -191,31 +189,28 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   style={{ transform: expanded ? 'rotate(180deg)' : 'none' }}>⌄</button>
               </div>
 
-              {/* Quick stats row */}
               <div className="flex gap-3 mt-3">
                 <div className="flex-1 bg-white/15 rounded-xl px-3 py-2 text-center">
                   <p className="text-lg font-black text-white">{checkedInCount}/{crew.length}</p>
-                  <p className="text-[10px] text-amber-100">Crew hadir</p>
+                  <p className="text-xs text-amber-100">Crew hadir</p>
                 </div>
                 <div className="flex-1 bg-white/15 rounded-xl px-3 py-2 text-center">
                   <p className="text-lg font-black text-white">{rundown.length}</p>
-                  <p className="text-[10px] text-amber-100">Sesi rundown</p>
+                  <p className="text-xs text-amber-100">Sesi rundown</p>
                 </div>
                 <div className={`flex-1 rounded-xl px-3 py-2 text-center ${issues.length > 0 ? 'bg-red-600/60 ring-1 ring-red-300' : 'bg-white/15'}`}>
                   <p className="text-lg font-black text-white">{issues.length}</p>
-                  <p className="text-[10px] text-amber-100">Masalah aktif</p>
+                  <p className="text-xs text-amber-100">Masalah aktif</p>
                 </div>
               </div>
             </div>
 
-            {/* Body */}
             {expanded && (
               <div className="bg-amber-50/50 border-x-2 border-b-2 border-amber-200">
-                {/* Tab buttons */}
                 <div className="flex border-b border-amber-200">
                   {[
-                    { key: 'rundown', label: '📋 Rundown', active: showRundown, toggle: () => { setShowRundown(true); setShowCrew(false); setShowIssues(false) } },
-                    { key: 'crew',    label: `👥 Crew (${checkedInCount}/${crew.length})`, active: showCrew,    toggle: () => { setShowCrew(true); setShowRundown(false); setShowIssues(false) } },
+                    { key: 'rundown', label: 'Rundown', active: showRundown, toggle: () => { setShowRundown(true); setShowCrew(false); setShowIssues(false) } },
+                    { key: 'crew',    label: `Crew (${checkedInCount}/${crew.length})`, active: showCrew,    toggle: () => { setShowCrew(true); setShowRundown(false); setShowIssues(false) } },
                     { key: 'issues',  label: `⚠ Masalah${issues.length > 0 ? ` (${issues.length})` : ''}`, active: showIssues, toggle: () => { setShowIssues(true); setShowRundown(false); setShowCrew(false) } },
                   ].map(tab => (
                     <button key={tab.key} onClick={tab.toggle}
@@ -225,7 +220,6 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   ))}
                 </div>
 
-                {/* Rundown tab */}
                 {showRundown && (
                   <div className="p-3 space-y-1">
                     {rundown.length === 0 ? (
@@ -246,7 +240,7 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                           <div key={item.id} className={`flex gap-3 items-start px-3 py-2.5 rounded-xl ${isCurrent ? 'bg-orange-100 ring-1 ring-orange-300' : isPast ? 'opacity-50' : 'bg-white'}`}>
                             <div className="w-12 shrink-0 text-center">
                               <span className="text-xs font-bold text-orange-600">{item.time}</span>
-                              {isCurrent && <div className="text-[9px] bg-orange-700 text-white rounded-full px-1.5 mt-0.5 font-bold">NOW</div>}
+                              {isCurrent && <div className="text-xs bg-orange-700 text-white rounded-full px-1.5 mt-0.5 font-bold">NOW</div>}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-semibold text-gray-900 leading-tight">{item.title}</p>
@@ -282,23 +276,22 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   </div>
                 )}
 
-                {/* Crew tab */}
                 {showCrew && (
                   <div className="p-3 space-y-2">
                     {crew.length === 0 ? (
                       <p className="text-xs text-gray-400 text-center py-4">Tidak ada data crew</p>
                     ) : (
                       crew.map(c => (
-                        <div key={c.id} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl ${c.isMe ? 'bg-violet-50 ring-1 ring-violet-200' : 'bg-white'}`}>
+                        <div key={c.id} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl ${c.isMe ? 'bg-brand-50 ring-1 ring-brand-200' : 'bg-white'}`}>
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${c.checkedIn ? 'bg-green-700 text-white' : 'bg-gray-200 text-gray-500'}`}>
                             {c.checkedIn ? '✓' : c.name.charAt(0)}
                           </div>
                           <div className="flex-1">
-                            <p className="text-sm font-semibold text-gray-900">{c.name} {c.isMe && <span className="text-[10px] text-violet-500">(Kamu)</span>} {c.isPic && <span className="text-[10px] text-orange-500">PIC</span>}</p>
+                            <p className="text-sm font-semibold text-gray-900">{c.name} {c.isMe && <span className="text-xs text-brand-500">(Kamu)</span>} {c.isPic && <span className="text-xs text-orange-500">PIC</span>}</p>
                             {c.checkedIn ? (
-                              <p className="text-[11px] text-green-600">✓ Check-in {c.checkedInAt ? new Date(c.checkedInAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : ''}</p>
+                              <p className="text-xs text-green-600">✓ Check-in {c.checkedInAt ? new Date(c.checkedInAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : ''}</p>
                             ) : (
-                              <p className="text-[11px] text-red-400">Belum check-in</p>
+                              <p className="text-xs text-red-600">Belum check-in</p>
                             )}
                           </div>
                         </div>
@@ -307,24 +300,23 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   </div>
                 )}
 
-                {/* Issues tab */}
                 {showIssues && (
                   <div className="p-3 space-y-2">
                     {issues.length === 0 ? (
-                      <p className="text-xs text-gray-400 text-center py-4">Tidak ada masalah aktif 🎉</p>
+                      <p className="text-xs text-gray-400 text-center py-4">Tidak ada masalah aktif </p>
                     ) : (
                       issues.map(issue => {
                         const urg = URGENCY[issue.urgency] || URGENCY.MEDIUM
                         return (
                           <div key={issue.id} className="bg-white rounded-xl p-3 flex items-start gap-3">
-                            <span className={`text-[10px] px-2 py-1 rounded-lg font-bold border shrink-0 ${urg.color}`}>{urg.label}</span>
+                            <span className={`text-xs px-2 py-1 rounded-lg font-bold border shrink-0 ${urg.color}`}>{urg.label}</span>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-semibold text-gray-900 leading-tight">{issue.title}</p>
                               {issue.note && <p className="text-xs text-gray-500 mt-0.5">{issue.note}</p>}
-                              <p className="text-[10px] text-gray-400 mt-1">Dilaporkan oleh {issue.reportedBy?.name}</p>
+                              <p className="text-xs text-gray-400 mt-1">Dilaporkan oleh {issue.reportedBy?.name}</p>
                             </div>
                             <button onClick={() => resolveIssue({ ...issue, projectId: event.id })}
-                              className="text-[11px] px-2.5 py-1 bg-green-50 text-green-600 border border-green-200 rounded-lg hover:bg-green-100 shrink-0">
+                              className="text-xs px-2.5 py-1 bg-green-50 text-green-600 border border-green-200 rounded-lg hover:bg-green-100 shrink-0">
                               Selesai
                             </button>
                           </div>
@@ -334,7 +326,6 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                   </div>
                 )}
 
-                {/* Report issue button */}
                 <div className="px-3 pb-3">
                   <button onClick={() => setReportModal(event)}
                     className="w-full py-3 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition-colors">

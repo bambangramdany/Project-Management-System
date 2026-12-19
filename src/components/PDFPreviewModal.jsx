@@ -15,7 +15,6 @@ export default function PDFPreviewModal({ url, title, onClose }) {
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <DialogKeyboard onClose={onClose} />
-      {/* Top bar */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-gray-900 text-white shrink-0">
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold">{title}</span>
@@ -43,7 +42,6 @@ export default function PDFPreviewModal({ url, title, onClose }) {
         </button>
       </div>
 
-      {/* PDF iframe */}
       <div className="flex-1 overflow-hidden">
         <iframe
           src={url}

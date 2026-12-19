@@ -26,7 +26,7 @@ export async function PATCH(req, { params }) {
   const action = body.action
   // action: 'mark_paid' | 'mark_interest_paid' | 'mark_principal_paid' | 'unmark' | 'unmark_interest' | 'unmark_principal'
 
-  // ── Helper: cek apakah payment sudah full paid setelah update ──────────────
+  // Helper: cek apakah payment sudah full paid setelah update
   async function checkAutoClose(debtId) {
     const remaining = await prisma.debtPayment.count({
       where: { debtId, status: 'PENDING' },
@@ -38,7 +38,7 @@ export async function PATCH(req, { params }) {
     }
   }
 
-  // ── Mark INTEREST paid (cicilan bunga) ─────────────────────────────────────
+  // Mark INTEREST paid (cicilan bunga)
   if (action === 'mark_interest_paid') {
     if (payment.status === 'PAID')
       return NextResponse.json({ error: 'Sudah lunas' }, { status: 400 })
@@ -80,7 +80,7 @@ export async function PATCH(req, { params }) {
     return NextResponse.json(updated)
   }
 
-  // ── Mark PRINCIPAL paid (pelunasan pokok) ──────────────────────────────────
+  // Mark PRINCIPAL paid (pelunasan pokok)
   if (action === 'mark_principal_paid') {
     if (payment.principalAmount === 0)
       return NextResponse.json({ error: 'Tidak ada pokok di baris ini' }, { status: 400 })
@@ -120,7 +120,7 @@ export async function PATCH(req, { params }) {
     return NextResponse.json(updated)
   }
 
-  // ── Mark ALL paid (untuk BOTH atau sekaligus) ─────────────────────────────
+  // Mark ALL paid (untuk BOTH atau sekaligus)
   if (action === 'mark_paid') {
     if (payment.status === 'PAID')
       return NextResponse.json({ error: 'Sudah lunas' }, { status: 400 })
@@ -153,7 +153,7 @@ export async function PATCH(req, { params }) {
     return NextResponse.json(updated)
   }
 
-  // ── Unmark semua (batalkan lunas) ─────────────────────────────────────────
+  // Unmark semua (batalkan lunas)
   if (action === 'unmark') {
     if (payment.cashTransactionId)
       await prisma.cashTransaction.delete({ where: { id: payment.cashTransactionId } }).catch(() => {})

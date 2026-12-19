@@ -82,7 +82,7 @@ export async function GET() {
     orderBy: { createdAt: 'desc' },
   })
 
-  // ── Classify projects ────────────────────────────────────────────────────
+  // Classify projects
   const result = {
     summary: {
       totalProjects: projects.length,

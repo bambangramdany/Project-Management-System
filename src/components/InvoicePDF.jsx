@@ -7,7 +7,7 @@ import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/render
 import { getCompany, COLOR } from '@/lib/pdfConstants'
 import { existsSync } from 'fs'
 
-// ── Shared helpers ─────────────────────────────────────────────────────────────
+// Shared helpers
 export const rp = (n) => {
   if (n == null) return '-'
   return 'Rp ' + Math.round(n).toLocaleString('id-ID')
@@ -18,7 +18,7 @@ export const dateStr = (d) => {
 }
 const hasLogo = (c) => !!c.logoPath && existsSync(c.logoPath)
 
-// ── Styles ────────────────────────────────────────────────────────────────────
+// Styles
 const s = StyleSheet.create({
   page: {
     fontFamily: 'Helvetica',
@@ -30,7 +30,7 @@ const s = StyleSheet.create({
     backgroundColor: COLOR.white,
   },
 
-  // ── Letterhead ──
+  // Letterhead
   letterhead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 6 },
   // Logo wordmark lebar (±7:1) — ditampilkan besar di atas nama perusahaan agar menonjol
   logo: { width: 190, height: 27, objectFit: 'contain', objectPosition: 'left', marginBottom: 8 },
@@ -51,7 +51,7 @@ const s = StyleSheet.create({
   dividerThick: { height: 2, backgroundColor: COLOR.brand, marginVertical: 8 },
   dividerThin:  { height: 0.5, backgroundColor: COLOR.border, marginVertical: 7 },
 
-  // ── Meta / To ──
+  // Meta / To
   metaRow:        { flexDirection: 'row', gap: 10, marginBottom: 12 },
   metaBlock:      { flex: 1 },
   metaLabel:      { fontSize: 6.5, color: COLOR.muted, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 1.5 },
@@ -63,7 +63,7 @@ const s = StyleSheet.create({
   toEvent: { fontSize: 8.5, color: COLOR.text, marginTop: 2 },
   toPo:    { fontSize: 7.5, color: COLOR.muted, marginTop: 2 },
 
-  // ── Table ──
+  // Table
   table:       { marginBottom: 10 },
   tableHead:   { flexDirection: 'row', backgroundColor: COLOR.brand, paddingVertical: 5, paddingHorizontal: 4, borderRadius: 2 },
   th:          { color: COLOR.white, fontSize: 7, fontFamily: 'Helvetica-Bold', textTransform: 'uppercase', letterSpacing: 0.3 },
@@ -88,7 +88,7 @@ const s = StyleSheet.create({
   cSDesc: { flex: 1 },
   cSAmt:  { width: 88, textAlign: 'right' },
 
-  // ── Totals ──
+  // Totals
   totalsWrap: { alignSelf: 'flex-end', width: 210, marginTop: 6, marginBottom: 12 },
   totalRow:   { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 2.5 },
   totalLbl:   { fontSize: 8, color: COLOR.muted },
@@ -97,19 +97,19 @@ const s = StyleSheet.create({
   grandLbl:   { fontSize: 9, fontFamily: 'Helvetica-Bold', color: COLOR.white },
   grandVal:   { fontSize: 9.5, fontFamily: 'Helvetica-Bold', color: COLOR.white },
 
-  // ── Terms ──
+  // Terms
   termsBlock: { marginBottom: 10, padding: 9, borderWidth: 0.5, borderColor: COLOR.border, borderRadius: 4 },
   termsTitle: { fontSize: 8, fontFamily: 'Helvetica-Bold', color: COLOR.text, marginBottom: 5 },
   termsText:  { fontSize: 7.5, color: COLOR.text, lineHeight: 1.6 },
 
-  // ── Payment ──
+  // Payment
   payBlock: { padding: 9, backgroundColor: COLOR.greenBg, borderRadius: 4, marginBottom: 12, borderLeftWidth: 3, borderLeftColor: '#10B981' },
   payTitle: { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: COLOR.green, marginBottom: 4 },
   payRow:   { flexDirection: 'row', marginBottom: 2 },
   payLbl:   { fontSize: 7.5, color: COLOR.muted, width: 88 },
   payVal:   { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: COLOR.text, flex: 1 },
 
-  // ── Signatures ──
+  // Signatures
   sigRow:   { flexDirection: 'row', justifyContent: 'space-between', marginTop: 20 },
   sigCol:   { width: '30%', alignItems: 'center' },
   sigTitle: { fontSize: 7, color: COLOR.muted, textAlign: 'center', marginBottom: 32 },
@@ -117,7 +117,7 @@ const s = StyleSheet.create({
   sigName:  { fontSize: 8, fontFamily: 'Helvetica-Bold', color: COLOR.text, textAlign: 'center' },
   sigRole:  { fontSize: 6.5, color: COLOR.muted, textAlign: 'center', marginTop: 1.5 },
 
-  // ── Footer ──
+  // Footer
   footer:     { position: 'absolute', bottom: 22, left: 40, right: 40, borderTopWidth: 0.5, borderTopColor: COLOR.border, paddingTop: 5, flexDirection: 'row', justifyContent: 'space-between' },
   footerText: { fontSize: 6.5, color: COLOR.muted },
   notesBlock: { marginBottom: 10, padding: 9, borderWidth: 0.5, borderColor: COLOR.border, borderRadius: 4 },
@@ -125,7 +125,7 @@ const s = StyleSheet.create({
   notesText:  { fontSize: 8, color: COLOR.text, lineHeight: 1.5 },
 })
 
-// ── Reusable Letterhead ───────────────────────────────────────────────────────
+// Reusable Letterhead
 export function Letterhead({ docTitle, docNumber, docSubtitle, company }) {
   const COMPANY = company || getCompany()
   return (
@@ -245,7 +245,6 @@ function TotalsBlock({ invoice }) {
           <Text style={[s.totalLbl, { fontFamily: 'Helvetica-Bold', color: '#374151' }]}>Total Budget Event</Text>
           <Text style={[s.totalVal, { fontFamily: 'Helvetica-Bold', color: '#374151' }]}>{rp(fullGrand)}</Text>
         </View>
-        {/* DP proportional breakdown */}
         <View style={s.totalRow}>
           <Text style={s.totalLbl}>Sub Total (DP {pct}%)</Text>
           <Text style={s.totalVal}>{rp(dpSubtotal)}</Text>
@@ -309,7 +308,7 @@ function TotalsBlock({ invoice }) {
   )
 }
 
-// ── Main export ───────────────────────────────────────────────────────────────
+// Main export
 export function InvoicePDF({ invoice, financeDirector }) {
   const q        = invoice.quotation || {}
   const sections = q.sections || []
@@ -327,7 +326,6 @@ export function InvoicePDF({ invoice, financeDirector }) {
           company={COMPANY}
         />
 
-        {/* Meta */}
         <View style={s.metaRow}>
           <View style={s.metaBlock}>
             <Text style={s.metaLabel}>Tanggal Invoice</Text>
@@ -355,7 +353,6 @@ export function InvoicePDF({ invoice, financeDirector }) {
           )}
         </View>
 
-        {/* To */}
         <View style={s.toBlock}>
           <Text style={s.toLabel}>Kepada Yth.</Text>
           <Text style={s.toName}>{invoice.financeClientName || q.clientName}</Text>
@@ -367,7 +364,6 @@ export function InvoicePDF({ invoice, financeDirector }) {
           {invoice.poNumber && <Text style={s.toPo}>Ref. PO: {invoice.poNumber}</Text>}
         </View>
 
-        {/* Table */}
         {isDetail
           ? <DetailTable invoice={invoice} sections={sections} />
           : <SummaryTable invoice={invoice} />
@@ -377,7 +373,6 @@ export function InvoicePDF({ invoice, financeDirector }) {
 
         <View style={s.dividerThin} />
 
-        {/* Terms & Conditions */}
         {invoice.termsConditions && (
           <View style={s.termsBlock} wrap={false}>
             <Text style={s.termsTitle}>TERMS &amp; CONDITIONS</Text>
@@ -387,7 +382,6 @@ export function InvoicePDF({ invoice, financeDirector }) {
 
         {/* Payment info + Signature — dibungkus wrap={false} agar selalu satu halaman */}
         <View wrap={false}>
-          {/* Payment info */}
           <View style={s.payBlock}>
             <Text style={s.payTitle}>INFORMASI PEMBAYARAN</Text>
             <View style={s.payRow}><Text style={s.payLbl}>Bank</Text><Text style={s.payVal}>{COMPANY.bank}</Text></View>
@@ -414,7 +408,6 @@ export function InvoicePDF({ invoice, financeDirector }) {
           <View style={[s.sigRow, { justifyContent: 'flex-end', marginTop: 24 }]}>
             <View style={[s.sigCol, { width: '40%', alignItems: 'center' }]}>
               <Text style={s.sigTitle}>Mengetahui,{'\n'}(Direktur Keuangan)</Text>
-              {/* Kotak ruang materai */}
               <View style={{
                 width: 56, height: 56,
                 borderWidth: 0.75, borderColor: COLOR.border, borderStyle: 'dashed',

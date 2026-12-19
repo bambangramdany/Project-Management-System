@@ -54,7 +54,7 @@ export async function POST(req) {
 
   const startDate = new Date(body.startDate)
 
-  // ── Buat jadwal pembayaran ─────────────────────────────────────────────────
+  // Buat jadwal pembayaran
   // Skema baru:
   //   • N cicilan INTEREST (bunga saja, bayar per siklus 1/2 bulan)
   //   • 1 pembayaran PRINCIPAL (pokok penuh, jatuh tempo = akhir tenor bunga)

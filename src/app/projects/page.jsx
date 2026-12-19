@@ -11,6 +11,7 @@ import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { HEALTH_LABEL, HEALTH_DOT } from '@/lib/health'
 import Link from 'next/link'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 export default function ProjectsPage() {
   return (
@@ -26,6 +27,7 @@ function ProjectsContent() {
   const searchParams = useSearchParams()
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [filterStatus, setFilterStatus] = useState(searchParams.get('status') || '')
   const [filterCategory, setFilterCategory] = useState('')
   const [filterMonth, setFilterMonth] = useState('')
@@ -67,10 +69,12 @@ function ProjectsContent() {
     if (filterCategory) params.set('category', filterCategory)
     if (search) params.set('search', search)
     setLoading(true)
-    fetch(`/api/projects?${params}&list=1`).then(r => r.json()).then(data => {
-      setProjects(Array.isArray(data) ? data : [])
-      setLoading(false)
-    })
+    setLoadError(false)
+    fetch(`/api/projects?${params}&list=1`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(data => setProjects(Array.isArray(data) ? data : []))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }, [filterStatus, filterCategory, search])
 
   useEffect(() => { if (status === 'authenticated') fetchProjects() }, [status, fetchProjects])
@@ -309,7 +313,7 @@ function ProjectsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
 
@@ -345,7 +349,6 @@ function ProjectsContent() {
           </div>
         )}
 
-        {/* Filters */}
         <div className="card p-4 border-t-4 border-blue-400">
           <div className="flex flex-col sm:flex-row gap-3">
             <input
@@ -414,13 +417,12 @@ function ProjectsContent() {
           </div>
         </div>
 
-        {/* Project count */}
         <p className="text-xs text-gray-500">{visibleProjects.length} project ditemukan</p>
 
-        {/* Project list */}
         <div className="space-y-2">
-          {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat...</div>}
-          {!loading && visibleProjects.length === 0 && (
+          {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat project...</div>}
+          {!loading && loadError && <div className="card"><LoadError what="daftar project" onRetry={fetchProjects} /></div>}
+          {!loading && !loadError && visibleProjects.length === 0 && (
             <div className="text-center py-12 text-gray-400 text-sm">Tidak ada project</div>
           )}
           {!loading && visibleProjects.length > 0 && STATUS_DISPLAY_GROUPS.map(grp => {
@@ -437,16 +439,16 @@ function ProjectsContent() {
               </summary>
               <div className="space-y-2 p-2 bg-gray-50">
           {group.map(p => (
-            <div key={p.id} className="card flex flex-col gap-3 p-4 hover:shadow-md hover:border-brand-200 transition-all duration-200">
+            <div key={p.id} className="card flex flex-col gap-3 p-4 hover:shadow-sm hover:border-brand-200 transition-all duration-200">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <Link href={`/projects/${p.id}`} className="flex-1 min-w-0 block hover:-translate-y-0.5 transition-transform">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="text-xs text-gray-400 font-mono">{p.code} · {CATEGORY_LABEL[p.category] || p.category?.replace(/_/g, ' ')}</span>
-                    {p.recommendation === 'PRIORITIZE' && <span className="text-xs">🔥</span>}
-                    {p.recommendation === 'EVALUATE' && <span className="text-xs">⚠️</span>}
+                    {p.recommendation === 'PRIORITIZE' && <span className="text-xs font-semibold text-red-700">Prioritas</span>}
+                    {p.recommendation === 'EVALUATE' && <span className="text-xs">⚠</span>}
                     {p.health && p.health.level !== 'gray' && p.health.level !== 'green' && (
                       <span
-                        className={`flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-medium ${p.health.level === 'red' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}
+                        className={`flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full font-medium ${p.health.level === 'red' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}
                         title={p.health.reasons.join(' · ')}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${HEALTH_DOT[p.health.level]}`} />
@@ -466,10 +468,10 @@ function ProjectsContent() {
                 </Link>
                 <div className="flex items-center gap-2 shrink-0">
                   {p.pitchResult === 'WIN' && p.status === 'FAILED' && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold" title="Status tidak sinkron: Pitch menang tapi project berstatus Failed">⚠ Cek Status</span>
+                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold" title="Status tidak sinkron: Pitch menang tapi project berstatus Failed">⚠ Cek Status</span>
                   )}
                   {/* Badge status individual — penting saat 1 group menampung >1 status */}
-                  <span className={clsx('text-[10px] px-2 py-0.5 rounded-full font-medium', STATUS_GROUP_COLOR[p.status])}>
+                  <span className={clsx('text-xs px-2 py-0.5 rounded-full font-medium', STATUS_GROUP_COLOR[p.status])}>
                     {STATUS_LABEL[p.status]}
                   </span>
                   {p.pitchResult && (
@@ -486,7 +488,6 @@ function ProjectsContent() {
                       title="Edit cepat"
                       className="text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-brand-600"
                     >
-                      ✏️
                     </button>
                   )}
                   {canDelete && (
@@ -507,7 +508,6 @@ function ProjectsContent() {
                         title="Hapus project"
                         className="text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
                       >
-                        🗑️
                       </button>
                     )
                   )}
@@ -573,7 +573,6 @@ function ProjectsContent() {
                       ))}
                     </div>
                   </div>
-                  {/* Tombol aksi */}
                   <div className="flex items-center gap-2 pt-1">
                     <button onClick={(e) => saveQuickEdit(e, p.id)} disabled={savingEdit} className="btn-primary text-sm">
                       {savingEdit ? 'Menyimpan...' : 'Simpan'}

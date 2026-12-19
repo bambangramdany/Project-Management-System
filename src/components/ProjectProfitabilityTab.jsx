@@ -5,7 +5,7 @@ const fmtRp = n => n == null || n === 0 ? '–' : `Rp ${(n / 1_000_000).toFixed(
 const pct = (n, d) => d > 0 ? ((n / d) * 100).toFixed(1) + '%' : '–'
 const cls = v => v >= 0 ? 'text-green-600' : 'text-red-500'
 
-function Bar({ value, max, color = 'bg-violet-500' }) {
+function Bar({ value, max, color = 'bg-brand-500' }) {
   const w = max > 0 ? Math.min(100, (value / max) * 100) : 0
   return (
     <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
@@ -63,7 +63,6 @@ export default function ProjectProfitabilityTab({ project }) {
 
   return (
     <div className="p-4 space-y-5">
-      {/* Summary cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: 'Nilai Project', value: fmtRp(revenue), sub: 'Project value', color: 'text-gray-900' },
@@ -72,14 +71,13 @@ export default function ProjectProfitabilityTab({ project }) {
           { label: 'Realisasi Pengeluaran', value: actualCost > 0 ? fmtRp(actualCost) : '–', sub: actualCost > 0 ? pct(actualCost, revenue) + ' dari nilai' : 'Belum ada realisasi', color: actualCost > 0 ? 'text-orange-600' : 'text-gray-400' },
         ].map(c => (
           <div key={c.label} className="card p-3">
-            <p className="text-[11px] text-gray-400 uppercase tracking-wide">{c.label}</p>
+            <p className="text-xs text-gray-400">{c.label}</p>
             <p className={`text-lg font-bold mt-0.5 ${c.color}`}>{c.value}</p>
-            <p className="text-[11px] text-gray-400 mt-0.5">{c.sub}</p>
+            <p className="text-xs text-gray-400 mt-0.5">{c.sub}</p>
           </div>
         ))}
       </div>
 
-      {/* Margin actual */}
       {actualMargin !== null && (
         <div className={`rounded-xl border-2 px-4 py-3 flex items-center justify-between ${actualMargin >= 0 ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
           <div>
@@ -87,7 +85,7 @@ export default function ProjectProfitabilityTab({ project }) {
             <p className={`text-xl font-bold mt-0.5 ${cls(actualMargin)}`}>{fmtRp(actualMargin)}</p>
           </div>
           <div className="text-right">
-            <p className="text-[11px] text-gray-500">vs Forecast</p>
+            <p className="text-xs text-gray-500">vs Forecast</p>
             <p className={`font-bold text-sm ${cls(actualMargin - forecastMargin)}`}>
               {actualMargin - forecastMargin > 0 ? '+' : ''}{fmtRp(actualMargin - forecastMargin)}
             </p>
@@ -95,7 +93,6 @@ export default function ProjectProfitabilityTab({ project }) {
         </div>
       )}
 
-      {/* Cost breakdown */}
       <div className="card p-4">
         <p className="text-sm font-bold text-gray-800 mb-3">Rincian Biaya</p>
         <div className="space-y-3">
@@ -119,7 +116,6 @@ export default function ProjectProfitabilityTab({ project }) {
         </div>
       </div>
 
-      {/* Budget items detail */}
       {budget.filter(i => !i.isTitipan).length > 0 && (
         <div className="card overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100">
@@ -129,10 +125,10 @@ export default function ProjectProfitabilityTab({ project }) {
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50 text-gray-400">
-                  <th className="py-2 px-3 text-left font-semibold uppercase tracking-wide">Item</th>
-                  <th className="py-2 px-3 text-right font-semibold uppercase tracking-wide">RAB</th>
-                  <th className="py-2 px-3 text-right font-semibold uppercase tracking-wide">Realisasi</th>
-                  <th className="py-2 px-3 text-right font-semibold uppercase tracking-wide">Selisih</th>
+                  <th className="py-2 px-3 text-left font-semibold">Item</th>
+                  <th className="py-2 px-3 text-right font-semibold">RAB</th>
+                  <th className="py-2 px-3 text-right font-semibold">Realisasi</th>
+                  <th className="py-2 px-3 text-right font-semibold">Selisih</th>
                 </tr>
               </thead>
               <tbody>
@@ -193,7 +189,7 @@ function CostRow({ label, forecast, actual, max, note }) {
       </div>
       <Bar value={forecast} max={max} color="bg-blue-400" />
       {actual != null && actual > 0 && <Bar value={actual} max={max} color="bg-orange-400" />}
-      {note && <p className="text-[11px] text-gray-400 mt-0.5">{note}</p>}
+      {note && <p className="text-xs text-gray-400 mt-0.5">{note}</p>}
     </div>
   )
 }

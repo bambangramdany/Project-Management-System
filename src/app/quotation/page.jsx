@@ -65,10 +65,9 @@ export default function QuotationListPage() {
   if (status !== 'authenticated') return null
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-4">
-        {/* Header */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link href="/dashboard" className="text-gray-400 hover:text-gray-600">←</Link>
@@ -85,11 +84,10 @@ export default function QuotationListPage() {
             </div>
           )}
           {(['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
-            <Link href="/quotation/from-file" className="btn-secondary text-sm whitespace-nowrap">📄 Catat dari PDF PM</Link>
+            <Link href="/quotation/from-file" className="btn-secondary text-sm whitespace-nowrap">Catat dari PDF PM</Link>
           )}
         </div>
 
-        {/* Search + Filter bar */}
         <div className="card p-3 flex flex-wrap gap-3 items-center">
           <div className="flex-1 min-w-[200px]">
             <input
@@ -120,7 +118,6 @@ export default function QuotationListPage() {
           )}
         </div>
 
-        {/* List */}
         <div className="card divide-y divide-gray-100">
           {loading && <div className="py-12 text-center text-sm text-gray-400">Memuat quotation...</div>}
           {!loading && loadError && <LoadError what="daftar quotation" onRetry={load} className="py-12" />}
@@ -170,16 +167,16 @@ export default function QuotationListPage() {
               const total = calcTotal(q)
               return (
                 <Link key={q.id} href={`/quotation/${q.id}`}
-                  className={`flex items-start justify-between gap-4 px-5 py-4 hover:bg-gray-50 transition-colors ${isSubRow ? 'bg-violet-50/50 border-l-2 border-violet-200 ml-4' : ''}`}>
+                  className={`flex items-start justify-between gap-4 px-5 py-4 hover:bg-gray-50 transition-colors ${isSubRow ? 'bg-brand-50/50 border-l-2 border-brand-200 ml-4' : ''}`}>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      {isSubRow && <span className="text-violet-300 text-xs">↳</span>}
+                      {isSubRow && <span className="text-brand-500 text-xs">↳</span>}
                       <span className="font-mono text-xs text-gray-400">{q.quotationNumber}</span>
-                      <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${st.color}`}>{st.label}</span>
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{q.division === 'PH' ? 'PH' : 'EO'}</span>
-                      {q.isAddCost && <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">Add Cost</span>}
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${st.color}`}>{st.label}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{q.division === 'PH' ? 'PH' : 'EO'}</span>
+                      {q.isAddCost && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">Add Cost</span>}
                       {!isSubRow && subs.has(q.id) && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-600 font-medium">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-brand-100 text-brand-600 font-medium">
                           {subs.get(q.id).length} sub-quot
                         </span>
                       )}
@@ -197,9 +194,9 @@ export default function QuotationListPage() {
                   </div>
                   <div className="text-right shrink-0">
                     <p className="font-bold text-gray-900">{fmt(total)}</p>
-                    {q.includesPpn && <p className="text-[11px] text-gray-400">incl. PPN</p>}
+                    {q.includesPpn && <p className="text-xs text-gray-400">incl. PPN</p>}
                     {q._count?.invoices > 0 && (
-                      <p className="text-[11px] text-blue-500 mt-0.5">{q._count.invoices} invoice</p>
+                      <p className="text-xs text-blue-500 mt-0.5">{q._count.invoices} invoice</p>
                     )}
                   </div>
                 </Link>

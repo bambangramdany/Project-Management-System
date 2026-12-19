@@ -85,14 +85,14 @@ export default function AssetsPage() {
 
   if (status !== 'authenticated' || !allowed) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
@@ -208,7 +208,7 @@ export default function AssetsPage() {
                   <td className="px-4 py-3 font-medium text-gray-800">
                     {a.name}
                     {a.notes && <p className="text-xs text-gray-400 font-normal mt-0.5">{a.notes}</p>}
-                    <p className="text-[10px] text-gray-400 sm:hidden mt-0.5">{new Date(a.acquisitionDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</p>
+                    <p className="text-xs text-gray-400 sm:hidden mt-0.5">{new Date(a.acquisitionDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</p>
                   </td>
                   <td className="px-4 py-3 hidden sm:table-cell">
                     <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{ASSET_CATEGORY_LABEL[a.category]}</span>

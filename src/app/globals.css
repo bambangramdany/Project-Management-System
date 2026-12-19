@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Plus Jakarta Sans — modern, friendly, great for 21-35 creative industry */
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @layer base {
@@ -20,41 +19,38 @@
 }
 
 @layer components {
-  /* Card: soft shadow dengan subtle purple tint */
+  /* Kartu diam tanpa efek hover; efek angkat hanya untuk kartu yang memang bisa diklik. */
   .card {
-    @apply bg-white rounded-2xl border border-violet-100/60 shadow-sm;
-    box-shadow: 0 1px 3px 0 rgba(124, 58, 237, 0.06), 0 1px 2px -1px rgba(124, 58, 237, 0.04);
+    @apply bg-white rounded-2xl border border-gray-200 shadow-sm;
   }
-  .card:hover {
-    box-shadow: 0 4px 12px 0 rgba(124, 58, 237, 0.10), 0 2px 4px -2px rgba(124, 58, 237, 0.06);
+  a.card:hover, button.card:hover {
+    @apply shadow-md border-brand-200;
   }
 
   /* Buttons */
   .btn-primary {
-    @apply bg-violet-700 text-white px-4 py-2 rounded-xl text-sm font-semibold
-           hover:bg-violet-800 transition-all duration-200 disabled:opacity-50 shadow-sm
-           hover:shadow-md hover:-translate-y-0.5 active:translate-y-0;
+    @apply bg-brand text-white px-4 py-2 rounded-xl text-sm font-semibold
+           hover:bg-brand-700 active:bg-brand-800 transition-colors duration-200 disabled:opacity-50;
   }
   .btn-secondary {
-    @apply bg-white text-violet-700 px-4 py-2 rounded-xl text-sm font-semibold border border-violet-200
-           hover:bg-violet-50 hover:border-violet-300 transition-all duration-200;
+    @apply bg-white text-brand-700 px-4 py-2 rounded-xl text-sm font-semibold border border-brand-200
+           hover:bg-brand-50 hover:border-brand-300 transition-all duration-200;
   }
 
   /* Inputs & Selects */
   .input {
-    @apply w-full border border-violet-200 rounded-xl px-3 py-2 text-sm bg-white
-           focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-colors;
+    @apply w-full border border-brand-200 rounded-xl px-3 py-2 text-sm bg-white
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors;
   }
   .select {
-    @apply w-full border border-violet-200 rounded-xl px-3 py-2 text-sm bg-white
-           focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-400 transition-colors;
+    @apply w-full border border-brand-200 rounded-xl px-3 py-2 text-sm bg-white
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors;
   }
   .label {
-    @apply block text-xs font-semibold text-gray-500 mb-1.5 tracking-wide;
+    @apply block text-xs font-semibold text-gray-500 mb-1.5;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse { animation: none; }
-  .btn-primary:hover { transform: none; }
 }

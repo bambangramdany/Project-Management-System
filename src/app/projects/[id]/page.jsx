@@ -369,46 +369,45 @@ export default function ProjectDetailPage() {
   const currentStageIndex = divPipeline.indexOf(project.status)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-        {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm">
           <Link href="/projects" className="text-gray-400 hover:text-gray-600">Projects</Link>
           <span className="text-gray-300">/</span>
           <span className="text-gray-600 truncate">{project.name}</span>
         </div>
 
-        {/* ── "Langkah Selanjutnya" banner — muncul setelah buat project baru ── */}
+        {/* "Langkah Selanjutnya" banner — muncul setelah buat project baru */}
         {isNewProject && !nextStepsDismissed && project && (
           <div className="rounded-xl border border-green-300 bg-green-50 p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-green-800">🎉 Project berhasil dibuat! Langkah selanjutnya:</p>
+                <p className="font-semibold text-green-800">Project berhasil dibuat! Langkah selanjutnya:</p>
                 <p className="text-sm text-green-700 mt-0.5">Pastikan quotation dibuat dan dihubungkan ke project ini agar anggaran dan laporan keuangan akurat.</p>
               </div>
-              <button aria-label="Tutup" onClick={() => setNextStepsDismissed(true)} className="text-green-400 hover:text-green-600 text-lg leading-none shrink-0">✕</button>
+              <button aria-label="Tutup" onClick={() => setNextStepsDismissed(true)} className="text-green-700 hover:text-green-600 text-lg leading-none shrink-0">✕</button>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
               <Link href={`/quotation/new?projectId=${id}`}
                 className="text-sm px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 font-medium">
-                📄 Buat Quotation Baru untuk Project Ini
+                Buat Quotation Baru untuk Project Ini
               </Link>
               <button
                 onClick={() => { setActiveTab('finance'); setNextStepsDismissed(true) }}
                 className="text-sm px-4 py-2 rounded-lg border border-green-300 text-green-700 hover:bg-green-100">
-                🔗 Tautkan Quotation yang Sudah Ada
+                Tautkan Quotation yang Sudah Ada
               </button>
               <button onClick={() => setNextStepsDismissed(true)}
                 className="text-sm px-4 py-2 rounded-lg border border-green-200 text-green-600 hover:bg-green-50">
-                ⏭ Nanti saja
+                Nanti saja
               </button>
             </div>
           </div>
         )}
 
-        {/* ── Reminder: project lama tanpa quotation sama sekali ── */}
+        {/* Reminder: project lama tanpa quotation sama sekali */}
         {!isNewProject && project && !(project.quotations?.length > 0) &&
          ['ACTIVE','PITCHING','HOLD','WAITING_PITCH_RESULT','PREPARATION'].includes(project.status) &&
          ['OWNER','DIRECTOR','PROJECT_MANAGER','PRODUCER'].includes(session?.user?.role) && (
@@ -427,28 +426,27 @@ export default function ProjectDetailPage() {
             </div>
             <Link href={`/quotation/new?projectId=${id}`}
               className="shrink-0 text-xs px-3 py-1.5 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium">
-              Buat Quotation →
+              Buat Quotation
             </Link>
           </div>
         )}
 
-        {/* ── Finance: quotation dibuat PM di Excel → catat dari PDF-nya ── */}
+        {/* Finance: quotation dibuat PM di Excel → catat dari PDF-nya */}
         {project && !(project.quotations || []).some(q => q.status === 'WON') &&
          ['PREPARATION','EVENT_DAY','POST_PRODUCTION','REPORTING','INVOICING','DONE'].includes(project.status) &&
          (['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-indigo-900 flex-1 min-w-0">
+          <div className="rounded-xl border border-brand-200 bg-brand-50 p-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-brand-900 flex-1 min-w-0">
               Project ini belum punya quotation <strong>WON</strong> di aplikasi, jadi invoice belum bisa dibuat dari sini.
               Kalau PM sudah membuat quotation di Excel, catat dari PDF-nya.
             </p>
             <Link href={`/quotation/from-file?projectId=${id}`}
-              className="shrink-0 text-xs px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">
-              📄 Catat quotation dari PDF →
+              className="shrink-0 text-xs px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700 font-medium">
+              Catat quotation dari PDF
             </Link>
           </div>
         )}
 
-        {/* Project header */}
         <div className="card p-5 border-t-4 border-blue-400">
           <div className="flex flex-col sm:flex-row sm:items-start gap-4">
             <div className="flex-1 min-w-0">
@@ -488,7 +486,7 @@ export default function ProjectDetailPage() {
                         onClick={() => { setCategoryValue(project.category || ''); setCustomCategory(''); setEditingCategory(true) }}
                         className="text-gray-300 hover:text-brand-600"
                         title="Ganti kategori"
-                      >✏️</button>
+                      ></button>
                     )}
                   </span>
                 )}
@@ -512,7 +510,7 @@ export default function ProjectDetailPage() {
                 <h1 className="text-lg font-bold text-gray-900 group flex items-center gap-2">
                   {project.name}
                   {isManager && (
-                    <button onClick={() => { setTitleValue(project.name); setEditingTitle(true) }} className="text-xs text-gray-300 hover:text-brand-600" title="Edit nama project">✏️</button>
+                    <button onClick={() => { setTitleValue(project.name); setEditingTitle(true) }} className="text-xs text-gray-300 hover:text-brand-600" title="Edit nama project"></button>
                   )}
                 </h1>
               )}
@@ -549,7 +547,7 @@ export default function ProjectDetailPage() {
                       }}
                       className="text-gray-300 hover:text-brand-600"
                       title="Edit info"
-                    >✏️</button>
+                    ></button>
                   )}
                 </div>
               )}
@@ -580,14 +578,14 @@ export default function ProjectDetailPage() {
                       <label className="label">Tgl Submit Proposal {showRound2 ? '(Round 1)' : ''}</label>
                       <input type="date" className="input" value={datesForm.submitDate} onChange={e => setDatesForm(f => ({ ...f, submitDate: e.target.value }))} />
                       {!showRound2 && (
-                        <button type="button" onClick={() => setShowRound2(true)} className="text-[11px] text-violet-700 underline mt-1">+ Ada second round</button>
+                        <button type="button" onClick={() => setShowRound2(true)} className="text-xs text-brand-700 underline mt-1">+ Ada second round</button>
                       )}
                     </div>
                     {showRound2 && (
                       <div>
                         <label className="label">Tgl Submit Proposal (Round 2)</label>
                         <input aria-label="Tgl Submit Proposal (Round 2)" type="date" className="input" value={datesForm.submitDate2} onChange={e => setDatesForm(f => ({ ...f, submitDate2: e.target.value }))} />
-                        <button type="button" onClick={() => { setShowRound2(false); setDatesForm(f => ({ ...f, submitDate2: '' })) }} className="text-[11px] text-gray-500 underline mt-1">hapus round 2</button>
+                        <button type="button" onClick={() => { setShowRound2(false); setDatesForm(f => ({ ...f, submitDate2: '' })) }} className="text-xs text-gray-500 underline mt-1">hapus round 2</button>
                       </div>
                     )}
                     <div>
@@ -633,7 +631,6 @@ export default function ProjectDetailPage() {
             </div>
           </div>
 
-          {/* Progress bar */}
           {totalTasks > 0 && (
             <div className="mt-4">
               <div className="flex justify-between text-xs text-gray-500 mb-1">
@@ -646,7 +643,6 @@ export default function ProjectDetailPage() {
             </div>
           )}
 
-          {/* Pipeline stepper */}
           {isManager && !['FAILED', 'CANCELED'].includes(project.status) && (
             <div className="mt-4 pt-4 border-t border-gray-100">
               <p className="text-xs text-gray-500 mb-2">Pindah stage:</p>
@@ -667,9 +663,8 @@ export default function ProjectDetailPage() {
                     {STATUS_LABEL[s]}
                   </button>
                 ))}
-                {/* Divider + terminal states */}
                 <span className="self-center text-gray-300 select-none">|</span>
-                <span className="self-center text-[10px] text-gray-400 font-medium uppercase tracking-wide">Tutup:</span>
+                <span className="self-center text-xs text-gray-400 font-medium">Tutup:</span>
                 <button onClick={() => setConfirmStatusChange('FAILED')} disabled={saving} className="px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-500 hover:bg-red-100 border border-red-100">Failed</button>
                 <button onClick={() => setConfirmStatusChange('CANCELED')} disabled={saving} className="px-3 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-400 hover:bg-gray-100 border border-gray-200">Canceled</button>
               </div>
@@ -679,7 +674,7 @@ export default function ProjectDetailPage() {
           {/* Recover project yang salah di-Failed/Canceled */}
           {isManager && ['FAILED', 'CANCELED'].includes(project.status) && (
             <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-xs text-gray-400 mb-2">Project ini ditutup sebagai <span className="font-semibold text-red-400">{project.status === 'FAILED' ? 'Failed' : 'Canceled'}</span>. Jika salah, pulihkan ke stage yang sesuai:</p>
+              <p className="text-xs text-gray-400 mb-2">Project ini ditutup sebagai <span className="font-semibold text-red-600">{project.status === 'FAILED' ? 'Failed' : 'Canceled'}</span>. Jika salah, pulihkan ke stage yang sesuai:</p>
               <div className="flex flex-wrap gap-2">
                 {divPipeline.filter(s => !['FAILED', 'CANCELED'].includes(s)).map(s => (
                   <button
@@ -701,7 +696,7 @@ export default function ProjectDetailPage() {
               <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
                 <DialogKeyboard onClose={() => setConfirmStatusChange(null)} />
                 <p className="font-semibold text-gray-800">
-                  {confirmStatusChange === 'FAILED' ? '⚠️ Tandai project sebagai Failed?' : '⚠️ Batalkan project ini?'}
+                  {confirmStatusChange === 'FAILED' ? '⚠ Tandai project sebagai Failed?' : '⚠ Batalkan project ini?'}
                 </p>
                 <p className="text-sm text-gray-500">
                   {confirmStatusChange === 'FAILED'
@@ -712,9 +707,9 @@ export default function ProjectDetailPage() {
                   <button onClick={() => setConfirmStatusChange(null)} className="px-4 py-2 text-sm rounded-xl bg-gray-100 text-gray-600 hover:bg-gray-200">Batal</button>
                   <button
                     onClick={() => { updateStatus(confirmStatusChange); setConfirmStatusChange(null) }}
-                    className={`px-4 py-2 text-sm rounded-xl text-white font-medium ${confirmStatusChange === 'FAILED' ? 'bg-red-500 hover:bg-red-600' : 'bg-gray-500 hover:bg-gray-600'}`}
+                    className={`px-4 py-2 text-sm rounded-xl text-white font-medium ${confirmStatusChange === 'FAILED' ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-600 hover:bg-gray-700'}`}
                   >
-                    Ya, {confirmStatusChange === 'FAILED' ? 'Failed' : 'Cancel'} project
+                    {confirmStatusChange === 'FAILED' ? 'Ya, tandai Failed' : 'Ya, batalkan project'}
                   </button>
                 </div>
               </div>
@@ -733,7 +728,6 @@ export default function ProjectDetailPage() {
             )}
           </div>
 
-          {/* Daftar tanggal */}
           {projectDates.length === 0 && !showAddDate && (
             <p className="text-xs text-gray-400 italic">Belum ada tanggal pelaksanaan ditambahkan.</p>
           )}
@@ -794,7 +788,7 @@ export default function ProjectDetailPage() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         {pd.label && <span className="text-xs font-semibold text-gray-700">{pd.label}</span>}
-                        {pd.location && <span className="text-[11px] bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full font-medium">{pd.location}</span>}
+                        {pd.location && <span className="text-xs bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full font-medium">{pd.location}</span>}
                       </div>
                       <p className="text-xs text-gray-600 mt-0.5">
                         {new Date(pd.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -802,15 +796,15 @@ export default function ProjectDetailPage() {
                           <> – {new Date(pd.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</>
                         )}
                       </p>
-                      {pd.notes && <p className="text-[11px] text-gray-400 mt-0.5">{pd.notes}</p>}
+                      {pd.notes && <p className="text-xs text-gray-400 mt-0.5">{pd.notes}</p>}
                     </div>
                     {isManager && (
                       <div className="flex gap-1 shrink-0">
-                        <button className="text-[11px] text-gray-400 hover:text-brand-600 px-1.5 py-0.5 rounded hover:bg-brand-50" onClick={() => {
+                        <button className="text-xs text-gray-400 hover:text-brand-600 px-1.5 py-0.5 rounded hover:bg-brand-50" onClick={() => {
                           setEditingDateId(pd.id)
                           setEditDateForm({ label: pd.label || '', startDate: pd.startDate?.slice(0,10) || '', endDate: pd.endDate?.slice(0,10) || '', location: pd.location || '', notes: pd.notes || '' })
                         }}>Edit</button>
-                        <button className="text-[11px] text-red-400 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50" onClick={async () => {
+                        <button className="text-xs text-red-600 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50" onClick={async () => {
                           if (!confirm('Hapus tanggal ini?')) return
                           const res = await fetch(`/api/projects/${id}/dates/${pd.id}`, { method: 'DELETE' })
                           if (res.ok) setProjectDates(prev => prev.filter(d => d.id !== pd.id))
@@ -823,7 +817,6 @@ export default function ProjectDetailPage() {
             ))}
           </div>
 
-          {/* Form tambah tanggal baru */}
           {showAddDate && (
             <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-3 space-y-2">
               <p className="text-xs font-semibold text-brand-700">Tanggal Baru</p>
@@ -878,7 +871,6 @@ export default function ProjectDetailPage() {
           )}
         </div>
 
-        {/* Tabs */}
         <div className="flex gap-1 border-b border-gray-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
           {[...visibleProjectTabs(session?.user), ...(!limited && canScoreProject(session?.user, project) ? ['bonus'] : [])].map(tab => (
             <button
@@ -911,7 +903,7 @@ export default function ProjectDetailPage() {
                 >
                   {task.status === 'DONE' && <span className="text-white text-xs">✓</span>}
                   {task.status === 'IN_PROGRESS' && <span className="w-2 h-2 bg-brand-500 rounded-full" />}
-                  {task.status === 'BLOCKED' && <span className="text-gray-400 text-xs">🔒</span>}
+                  {task.status === 'BLOCKED' && <span className="text-gray-500 text-xs">Terblokir</span>}
                 </button>
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm ${task.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-800'}`}>
@@ -919,11 +911,11 @@ export default function ProjectDetailPage() {
                   </p>
                   <div className="flex flex-wrap gap-2 mt-0.5">
                     {task.assignee && <span className="text-xs text-gray-400">{task.assignee.name}</span>}
-                    {categoryLabel(task) && <span className="text-[10px] bg-violet-50 text-violet-700 border border-violet-100 px-1.5 py-0.5 rounded-full">{categoryLabel(task)}</span>}
+                    {categoryLabel(task) && <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{categoryLabel(task)}</span>}
                     {task.dueDate && !task.openEnded && (
                       <span className="text-xs text-gray-400">{new Date(task.dueDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span>
                     )}
-                    {task.openEnded && <span className="text-xs text-blue-400">Open-ended</span>}
+                    {task.openEnded && <span className="text-xs text-blue-600">Open-ended</span>}
                     {task.status === 'BLOCKED' && (
                       <span className="text-xs text-amber-500">
                         Tunggu: {task.dependencies?.map(d => d.requiredTask.title).join(', ')}
@@ -940,8 +932,8 @@ export default function ProjectDetailPage() {
                   {canTouchTask(task) && (
                     confirmDeleteTaskId === task.id ? (
                       <span className="inline-flex items-center gap-1">
-                        <button onClick={() => deleteTask(task.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
-                        <button onClick={() => setConfirmDeleteTaskId(null)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
+                        <button onClick={() => deleteTask(task.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
+                        <button onClick={() => setConfirmDeleteTaskId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                       </span>
                     ) : (
                       <button aria-label="Hapus" onClick={() => setConfirmDeleteTaskId(task.id)} className="text-gray-300 hover:text-red-400 text-xs">✕</button>
@@ -950,10 +942,9 @@ export default function ProjectDetailPage() {
                 </div>
               </div>
 
-              {/* Comments / discussion */}
               <div className="mt-2 pl-8">
                 <button onClick={() => toggleComments(task.id)} className="text-xs text-gray-400 hover:text-brand-500">
-                  💬 {openCommentsTaskId === task.id ? 'Tutup diskusi' : `Diskusi${task._count?.comments ? ` (${task._count.comments})` : ''}`}
+                  {openCommentsTaskId === task.id ? 'Tutup diskusi' : `Diskusi${task._count?.comments ? ` (${task._count.comments})` : ''}`}
                 </button>
 
                 {openCommentsTaskId === task.id && (
@@ -962,7 +953,7 @@ export default function ProjectDetailPage() {
                       <div key={c.id} className="bg-gray-50 rounded-lg px-3 py-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-medium text-gray-700">{c.author?.name}</span>
-                          <span className="text-[10px] text-gray-400">{new Date(c.createdAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                          <span className="text-xs text-gray-400">{new Date(c.createdAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                         <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">{c.content}</p>
                       </div>
@@ -1007,22 +998,22 @@ export default function ProjectDetailPage() {
 
             {linkedPersonalTasks.length > 0 && (
               <div className="mt-2 space-y-1">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-1">Tugas Personal Tim</p>
+                <p className="text-xs font-semibold text-gray-400 px-1">Tugas Personal Tim</p>
                 {linkedPersonalTasks.map(pt => {
                   const overdue = pt.dueDate && new Date(pt.dueDate) < new Date() && pt.status !== 'DONE'
                   const fmtD = d => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
                   return (
                     <div key={pt.id} className="card px-4 py-2.5 flex items-start gap-3">
                       <div className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${pt.status === 'DONE' ? 'bg-green-500 border-green-500' : 'border-gray-300'}`}>
-                        {pt.status === 'DONE' && <span className="text-white text-[9px]">✓</span>}
+                        {pt.status === 'DONE' && <span className="text-white text-xs">✓</span>}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm ${pt.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-800'}`}>{pt.title}</p>
                         <div className="flex flex-wrap gap-2 mt-0.5">
-                          <span className="text-xs text-violet-500">{pt.user?.name}</span>
-                          {isInvoiceTask(pt) && <span className="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-1.5 py-0.5 rounded-full">Invoicing{pt.status === 'DONE' && pt.completedAt ? ` · selesai ${fmtD(pt.completedAt)}` : ''}</span>}
-                          {categoryLabel(pt) && <span className="text-[10px] bg-violet-50 text-violet-700 border border-violet-100 px-1.5 py-0.5 rounded-full">{categoryLabel(pt)}</span>}
-                          {pt.timing && <span className="text-[10px] bg-orange-50 text-orange-500 border border-orange-100 px-1.5 py-0.5 rounded-full">{{'daily':'Harian','weekly':'Mingguan','monthly':'Bulanan'}[pt.timing] || pt.timing}</span>}
+                          <span className="text-xs text-brand-500">{pt.user?.name}</span>
+                          {isInvoiceTask(pt) && <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">Invoicing{pt.status === 'DONE' && pt.completedAt ? ` · selesai ${fmtD(pt.completedAt)}` : ''}</span>}
+                          {categoryLabel(pt) && <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{categoryLabel(pt)}</span>}
+                          {pt.timing && <span className="text-xs bg-orange-50 text-orange-500 border border-orange-100 px-1.5 py-0.5 rounded-full">{{'daily':'Harian','weekly':'Mingguan','monthly':'Bulanan'}[pt.timing] || pt.timing}</span>}
                           {pt.dueDate && <span className={`text-xs ${overdue ? 'text-red-500 font-medium' : 'text-gray-400'}`}>{overdue ? '⚠ Terlambat · ' : ''}{fmtD(pt.dueDate)}</span>}
                         </div>
                       </div>
@@ -1054,7 +1045,7 @@ export default function ProjectDetailPage() {
                       ))}
                     </select>
                     {creativeCoord && (
-                      <p className="text-[11px] text-gray-500 mt-1">Sebagai Koordinator Creative, kamu bisa memberi task ke anggota Creative di tab Tim. Belum ada? Tambahkan dulu di tab Tim.</p>
+                      <p className="text-xs text-gray-500 mt-1">Sebagai Koordinator Creative, kamu bisa memberi task ke anggota Creative di tab Tim. Belum ada? Tambahkan dulu di tab Tim.</p>
                     )}
                   </div>
                   <div>
@@ -1126,7 +1117,6 @@ export default function ProjectDetailPage() {
         {/* TAB: Team */}
         {activeTab === 'team' && (
           <div className="space-y-2">
-            {/* PIC */}
             {project.pic && (
               <div className="card px-4 py-3 flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold text-sm shrink-0">
@@ -1152,8 +1142,8 @@ export default function ProjectDetailPage() {
                 {(isManager || (creativeCoord && user.divisi === 'CREATIVE')) && (
                   confirmRemoveMemberId === user.id ? (
                     <span className="inline-flex items-center gap-1 shrink-0">
-                      <button onClick={() => { removeMember(user.id); setConfirmRemoveMemberId(null) }} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Ya</button>
-                      <button onClick={() => setConfirmRemoveMemberId(null)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
+                      <button onClick={() => { removeMember(user.id); setConfirmRemoveMemberId(null) }} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Ya</button>
+                      <button onClick={() => setConfirmRemoveMemberId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                     </span>
                   ) : (
                     <button aria-label="Hapus" onClick={() => setConfirmRemoveMemberId(user.id)} className="text-gray-300 hover:text-red-400 text-xs shrink-0">✕</button>
@@ -1369,7 +1359,7 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
                   value={r.question}
                   onChange={e => updateRow(i, 'question', e.target.value)}
                 />
-                <button onClick={() => removeRow(i)} className="text-xs text-red-400 hover:text-red-600 shrink-0 mt-2">Hapus</button>
+                <button onClick={() => removeRow(i)} className="text-xs text-red-600 hover:text-red-600 shrink-0 mt-2">Hapus</button>
               </div>
               <textarea
                 className="input text-sm"
@@ -1660,10 +1650,10 @@ function InfoRow({ label, value }) {
   )
 }
 
-// ── Quotation & Invoice tracking section (editable, shown in Info tab) ────────
+// Quotation & Invoice tracking section (editable, shown in Info tab)
 // Shows the legacy quotation/invoice numbers from pre-system data,
 // and lets Finance/Manager update them + fix pitchResult for DONE projects.
-// ── Catat Nilai Final — quick entry untuk PM saat project WON ───────────────
+// Catat Nilai Final — quick entry untuk PM saat project WON
 // Muncul sebagai prompt di atas QuotationInvoiceInfoSection selama projectValue
 // belum diisi. Setelah diisi, hilang dan nilai langsung masuk ke dashboard.
 function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }) {
@@ -1768,7 +1758,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
         {project.estimasiBudget != null && <p className="text-xs text-gray-600">Estimasi budget belanja: Rp {Number(project.estimasiBudget).toLocaleString('id-ID')}</p>}
         {project.quotationFileUrl && (
           <a href={project.quotationFileUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-brand font-medium hover:underline">
-            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download file quotation' : '🔗 Buka link quotation'}
+            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download file quotation' : 'Buka link quotation'}
           </a>
         )}
       </div>
@@ -1791,14 +1781,14 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
             value={formatRpInput(nilai)}
             onChange={e => setNilai(e.target.value.replace(/\D/g, ''))}
             autoFocus />
-          <p className="text-[11px] text-gray-400 mt-1">Angka final setelah deal dengan klien. Ini yang jadi acuan invoice dan laporan keuangan.</p>
+          <p className="text-xs text-gray-400 mt-1">Angka final setelah deal dengan klien. Ini yang jadi acuan invoice dan laporan keuangan.</p>
         </div>
         <div>
           <label className="label">Estimasi Total Budget Belanja (Rp)</label>
           <input aria-label="Estimasi Total Budget Belanja (Rp)" className="input text-lg font-bold" placeholder="Contoh: 120.000.000"
             value={formatRpInput(estimasiBudget)}
             onChange={e => setEstimasiBudget(e.target.value.replace(/\D/g, ''))} />
-          <p className="text-[11px] text-gray-400 mt-1">Perkiraan total kebutuhan belanja project. Jadi acuan plafon budget untuk Finance & tim. Detail per komponen diisi di Forecast Budget.</p>
+          <p className="text-xs text-gray-400 mt-1">Perkiraan total kebutuhan belanja project. Jadi acuan plafon budget untuk Finance & tim. Detail per komponen diisi di Forecast Budget.</p>
           {nilai && estimasiBudget && (() => {
             const rev = parseFloat(String(nilai).replace(/\D/g, ''))
             const bud = parseFloat(String(estimasiBudget).replace(/\D/g, ''))
@@ -1806,9 +1796,9 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
             const margin = rev - bud
             const pct = Math.round((margin / rev) * 100)
             return (
-              <p className={`text-[11px] mt-1 font-semibold ${margin >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+              <p className={`text-xs mt-1 font-semibold ${margin >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
                 Estimasi margin: {margin >= 0 ? '+' : ''}Rp {Math.abs(Math.round(margin)).toLocaleString('id-ID')} ({pct}%)
-                {margin < 0 && ' ⚠️ Budget melebihi nilai project'}
+                {margin < 0 && ' ⚠ Budget melebihi nilai project'}
               </p>
             )
           })()}
@@ -1841,15 +1831,15 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
           <span className="text-xs text-gray-700 truncate flex-1">{project.quotationFileName || 'File Quotation'}</span>
           <a href={project.quotationFileUrl} target="_blank" rel="noopener noreferrer"
             className="text-xs text-brand font-medium hover:underline shrink-0">
-            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download' : '🔗 Buka link'}
+            {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download' : 'Buka link'}
           </a>
           {confirmDelete ? (
             <span className="inline-flex items-center gap-1 shrink-0">
               <button onClick={hapusFile} disabled={deleting}
-                className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white disabled:opacity-50">
+                className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white disabled:opacity-50">
                 {deleting ? '...' : 'Hapus'}
               </button>
-              <button onClick={() => setConfirmDelete(false)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
+              <button onClick={() => setConfirmDelete(false)} className="text-xs text-gray-400 hover:underline">Batal</button>
             </span>
           ) : (
             <button aria-label="Hapus" onClick={() => setConfirmDelete(true)}
@@ -1869,7 +1859,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
       )}
       {!project.quotationFileUrl && (
         <div className="mt-2">
-          <p className="text-[11px] text-gray-500 mb-1">File lebih dari 1 MB? Tempel link Google Drive (pastikan akses link dibuka untuk tim):</p>
+          <p className="text-xs text-gray-500 mb-1">File lebih dari 1 MB? Tempel link Google Drive (pastikan akses link dibuka untuk tim):</p>
           <div className="flex gap-2">
             <input className="input text-xs flex-1 min-w-0" type="url" inputMode="url" placeholder="https://drive.google.com/…"
               value={linkInput} onChange={e => setLinkInput(e.target.value)} />
@@ -1888,7 +1878,6 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
       <div className="card p-4 border-t-4 border-emerald-400">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-xl shrink-0">✅</span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-emerald-800">Nilai Final Project</p>
               <p className="text-sm font-bold text-gray-800 mt-0.5">
@@ -1918,10 +1907,10 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
                   })()}
                 </div>
               )}
-              <p className="text-[11px] text-gray-400 mt-0.5">Tercatat di dashboard Finance &amp; Management</p>
+              <p className="text-xs text-gray-400 mt-0.5">Tercatat di dashboard Finance &amp; Management</p>
             </div>
           </div>
-          <button onClick={bukaModeUbah} className="text-xs text-brand hover:underline shrink-0">✏ Ubah</button>
+          <button onClick={bukaModeUbah} className="text-xs text-brand hover:underline shrink-0">Ubah</button>
         </div>
         {fileSection}
         {open && formModal('Ubah Nilai Final Project')}
@@ -1933,7 +1922,6 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
   return (
     <div className="card p-5 border-t-4 border-amber-400 space-y-3">
       <div className="flex items-start gap-3">
-        <span className="text-2xl shrink-0">💰</span>
         <div>
           <p className="text-sm font-semibold text-amber-800">Catat Nilai Penawaran & Estimasi Budget</p>
           <p className="text-xs text-gray-500 mt-0.5">
@@ -1993,7 +1981,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
           <p className="text-xs text-gray-400 mt-0.5">Nomor quotation dan invoice dari sistem lama / sebelum launching</p>
         </div>
         {canEdit && !editing && (
-          <button onClick={() => setEditing(true)} className="text-xs text-brand hover:underline">✏ Edit</button>
+          <button onClick={() => setEditing(true)} className="text-xs text-brand hover:underline">Edit</button>
         )}
       </div>
 
@@ -2052,7 +2040,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
             <div>
               <label className="label">
                 No. Invoice
-                <span className="ml-1 text-[11px] text-amber-600 font-medium">← isi ini = sudah diinvoice sebelum launching</span>
+                <span className="ml-1 text-xs text-amber-600 font-medium">← isi ini = sudah diinvoice sebelum launching</span>
               </label>
               <input className="input font-mono text-sm" value={form.invoiceNumber}
                 onChange={e => setForm(f => ({ ...f, invoiceNumber: e.target.value }))}
@@ -2073,7 +2061,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
 
 function LoadingScreen() {
   return (
-    <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
       <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
     </div>
   )

@@ -194,7 +194,7 @@ export function parseQuotationPages(pages) {
       const priceItems = its.filter(i => i.x >= priceZoneX)
       const priceText = priceItems.map(i => i.str).join(' ')
 
-      // ── Baris total ──
+      // Baris total
       if (TOTAL_RE.test(priceText) && /[a-z]/i.test(priceText)) {
         const label = priceItems.filter(i => /[a-z]/i.test(i.str)).map(i => i.str.trim()).join(' ')
         const amt = priceItems.filter(i => i.x >= subZoneX && isNumToken(i.str)).map(i => parseAmount(i.str)).pop()
@@ -207,7 +207,7 @@ export function parseQuotationPages(pages) {
         continue
       }
 
-      // ── Baris section (A, B, C …) ──
+      // Baris section (A, B, C …)
       if (noTok && /^[A-Z]$/.test(noTok.str.trim()) && priceItems.length === 0) {
         flushGroup()
         section = { letter: noTok.str.trim(), name: joinText(descItems) || noTok.str.trim(), items: [] }
@@ -266,7 +266,7 @@ export function parseQuotationPages(pages) {
   }
   flushGroup()
 
-  // ── Agency fee & PPN ──
+  // Agency fee & PPN
   const itemSum = sections.reduce((s, sec) => s + sec.items.reduce((a, i) => a + (i.subtotal || 0), 0), 0)
   let agencyFeePercent = totals.agencyFeePercent ?? 0
   if (!agencyFeePercent && totals.agencyFee && itemSum) agencyFeePercent = Math.round((totals.agencyFee / itemSum) * 10000) / 100
@@ -277,7 +277,7 @@ export function parseQuotationPages(pages) {
   }
   const ppnPercent = totals.ppnPercent ?? 11
 
-  // ── Pemeriksaan total ──
+  // Pemeriksaan total
   const checks = []
   const near = (a, b) => a != null && b != null && Math.abs(a - b) <= 1
   if (totals.subtotal != null) checks.push({ label: 'Sub Total', expected: totals.subtotal, actual: itemSum, ok: near(itemSum, totals.subtotal) })

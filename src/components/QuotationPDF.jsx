@@ -7,7 +7,7 @@ import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 import { getCompany, COLOR } from '@/lib/pdfConstants'
 import { Letterhead, rp, dateStr } from '@/components/InvoicePDF'
 
-// ── Styles ────────────────────────────────────────────────────────────────────
+// Styles
 const s = StyleSheet.create({
   page: {
     fontFamily: 'Helvetica',
@@ -20,21 +20,21 @@ const s = StyleSheet.create({
   },
   dividerThin:  { height: 0.5, backgroundColor: COLOR.border, marginVertical: 7 },
 
-  // ── Meta row ──
+  // Meta row
   metaRow:   { flexDirection: 'row', gap: 10, marginBottom: 10 },
   metaBlock: { flex: 1 },
   metaLabel: { fontSize: 6.5, color: COLOR.muted, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 1.5 },
   metaValue: { fontSize: 8.5, fontFamily: 'Helvetica-Bold', color: COLOR.text },
   metaLight: { fontSize: 8.5, color: COLOR.text },
 
-  // ── To block ──
+  // To block
   toBlock:  { marginBottom: 12, padding: 10, backgroundColor: COLOR.light, borderRadius: 4, borderLeftWidth: 3, borderLeftColor: COLOR.brand },
   toLabel:  { fontSize: 6.5, color: COLOR.muted, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 3 },
   toName:   { fontSize: 12, fontFamily: 'Helvetica-Bold', color: COLOR.brand },
   toEvent:  { fontSize: 8.5, color: COLOR.text, marginTop: 2 },
   toDetail: { fontSize: 7.5, color: COLOR.muted, marginTop: 1.5 },
 
-  // ── Table ──
+  // Table
   table:       { marginBottom: 10 },
   tableHead:   { flexDirection: 'row', backgroundColor: COLOR.brand, paddingVertical: 5, paddingHorizontal: 4, borderRadius: 2 },
   th:          { color: COLOR.white, fontSize: 7, fontFamily: 'Helvetica-Bold', textTransform: 'uppercase', letterSpacing: 0.3 },
@@ -55,12 +55,12 @@ const s = StyleSheet.create({
   cDay:  { width: 22, textAlign: 'center' },
   cSub:  { width: 72, textAlign: 'right' },
 
-  // ── Section subtotal row ──
-  secTotalRow: { flexDirection: 'row', paddingVertical: 3.5, paddingHorizontal: 4, backgroundColor: '#F5F3FF' },
+  // Section subtotal row
+  secTotalRow: { flexDirection: 'row', paddingVertical: 3.5, paddingHorizontal: 4, backgroundColor: '#F1F6F8' },
   secTotalLbl: { flex: 1, fontSize: 7.5, color: COLOR.accent, textAlign: 'right', fontFamily: 'Helvetica-Bold', paddingRight: 4 },
   secTotalVal: { width: 72, fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: COLOR.accent, textAlign: 'right' },
 
-  // ── Grand totals ──
+  // Grand totals
   totalsWrap: { alignSelf: 'flex-end', width: 220, marginTop: 6, marginBottom: 12 },
   totalRow:   { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 2.5 },
   totalLbl:   { fontSize: 8, color: COLOR.muted },
@@ -70,24 +70,24 @@ const s = StyleSheet.create({
   grandVal:   { fontSize: 9.5, fontFamily: 'Helvetica-Bold', color: COLOR.white },
   dpRow:      { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3.5, paddingHorizontal: 8, backgroundColor: '#78350F', borderRadius: 3, marginTop: 2 },
 
-  // ── Notes ──
+  // Notes
   notesBlock: { marginBottom: 10 },
   notesTitle: { fontSize: 8, fontFamily: 'Helvetica-Bold', color: COLOR.muted, marginBottom: 3 },
   notesText:  { fontSize: 8, color: COLOR.text, lineHeight: 1.5 },
 
-  // ── Terms ──
+  // Terms
   termsBlock: { marginBottom: 10, padding: 9, borderWidth: 0.5, borderColor: COLOR.border, borderRadius: 4 },
   termsTitle: { fontSize: 8, fontFamily: 'Helvetica-Bold', color: COLOR.text, marginBottom: 5 },
   termsText:  { fontSize: 7.5, color: COLOR.text, lineHeight: 1.6 },
 
-  // ── Payment ──
+  // Payment
   payBlock: { padding: 9, backgroundColor: COLOR.greenBg, borderRadius: 4, marginBottom: 14, borderLeftWidth: 3, borderLeftColor: '#10B981' },
   payTitle: { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: COLOR.green, marginBottom: 4 },
   payRow:   { flexDirection: 'row', marginBottom: 2 },
   payLbl:   { fontSize: 7.5, color: COLOR.muted, width: 88 },
   payVal:   { fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: COLOR.text, flex: 1 },
 
-  // ── Signatures ──
+  // Signatures
   sigRow:    { flexDirection: 'row', justifyContent: 'space-between', marginTop: 20 },
   sigCol:    { width: '30%', alignItems: 'center' },
   sigTitle:  { fontSize: 7, color: COLOR.muted, textAlign: 'center', marginBottom: 32 },
@@ -95,11 +95,11 @@ const s = StyleSheet.create({
   sigName:   { fontSize: 8, fontFamily: 'Helvetica-Bold', color: COLOR.text, textAlign: 'center' },
   sigRole:   { fontSize: 6.5, color: COLOR.muted, textAlign: 'center', marginTop: 1.5 },
 
-  // ── Footer ──
+  // Footer
   footer:     { position: 'absolute', bottom: 22, left: 40, right: 40, borderTopWidth: 0.5, borderTopColor: COLOR.border, paddingTop: 5, flexDirection: 'row', justifyContent: 'space-between' },
   footerText: { fontSize: 6.5, color: COLOR.muted },
 
-  // ── Draft watermark ──
+  // Draft watermark
   draftWatermark: {
     position: 'absolute', top: 220, left: 40, right: 40,
     textAlign: 'center', fontSize: 88, fontFamily: 'Helvetica-Bold',
@@ -107,7 +107,7 @@ const s = StyleSheet.create({
     letterSpacing: 18,
   },
 
-  // ── Draft banner ──
+  // Draft banner
   draftBanner: {
     backgroundColor: '#DC2626', borderRadius: 4,
     paddingVertical: 7, paddingHorizontal: 10,
@@ -116,7 +116,7 @@ const s = StyleSheet.create({
   draftBannerText: { fontSize: 8, fontFamily: 'Helvetica-Bold', color: '#fff', flex: 1 },
   draftBannerNote: { fontSize: 7, color: '#FCA5A5' },
 
-  // ── Internal breakdown table ──
+  // Internal breakdown table
   internalWrap:   { marginTop: 12, marginBottom: 10, borderWidth: 1, borderColor: '#FCA5A5', borderRadius: 4 },
   internalHead:   { flexDirection: 'row', backgroundColor: '#7F1D1D', paddingVertical: 5, paddingHorizontal: 4, borderRadius: 3 },
   internalThTxt:  { color: '#fff', fontSize: 6.5, fontFamily: 'Helvetica-Bold', textTransform: 'uppercase', letterSpacing: 0.3 },
@@ -135,7 +135,7 @@ const s = StyleSheet.create({
   ciMargin: { width: 60, textAlign: 'right' },
   ciQuot:   { width: 72, textAlign: 'right' },
 
-  // ── Internal summary ──
+  // Internal summary
   internalSummaryWrap: { alignSelf: 'flex-end', width: 240, marginTop: 6, padding: 8, backgroundColor: '#FFF1F2', borderRadius: 4, borderWidth: 0.5, borderColor: '#FCA5A5' },
   internalSummaryTitle:{ fontSize: 7, fontFamily: 'Helvetica-Bold', color: '#7F1D1D', marginBottom: 5, textTransform: 'uppercase', letterSpacing: 0.5 },
   internalSummaryRow:  { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 2 },
@@ -146,7 +146,7 @@ const s = StyleSheet.create({
   internalSummaryGVal: { fontSize: 8, fontFamily: 'Helvetica-Bold', color: '#FCA5A5' },
 })
 
-// ── Totals calc ───────────────────────────────────────────────────────────────
+// Totals calc
 function calcTotals(q) {
   const allItems = (q.sections || []).flatMap(sec => sec.items || [])
   let sub = 0, agBase = 0
@@ -167,7 +167,7 @@ function sectionTotal(sec) {
   return (sec.items || []).reduce((a, it) => a + (it.subtotal || 0) + (it.titipanKlien ?? 0), 0)
 }
 
-// ── Internal draft helpers ────────────────────────────────────────────────────
+// Internal draft helpers
 function calcInternalTotals(q) {
   const allItems = (q.sections || []).flatMap(sec => sec.items || [])
   let totalHpp = 0, totalTitipan = 0, totalQuot = 0, hppFilled = 0
@@ -183,7 +183,7 @@ function calcInternalTotals(q) {
   return { totalHpp, totalTitipan, totalQuot, grossMargin, marginPct, hppFilled, itemCount: allItems.length }
 }
 
-// ── Main export ───────────────────────────────────────────────────────────────
+// Main export
 export function QuotationPDF({ quotation: q, isDraft = false }) {
   const totals = calcTotals(q)
   const COMPANY = getCompany(q.company)
@@ -207,7 +207,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
           company={COMPANY}
         />
 
-        {/* Draft banner */}
         {isDraft && (
           <View style={s.draftBanner}>
             <View style={{ flex: 1 }}>
@@ -217,7 +216,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
           </View>
         )}
 
-        {/* Meta */}
         <View style={s.metaRow}>
           <View style={s.metaBlock}>
             <Text style={s.metaLabel}>Tanggal</Text>
@@ -243,16 +241,14 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
           )}
         </View>
 
-        {/* To */}
         <View style={s.toBlock}>
           <Text style={s.toLabel}>Kepada Yth.</Text>
           <Text style={s.toName}>{q.clientName}</Text>
           <Text style={s.toEvent}>{q.eventName}</Text>
-          {q.venue    && <Text style={s.toDetail}>📍 {q.venue}</Text>}
-          {q.location && <Text style={s.toDetail}>🌏 {q.location}</Text>}
+          {q.venue    && <Text style={s.toDetail}>{q.venue}</Text>}
+          {q.location && <Text style={s.toDetail}>{q.location}</Text>}
         </View>
 
-        {/* Items table */}
         <View style={s.table}>
           <View style={s.tableHead}>
             <Text style={[s.th, s.cNo]}>No</Text>
@@ -266,7 +262,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
 
           {(q.sections || []).map(sec => (
             <View key={sec.id}>
-              {/* Section header */}
               <View style={s.sectionRow}>
                 <Text style={s.sectionLbl}>{sec.letter}. {sec.name}</Text>
               </View>
@@ -293,7 +288,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
                 </View>
               ))}
 
-              {/* Section subtotal */}
               <View style={s.secTotalRow}>
                 <Text style={s.secTotalLbl}>Sub Total {sec.letter}:</Text>
                 <Text style={s.secTotalVal}>{rp(sectionTotal(sec))}</Text>
@@ -302,7 +296,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
           ))}
         </View>
 
-        {/* Grand totals */}
         <View style={s.totalsWrap}>
           <View style={s.totalRow}>
             <Text style={s.totalLbl}>Sub Total</Text>
@@ -330,7 +323,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
             <Text style={s.grandLbl}>GRAND TOTAL</Text>
             <Text style={s.grandVal}>{rp(totals.grand)}</Text>
           </View>
-          {/* DP info */}
           {(q.dpPercent || q.dpAmount) && (
             <View style={s.dpRow}>
               <Text style={[s.grandLbl, { fontSize: 8 }]}>
@@ -343,17 +335,16 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
           )}
         </View>
 
-        {/* ── INTERNAL BREAKDOWN (draft only) ── */}
+        {/* INTERNAL BREAKDOWN (draft only) */}
         {isDraft && (
           <>
             <View style={s.internalWrap}>
-              {/* Header */}
               <View style={s.internalHead}>
                 <Text style={[s.internalThTxt, s.ciNo]}>No</Text>
                 <Text style={[s.internalThTxt, s.ciDesc]}>Item</Text>
-                <Text style={[s.internalThTxt, s.ciHpp]}>HPP/Modal 🔒</Text>
-                <Text style={[s.internalThTxt, s.ciTitipan]}>Titipan Klien 🔒</Text>
-                <Text style={[s.internalThTxt, s.ciMargin]}>Margin 🔒</Text>
+                <Text style={[s.internalThTxt, s.ciHpp]}>HPP/Modal </Text>
+                <Text style={[s.internalThTxt, s.ciTitipan]}>Titipan Klien </Text>
+                <Text style={[s.internalThTxt, s.ciMargin]}>Margin </Text>
                 <Text style={[s.internalThTxt, s.ciQuot]}>QUOT</Text>
               </View>
 
@@ -379,7 +370,7 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
                           <Text style={[s.internalTd, s.ciNo]}>{globalNoInternal++}</Text>
                           <View style={s.ciDesc}>
                             <Text style={[s.internalTd, { fontFamily: 'Helvetica-Bold' }]}>{it.description}</Text>
-                            {it.vendorName && <Text style={s.internalTdMuted}>🏢 {it.vendorName}</Text>}
+                            {it.vendorName && <Text style={s.internalTdMuted}>{it.vendorName}</Text>}
                             {titipan > 0 && <Text style={[s.internalTdMuted, { color: '#D97706' }]}>Titipan: {rp(titipan)}</Text>}
                           </View>
                           <Text style={[hppEff == null ? s.internalTdMuted : s.internalTd, s.ciHpp]}>
@@ -400,9 +391,8 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
               })}
             </View>
 
-            {/* Internal summary */}
             <View style={s.internalSummaryWrap}>
-              <Text style={s.internalSummaryTitle}>🔒 Ringkasan Internal</Text>
+              <Text style={s.internalSummaryTitle}>Ringkasan Internal</Text>
               {internal.totalHpp > 0 && (
                 <View style={s.internalSummaryRow}>
                   <Text style={s.internalSummaryLbl}>Total HPP/Modal ({internal.hppFilled}/{internal.itemCount} item, incl. titipan)</Text>
@@ -438,7 +428,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
           </>
         )}
 
-        {/* Notes */}
         {q.notes && (
           <View style={s.notesBlock}>
             <Text style={s.notesTitle}>Catatan:</Text>
@@ -448,7 +437,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
 
         <View style={s.dividerThin} />
 
-        {/* Terms & Conditions */}
         {q.termsConditions && (
           <View style={s.termsBlock} wrap={false}>
             <Text style={s.termsTitle}>TERMS &amp; CONDITIONS</Text>
@@ -459,7 +447,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
         {/* Payment info + Signatures — dibungkus wrap={false} agar tidak
             pernah terpisah: signature selalu satu halaman dengan payment info */}
         <View wrap={false}>
-          {/* Payment info */}
           <View style={s.payBlock}>
             <Text style={s.payTitle}>INFORMASI PEMBAYARAN</Text>
             <View style={s.payRow}><Text style={s.payLbl}>Bank</Text><Text style={s.payVal}>{COMPANY.bank}</Text></View>
@@ -468,7 +455,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
             <View style={s.payRow}><Text style={s.payLbl}>Konfirmasi ke</Text><Text style={s.payVal}>{COMPANY.email}</Text></View>
           </View>
 
-          {/* Signatures */}
           <View style={s.sigRow}>
             {/* Prepared by — PM */}
             <View style={s.sigCol}>
@@ -478,7 +464,6 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
               <Text style={s.sigRole}>{q.picQuotation?.jobTitle || 'Project Manager'}</Text>
             </View>
 
-            {/* Approved by */}
             <View style={s.sigCol}>
               <Text style={s.sigTitle}>Approved by</Text>
               <View style={s.sigLine} />
@@ -488,10 +473,9 @@ export function QuotationPDF({ quotation: q, isDraft = false }) {
           </View>
         </View>
 
-        {/* Footer */}
         <View style={s.footer} fixed>
           <Text style={[s.footerText, isDraft && { color: '#DC2626', fontFamily: 'Helvetica-Bold' }]}>
-            {isDraft ? '🔒 DRAFT INTERNAL · RAHASIA  ·  ' : ''}{COMPANY.legalName}  ·  {q.quotationNumber}
+            {isDraft ? 'DRAFT INTERNAL · RAHASIA  ·  ' : ''}{COMPANY.legalName}  ·  {q.quotationNumber}
           </Text>
           <Text style={s.footerText} render={({ pageNumber, totalPages }) => `Halaman ${pageNumber} dari ${totalPages}`} />
         </View>

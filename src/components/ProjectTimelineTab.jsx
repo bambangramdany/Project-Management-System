@@ -204,18 +204,17 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
 
   return (
     <div className="space-y-4">
-      {/* Summary bar */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="card p-3">
           <p className="text-xs text-gray-500">Milestone Tim</p>
           <p className="text-xl font-bold text-gray-900">{milestones.length}</p>
           {progress != null && (
             <div className="mt-1.5">
-              <div className="flex justify-between text-[11px] text-gray-500 mb-0.5">
+              <div className="flex justify-between text-xs text-gray-500 mb-0.5">
                 <span>Progress</span><span>{progress}%</span>
               </div>
               <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                <div className="h-full bg-violet-500 rounded-full" style={{ width: `${progress}%` }} />
+                <div className="h-full bg-brand-500 rounded-full" style={{ width: `${progress}%` }} />
               </div>
             </div>
           )}
@@ -225,7 +224,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
           {nextItem ? (
             <>
               <p className="text-sm font-semibold text-gray-900 truncate">{nextItem.title}</p>
-              <p className={`text-xs font-medium mt-0.5 ${isPast(nextItem.date) ? 'text-red-500' : 'text-violet-600'}`}>
+              <p className={`text-xs font-medium mt-0.5 ${isPast(nextItem.date) ? 'text-red-500' : 'text-brand-600'}`}>
                 {fmtDate(nextItem.date)}
               </p>
             </>
@@ -237,7 +236,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         </div>
       </div>
 
-      {/* Add button */}
       <div className="flex justify-between items-center">
         <p className="text-sm font-semibold text-gray-700">Timeline Project</p>
         {canManage && (
@@ -248,9 +246,8 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         )}
       </div>
 
-      {/* Add/Edit form */}
       {showAdd && (
-        <div className="card p-4 border-violet-200 border-2 space-y-3">
+        <div className="card p-4 border-brand-200 border-2 space-y-3">
           <p className="text-sm font-semibold text-gray-800">{editItem ? 'Edit Milestone' : 'Tambah Milestone Baru'}</p>
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
@@ -273,7 +270,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                   return (
                     <button key={u.id} type="button"
                       onClick={() => setForm(p => ({ ...p, memberIds: selected ? p.memberIds.filter(id => id !== u.id) : [...p.memberIds, u.id] }))}
-                      className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${selected ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-gray-600 border-gray-200 hover:border-violet-300'}`}>
+                      className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${selected ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200 hover:border-brand-300'}`}>
                       {u.name}
                     </button>
                   )
@@ -302,7 +299,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         </div>
       )}
 
-      {/* Timeline */}
       <div className="card overflow-hidden">
         {loading ? (
           <div className="py-10 text-center text-gray-400 text-sm">Memuat timeline…</div>
@@ -310,7 +306,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
           <div className="py-10 text-center text-gray-400 text-sm">Belum ada milestone. Tambahkan milestone pertama untuk mulai tracking progress.</div>
         ) : (
           <div className="relative">
-            {/* Vertical line */}
             <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200" />
             <div className="py-4 space-y-0">
               {allItems.map((item, idx) => {
@@ -319,22 +314,20 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                 const isToday = isoDate(item.date) === isoDate(new Date())
                 const isNext = item === nextItem
                 return (
-                  <div key={item.id} className={`relative flex items-start gap-4 px-4 py-3 ${idx % 2 === 0 ? '' : 'bg-gray-50/50'} ${isNext ? 'ring-1 ring-violet-200 rounded-xl mx-2 bg-violet-50/50' : ''}`}>
-                    {/* Dot */}
+                  <div key={item.id} className={`relative flex items-start gap-4 px-4 py-3 ${idx % 2 === 0 ? '' : 'bg-gray-50/50'} ${isNext ? 'ring-1 ring-brand-200 rounded-xl mx-2 bg-brand-50/50' : ''}`}>
                     <div className={`relative z-10 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ml-1 ${item.done ? 'bg-green-500' : past ? 'bg-red-400' : c.bg}`}>
                       {item.done && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/></svg>}
                       {!item.done && isToday && <span className="w-2 h-2 bg-white rounded-full" />}
                     </div>
 
-                    {/* Content */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className={`text-sm font-semibold ${item.done ? 'line-through text-gray-400' : 'text-gray-900'}`}>{item.title}</span>
-                            {item.fixed && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 font-medium">Key Date</span>}
-                            {isToday && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700 font-bold">Hari Ini</span>}
-                            {isNext && !isToday && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700 font-bold">Berikutnya</span>}
+                            {item.fixed && <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 font-medium">Key Date</span>}
+                            {isToday && <span className="text-xs px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">Hari Ini</span>}
+                            {isNext && !isToday && <span className="text-xs px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">Berikutnya</span>}
                           </div>
                           <p className={`text-xs mt-0.5 ${past && !item.done ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
                             {item.startDate ? `${fmtDate(item.startDate)} – ` : ''}{fmtDate(item.date)}{past && !item.done && !item.fixed ? ' · Terlewat' : ''}
@@ -342,9 +335,9 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                           {item.members?.length > 0 && (
                             <div className="flex items-center gap-1 mt-0.5 flex-wrap">
                               {item.members.slice(0, 5).map(mm => (
-                                <span key={mm.user?.id || mm.userId} className="text-[10px] bg-violet-50 text-violet-700 border border-violet-100 px-1.5 py-0.5 rounded-full">{mm.user?.name}</span>
+                                <span key={mm.user?.id || mm.userId} className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{mm.user?.name}</span>
                               ))}
-                              {item.members.length > 5 && <span className="text-[10px] text-gray-400">+{item.members.length - 5}</span>}
+                              {item.members.length > 5 && <span className="text-xs text-gray-400">+{item.members.length - 5}</span>}
                             </div>
                           )}
                           {item.note && <p className="text-xs text-gray-400 mt-0.5 truncate">{item.note}</p>}
@@ -352,11 +345,11 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                         {!item.fixed && canManage && (
                           <div className="flex gap-1 shrink-0">
                             <button onClick={() => toggleDone(item)}
-                              className={`text-[11px] px-2 py-0.5 rounded-lg border transition-colors ${item.done ? 'border-gray-200 text-gray-400 hover:border-red-200 hover:text-red-500' : 'border-green-200 text-green-600 hover:bg-green-50'}`}>
+                              className={`text-xs px-2 py-0.5 rounded-lg border transition-colors ${item.done ? 'border-gray-200 text-gray-400 hover:border-red-200 hover:text-red-500' : 'border-green-200 text-green-600 hover:bg-green-50'}`}>
                               {item.done ? 'Batal' : '✓ Done'}
                             </button>
-                            <button onClick={() => openEdit(item)} className="text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">Edit</button>
-                            <button aria-label="Hapus" onClick={() => handleDelete(item)} className="text-[11px] px-2 py-0.5 rounded-lg border border-red-100 text-red-400 hover:bg-red-50">✕</button>
+                            <button onClick={() => openEdit(item)} className="text-xs px-2 py-0.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">Edit</button>
+                            <button aria-label="Hapus" onClick={() => handleDelete(item)} className="text-xs px-2 py-0.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">✕</button>
                           </div>
                         )}
                       </div>
@@ -369,7 +362,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         )}
       </div>
 
-      {/* ── Minutes of Meeting ── */}
+      {/* Minutes of Meeting */}
       <div className="card border-t-4 border-sky-400">
         <div className="px-4 py-3 flex items-center justify-between">
           <div>
@@ -384,7 +377,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         {/* MoM Form (tambah baru / edit MoM lama) */}
         {showMomForm && (
           <div id="mom-form" className="border-t border-gray-100 p-4 space-y-3 bg-gray-50">
-            {editingNote && <p className="text-sm font-semibold text-violet-700">Edit MoM: {editingNote.title}</p>}
+            {editingNote && <p className="text-sm font-semibold text-brand-700">Edit MoM: {editingNote.title}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="label">Tanggal Meeting</label>
@@ -415,14 +408,14 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                   const on = momForm.attendees.includes(u.id)
                   return (
                     <button key={u.id} type="button" onClick={() => toggleTag(u.id)} aria-pressed={on}
-                      className={`text-xs px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-violet-300'}`}>
+                      className={`text-xs px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-brand-300'}`}>
                       {on ? '✓ ' : '@'}{u.name}
                     </button>
                   )
                 })}
                 {momForm.attendees.filter(id => !projectPeople.some(u => u.id === id)).map(id => (
                   <button key={id} type="button" onClick={() => toggleTag(id)}
-                    className="text-xs px-2.5 py-1.5 rounded-full border bg-violet-600 border-violet-600 text-white">✓ {nameById[id] || 'Anggota'} ✕</button>
+                    className="text-xs px-2.5 py-1.5 rounded-full border bg-brand-600 border-brand-600 text-white">✓ {nameById[id] || 'Anggota'} ✕</button>
                 ))}
                 <select className="select text-xs w-auto" value="" onChange={e => { if (e.target.value) toggleTag(e.target.value) }}>
                   <option value="">+ Tag orang lain…</option>
@@ -433,7 +426,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
               </div>
             </div>
 
-            {/* Action Items */}
             <div>
               {editingNote?.actionItems?.length > 0 && (
                 <div className="mb-2">
@@ -479,7 +471,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
           </div>
         )}
 
-        {/* MoM List */}
         {!momLoaded && <p className="text-sm text-gray-400 text-center py-6">Memuat...</p>}
         {momLoaded && meetingNotes.length === 0 && !showMomForm && (
           <p className="text-sm text-gray-400 text-center py-6">Belum ada catatan meeting</p>
@@ -490,18 +481,18 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
               className="w-full px-4 py-3 text-left flex items-start gap-3 hover:bg-gray-50 transition-colors"
               onClick={() => setExpandedNote(expandedNote === note.id ? null : note.id)}
             >
-              <div className={`mt-0.5 w-2.5 h-2.5 rounded-full shrink-0 ${note.type === 'CLIENT' ? 'bg-sky-400' : 'bg-purple-400'}`} />
+              <div className={`mt-0.5 w-2.5 h-2.5 rounded-full shrink-0 ${note.type === 'CLIENT' ? 'bg-sky-400' : 'bg-brand-400'}`} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-medium text-gray-800">{note.title}</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${note.type === 'CLIENT' ? 'bg-sky-50 text-sky-600' : 'bg-purple-50 text-purple-600'}`}>
+                  <span className={`text-xs px-1.5 py-0.5 rounded-full ${note.type === 'CLIENT' ? 'bg-sky-50 text-sky-600' : 'bg-brand-50 text-brand-600'}`}>
                     {note.type === 'CLIENT' ? 'Klien' : 'Internal'}
                   </span>
                   {note.actionItems?.length > 0 && (
-                    <span className="text-[10px] text-gray-400">{note.actionItems.length} action item</span>
+                    <span className="text-xs text-gray-400">{note.actionItems.length} action item</span>
                   )}
                   {taggedOf(note).length > 0 && (
-                    <span className="text-[10px] text-violet-600">@ {taggedOf(note).length} orang di-tag</span>
+                    <span className="text-xs text-brand-600">@ {taggedOf(note).length} orang di-tag</span>
                   )}
                 </div>
                 <p className="text-xs text-gray-400 mt-0.5">
@@ -533,9 +524,9 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                           {item.assignee && <span className="text-xs text-gray-400 shrink-0">{item.assignee.name}</span>}
                           {item.dueDate && <span className="text-xs text-gray-400 shrink-0">{fmtDate(item.dueDate)}</span>}
                           {!item.taskId && canManage && (
-                            <button onClick={() => convertToTask(note.id, item.id)} className="text-[10px] text-brand-600 hover:underline shrink-0 whitespace-nowrap">→ Buat Task</button>
+                            <button onClick={() => convertToTask(note.id, item.id)} className="text-xs text-brand-600 hover:underline shrink-0 whitespace-nowrap">→ Buat Task</button>
                           )}
-                          {item.taskId && <span className="text-[10px] text-green-600 shrink-0">✓ Task dibuat</span>}
+                          {item.taskId && <span className="text-xs text-green-600 shrink-0">✓ Task dibuat</span>}
                         </div>
                       ))}
                     </div>
@@ -543,8 +534,8 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                 )}
                 {canWriteMom && (
                   <div className="flex gap-4">
-                    <button onClick={() => startEditMom(note)} className="text-xs text-violet-600 hover:underline">Edit / tambah tag</button>
-                    <button onClick={() => deleteMom(note.id)} className="text-xs text-red-400 hover:underline">Hapus catatan ini</button>
+                    <button onClick={() => startEditMom(note)} className="text-xs text-brand-600 hover:underline">Edit / tambah tag</button>
+                    <button onClick={() => deleteMom(note.id)} className="text-xs text-red-600 hover:underline">Hapus catatan ini</button>
                   </div>
                 )}
               </div>

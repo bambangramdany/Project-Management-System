@@ -12,7 +12,7 @@ export function fmtDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// ── Card kecil di Tugas Saya: jadwal milik user sendiri ────────────────────
+// Card kecil di Tugas Saya: jadwal milik user sendiri
 export function MySharingSessionCard({ sessions, onUpdate }) {
   const upcoming = sessions.filter(s => s.status === 'UPCOMING')
   const past = sessions.filter(s => s.status !== 'UPCOMING')
@@ -37,14 +37,13 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
   if (!sessions.length) return null
 
   return (
-    <div className="rounded-xl border-2 border-brand-200 bg-gradient-to-br from-brand-50 to-white overflow-hidden">
+    <div className="rounded-xl border-2 border-brand-200 bg-brand-50 overflow-hidden">
       <div className="px-4 py-3 border-b border-brand-100 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-lg">🎤</span>
           <p className="font-semibold text-brand-800 text-sm">Sharing Session Kamu</p>
         </div>
         {next && (
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_COLOR.UPCOMING}`}>
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${STATUS_COLOR.UPCOMING}`}>
             Terjadwal
           </span>
         )}
@@ -54,7 +53,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
         <div className="px-4 py-3 space-y-2">
           <p className="text-xs text-gray-500">Jadwal berikutnya:</p>
           <p className="text-sm font-semibold text-gray-800">{fmtDate(next.scheduledDate)}</p>
-          {next.notes && <p className="text-xs text-gray-500 italic">📌 {next.notes}</p>}
+          {next.notes && <p className="text-xs text-gray-500 italic">{next.notes}</p>}
 
           {editingId === next.id ? (
             <div className="flex gap-2 mt-2">
@@ -74,7 +73,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
           ) : (
             <div className="flex items-center gap-2 mt-1">
               {next.topic
-                ? <p className="text-sm text-gray-700 flex-1">💡 <span className="font-medium">{next.topic}</span></p>
+                ? <p className="text-sm text-gray-700 flex-1"><span className="font-medium">{next.topic}</span></p>
                 : <p className="text-xs text-amber-600 flex-1">⚠ Belum ada topik, isi topik presentasimu</p>
               }
               <button
@@ -92,7 +91,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
 
       {past.length > 0 && (
         <details className="border-t border-brand-100">
-          <summary className="px-4 py-2 text-[10px] text-gray-400 cursor-pointer hover:text-gray-600 select-none">
+          <summary className="px-4 py-2 text-xs text-gray-400 cursor-pointer hover:text-gray-600 select-none">
             {past.length} sesi selesai
           </summary>
           <div className="px-4 pb-3 space-y-1">
@@ -100,7 +99,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
               <div key={s.id} className="flex items-center justify-between text-xs text-gray-500">
                 <span>{fmtDate(s.scheduledDate)}</span>
                 {s.topic && <span className="text-gray-700 font-medium truncate max-w-[55%] ml-2">"{s.topic}"</span>}
-                <span className={`ml-2 px-1.5 py-0.5 rounded border text-[10px] ${STATUS_COLOR[s.status]}`}>{STATUS_LABEL[s.status]}</span>
+                <span className={`ml-2 px-1.5 py-0.5 rounded border text-xs ${STATUS_COLOR[s.status]}`}>{STATUS_LABEL[s.status]}</span>
               </div>
             ))}
           </div>
@@ -110,7 +109,7 @@ export function MySharingSessionCard({ sessions, onUpdate }) {
   )
 }
 
-// ── Tabel semua jadwal (tampil di Tugas Saya — read-only, hanya info) ───────
+// Tabel semua jadwal (tampil di Tugas Saya — read-only, hanya info)
 export function AllSharingSessionsTable({ sessions }) {
   const [sortBy, setSortBy] = useState('date')
   const [filterStatus, setFilterStatus] = useState('UPCOMING')
@@ -123,7 +122,6 @@ export function AllSharingSessionsTable({ sessions }) {
 
   return (
     <div className="space-y-3">
-      {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
           {['UPCOMING', 'DONE', 'ALL'].map(s => (
@@ -143,17 +141,15 @@ export function AllSharingSessionsTable({ sessions }) {
         </div>
       </div>
 
-      {/* Tabel */}
       {sorted.length === 0 ? (
         <div className="text-center py-8 text-gray-400">
-          <p className="text-2xl mb-1">📅</p>
           <p className="text-sm">Belum ada jadwal sharing session</p>
         </div>
       ) : (
         <div className="rounded-xl border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-100 text-[10px] text-gray-500 uppercase tracking-wide">
+              <tr className="bg-gray-50 border-b border-gray-100 text-xs text-gray-500">
                 <th className="text-left px-3 py-2">Tanggal</th>
                 <th className="text-left px-3 py-2">Presenter</th>
                 <th className="text-left px-3 py-2 hidden sm:table-cell">Topik</th>
@@ -167,19 +163,19 @@ export function AllSharingSessionsTable({ sessions }) {
                   <td className="px-3 py-2.5 text-xs text-gray-600 whitespace-nowrap">{fmtDate(s.scheduledDate)}</td>
                   <td className="px-3 py-2.5">
                     <p className="text-xs font-semibold text-gray-800">{s.user?.name}</p>
-                    <p className="text-[10px] text-gray-400">{s.user?.jobTitle || s.user?.role}</p>
+                    <p className="text-xs text-gray-400">{s.user?.jobTitle || s.user?.role}</p>
                   </td>
                   <td className="px-3 py-2.5 hidden sm:table-cell">
                     {s.topic
                       ? <span className="text-xs text-gray-700">{s.topic}</span>
-                      : <span className="text-[10px] text-amber-500 italic">Belum diisi</span>
+                      : <span className="text-xs text-amber-500 italic">Belum diisi</span>
                     }
                   </td>
                   <td className="px-3 py-2.5 hidden sm:table-cell">
-                    <span className="text-[10px] text-gray-400 italic">{s.notes || '-'}</span>
+                    <span className="text-xs text-gray-400 italic">{s.notes || '-'}</span>
                   </td>
                   <td className="px-3 py-2.5">
-                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${STATUS_COLOR[s.status]}`}>
+                    <span className={`text-xs font-medium px-1.5 py-0.5 rounded border ${STATUS_COLOR[s.status]}`}>
                       {STATUS_LABEL[s.status]}
                     </span>
                   </td>

@@ -15,9 +15,9 @@ function fmtDate(ymd) {
 function Stat({ label, value, sub, tone = 'text-gray-900' }) {
   return (
     <div className="bg-white rounded-2xl px-4 py-3 border border-gray-100">
-      <p className="text-[11px] text-gray-500 font-medium">{label}</p>
+      <p className="text-xs text-gray-500 font-medium">{label}</p>
       <p className={`text-xl font-black mt-0.5 tabular-nums ${tone}`}>{value ?? '-'}</p>
-      {sub && <p className="text-[11px] text-gray-500 mt-0.5">{sub}</p>}
+      {sub && <p className="text-xs text-gray-500 mt-0.5">{sub}</p>}
     </div>
   )
 }
@@ -109,9 +109,9 @@ export default function SiklusInvoicePage() {
                       <tr key={r.quotationId} className="border-b border-gray-50 text-center align-top">
                         <td className="text-left px-4 py-2">
                           {r.projectId
-                            ? <Link href={`/projects/${r.projectId}`} className="font-semibold text-gray-900 hover:text-violet-700">{r.project}</Link>
+                            ? <Link href={`/projects/${r.projectId}`} className="font-semibold text-gray-900 hover:text-brand-700">{r.project}</Link>
                             : <span className="font-semibold text-gray-900">{r.project}</span>}
-                          <span className="block text-[11px] text-gray-500">{r.clientName} · {r.quotationNumber}{r.isAddCost ? ' · add cost' : ''}</span>
+                          <span className="block text-xs text-gray-500">{r.clientName} · {r.quotationNumber}{r.isAddCost ? ' · add cost' : ''}</span>
                         </td>
                         <td className="py-2">{fmtDate(r.eventEnd)}</td>
                         <td className="py-2">{r.issuedAt ? fmtDate(r.issuedAt) : <span className="text-orange-600 font-semibold">Belum</span>}</td>
@@ -131,7 +131,7 @@ export default function SiklusInvoicePage() {
               </div>
             </div>
 
-            <details className="bg-white rounded-2xl border border-gray-100 px-4 py-3 text-[11px] text-gray-600">
+            <details className="bg-white rounded-2xl border border-gray-100 px-4 py-3 text-xs text-gray-600">
               <summary className="cursor-pointer select-none font-semibold text-gray-700">Cara membaca &amp; keterbatasan</summary>
               <ul className="mt-2 space-y-1 list-disc pl-4">
                 <li>Satu baris = satu quotation WON (add cost dan sub-quotation tampil terpisah karena invoice-nya terpisah).</li>

@@ -91,7 +91,7 @@ export default function NewProjectPage() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-6">
         <div className="flex items-center gap-3 mb-6">
@@ -112,9 +112,9 @@ export default function NewProjectPage() {
             <input aria-label="Nama Project" className="input" value={form.name} onChange={e => set('name', e.target.value)} required placeholder="Nama event / project" />
           </div>
 
-          {/* ── Estimasi Nilai & Status Quotation ── */}
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
-            <p className="text-sm font-semibold text-indigo-800">📄 Informasi Quotation</p>
+          {/* Estimasi Nilai & Status Quotation */}
+          <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-4 space-y-3">
+            <p className="text-sm font-semibold text-brand-800">Informasi Quotation</p>
 
             <div>
               <label className="label">Status Quotation *</label>
@@ -139,7 +139,7 @@ export default function NewProjectPage() {
                 <label className="label">Target Tanggal Kirim Quotation ke Klien *</label>
                 <input aria-label="Target Tanggal Kirim Quotation ke Klien" type="date" className="input" value={form.quotationDeadline}
                   onChange={e => set('quotationDeadline', e.target.value)} required />
-                <p className="text-xs text-amber-600 mt-1">⏰ Akan muncul sebagai reminder jika quotation belum dibuat melewati tanggal ini.</p>
+                <p className="text-xs text-amber-600 mt-1">Akan muncul sebagai reminder jika quotation belum dibuat melewati tanggal ini.</p>
               </div>
             )}
 
@@ -237,9 +237,9 @@ export default function NewProjectPage() {
             <div>
               <label className="label">Rekomendasi</label>
               <select aria-label="Rekomendasi" className="select" value={form.recommendation} onChange={e => set('recommendation', e.target.value)}>
-                <option value="MAINTAIN">👍 Maintain</option>
-                <option value="PRIORITIZE">🔥 Prioritize</option>
-                <option value="EVALUATE">⚠️ Evaluate</option>
+                <option value="MAINTAIN">Maintain</option>
+                <option value="PRIORITIZE">Prioritize</option>
+                <option value="EVALUATE">⚠ Evaluate</option>
               </select>
             </div>
           </div>

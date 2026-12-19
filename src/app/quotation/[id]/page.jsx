@@ -8,6 +8,7 @@ import QuotationForm from '@/components/QuotationForm'
 import CreateInvoiceModal from '@/components/CreateInvoiceModal'
 import PDFPreviewModal from '@/components/PDFPreviewModal'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import LoadError from '@/components/LoadError'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -69,6 +70,7 @@ export default function QuotationDetailPage() {
 
   const [q, setQ]         = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [editing, setEditing] = useState(false)
   const [acting,  setActing]  = useState(false)
   const [showInvoiceModal, setShowInvoiceModal] = useState(false)
@@ -88,10 +90,12 @@ export default function QuotationDetailPage() {
 
   const load = () => {
     setLoading(true)
-    fetch(`/api/quotations/${id}`).then(r => r.json()).then(d => {
-      setQ(d)
-      setLoading(false)
-    })
+    setLoadError(false)
+    fetch(`/api/quotations/${id}`)
+      .then(r => r.json())
+      .then(d => setQ(d))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => { if (id && status === 'authenticated') load() }, [id, status])
@@ -198,16 +202,25 @@ export default function QuotationDetailPage() {
 
   if (loading || status !== 'authenticated') {
     return (
-      <div className="min-h-screen bg-brand-50">
+      <div className="min-h-screen bg-surface">
         <Navbar />
         <div className="flex items-center justify-center py-24 text-gray-400 text-sm">Memuat...</div>
       </div>
     )
   }
 
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-surface">
+        <Navbar />
+        <div className="max-w-3xl mx-auto px-4 py-12"><div className="card"><LoadError what="quotation" onRetry={load} /></div></div>
+      </div>
+    )
+  }
+
   if (!q || q.error) {
     return (
-      <div className="min-h-screen bg-brand-50">
+      <div className="min-h-screen bg-surface">
         <Navbar />
         <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">
           Quotation tidak ditemukan. <Link href="/quotation" className="text-brand underline">Kembali</Link>
@@ -232,11 +245,10 @@ export default function QuotationDetailPage() {
   const canSeeHpp = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'].includes(user?.role)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-        {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <Link href="/quotation" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
@@ -250,10 +262,9 @@ export default function QuotationDetailPage() {
               <h1 className="text-xl font-bold text-gray-900 mt-0.5">{q.eventName}</h1>
               <p className="text-sm text-gray-600">{q.clientName}</p>
 
-              {/* Relasi parent / sub */}
               {q.parent && (
                 <Link href={`/quotation/${q.parent.id}`}
-                  className="inline-flex items-center gap-1 mt-1 text-xs text-violet-600 hover:underline">
+                  className="inline-flex items-center gap-1 mt-1 text-xs text-brand-600 hover:underline">
                   ↑ Sub dari: <span className="font-mono">{q.parent.quotationNumber}</span> · {q.parent.eventName}
                 </Link>
               )}
@@ -261,11 +272,11 @@ export default function QuotationDetailPage() {
                 <div className="mt-1 space-y-0.5">
                   {q.subQuotations.map(sub => (
                     <Link key={sub.id} href={`/quotation/${sub.id}`}
-                      className="flex items-center gap-1 text-xs text-violet-600 hover:underline">
+                      className="flex items-center gap-1 text-xs text-brand-600 hover:underline">
                       ↳ <span className="font-mono">{sub.quotationNumber}</span>
                       {sub.location && ` · ${sub.location}`}
                       {sub.eventDate && ` · ${sub.eventDate}`}
-                      <span className={`ml-1 px-1.5 py-0 rounded-full text-[10px] font-medium ${(STATUS_META[sub.status] || STATUS_META.DRAFT).color}`}>
+                      <span className={`ml-1 px-1.5 py-0 rounded-full text-xs font-medium ${(STATUS_META[sub.status] || STATUS_META.DRAFT).color}`}>
                         {(STATUS_META[sub.status] || STATUS_META.DRAFT).label}
                       </span>
                     </Link>
@@ -280,7 +291,7 @@ export default function QuotationDetailPage() {
               onClick={() => setShowPreview(true)}
               className="btn-secondary text-sm flex items-center gap-1.5"
             >
-              👁 Preview PDF
+              Preview PDF
             </button>
             <a
               href={`/api/quotations/${q.id}/pdf`}
@@ -297,22 +308,22 @@ export default function QuotationDetailPage() {
                 title="Download PDF versi draft untuk review internal (berisi HPP & titipan)"
                 className="text-sm flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
               >
-                🔒 Draft Internal
+                Draft Internal
               </a>
             )}
 
             {/* Duplikasi — selalu tersedia untuk semua status */}
             {canManage(user) && (
               <button onClick={openDuplicate} className="btn-secondary text-sm flex items-center gap-1.5">
-                📋 Duplikasi
+                Duplikasi
               </button>
             )}
 
             {q.status === 'DRAFT' && canManage(user) && (
               <>
-                <button onClick={() => setEditing(true)} className="btn-secondary text-sm">✏ Edit</button>
+                <button onClick={() => setEditing(true)} className="btn-secondary text-sm">Edit</button>
                 <button onClick={() => action('submit')} disabled={acting} className="btn-primary text-sm">
-                  {q.division === 'PH' ? 'Ajukan ke Guna →' : 'Ajukan ke Wulan →'}
+                  {q.division === 'PH' ? 'Ajukan ke Guna' : 'Ajukan ke Wulan'}
                 </button>
               </>
             )}
@@ -345,7 +356,7 @@ export default function QuotationDetailPage() {
                   ✗ Lost
                 </button>
                 <button onClick={() => action('mark_won')} disabled={acting} className="btn-primary text-sm bg-green-600 hover:bg-green-700">
-                  🏆 Won
+                  Won
                 </button>
               </>
             )}
@@ -359,11 +370,11 @@ export default function QuotationDetailPage() {
             {q.status === 'WON' && !q.billedVia && (canManage(user) || ['FINANCE','FINANCE_STAFF'].includes(user?.role)) && (
               <button onClick={() => setShowInvoiceModal(true)}
                 className="btn-primary text-sm bg-emerald-600 hover:bg-emerald-700">
-                📄 Buat Invoice
+                Buat Invoice
               </button>
             )}
             {['DRAFT', 'LOST', 'CANCELLED'].includes(q.status) && canManage(user) && (
-              <button onClick={deleteQ} className="text-xs text-red-400 hover:text-red-600 ml-2">Hapus</button>
+              <button onClick={deleteQ} className="text-xs text-red-600 hover:text-red-600 ml-2">Hapus</button>
             )}
             {/* Upload Dokumen Bertandatangan — hanya setelah APPROVED atau WON */}
             {['APPROVED', 'WON'].includes(q.status) && canManage(user) && (
@@ -372,17 +383,17 @@ export default function QuotationDetailPage() {
                   <>
                     <a href={q.signedPdfUrl} target="_blank" rel="noreferrer"
                       className="text-xs text-brand-600 hover:underline max-w-[9rem] truncate" title={q.signedPdfName}>
-                      📎 {q.signedPdfName || 'Dok. Bertandatangan'}
+                      {q.signedPdfName || 'Dok. Bertandatangan'}
                     </a>
                     <label className="cursor-pointer text-xs px-2 py-1 rounded border border-gray-300 hover:bg-gray-50">
                       {uploadingPdf ? 'Upload...' : 'Ganti'}
                       <input type="file" accept="application/pdf" className="hidden" onChange={uploadSignedPdf} />
                     </label>
-                    <button aria-label="Hapus" onClick={deleteSignedPdf} className="text-xs text-red-400 hover:text-red-600">✕</button>
+                    <button aria-label="Hapus" onClick={deleteSignedPdf} className="text-xs text-red-600 hover:text-red-600">✕</button>
                   </>
                 ) : (
                   <label className="cursor-pointer text-sm px-3 py-1.5 rounded-lg border border-brand-300 text-brand-600 hover:bg-brand-50 flex items-center gap-1.5">
-                    {uploadingPdf ? 'Mengunggah...' : '📎 Upload Dok. TTD'}
+                    {uploadingPdf ? 'Mengunggah...' : 'Upload Dok. TTD'}
                     <input type="file" accept="application/pdf" className="hidden" onChange={uploadSignedPdf} />
                   </label>
                 )}
@@ -391,17 +402,16 @@ export default function QuotationDetailPage() {
           </div>
         </div>
 
-        {/* Info cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="card p-4 space-y-2">
-            <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">Info Event</p>
+            <p className="text-xs text-gray-400 font-medium">Info Event</p>
             {q.eventDate && <div className="text-sm"><span className="text-gray-500">Tanggal:</span> <span className="font-medium">{q.eventDate}</span></div>}
             {q.venue     && <div className="text-sm"><span className="text-gray-500">Venue:</span> <span className="font-medium">{q.venue}</span></div>}
             {q.location  && <div className="text-sm"><span className="text-gray-500">Lokasi:</span> <span className="font-medium">{q.location}</span></div>}
           </div>
           <div className="card p-4 space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">Tanda Tangan Dokumen</p>
+              <p className="text-xs text-gray-400 font-medium">Tanda Tangan Dokumen</p>
               {canManage(user) && !editingSig && (
                 <button onClick={() => {
                   setSigForm({
@@ -409,7 +419,7 @@ export default function QuotationDetailPage() {
                     approver1Id:    q.approver1Id    || '',
                   })
                   setEditingSig(true)
-                }} className="text-xs text-brand hover:underline">✏ Edit</button>
+                }} className="text-xs text-brand hover:underline">Edit</button>
               )}
               {editingSig && (
                 <div className="flex gap-2">
@@ -453,23 +463,20 @@ export default function QuotationDetailPage() {
           </div>
         </div>
 
-        {/* Budget sections */}
         <div className="card divide-y divide-gray-100">
           <div className="px-5 py-3 bg-gray-50">
             <p className="text-sm font-semibold text-gray-700">Rincian Budget</p>
           </div>
           {(q.sections || []).map(sec => (
             <div key={sec.id}>
-              {/* Section header */}
-              <div className="px-5 py-2.5 bg-indigo-50/50">
-                <span className="text-sm font-bold text-indigo-700">{sec.letter}. {sec.name}</span>
+              <div className="px-5 py-2.5 bg-brand-50/50">
+                <span className="text-sm font-bold text-brand-700">{sec.letter}. {sec.name}</span>
               </div>
-              {/* Items */}
               <div className="overflow-x-auto">
                 <div className={canSeeHpp ? 'min-w-[880px]' : 'min-w-[640px]'}>
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-[11px] text-gray-400 border-b border-gray-100">
+                      <tr className="text-xs text-gray-400 border-b border-gray-100">
                         <th className="px-5 py-2 text-left w-6">#</th>
                         <th className="px-2 py-2 text-left">Item</th>
                         <th className="px-2 py-2 text-right w-28 hidden md:table-cell">Rate</th>
@@ -477,8 +484,8 @@ export default function QuotationDetailPage() {
                         <th className="px-2 py-2 text-center w-14">Qty</th>
                         <th className="px-2 py-2 text-center w-14 hidden md:table-cell">Days</th>
                         <th className="px-5 py-2 text-right w-36">Subtotal</th>
-                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-rose-400">HPP 🔒</th>}
-                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-amber-500">Titipan 🔒</th>}
+                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-rose-600">HPP </th>}
+                        {canSeeHpp && <th className="px-2 py-2 text-right w-28 text-amber-500">Titipan </th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -492,7 +499,7 @@ export default function QuotationDetailPage() {
                             )}
                             <div className="flex gap-2 mt-0.5">
                               {item.includeAgencyFee && q.agencyFeePercent > 0 && (
-                                <span className="text-[10px] text-purple-500">AF</span>
+                                <span className="text-xs text-brand-500">AF</span>
                               )}
                             </div>
                           </td>
@@ -505,13 +512,13 @@ export default function QuotationDetailPage() {
                           <td className="px-5 py-2 text-right font-medium text-gray-800 align-top">
                             {item.rate == null ? '-' : fmt((item.subtotal || 0) + (item.titipanKlien ?? 0))}
                             {item.titipanKlien != null && canSeeHpp && (
-                              <div className="text-[10px] text-amber-500 font-normal">incl. titipan {fmt(item.titipanKlien)}</div>
+                              <div className="text-xs text-amber-500 font-normal">incl. titipan {fmt(item.titipanKlien)}</div>
                             )}
                           </td>
                           {canSeeHpp && (
                             <td className="px-2 py-2 text-right align-top text-rose-500 text-xs">
                               {item.hppSubtotal != null
-                                ? <>{fmt(item.hppSubtotal + (item.titipanKlien ?? 0))}{item.titipanKlien != null && <div className="text-[10px] text-amber-400">+titipan {fmt(item.titipanKlien)}</div>}</>
+                                ? <>{fmt(item.hppSubtotal + (item.titipanKlien ?? 0))}{item.titipanKlien != null && <div className="text-xs text-amber-700">+titipan {fmt(item.titipanKlien)}</div>}</>
                                 : <span className="text-gray-300">-</span>}
                             </td>
                           )}
@@ -529,7 +536,6 @@ export default function QuotationDetailPage() {
             </div>
           ))}
 
-          {/* Totals */}
           <div className="px-5 py-4 space-y-1.5">
             <div className="flex justify-between text-sm">
               <span className="text-gray-500">Sub Total</span>
@@ -562,7 +568,7 @@ export default function QuotationDetailPage() {
           {/* Breakdown internal — OWNER & DIRECTOR only, never shown on PDF */}
           {canSeeHpp && (totals.hppFilled > 0 || totals.titipanTotal > 0) && (
             <div className="mx-3 sm:mx-5 mb-4 rounded-lg border border-dashed border-rose-200 bg-rose-50/40 p-3 sm:p-4 space-y-1.5">
-              <p className="text-xs font-semibold text-rose-500 uppercase tracking-wide">🔒 Breakdown Internal</p>
+              <p className="text-xs font-semibold text-rose-500">Breakdown Internal</p>
               {totals.hppFilled > 0 && (
                 <div className="flex justify-between text-sm gap-2">
                   <span className="text-gray-500 min-w-0">Total HPP/Modal ({totals.hppFilled}/{totals.itemCount} item diisi, incl. titipan)</span>
@@ -585,24 +591,22 @@ export default function QuotationDetailPage() {
                 </div>
               )}
               {totals.hppFilled < totals.itemCount && (
-                <p className="text-[11px] text-amber-600">⚠ {totals.itemCount - totals.hppFilled} item belum diisi HPP</p>
+                <p className="text-xs text-amber-600">⚠ {totals.itemCount - totals.hppFilled} item belum diisi HPP</p>
               )}
             </div>
           )}
         </div>
 
-        {/* Notes */}
         {q.notes && (
           <div className="card p-4">
-            <p className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-1">Catatan Internal</p>
+            <p className="text-xs text-gray-400 font-medium mb-1">Catatan Internal</p>
             <p className="text-sm text-gray-700 whitespace-pre-line">{q.notes}</p>
           </div>
         )}
 
-        {/* Terms & Conditions */}
         {q.termsConditions && (
           <div className="card p-4">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Terms &amp; Conditions (PDF)</p>
+            <p className="text-xs font-semibold text-gray-500 mb-2">Terms &amp; Conditions (PDF)</p>
             <pre className="text-xs text-gray-600 whitespace-pre-wrap font-mono leading-relaxed">{q.termsConditions}</pre>
           </div>
         )}
@@ -616,11 +620,11 @@ export default function QuotationDetailPage() {
                 className="px-5 py-3 flex items-center justify-between text-sm hover:bg-gray-50 transition-colors">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs text-gray-400">{inv.invoiceNumber}</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                  <span className={`text-xs px-1.5 py-0.5 rounded-full ${
                     inv.status === 'PAID' ? 'bg-green-100 text-green-700' :
                     inv.status === 'ISSUED' ? 'bg-blue-100 text-blue-700' :
                     'bg-gray-100 text-gray-500'}`}>{inv.status}</span>
-                  {inv.isDP && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">DP</span>}
+                  {inv.isDP && <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">DP</span>}
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-medium">{fmt(inv.totalAmount)}</span>
@@ -682,7 +686,7 @@ export default function QuotationDetailPage() {
                 disabled={duplicating}
                 className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                {duplicating ? 'Menduplikasi...' : '📋 Buat Duplikasi'}
+                {duplicating ? 'Menduplikasi...' : 'Buat Duplikasi'}
               </button>
             </div>
           </div>

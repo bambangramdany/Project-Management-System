@@ -34,7 +34,7 @@ const DIV_LABEL = {
 
 const SCORE_LABEL = (s) => {
   if (s === null) return { text: '-', cls: 'text-gray-300' }
-  if (s >= 4.5) return { text: `⭐ ${s}`, cls: 'text-emerald-600 font-bold' }
+  if (s >= 4.5) return { text: `${s}`, cls: 'text-emerald-600 font-bold' }
   if (s >= 3.5) return { text: `✓ ${s}`, cls: 'text-green-600 font-medium' }
   if (s >= 2.5) return { text: `~ ${s}`, cls: 'text-yellow-600' }
   return { text: `▼ ${s}`, cls: 'text-red-500 font-bold' }
@@ -62,7 +62,7 @@ function RupiahInput({ value, onChange, disabled }) {
   )
 }
 
-// ── Inline editor (expand di dalam tabel) ───────────────────────────────────
+// Inline editor (expand di dalam tabel)
 function EditPanel({ row, period, onSaved, onCancel }) {
   const [form, setForm] = useState({ ...row })
   const [saving, setSaving] = useState(false)
@@ -91,7 +91,7 @@ function EditPanel({ row, period, onSaved, onCancel }) {
       <td colSpan={15} className="p-4">
         <div className="space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <p className="font-bold text-gray-800">✏️ Edit Gaji · {row.name}</p>
+            <p className="font-bold text-gray-800">Edit Gaji · {row.name}</p>
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500">THP Preview:</span>
               <span className={`text-base font-bold ${previewTHP >= 0 ? 'text-brand-700' : 'text-red-600'}`}>{fmt(previewTHP)}</span>
@@ -112,7 +112,6 @@ function EditPanel({ row, period, onSaved, onCancel }) {
               <input aria-label="No. Rekening" className="input text-sm" value={form.nomorRekening||''} onChange={e=>set('nomorRekening',e.target.value)} placeholder="0123456789" /></div>
           </div>
 
-          {/* Tunjangan */}
           <div>
             <p className="text-xs font-semibold text-emerald-700 mb-2">＋ Tunjangan &amp; Bonus</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -123,7 +122,6 @@ function EditPanel({ row, period, onSaved, onCancel }) {
             </div>
           </div>
 
-          {/* Potongan */}
           <div>
             <p className="text-xs font-semibold text-red-600 mb-2">－ Potongan</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -147,7 +145,7 @@ function EditPanel({ row, period, onSaved, onCancel }) {
   )
 }
 
-// ── Bonus Project Panel ──────────────────────────────────────────────────────
+// Bonus Project Panel
 function BonusProjectPanel({ period }) {
   const [projects, setProjects] = useState(null)
   const [open, setOpen] = useState(false)
@@ -162,10 +160,9 @@ function BonusProjectPanel({ period }) {
     <div className="card border-t-4 border-emerald-400">
       <button onClick={()=>setOpen(o=>!o)} className="w-full flex items-center justify-between px-5 py-4 bg-emerald-50 hover:bg-emerald-100 transition-colors rounded-t-xl">
         <div className="flex items-center gap-3">
-          <span className="text-xl">💰</span>
           <div className="text-left">
             <div className="font-bold text-gray-800">Panduan Bonus Project</div>
-            <div className="text-xs text-gray-500">Project INVOICING bulan ini, dasar pemberian bonus project ke tim</div>
+            <div className="text-xs text-gray-500">Project berstatus Invoicing bulan ini, dasar pemberian bonus project ke tim</div>
           </div>
         </div>
         <span className="text-gray-400 text-lg">{open?'▲':'▼'}</span>
@@ -173,10 +170,10 @@ function BonusProjectPanel({ period }) {
       {open && (
         <div className="p-5">
           {projects===null ? <p className="text-sm text-gray-400">Memuat...</p>
-          : projects.length===0 ? <p className="text-sm text-gray-400">Tidak ada project berstatus INVOICING bulan ini.</p>
+          : projects.length===0 ? <p className="text-sm text-gray-400">Tidak ada project berstatus Invoicing bulan ini.</p>
           : (
             <div className="space-y-3">
-              <p className="text-xs text-gray-500">Project di bawah sudah masuk tahap <strong>INVOICING</strong>, invoice sudah dikirim ke klien.
+              <p className="text-xs text-gray-500">Project di bawah sudah masuk tahap <strong>Invoicing</strong>, invoice sudah dikirim ke klien.
                 Tim yang terlibat berhak mendapat bonus project. Masukkan nominal di kolom <em>Bonus Project</em> pada tabel di atas.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {projects.map(p=>(
@@ -203,7 +200,7 @@ function BonusProjectPanel({ period }) {
   )
 }
 
-// ── Main Page ────────────────────────────────────────────────────────────────
+// Main Page
 export default function SalaryPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
@@ -279,7 +276,7 @@ export default function SalaryPage() {
 
   if (status==='loading' || !session || !['OWNER','DIRECTOR','FINANCE'].includes(session?.user?.role)) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -289,28 +286,25 @@ export default function SalaryPage() {
     || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
           <BackButton />
             <h1 className="text-xl font-bold text-gray-900">Penggajian &amp; Bonus Tim</h1>
             <p className="text-sm text-gray-500 mt-0.5">Slip gaji bulanan · tunjangan · bonus project · analisis kontribusi tim</p>
           </div>
-          {/* Import Excel */}
           {canEditSalary && (
             <div className="flex items-center gap-2">
               <input ref={importRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImport} />
               <button onClick={() => importRef.current?.click()} disabled={importing}
                 className="btn-secondary text-sm flex items-center gap-1.5">
-                {importing ? '⏳ Mengimpor...' : '📤 Import Excel Payroll'}
+                {importing ? 'Mengimpor...' : 'Import Excel Payroll'}
               </button>
             </div>
           )}
-          {/* Period selector */}
           <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 shadow-sm">
             <button onClick={()=>changePeriod(-1)} className="text-gray-400 hover:text-gray-700 w-6 text-center">◀</button>
             <select className="text-sm font-semibold text-gray-800 bg-transparent border-none outline-none cursor-pointer"
@@ -325,7 +319,6 @@ export default function SalaryPage() {
           </div>
         </div>
 
-        {/* Import result banner */}
         {importResult && (
           <div className={`rounded-lg px-4 py-3 text-sm border ${importResult.imported > 0 || importResult.updated > 0 ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
             <div className="flex items-start justify-between gap-3">
@@ -349,7 +342,6 @@ export default function SalaryPage() {
           </div>
         )}
 
-        {/* Summary Cards */}
         {summary && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
@@ -361,9 +353,9 @@ export default function SalaryPage() {
               { label: 'Diisi', value: `${summary.recordCount}/${allRows.length}`, sub: 'karyawan diinput', border: 'border-gray-200', color: 'text-gray-600' },
             ].map(c=>(
               <div key={c.label} className={`card p-3 sm:p-4 border-t-4 ${c.border} ${c.span || ''}`}>
-                <p className="text-[10px] sm:text-xs text-gray-500 truncate">{c.label}</p>
+                <p className="text-xs sm:text-xs text-gray-500 truncate">{c.label}</p>
                 <p className={`text-base sm:text-lg font-bold mt-0.5 ${c.color}`}>{c.value}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5 truncate">{c.sub}</p>
+                <p className="text-xs text-gray-400 mt-0.5 truncate">{c.sub}</p>
               </div>
             ))}
           </div>
@@ -376,10 +368,9 @@ export default function SalaryPage() {
           </div>
         )}
 
-        {/* Bonus Project Panel */}
         {!loading && <BonusProjectPanel period={period} />}
 
-        {/* ── TABEL KONSOLIDASI BESAR ── */}
+        {/* TABEL KONSOLIDASI BESAR */}
         {!loading && allRows.length > 0 && (
           <div className="card overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
@@ -434,7 +425,7 @@ export default function SalaryPage() {
                               <span className={`inline-flex items-center gap-2`}>
                                 <span className={`w-2 h-2 rounded-full ${color.dot}`} />
                                 {DIV_LABEL[row.divisi]}
-                                <span className={`px-2 py-0.5 rounded-full text-[10px] ${color.badge}`}>{sub.count} orang · {sub.filled}/{sub.count} diisi</span>
+                                <span className={`px-2 py-0.5 rounded-full text-xs ${color.badge}`}>{sub.count} orang · {sub.filled}/{sub.count} diisi</span>
                               </span>
                             </td>
                           </tr>
@@ -447,11 +438,11 @@ export default function SalaryPage() {
                           <td className="px-3 py-2.5 text-gray-400">{no++}</td>
                           <td className="px-3 py-2.5 font-medium text-gray-800 whitespace-nowrap">
                             {row.name}
-                            {row.jobTitle && <span className="ml-1 text-[10px] text-gray-400">({row.jobTitle})</span>}
-                            {row.employeeId && <span className="ml-1 text-[10px] text-gray-300">#{row.employeeId}</span>}
+                            {row.jobTitle && <span className="ml-1 text-xs text-gray-400">({row.jobTitle})</span>}
+                            {row.employeeId && <span className="ml-1 text-xs text-gray-300">#{row.employeeId}</span>}
                           </td>
                           <td className="px-2 py-2.5">
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${color.badge}`}>{row.divisi==='FINANCE_HRGA'?'Finance+GA':row.divisi}</span>
+                            <span className={`text-xs px-1.5 py-0.5 rounded-full ${color.badge}`}>{row.divisi==='FINANCE_HRGA'?'Finance+GA':row.divisi}</span>
                           </td>
                           <td className="px-2 py-2.5 text-right text-gray-600">{row.gajiPokok ? fmt(row.gajiPokok) : <span className="text-gray-300">-</span>}</td>
                           <td className="px-2 py-2.5 text-right text-gray-500 hidden lg:table-cell">{row.tunjanganJabatan ? fmt(row.tunjanganJabatan) : <span className="text-gray-300">-</span>}</td>
@@ -462,12 +453,12 @@ export default function SalaryPage() {
                           <td className="px-2 py-2.5 text-right text-blue-600 hidden lg:table-cell">{row.thrBonus ? fmt(row.thrBonus) : <span className="text-gray-300">-</span>}</td>
                           <td className="px-2 py-2.5 text-right text-red-500 hidden lg:table-cell">{totalPotongan ? fmt(totalPotongan) : <span className="text-gray-300">-</span>}</td>
                           <td className="px-2 py-2.5 text-right font-bold bg-gray-50 text-gray-900 whitespace-nowrap">
-                            {row.thp !== null ? fmt(row.thp) : <span className="text-gray-300 font-normal text-[10px]">Belum diisi</span>}
+                            {row.thp !== null ? fmt(row.thp) : <span className="text-gray-300 font-normal text-xs">Belum diisi</span>}
                           </td>
                           <td className={`px-2 py-2.5 text-center hidden lg:table-cell ${scoreInfo.cls}`}>{scoreInfo.text}</td>
                           <td className="px-2 py-2.5 text-center hidden lg:table-cell">
                             {assetInfo
-                              ? <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${assetInfo.cls}`}>{assetInfo.text}</span>
+                              ? <span className={`text-xs px-1.5 py-0.5 rounded-full ${assetInfo.cls}`}>{assetInfo.text}</span>
                               : <span className="text-gray-300">-</span>}
                           </td>
                           <td className="px-3 py-2.5 text-right whitespace-nowrap">
@@ -514,10 +505,9 @@ export default function SalaryPage() {
                     return rows
                   })()}
 
-                  {/* GRAND TOTAL */}
                   {summary && (
                     <tr className="bg-brand-900 text-white text-xs font-bold border-t-4 border-brand-600">
-                      <td colSpan={3} className="px-4 py-3 text-brand-200 uppercase tracking-wider">
+                      <td colSpan={3} className="px-4 py-3 text-brand-200">
                         TOTAL BEBAN PERUSAHAAN · {MONTHS[pm-1].toUpperCase()} {py}
                       </td>
                       <td className="px-2 py-3 text-right">{fmt(summary.totalGajiPokok)}</td>
@@ -533,15 +523,15 @@ export default function SalaryPage() {
                       <td className="px-2 py-3 text-right opacity-75 hidden lg:table-cell">
                         {fmt(groups.flatMap(g=>g.rows).reduce((s,r)=>s+(r.tunjanganProject||0),0))}
                       </td>
-                      <td className="px-2 py-3 text-right text-emerald-300 hidden lg:table-cell">{fmt(summary.totalBonusProject)}</td>
+                      <td className="px-2 py-3 text-right text-emerald-700 hidden lg:table-cell">{fmt(summary.totalBonusProject)}</td>
                       <td className="px-2 py-3 text-right text-blue-200 hidden lg:table-cell">
                         {fmt(groups.flatMap(g=>g.rows).reduce((s,r)=>s+(r.thrBonus||0),0))}
                       </td>
-                      <td className="px-2 py-3 text-right text-red-300 hidden lg:table-cell">{fmt(summary.totalPotongan)}</td>
+                      <td className="px-2 py-3 text-right text-red-600 hidden lg:table-cell">{fmt(summary.totalPotongan)}</td>
                       <td className="px-2 py-3 text-right text-xl text-white bg-brand-700 whitespace-nowrap">
                         {fmtK(summary.totalTHP)}
                       </td>
-                      <td colSpan={3} className="px-2 py-3 text-center text-brand-300 text-[10px] hidden lg:table-cell">
+                      <td colSpan={3} className="px-2 py-3 text-center text-brand-500 text-xs hidden lg:table-cell">
                         → dicatat sebagai<br />"Beban Project Reguler"
                       </td>
                     </tr>
@@ -552,7 +542,6 @@ export default function SalaryPage() {
           </div>
         )}
 
-        {/* Legend */}
         {!loading && (
           <div className="card p-4 text-xs text-gray-500 space-y-1">
             <p className="font-semibold text-gray-700 mb-2">Keterangan Kolom Kontribusi (rata-rata score 3 bulan terakhir)</p>

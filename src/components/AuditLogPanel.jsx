@@ -148,7 +148,7 @@ export default function AuditLogPanel() {
                 {new Date(log.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
               </p>
             </div>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0 ${ACTION_COLOR[log.action] || 'bg-gray-100 text-gray-600'}`}>
+            <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium shrink-0 ${ACTION_COLOR[log.action] || 'bg-gray-100 text-gray-600'}`}>
               {ACTION_LABEL[log.action] || log.action}
             </span>
           </div>

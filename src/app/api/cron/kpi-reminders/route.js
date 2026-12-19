@@ -48,7 +48,7 @@ export async function GET(req) {
   let notifiedSelf = 0
   let notifiedTeam = 0
 
-  // ── 1. Self-assessment reminder — semua karyawan aktif kecuali Owner ──────
+  // 1. Self-assessment reminder — semua karyawan aktif kecuali Owner
   for (const user of users) {
     if (user.role === 'OWNER') continue
     const items = KPI_BY_ROLE[user.role]
@@ -68,7 +68,7 @@ export async function GET(req) {
     notifiedSelf++
   }
 
-  // ── 2. Team scoring reminder — evaluator yang belum nilai anggota tim ─────
+  // 2. Team scoring reminder — evaluator yang belum nilai anggota tim
   for (const evaluator of users) {
     const pendingTargets = []
     for (const target of users) {

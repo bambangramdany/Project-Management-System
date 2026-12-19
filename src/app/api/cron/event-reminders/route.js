@@ -25,7 +25,7 @@ export async function GET(req) {
   const horizon = new Date(todayStart)
   horizon.setDate(horizon.getDate() + 7)  // look 7 days ahead
 
-  // ── 1. Project event reminders ──────────────────────────────────────────
+  // 1. Project event reminders
   const activeProjects = await prisma.project.findMany({
     where: {
       status: { in: ['PREPARATION', 'EVENT_DAY'] },
@@ -74,7 +74,7 @@ export async function GET(req) {
     }
   }
 
-  // ── 2. Milestone reminders ───────────────────────────────────────────────
+  // 2. Milestone reminders
   const milestones = await prisma.projectMilestone.findMany({
     where: {
       done: false,

@@ -107,10 +107,10 @@ function NewQuotationContent() {
     }
   }
 
-  // ── Mode: pilih cara buat ──
+  // Mode: pilih cara buat
   if (mode === 'choose') {
     return (
-      <div className="min-h-screen bg-brand-50 flex flex-col">
+      <div className="min-h-screen bg-surface flex flex-col">
         <div className="max-w-2xl mx-auto px-4 py-16 space-y-8 w-full">
           <div>
             <button onClick={handleCancel} className="text-gray-400 hover:text-gray-600 text-sm mb-4 flex items-center gap-1">
@@ -126,7 +126,6 @@ function NewQuotationContent() {
               onClick={() => setMode('new')}
               className="text-left p-6 rounded-2xl border-2 border-gray-200 hover:border-brand hover:bg-brand-50 transition-all group"
             >
-              <div className="text-3xl mb-3">📝</div>
               <h2 className="font-semibold text-gray-900 group-hover:text-brand">Buat dari Nol</h2>
               <p className="text-sm text-gray-500 mt-1">Form kosong, isi semua detail dari awal.</p>
             </button>
@@ -134,10 +133,9 @@ function NewQuotationContent() {
             {/* Opsi 2: Salin dari quotation lain */}
             <button
               onClick={openCopyMode}
-              className="text-left p-6 rounded-2xl border-2 border-gray-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition-all group"
+              className="text-left p-6 rounded-2xl border-2 border-gray-200 hover:border-brand-400 hover:bg-brand-50/40 transition-all group"
             >
-              <div className="text-3xl mb-3">📋</div>
-              <h2 className="font-semibold text-gray-900 group-hover:text-indigo-700">Salin dari Quotation Lain</h2>
+              <h2 className="font-semibold text-gray-900 group-hover:text-brand-700">Salin dari Quotation Lain</h2>
               <p className="text-sm text-gray-500 mt-1">Pilih quotation yang sudah ada sebagai template, semua item ter-copy, tinggal ubah yang perlu.</p>
             </button>
 
@@ -146,7 +144,7 @@ function NewQuotationContent() {
               className="text-left p-6 rounded-2xl border-2 border-gray-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition-all group cursor-pointer"
               onClick={() => fileInputRef.current?.click()}
             >
-              <div className="text-3xl mb-3">{uploading ? '⏳' : '📊'}</div>
+              <div className="text-3xl mb-3">{uploading ? '' : ''}</div>
               <h2 className="font-semibold text-gray-900 group-hover:text-emerald-700">
                 {uploading ? 'Memproses...' : 'Upload dari Excel'}
               </h2>
@@ -166,7 +164,6 @@ function NewQuotationContent() {
             </div>
           </div>
 
-          {/* Download template */}
           <div className="border-t border-gray-200 pt-6">
             <p className="text-sm text-gray-500 mb-3">Belum punya template Excel? Unduh dulu:</p>
             <button
@@ -181,7 +178,7 @@ function NewQuotationContent() {
     )
   }
 
-  // ── Mode: pilih quotation sumber ──
+  // Mode: pilih quotation sumber
   if (mode === 'copy') {
     const filtered = quotations.filter(q =>
       !search.trim() ||
@@ -191,7 +188,7 @@ function NewQuotationContent() {
     )
 
     return (
-      <div className="min-h-screen bg-brand-50">
+      <div className="min-h-screen bg-surface">
         <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
           <div>
             <button onClick={() => setMode('choose')} className="text-gray-400 hover:text-gray-600 text-sm mb-4 flex items-center gap-1">
@@ -221,7 +218,7 @@ function NewQuotationContent() {
                   key={q.id}
                   onClick={() => selectQuotation(q.id)}
                   disabled={copyingId === q.id}
-                  className="w-full text-left p-4 rounded-xl border border-gray-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/30 transition-all disabled:opacity-50"
+                  className="w-full text-left p-4 rounded-xl border border-gray-200 bg-white hover:border-brand-400 hover:bg-brand-50/30 transition-all disabled:opacity-50"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -232,8 +229,8 @@ function NewQuotationContent() {
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{q.status}</span>
                       {copyingId === q.id
-                        ? <span className="text-xs text-indigo-500">Memuat...</span>
-                        : <span className="text-indigo-500 text-sm">Pilih →</span>
+                        ? <span className="text-xs text-brand-500">Memuat...</span>
+                        : <span className="text-brand-500 text-sm">Pilih</span>
                       }
                     </div>
                   </div>
@@ -246,7 +243,7 @@ function NewQuotationContent() {
     )
   }
 
-  // ── Mode: form (baru atau hasil copy) ──
+  // Mode: form (baru atau hasil copy)
   return (
     <QuotationForm
       initial={copyInitial || (projectId ? { projectId } : null)}

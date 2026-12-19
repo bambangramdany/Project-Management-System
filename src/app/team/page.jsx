@@ -67,7 +67,7 @@ export default function TeamPage() {
   const others = team.filter(u => !u.divisi && u.role !== 'OWNER').sort(byHierarchy)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
 
@@ -83,7 +83,7 @@ export default function TeamPage() {
           <>
             {/* Manajemen: owners + division directors together */}
             <div>
-              <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3 text-center">Manajemen</h2>
+              <h2 className="text-sm font-semibold text-gray-600 mb-3 text-center">Manajemen</h2>
               <div className="flex flex-wrap justify-center gap-3">
                 {owners.map(u => <PersonCard key={u.id} u={u} canDelete={canDelete} onDelete={removeUser} />)}
                 {divisionMembers.filter(d => d.director).map(d => <PersonCard key={d.director.id} u={d.director} />)}
@@ -94,7 +94,7 @@ export default function TeamPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {divisionMembers.map(d => (
                 <div key={d.key} className="space-y-3">
-                  <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide text-center">{d.title}</h2>
+                  <h2 className="text-sm font-semibold text-gray-600 text-center">{d.title}</h2>
                   <div className="space-y-2">
                     {d.rest.map(u => <PersonCard key={u.id} u={u} canDelete={canDelete} onDelete={removeUser} />)}
                   </div>
@@ -104,7 +104,7 @@ export default function TeamPage() {
 
             {others.length > 0 && (
               <div>
-                <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3">Lainnya</h2>
+                <h2 className="text-sm font-semibold text-gray-600 mb-3">Lainnya</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {others.map(u => <PersonCard key={u.id} u={u} canDelete={canDelete} onDelete={removeUser} />)}
                 </div>
@@ -135,8 +135,8 @@ function PersonCard({ u, canDelete, onDelete }) {
   }
 
   return (
-    <div className="card p-4 flex items-center gap-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 w-full">
-      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-700 to-amber-700 flex items-center justify-center text-white font-bold shrink-0">
+    <div className="card p-4 flex items-center gap-3 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 w-full">
+      <div className="w-10 h-10 rounded-full bg-amber-700 flex items-center justify-center text-white font-bold shrink-0">
         {u.name[0]}
       </div>
       <div className="min-w-0 flex-1">

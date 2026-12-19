@@ -69,8 +69,8 @@ function InterestRow({ p, debtId, canManage, onAction, now }) {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-gray-700 font-medium">Cicilan Bunga ke-{p.installmentNo}</span>
           <span className="text-gray-400 text-xs">{fmtDate(p.dueDate)}</span>
-          {overdue && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">Lewat Tenggat</span>}
-          {paid && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">Lunas</span>}
+          {overdue && <span className="text-xs px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">Lewat Tenggat</span>}
+          {paid && <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">Lunas</span>}
         </div>
         <p className="text-xs text-gray-400 mt-0.5">Bunga: {fmt(p.interestAmount)}</p>
       </div>
@@ -83,14 +83,14 @@ function InterestRow({ p, debtId, canManage, onAction, now }) {
             </button>
           ) : (
             <button onClick={() => onAction(debtId, p.id, 'mark_interest_paid')}
-              className="text-xs px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100">
+              className="text-xs px-2 py-1 rounded-md bg-brand-50 text-brand-700 hover:bg-brand-100">
               Bayar Bunga
             </button>
           )}
         </div>
       )}
       {!canManage && (
-        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0 ${paid ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+        <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium shrink-0 ${paid ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
           {paid ? 'Lunas' : 'Belum'}
         </span>
       )}
@@ -110,8 +110,8 @@ function PrincipalRow({ p, debtId, canManage, onAction, now, interestPayments })
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-gray-900 font-semibold">Pelunasan Pokok</span>
           <span className="text-gray-400 text-xs">{fmtDate(p.dueDate)}</span>
-          {overdue && !principalPaid && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">Lewat Tenggat</span>}
-          {principalPaid && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">Lunas</span>}
+          {overdue && !principalPaid && <span className="text-xs px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">Lewat Tenggat</span>}
+          {principalPaid && <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">Lunas</span>}
         </div>
         <p className="text-xs text-gray-400 mt-0.5">
           Hutang Pokok: <span className="font-semibold text-gray-700">{fmt(p.principalAmount)}</span>
@@ -119,7 +119,7 @@ function PrincipalRow({ p, debtId, canManage, onAction, now, interestPayments })
             <span className="text-green-600 ml-2">· dibayar {fmtDate(p.principalPaidAt)}</span>
           )}
         </p>
-        <p className="text-[11px] text-amber-600 mt-0.5">
+        <p className="text-xs text-amber-600 mt-0.5">
           Transfer terpisah dari cicilan bunga · jatuh tempo bersamaan dengan cicilan bunga terakhir
         </p>
       </div>
@@ -136,7 +136,7 @@ function PrincipalRow({ p, debtId, canManage, onAction, now, interestPayments })
         </button>
       )}
       {!canManage && (
-        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0 ${principalPaid ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+        <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium shrink-0 ${principalPaid ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
           {principalPaid ? 'Lunas' : 'Belum'}
         </span>
       )}
@@ -258,7 +258,7 @@ export default function DebtsPage() {
 
   if (status !== 'authenticated' || !canView) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -266,7 +266,7 @@ export default function DebtsPage() {
 
   const now = new Date()
 
-  // ── Grand summary across all active debts ──────────────────────────────────
+  // Grand summary across all active debts
   const grandTotals = debts.reduce((acc, debt) => {
     const t = computeDebtTotals(debt)
     return {
@@ -278,11 +278,10 @@ export default function DebtsPage() {
   }, { totalHutang: 0, sisaHutang: 0, totalBunga: 0, bungaSudahDibayar: 0 })
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-4">
 
-        {/* Header */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link href="/dashboard" className="text-gray-400 hover:text-gray-600">←</Link>
@@ -299,7 +298,6 @@ export default function DebtsPage() {
           )}
         </div>
 
-        {/* Grand summary cards */}
         {!loading && debts.some(d => d.status !== 'PAID_OFF') && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
@@ -309,16 +307,15 @@ export default function DebtsPage() {
               { label: 'Bunga Sudah Dibayar', val: grandTotals.bungaSudahDibayar, color: 'green' },
             ].map(({ label, val, color }) => (
               <div key={label} className={`card p-3 border-t-2 border-${color}-300`}>
-                <p className="text-[11px] text-gray-500">{label}</p>
+                <p className="text-xs text-gray-500">{label}</p>
                 <p className={`text-sm font-bold text-${color}-700 mt-0.5`}>{fmt(val)}</p>
               </div>
             ))}
           </div>
         )}
 
-        {/* Summary table */}
         {!loading && debts.length > 0 && (
-          <div className="card p-4 border-t-4 border-indigo-400">
+          <div className="card p-4 border-t-4 border-brand-400">
             <h2 className="text-sm font-bold text-gray-900 mb-3">Ringkasan Hutang</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[700px]">
@@ -343,14 +340,14 @@ export default function DebtsPage() {
                       <tr key={debt.id} className="border-b border-gray-50 hover:bg-gray-50">
                         <td className="py-2 pr-3 font-medium text-gray-800">{debt.lenderName}</td>
                         <td className="py-2 pr-3 text-right text-gray-700">{fmt(debt.principal)}</td>
-                        <td className="py-2 pr-3 text-right text-indigo-600">{fmt(t.totalBunga)}</td>
+                        <td className="py-2 pr-3 text-right text-brand-600">{fmt(t.totalBunga)}</td>
                         <td className="py-2 pr-3 text-right font-semibold text-red-700">{fmt(t.totalHutang)}</td>
                         <td className="py-2 pr-3 text-right font-semibold text-orange-700">{fmt(t.sisaHutang)}</td>
                         <td className="py-2 pr-3 text-gray-600 whitespace-nowrap text-xs">
                           {nextPayment ? (
                             <span>{fmtDate(nextPayment.dueDate)}
                               {countdown && (
-                                <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium ${
+                                <span className={`ml-1 px-1.5 py-0.5 rounded-full text-xs font-medium ${
                                   countdown.tone === 'overdue' ? 'bg-red-100 text-red-700' :
                                   countdown.tone === 'soon' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-600'
                                 }`}>{countdown.text}</span>
@@ -359,7 +356,7 @@ export default function DebtsPage() {
                           ) : '-'}
                         </td>
                         <td className="py-2 pr-3">
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
                             {debt.status === 'PAID_OFF' ? 'Lunas' : 'Aktif'}
                           </span>
                         </td>
@@ -387,7 +384,6 @@ export default function DebtsPage() {
           </div>
         )}
 
-        {/* Form tambah hutang */}
         {showForm && canManage && (
           <div className="card p-5">
             <h3 className="text-sm font-semibold text-gray-700 mb-3">Tambah Hutang Baru</h3>
@@ -462,7 +458,6 @@ export default function DebtsPage() {
           <div className="text-center py-12 text-gray-400 text-sm">Belum ada catatan hutang</div>
         )}
 
-        {/* Detail per hutang */}
         {!loading && debts.map(debt => {
           const t = computeDebtTotals(debt)
           const isExpanded = expanded === debt.id
@@ -472,12 +467,11 @@ export default function DebtsPage() {
 
           return (
             <div key={debt.id} className="card p-5">
-              {/* Header kartu */}
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-base font-semibold text-gray-900">{debt.lenderName}</h3>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+                    <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${debt.status === 'PAID_OFF' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
                       {debt.status === 'PAID_OFF' ? 'Lunas' : 'Aktif'}
                     </span>
                   </div>
@@ -503,24 +497,24 @@ export default function DebtsPage() {
               {/* Summary 4 kartu */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                 <div className="p-2.5 rounded-lg bg-red-50">
-                  <p className="text-[11px] text-gray-500">Total Hutang</p>
+                  <p className="text-xs text-gray-500">Total Hutang</p>
                   <p className="text-sm font-bold text-red-700">{fmt(t.totalHutang)}</p>
-                  <p className="text-[10px] text-gray-400">Pokok + Semua Bunga</p>
+                  <p className="text-xs text-gray-400">Pokok + Semua Bunga</p>
                 </div>
                 <div className="p-2.5 rounded-lg bg-orange-50">
-                  <p className="text-[11px] text-gray-500">Sisa Hutang</p>
+                  <p className="text-xs text-gray-500">Sisa Hutang</p>
                   <p className="text-sm font-bold text-orange-700">{fmt(t.sisaHutang)}</p>
-                  <p className="text-[10px] text-gray-400">Total − Bunga Terbayar</p>
+                  <p className="text-xs text-gray-400">Total − Bunga Terbayar</p>
                 </div>
-                <div className="p-2.5 rounded-lg bg-indigo-50">
-                  <p className="text-[11px] text-gray-500">Bunga Sudah Dibayar</p>
-                  <p className="text-sm font-bold text-indigo-700">{fmt(t.bungaSudahDibayar)}</p>
-                  <p className="text-[10px] text-gray-400">{paidInterestCount}/{interestPayments.length} cicilan</p>
+                <div className="p-2.5 rounded-lg bg-brand-50">
+                  <p className="text-xs text-gray-500">Bunga Sudah Dibayar</p>
+                  <p className="text-sm font-bold text-brand-700">{fmt(t.bungaSudahDibayar)}</p>
+                  <p className="text-xs text-gray-400">{paidInterestCount}/{interestPayments.length} cicilan</p>
                 </div>
                 <div className="p-2.5 rounded-lg bg-gray-50">
-                  <p className="text-[11px] text-gray-500">Bunga per Siklus</p>
+                  <p className="text-xs text-gray-500">Bunga per Siklus</p>
                   <p className="text-sm font-bold text-gray-900">{fmt(debt.monthlyInterest)}</p>
-                  <p className="text-[10px] text-gray-400">{debt.interestRate}% × pokok</p>
+                  <p className="text-xs text-gray-400">{debt.interestRate}% × pokok</p>
                 </div>
               </div>
 
@@ -531,9 +525,8 @@ export default function DebtsPage() {
 
               {isExpanded && (
                 <div className="mt-3 border-t border-gray-100">
-                  {/* Cicilan Bunga */}
                   <div className="mt-2">
-                    <p className="text-xs font-semibold text-indigo-700 mb-1 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-brand-700 mb-1">
                       Cicilan Bunga ({paidInterestCount}/{interestPayments.length} lunas)
                     </p>
                     {interestPayments.map(p => (
@@ -541,10 +534,9 @@ export default function DebtsPage() {
                     ))}
                   </div>
 
-                  {/* Pelunasan Pokok */}
                   {principalPayment && (
                     <div className="mt-4 pt-3 border-t-2 border-dashed border-amber-200">
-                      <p className="text-xs font-semibold text-amber-700 mb-1 uppercase tracking-wide">
+                      <p className="text-xs font-semibold text-amber-700 mb-1">
                         Pelunasan Pokok · Transfer Terpisah
                       </p>
                       <PrincipalRow
@@ -564,7 +556,7 @@ export default function DebtsPage() {
         })}
       </main>
 
-      {/* ── Edit Hutang Modal ──────────────────────────────────────────────── */}
+      {/* Edit Hutang Modal */}
       {editDebt && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
@@ -583,14 +575,14 @@ export default function DebtsPage() {
                 <div>
                   <label className="label">Pokok Pinjaman</label>
                   <div className="input bg-gray-50 text-gray-500 cursor-not-allowed">{fmt(editDebt.principal)}</div>
-                  <p className="text-[11px] text-gray-400 mt-1">Tidak bisa diubah, hapus & buat ulang jika perlu</p>
+                  <p className="text-xs text-gray-400 mt-1">Tidak bisa diubah, hapus & buat ulang jika perlu</p>
                 </div>
                 <div>
                   <label className="label">Bunga per Siklus (%)</label>
                   <input aria-label="Bunga per Siklus (%)" type="number" step="0.01" className="input" value={editForm.interestRate}
                     onChange={e => setEditForm(f => ({ ...f, interestRate: e.target.value }))} />
                   {editForm.interestRate && (
-                    <p className="text-xs text-indigo-600 mt-1">
+                    <p className="text-xs text-brand-600 mt-1">
                       ≈ {fmt(Math.round(editDebt.principal * (parseFloat(editForm.interestRate)||0) / 100))} / siklus
                       {parseFloat(editForm.interestRate) !== editDebt.interestRate && (
                         <span className="text-amber-600 ml-1">(akan update semua cicilan belum bayar)</span>

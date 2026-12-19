@@ -162,7 +162,7 @@ export default function WorkloadPage() {
   const totalActive = workload.reduce((sum, w) => sum + w.activeCount, 0)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
@@ -188,10 +188,10 @@ export default function WorkloadPage() {
           {isManager && (
             <div className="flex gap-1 border-b border-gray-200">
               {[
-                { key: 'workload', label: '📊 Workload Tim' },
-                { key: 'gantt', label: '📅 Timeline Project' },
-                { key: 'kpi', label: '⭐ Nilai KPI Tim' },
-                { key: 'recap', label: '📋 Rekap Bulanan' },
+                { key: 'workload', label: 'Workload Tim' },
+                { key: 'gantt', label: 'Timeline Project' },
+                { key: 'kpi', label: 'Nilai KPI Tim' },
+                { key: 'recap', label: 'Rekap Bulanan' },
               ].map(tab => (
                 <button
                   key={tab.key}
@@ -231,12 +231,12 @@ export default function WorkloadPage() {
           )}
         </div>
 
-        {/* ── GANTT / TIMELINE TAB ── */}
+        {/* GANTT / TIMELINE TAB */}
         {activeTab === 'gantt' && isManager && (
           <GanttView workload={workload} dateFrom={dateFrom} dateTo={dateTo} />
         )}
 
-        {/* ── REKAP BULANAN TAB ── */}
+        {/* REKAP BULANAN TAB */}
         {activeTab === 'recap' && isManager && (
           <div className="space-y-4">
             <div className="card p-4 flex flex-wrap items-end gap-3">
@@ -273,7 +273,7 @@ export default function WorkloadPage() {
                       <th className="text-left px-3 py-2.5 font-semibold text-gray-600 whitespace-nowrap">Divisi</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-gray-600 whitespace-nowrap">Total Tugas</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-green-700 whitespace-nowrap">✓ Selesai</th>
-                      <th className="text-center px-3 py-2.5 font-semibold text-amber-700 whitespace-nowrap">⏳ Belum</th>
+                      <th className="text-center px-3 py-2.5 font-semibold text-amber-700 whitespace-nowrap">Belum</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-red-600 whitespace-nowrap">⚠ Terlambat</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-gray-600 whitespace-nowrap">Completion %</th>
                       <th className="text-center px-3 py-2.5 font-semibold text-gray-600 whitespace-nowrap">Hari Update</th>
@@ -343,10 +343,9 @@ export default function WorkloadPage() {
 
         {activeTab === 'workload' && !loading && !loadError && isManager && (
           <>
-            {/* Summary heatmap */}
             <details className="card border-t-4 border-blue-400 overflow-hidden">
               <summary className="px-5 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors border-b border-gray-100">
-                <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">📊</span>Distribusi Beban Kerja</h2>
+                <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2">Distribusi Beban Kerja</h2>
                 <span className="text-xs text-gray-400">▼</span>
               </summary>
               <div className="p-5">
@@ -356,8 +355,8 @@ export default function WorkloadPage() {
                     key={w.user.id}
                     onClick={() => setSelectedUser(selectedUser?.user.id === w.user.id ? null : w)}
                     className={clsx(
-                      'rounded-xl p-3 text-left transition-all duration-200 border-2 hover:shadow-md hover:-translate-y-0.5',
-                      selectedUser?.user.id === w.user.id ? 'border-brand-500 shadow-md' : 'border-transparent',
+                      'rounded-xl p-3 text-left transition-all duration-200 border-2 hover:shadow-sm hover:-translate-y-0.5',
+                      selectedUser?.user.id === w.user.id ? 'border-brand-500 shadow-sm' : 'border-transparent',
                       LOAD_COLOR(w.loadScore)
                     )}
                   >
@@ -388,7 +387,6 @@ export default function WorkloadPage() {
                 ))}
               </div>
 
-              {/* Legend */}
               <div className="flex flex-wrap gap-3 mt-4 text-xs text-gray-500">
                 <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-gray-200 inline-block" /> Kosong (0)</span>
                 <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-green-200 inline-block" /> Ringan (&le;2)</span>
@@ -403,7 +401,6 @@ export default function WorkloadPage() {
               <WorkloadWeightsEditor />
             )}
 
-            {/* Team comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <TeamColumn title="Divisi Event" members={eventTeam} onSelect={setSelectedUser} selectedId={selectedUser?.user.id} accentClass="border-emerald-400" />
               <TeamColumn title="Divisi Creative" members={creativeTeam} onSelect={setSelectedUser} selectedId={selectedUser?.user.id} accentClass="border-purple-400" />
@@ -417,7 +414,7 @@ export default function WorkloadPage() {
           <UserDetail data={selectedUser || workload[0]} session={session} teamList={teamList} canReassign={isManager} />
         )}
 
-        {/* ── TAB: NILAI KPI TIM ── */}
+        {/* TAB: NILAI KPI TIM */}
         {activeTab === 'kpi' && isManager && (
           <div className="space-y-4">
             <div className="card p-4 flex flex-wrap items-end gap-3">
@@ -440,7 +437,6 @@ export default function WorkloadPage() {
 
             {kpiTeam.length === 0 ? (
               <div className="card p-8 text-center text-gray-400 space-y-2">
-                <p className="text-3xl">📋</p>
                 <p className="font-medium">Tidak ada anggota tim yang bisa dinilai</p>
                 <p className="text-xs">PM/Produser dapat menilai anggota yang berada di bawah koordinasinya.</p>
               </div>
@@ -640,7 +636,7 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
 
       {/* Active task list — for delegation/reassignment */}
       <div className="mb-4">
-        <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2">Tugas Berjalan ({tasks.length})</h3>
+        <h3 className="text-xs font-semibold text-gray-600 mb-2">Tugas Berjalan ({tasks.length})</h3>
         {tasks.length === 0 ? (
           <p className="text-sm text-gray-400">Tidak ada tugas berjalan.</p>
         ) : (
@@ -679,7 +675,7 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
       </div>
 
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+        <h3 className="text-xs font-semibold text-gray-600">
           {showAll ? 'Semua Project' : 'Project Aktif'}
         </h3>
         <button onClick={() => setShowAll(!showAll)} className="text-xs text-brand-500 hover:text-brand-600">
@@ -711,7 +707,7 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
   )
 }
 
-// ── Gantt / Timeline view ────────────────────────────────────────────────
+// Gantt / Timeline view
 const STATUS_GANTT_COLOR = {
   HOLD: 'bg-gray-300',
   PITCHING: 'bg-blue-400',
@@ -798,11 +794,11 @@ function GanttView({ workload, dateFrom, dateTo }) {
   return (
     <div className="card p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-bold text-gray-800 flex items-center gap-2">📅 Timeline Project</h2>
+        <h2 className="text-sm font-bold text-gray-800 flex items-center gap-2">Timeline Project</h2>
         <div className="flex gap-1 ml-auto">
           {[{k:'person',l:'Per Orang'},{k:'division',l:'Per Divisi'}].map(g => (
             <button key={g.k} onClick={() => setGroupBy(g.k)}
-              className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${groupBy === g.k ? 'bg-violet-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+              className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${groupBy === g.k ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
               {g.l}
             </button>
           ))}
@@ -818,37 +814,31 @@ function GanttView({ workload, dateFrom, dateTo }) {
         <p className="text-sm text-gray-400 text-center py-8">Tidak ada project dengan tanggal dalam rentang ini.</p>
       ) : (
         <div className="overflow-x-auto">
-          {/* Timeline header */}
           <div className="relative h-6 border-b border-gray-200 mb-1" style={{ minWidth: '600px' }}>
             {monthTicks.map((t, i) => (
               <div key={i} className="absolute top-0 flex flex-col items-start" style={{ left: `${t.pct}%` }}>
                 <div className="h-full border-l border-dashed border-gray-200" />
-                <span className="text-[10px] text-gray-400 pl-1 whitespace-nowrap">{t.label}</span>
+                <span className="text-xs text-gray-400 pl-1 whitespace-nowrap">{t.label}</span>
               </div>
             ))}
             {todayPct >= 0 && todayPct <= 100 && (
               <div className="absolute top-0 bottom-0 border-l-2 border-red-400 border-dashed" style={{ left: `${todayPct}%` }}>
-                <span className="absolute -top-0 left-1 text-[9px] text-red-400 font-semibold whitespace-nowrap">Hari ini</span>
+                <span className="absolute -top-0 left-1 text-xs text-red-600 font-semibold whitespace-nowrap">Hari ini</span>
               </div>
             )}
           </div>
 
-          {/* Rows */}
           <div className="space-y-1" style={{ minWidth: '600px' }}>
             {rows.map((row, ri) => (
               <div key={ri} className="flex items-start gap-2">
-                {/* Person label */}
                 <div className="w-36 shrink-0 pt-1">
                   <p className="text-xs font-semibold text-gray-800 truncate">{row.label}</p>
-                  <p className="text-[10px] text-gray-400 truncate">{row.sub}</p>
+                  <p className="text-xs text-gray-400 truncate">{row.sub}</p>
                 </div>
-                {/* Bars track */}
                 <div className="flex-1 relative h-8 rounded bg-gray-50 border border-gray-100" style={{ minHeight: `${Math.max(32, row.projects.length * 20)}px` }}>
-                  {/* Today line */}
                   {todayPct >= 0 && todayPct <= 100 && (
                     <div className="absolute top-0 bottom-0 w-px bg-red-300 opacity-50 z-10" style={{ left: `${todayPct}%` }} />
                   )}
-                  {/* Project bars */}
                   {row.projects.map((p, pi) => {
                     const style = barStyle(p)
                     const color = STATUS_GANTT_COLOR[p.status] || 'bg-gray-300'
@@ -857,7 +847,7 @@ function GanttView({ workload, dateFrom, dateTo }) {
                       <div key={p.id}
                         onMouseEnter={() => setHovered(p.id)}
                         onMouseLeave={() => setHovered(null)}
-                        className={`absolute rounded-sm text-white text-[10px] font-medium overflow-hidden whitespace-nowrap px-1 flex items-center cursor-default transition-all ${color} ${isHov ? 'z-20 shadow-lg ring-2 ring-white opacity-100' : 'opacity-80'}`}
+                        className={`absolute rounded-sm text-white text-xs font-medium overflow-hidden whitespace-nowrap px-1 flex items-center cursor-default transition-all ${color} ${isHov ? 'z-20 shadow-lg ring-2 ring-white opacity-100' : 'opacity-80'}`}
                         style={{ ...style, top: `${pi * 20 + 4}px`, height: '16px' }}
                         title={`${p.code} · ${p.name}\n${p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID') : '?'} → ${p.endDate ? new Date(p.endDate).toLocaleDateString('id-ID') : '?'}\nStatus: ${p.status}`}
                       >
@@ -866,16 +856,14 @@ function GanttView({ workload, dateFrom, dateTo }) {
                     )
                   })}
                 </div>
-                {/* Load badge */}
-                <div className={`shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded mt-1 ${LOAD_COLOR(row.loadScore)}`}>
+                <div className={`shrink-0 text-xs font-bold px-1.5 py-0.5 rounded mt-1 ${LOAD_COLOR(row.loadScore)}`}>
                   {formatScore(row.loadScore)}
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Legend */}
-          <div className="flex flex-wrap gap-3 mt-3 text-[10px] text-gray-500">
+          <div className="flex flex-wrap gap-3 mt-3 text-xs text-gray-500">
             {Object.entries(STATUS_GANTT_COLOR).map(([s, c]) => (
               <span key={s} className="flex items-center gap-1">
                 <span className={`w-3 h-2 rounded-sm inline-block ${c}`} />

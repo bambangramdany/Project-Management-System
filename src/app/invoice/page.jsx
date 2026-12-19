@@ -16,7 +16,7 @@ const STATUS_META = {
   DRAFT:     { label: 'Draft',      color: 'bg-gray-100 text-gray-600' },
   ISSUED:    { label: 'Issued',     color: 'bg-blue-100 text-blue-700' },
   PAID:      { label: 'Lunas ✓',   color: 'bg-green-100 text-green-700' },
-  CANCELLED: { label: 'Cancelled',  color: 'bg-red-100 text-red-400' },
+  CANCELLED: { label: 'Cancelled',  color: 'bg-red-100 text-red-600' },
 }
 
 export default function InvoiceListPage() {
@@ -89,7 +89,7 @@ export default function InvoiceListPage() {
   const totalPaid   = invoices.filter(i => i.status === 'PAID').reduce((s,i) => s + i.totalAmount, 0)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-4">
 
@@ -104,8 +104,8 @@ export default function InvoiceListPage() {
           </div>
           {session?.user && ['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session.user.role) && (
             <Link href="/invoice/bulk-create"
-              className="text-sm px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 font-medium">
-              ⚡ Generate Invoice Massal
+              className="text-sm px-4 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700 font-medium">
+              Generate Invoice Massal
             </Link>
           )}
         </div>
@@ -114,10 +114,10 @@ export default function InvoiceListPage() {
         {sumRec ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {sumPending && (
-            <div className="card p-4 border-t-4 border-indigo-400 col-span-2 sm:col-span-1">
+            <div className="card p-4 border-t-4 border-brand-400 col-span-2 sm:col-span-1">
               <p className="text-xs text-gray-500">Belum ditagih (estimasi)</p>
-              <p className="text-xl font-bold text-indigo-700 mt-0.5">{fmt(sumPending.pendingValue)}</p>
-              <p className="text-[11px] text-gray-400">
+              <p className="text-xl font-bold text-brand-700 mt-0.5">{fmt(sumPending.pendingValue)}</p>
+              <p className="text-xs text-gray-400">
                 {sumPending.pendingCount} project selesai, belum ada invoice
                 {sumPending.pendingNoValue > 0 && ` · ${sumPending.pendingNoValue} belum ada nilainya`}
               </p>
@@ -126,12 +126,12 @@ export default function InvoiceListPage() {
           <div className="card p-4 border-t-4 border-amber-400">
             <p className="text-xs text-gray-500">Piutang belum dibayar</p>
             <p className="text-xl font-bold text-amber-700 mt-0.5">{fmt(sumRec.totalUnpaid)}</p>
-            <p className="text-[11px] text-gray-400">{sumRec.unpaidCount} invoice</p>
+            <p className="text-xs text-gray-400">{sumRec.unpaidCount} invoice</p>
           </div>
           <div className="card p-4 border-t-4 border-green-400">
             <p className="text-xs text-gray-500">Sudah dibayar</p>
             <p className="text-xl font-bold text-green-700 mt-0.5">{fmt(sumRec.totalPaid)}</p>
-            <p className="text-[11px] text-gray-400">{sumRec.paidCount} invoice · nilai invoice</p>
+            <p className="text-xs text-gray-400">{sumRec.paidCount} invoice · nilai invoice</p>
           </div>
         </div>
         ) : (
@@ -154,12 +154,11 @@ export default function InvoiceListPage() {
         {/* Tracking Invoice — dilihat direksi, diisi Finance */}
         {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && <InvoiceTracking refreshKey={trackKey} onChanged={() => { load(); setQueueKey(k => k + 1) }} />}
 
-        {/* Antrian Invoice */}
         {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && (
           <div className="card border-t-4 border-amber-400 overflow-hidden">
             <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-gray-100">
               <div>
-                <p className="text-sm font-semibold text-gray-800">⏳ Antrian Invoice · Perlu Segera Dibuat</p>
+                <p className="text-sm font-semibold text-gray-800">Antrian Invoice · Perlu Segera Dibuat</p>
                 <p className="text-xs text-gray-400 mt-0.5">Quotation WON yang tanggal pelaksanaannya sudah lewat &amp; belum ada invoice terkirim</p>
               </div>
               {!queueLoading && <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">{queue.length}</span>}
@@ -176,9 +175,9 @@ export default function InvoiceListPage() {
                       <p className="font-medium text-gray-800 truncate">{q.eventName}</p>
                       <p className="text-sm text-gray-500">{q.clientName}</p>
                       <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                        <span className="text-[10px] text-gray-400 font-mono">{q.quotationNumber}</span>
-                        {q.execDate && <span className="text-[10px] text-amber-600">Selesai: {fmtDate(q.execDate)}</span>}
-                        {q.draftInvoiceNumber && <span className="text-[10px] text-blue-500">Draft: {q.draftInvoiceNumber}</span>}
+                        <span className="text-xs text-gray-400 font-mono">{q.quotationNumber}</span>
+                        {q.execDate && <span className="text-xs text-amber-600">Selesai: {fmtDate(q.execDate)}</span>}
+                        {q.draftInvoiceNumber && <span className="text-xs text-blue-500">Draft: {q.draftInvoiceNumber}</span>}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -197,7 +196,6 @@ export default function InvoiceListPage() {
           </div>
         )}
 
-        {/* Modal Tandai Terkirim */}
         {markModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setMarkModal(null)}>
             <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
@@ -228,7 +226,6 @@ export default function InvoiceListPage() {
           </div>
         )}
 
-        {/* Filter */}
         <div className="flex gap-2 flex-wrap">
           {['all','DRAFT','ISSUED','PAID','CANCELLED'].map(s => (
             <button key={s} onClick={() => setFilter(s)}
@@ -240,7 +237,6 @@ export default function InvoiceListPage() {
           ))}
         </div>
 
-        {/* List */}
         <div className="card divide-y divide-gray-100">
           {loading && <div className="py-10 text-center text-sm text-gray-400">Memuat invoice...</div>}
           {!loading && loadError && <LoadError what="daftar invoice" onRetry={load} />}
@@ -256,9 +252,9 @@ export default function InvoiceListPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-xs text-gray-400">{inv.invoiceNumber}</span>
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${st.color}`}>{st.label}</span>
-                    {inv.isDP && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">DP</span>}
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">{inv.mode}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${st.color}`}>{st.label}</span>
+                    {inv.isDP && <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">DP</span>}
+                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">{inv.mode}</span>
                   </div>
                   <p className="font-medium text-gray-800 mt-0.5">{inv.financeEventName || inv.quotation?.eventName}</p>
                   <p className="text-sm text-gray-500">{inv.financeClientName || inv.quotation?.clientName}</p>

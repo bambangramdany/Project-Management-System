@@ -47,10 +47,10 @@ function MarginBadge({ value }) {
     : value >= 10 ? 'bg-yellow-100 text-yellow-700'
     : value >= 0  ? 'bg-orange-100 text-orange-700'
     : 'bg-red-100 text-red-700'
-  return <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls}`}>{pctStr(value)}</span>
+  return <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${cls}`}>{pctStr(value)}</span>
 }
 
-function SummaryCard({ label, value, sub, icon, colorKey }) {
+function SummaryCard({ label, value, sub, colorKey }) {
   const colors = {
     blue:    { border: 'border-blue-400',    icon: 'bg-blue-100 text-blue-600',    val: 'text-blue-700' },
     orange:  { border: 'border-orange-400',  icon: 'bg-orange-100 text-orange-600',  val: 'text-orange-700' },
@@ -62,11 +62,10 @@ function SummaryCard({ label, value, sub, icon, colorKey }) {
   return (
     <div className={`card border-t-4 ${cl.border} p-4`}>
       <div className="flex items-center gap-2 mb-2">
-        <span className={`w-7 h-7 rounded-lg ${cl.icon} flex items-center justify-center text-sm`}>{icon}</span>
         <span className="text-xs text-gray-500 leading-tight">{label}</span>
       </div>
       <div className={`text-base sm:text-lg font-bold ${cl.val}`}>{value}</div>
-      <div className="text-[10px] text-gray-400 mt-0.5 leading-tight">{sub}</div>
+      <div className="text-xs text-gray-400 mt-0.5 leading-tight">{sub}</div>
     </div>
   )
 }
@@ -105,11 +104,10 @@ export default function PnLPage() {
   const { rows = [], totals = {}, opexByCategory = {} } = data || {}
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link href="/finance" className="text-xs text-gray-400 hover:text-gray-600">← Kembali ke Keuangan</Link>
@@ -130,24 +128,21 @@ export default function PnLPage() {
           <div className="card"><LoadError what="laporan P&L" onRetry={() => setReloadKey(k => k + 1)} /></div>
         ) : (
           <>
-            {/* Summary Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               <SummaryCard label="Total Revenue" value={fmtRp(totals.revenue)}
-                sub={`Terkumpul: ${fmtRp(totals.revenueCollected)}`} icon="📈" colorKey="blue" />
+                sub={`Terkumpul: ${fmtRp(totals.revenueCollected)}`} colorKey="blue" />
               <SummaryCard label="HPP (Biaya Project)" value={fmtRp(totals.hpp)}
-                sub={`PR: ${fmtRp(totals.hppPR)} · Langsung: ${fmtRp(totals.hppDirect)}`} icon="📤" colorKey="orange" />
+                sub={`PR: ${fmtRp(totals.hppPR)} · Langsung: ${fmtRp(totals.hppDirect)}`} colorKey="orange" />
               <SummaryCard label="Gross Profit" value={fmtRp(totals.grossProfit)}
-                sub={`Margin: ${pctStr(totals.grossMarginPct)}`} icon="💰"
+                sub={`Margin: ${pctStr(totals.grossMarginPct)}`}
                 colorKey={totals.grossProfit >= 0 ? 'emerald' : 'red'} />
               <SummaryCard label="Total Opex" value={fmtRp(totals.opex)}
-                sub="Biaya operasional" icon="🏢" colorKey="rose" />
+                sub="Biaya operasional" colorKey="rose" />
               <SummaryCard label="Net Profit" value={fmtRp(totals.netProfit)}
                 sub={`Margin nett: ${pctStr(totals.netMarginPct)}`}
-                icon={totals.netProfit >= 0 ? '✅' : '⚠️'}
                 colorKey={totals.netProfit >= 0 ? 'emerald' : 'red'} />
             </div>
 
-            {/* Monthly Breakdown Table */}
             <div className="card">
               <div className="px-5 py-4 border-b border-gray-100">
                 <h3 className="text-sm font-semibold text-gray-700">Rincian Per Bulan</h3>
@@ -219,7 +214,6 @@ export default function PnLPage() {
               </div>
             </div>
 
-            {/* Opex Breakdown */}
             {Object.keys(opexByCategory).length > 0 && (
               <div className="card p-5">
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">Rincian Opex per Kategori</h3>
@@ -236,7 +230,6 @@ export default function PnLPage() {
               </div>
             )}
 
-            {/* Methodology note */}
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-700 space-y-1">
               <p className="font-semibold">Catatan Metodologi</p>
               <p>• <strong>Revenue</strong>: Nilai Receivable (invoice/piutang) yang dibuat dalam periode ini, terlepas dari status pembayaran.</p>

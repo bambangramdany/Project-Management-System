@@ -150,13 +150,12 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
   return (
     <div className="space-y-4">
 
-      {/* Actions bar */}
       {canManage && (
         <div className="flex flex-wrap gap-2 justify-end">
           <button
             onClick={openLinkPicker}
             className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
-            🔗 Hubungkan Quotation
+            Hubungkan Quotation
           </button>
           <Link
             href={`/quotation/new?projectId=${project.id}`}
@@ -166,7 +165,6 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
         </div>
       )}
 
-      {/* Link picker modal */}
       {showLinkPicker && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
           <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-xl w-full max-w-lg">
@@ -190,7 +188,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-xs text-gray-400">{q.quotationNumber}</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${st.color}`}>{st.label}</span>
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full ${st.color}`}>{st.label}</span>
                         </div>
                         <p className="text-sm font-medium text-gray-800 truncate">{q.eventName}</p>
                         <p className="text-xs text-gray-500">{q.clientName} · {fmt(totals.grand)}</p>
@@ -208,7 +206,6 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
         </div>
       )}
 
-      {/* Quotation list */}
       {loading && <div className="py-8 text-center text-sm text-gray-400">Memuat...</div>}
 
       {!loading && quotations.length === 0 && (
@@ -227,8 +224,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
         const totals = calcTotals(q)
 
         return (
-          <div key={q.id} className="card border-t-4 border-indigo-300 overflow-hidden">
-            {/* Header */}
+          <div key={q.id} className="card border-t-4 border-brand-300 overflow-hidden">
             <div className="px-5 py-4 flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -241,21 +237,20 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
               </div>
               <div className="text-right shrink-0">
                 <p className="font-bold text-gray-900">{fmt(totals.grand)}</p>
-                {q.includesPpn && <p className="text-[11px] text-gray-400">incl. PPN {q.ppnPercent}%</p>}
+                {q.includesPpn && <p className="text-xs text-gray-400">incl. PPN {q.ppnPercent}%</p>}
                 <Link href={`/quotation/${q.id}`} className="text-xs text-brand hover:underline mt-1 block">
-                  Lihat Detail →
+                  Lihat Detail
                 </Link>
               </div>
             </div>
 
-            {/* Summary sections */}
             <div className="border-t border-gray-100 divide-y divide-gray-50">
               {(q.sections || []).map(sec => {
                 const secTotal = (sec.items || []).reduce((s, i) => s + (i.subtotal || 0), 0)
                 return (
                   <div key={sec.id} className="px-5 py-2.5 flex items-center justify-between text-sm">
                     <span className="text-gray-600">
-                      <span className="font-semibold text-indigo-600 mr-1">{sec.letter}.</span>
+                      <span className="font-semibold text-brand-600 mr-1">{sec.letter}.</span>
                       {sec.name}
                       <span className="text-gray-400 text-xs ml-1">({(sec.items || []).length} item)</span>
                     </span>
@@ -263,7 +258,6 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                   </div>
                 )
               })}
-              {/* Totals */}
               <div className="px-5 py-2.5 bg-gray-50 space-y-1">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Sub Total</span>
@@ -288,12 +282,11 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
               </div>
             </div>
 
-            {/* Approval buttons */}
             <div className="px-5 py-3 border-t border-gray-100 flex flex-wrap gap-2 items-center">
               {q.status === 'DRAFT' && canManage && (
                 <button onClick={() => approveAction(q.id, 'submit')}
-                  className="text-sm px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
-                  Ajukan Approval →
+                  className="text-sm px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700">
+                  Ajukan Approval
                 </button>
               )}
               {q.status === 'PENDING_WULAN' && canApprove && (
@@ -328,7 +321,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                   </button>
                   <button onClick={() => markWon(q.id)}
                     className="text-sm px-3 py-1.5 rounded-lg bg-green-700 text-white hover:bg-green-800">
-                    🏆 Won
+                    Won
                   </button>
                 </>
               )}
@@ -355,7 +348,6 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                 </div>
               )}
 
-              {/* Signature info */}
               <div className="ml-auto text-xs text-gray-400 text-right">
                 {q.picQuotation && <span>Prepared by: {q.picQuotation.name}</span>}
                 {q.approver1 && <span className="ml-2">· {q.approver1.name}</span>}

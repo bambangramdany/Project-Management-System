@@ -128,7 +128,6 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
       <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-2xl w-full max-w-2xl my-6">
         <DialogKeyboard onClose={onClose} />
 
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b">
           <div>
             <h2 className="font-bold text-gray-900 text-lg">Buat Invoice</h2>
@@ -156,7 +155,7 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
 
           {/* Add Cost: gabung ke invoice ini atau ditagih terpisah */}
           {(billing.addCosts.length > 0 || billing.carried.length > 0) && (
-            <div className="border border-indigo-100 bg-indigo-50/40 rounded-lg p-3 space-y-2">
+            <div className="border border-brand-100 bg-brand-50/40 rounded-lg p-3 space-y-2">
               <p className="text-sm font-medium text-gray-800">Add Cost project ini</p>
               {billing.carried.map(a => (
                 <p key={a.id} className="text-xs text-gray-600">✓ <span className="font-mono">{a.quotationNumber}</span>, sudah digabung di termin sebelumnya, ikut di invoice ini</p>
@@ -170,12 +169,12 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
                     Gabungkan <span className="font-mono">{a.quotationNumber}</span>
                     {a.eventName && <span className="text-gray-500"> {a.eventName}</span>}
                     <span className="text-gray-500"> · {fmt(a.total)}</span>
-                    {!a.compatible && <span className="block text-[11px] text-amber-700">Tidak bisa digabung ({a.reason}), buat invoice terpisah dari quotation Add Cost-nya.</span>}
+                    {!a.compatible && <span className="block text-xs text-amber-700">Tidak bisa digabung ({a.reason}), buat invoice terpisah dari quotation Add Cost-nya.</span>}
                   </span>
                 </label>
               ))}
               {billing.addCosts.length > 0 && (
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs text-gray-500">
                   Dicentang = item Add Cost ditambahkan sesudah item quotation ini, total/agency fee/PPN dihitung gabungan, dan Add Cost tidak muncul lagi sebagai belum ditagih.
                   Tidak dicentang = Add Cost ditagih dengan invoice sendiri.
                 </p>
@@ -183,7 +182,6 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
             </div>
           )}
 
-          {/* Totals summary */}
           <div className="bg-gray-50 rounded-lg p-3 flex flex-wrap gap-4 text-sm">
             <div><span className="text-gray-500">Sub Total:</span> <span className="font-medium">{fmt(totals.sub)}</span></div>
             {quotation.agencyFeePercent > 0 && <div><span className="text-gray-500">Agency Fee:</span> <span className="font-medium">{fmt(totals.agencyFeeAmt)}</span></div>}
@@ -191,7 +189,6 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
             <div className="ml-auto"><span className="text-gray-500">Grand Total:</span> <span className="font-bold text-brand">{fmt(totals.grand)}</span></div>
           </div>
 
-          {/* Mode */}
           <div>
             <label className="label">Mode PDF Invoice</label>
             <div className="flex rounded-lg overflow-hidden border border-gray-200 w-fit">
@@ -200,13 +197,12 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
                   className={`px-4 py-2 text-sm font-medium transition-colors ${
                     mode === m ? 'bg-brand text-white' : 'text-gray-600 hover:bg-gray-50'
                   }`}>
-                  {m === 'DETAIL' ? '📋 Detail (item per item)' : '📄 Summary (1 baris)'}
+                  {m === 'DETAIL' ? 'Detail (item per item)' : 'Summary (1 baris)'}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* DP option */}
           <div className="border border-amber-200 rounded-lg p-3 space-y-2 bg-amber-50/40">
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={isDP} onChange={e => { setIsDP(e.target.checked); if (!e.target.checked) setDpExcludePpn(false) }} className="w-4 h-4" />
@@ -240,7 +236,6 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
             )}
           </div>
 
-          {/* Finance names */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="label">Nama Klien (versi Finance / klien) *</label>
@@ -284,7 +279,6 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
             </div>
           </div>
 
-          {/* Total override */}
           <div>
             <label className="label">
               Total Invoice <span className="text-gray-400">(default: {isDP && dpAmount ? `DP ${fmt(parseFloat(dpAmount))}` : fmt(totals.grand)}{' · ubah jika ada penyesuaian'})</span>
@@ -300,7 +294,6 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
               onChange={e => setNotes(e.target.value)} />
           </div>
 
-          {/* Final total */}
           <div className="bg-brand/5 rounded-lg px-4 py-3 flex items-center justify-between">
             <span className="text-sm font-medium text-gray-700">Total yang akan ditagihkan:</span>
             <span className="text-xl font-bold text-brand">{fmt(effectiveTotal)}</span>
@@ -309,7 +302,6 @@ export default function CreateInvoiceModal({ quotation, onClose, onCreated }) {
           {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
 
-        {/* Footer */}
         <div className="flex justify-end gap-3 px-6 py-4 border-t bg-gray-50 rounded-b-xl">
           <button onClick={onClose} className="btn-secondary text-sm">Batal</button>
           <button onClick={submit} disabled={saving} className="btn-primary text-sm">

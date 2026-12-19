@@ -771,7 +771,7 @@ export default function FinancePage() {
     ? forecastProjects.filter(p => p.pic?.id === session.user.id || p.picId === session.user.id || p.members?.some(m => (m.user?.id || m.userId) === session.user.id))
     : forecastProjects
 
-  // ── Computed values for alert strip ────────────────────────────────────────
+  // Computed values for alert strip
   const urgentPayments = payments.filter(p => {
     if (p.status === 'PENDING_OWNER')          return role === 'OWNER'
     if (p.status === 'PENDING_DIRECTOR')       return role === 'OWNER' || (role === 'DIRECTOR' && session.user.divisi === p.project?.division)
@@ -826,24 +826,23 @@ export default function FinancePage() {
   // Tab definitions per role
   const isAnalyticsRole = role === 'OWNER' || role === 'FINANCE' || role === 'DIRECTOR' || isFinanceDirector(session.user)
   const tabs = [
-    { key: 'pm',      label: '📋 Forecast & Pengajuan', show: true },
-    { key: 'finance', label: '💳 Pembayaran & Piutang',  show: true },
-    { key: 'laporan', label: '📊 Laporan & Analitik',    show: isAnalyticsRole },
+    { key: 'pm',      label: 'Forecast & Pengajuan', show: true },
+    { key: 'finance', label: 'Pembayaran & Piutang',  show: true },
+    { key: 'laporan', label: 'Laporan & Analitik',    show: isAnalyticsRole },
   ].filter(t => t.show)
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-2 sm:px-6 lg:px-8 py-6 space-y-5 overflow-x-hidden">
 
-        {/* ── Header ── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
           <BackButton />
             <h1 className="text-xl font-bold text-gray-900">Finance</h1>
             {isAnalyticsRole && (
-              <Link href="/finance/pnl" className="text-xs text-indigo-600 hover:text-indigo-800 font-medium">
-                📊 Lihat Laporan P&L →
+              <Link href="/finance/pnl" className="text-xs text-brand-600 hover:text-brand-800 font-medium">
+                Lihat Laporan P&L
               </Link>
             )}
           </div>
@@ -854,7 +853,7 @@ export default function FinancePage() {
           )}
         </div>
 
-        {/* ── Alert Strip (selalu tampil di semua tab) ── */}
+        {/* Alert Strip (selalu tampil di semua tab) */}
         {(urgentPayments.length > 0 || overdueReceivables.length > 0) && (
           <div className="flex flex-wrap gap-2">
             {urgentPayments.length > 0 && (
@@ -865,7 +864,7 @@ export default function FinancePage() {
                 <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-bold shrink-0">{urgentPayments.length}</span>
                 <div>
                   <p className="text-xs font-semibold text-amber-800">Pengajuan menunggu tindakan</p>
-                  <p className="text-[10px] text-amber-600">Klik untuk langsung ke daftar →</p>
+                  <p className="text-xs text-amber-600">Klik untuk langsung ke daftar</p>
                 </div>
               </button>
             )}
@@ -877,14 +876,13 @@ export default function FinancePage() {
                 <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-red-500 text-white text-xs font-bold shrink-0">{overdueReceivables.length}</span>
                 <div>
                   <p className="text-xs font-semibold text-red-800">Piutang lewat jatuh tempo</p>
-                  <p className="text-[10px] text-red-600">Total: {formatRupiah(overdueReceivables.reduce((s, r) => s + r.amount, 0))} →</p>
+                  <p className="text-xs text-red-600">Total: {formatRupiah(overdueReceivables.reduce((s, r) => s + r.amount, 0))}</p>
                 </div>
               </button>
             )}
           </div>
         )}
 
-        {/* ── Tab Navigation ── */}
         <div className="flex gap-1 bg-white rounded-xl p-1 shadow-sm border border-gray-100">
           {tabs.map(t => (
             <button
@@ -898,10 +896,10 @@ export default function FinancePage() {
             >
               {t.label}
               {t.key === 'finance' && urgentPayments.length > 0 && (
-                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-bold">{urgentPayments.length}</span>
+                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-xs font-bold">{urgentPayments.length}</span>
               )}
               {t.key === 'finance' && overdueReceivables.length > 0 && (
-                <span className="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-bold">{overdueReceivables.length}</span>
+                <span className="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-orange-500 text-white text-xs font-bold">{overdueReceivables.length}</span>
               )}
             </button>
           ))}
@@ -912,7 +910,7 @@ export default function FinancePage() {
         ══════════════════════════════════════════════════════════════ */}
         {activeTab === 'pm' && <>
 
-        {/* ── 1. Form Ajukan Pembayaran ── */}
+        {/* 1. Form Ajukan Pembayaran */}
         {showForm && canCreate && (
           <form onSubmit={submitRequest} className="card p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1010,11 +1008,10 @@ export default function FinancePage() {
         ══════════════════════════════════════════════════════════════ */}
         {activeTab === 'finance' && <>
 
-        {/* ── 2. PENGAJUAN PEMBAYARAN ── */}
-        <div id="payment-section" className="card p-4 space-y-3 border-t-4 border-purple-400">
+        {/* 2. PENGAJUAN PEMBAYARAN */}
+        <div id="payment-section" className="card p-4 space-y-3 border-t-4 border-brand-400">
           <div className="flex items-center justify-between gap-3 flex-wrap pb-2 border-b border-gray-100">
             <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center text-xs">🧾</span>
               Pengajuan Pembayaran
             </h2>
             <div className="flex items-center gap-3">
@@ -1045,11 +1042,11 @@ export default function FinancePage() {
           <div className="flex gap-1 bg-gray-100 rounded-lg p-1 w-fit">
             <button
               onClick={() => setPaymentTab('urgent')}
-              className={`text-xs px-3 py-1.5 rounded-md font-medium transition-all ${paymentTab === 'urgent' ? 'bg-white text-purple-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`text-xs px-3 py-1.5 rounded-md font-medium transition-all ${paymentTab === 'urgent' ? 'bg-white text-brand-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
             >
-              🔴 Perlu Ditindaki
+              Perlu Ditindaki
               {urgentPayments.length > 0 && (
-                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-[10px] font-bold">{urgentPayments.length}</span>
+                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-xs font-bold">{urgentPayments.length}</span>
               )}
             </button>
             <button
@@ -1060,7 +1057,6 @@ export default function FinancePage() {
             </button>
           </div>
 
-          {/* Invoice aging alert */}
           {(() => {
             const noInvoice = payments.filter(p => ['APPROVED_BY_DIRECTOR','PAID'].includes(p.status) && !p.invoiceNumber)
             const overdue = noInvoice.filter(p => {
@@ -1071,12 +1067,11 @@ export default function FinancePage() {
             return (
               <button onClick={() => { setPaymentTab('all'); setFilterStatus('NO_INVOICE') }}
                 className="w-full flex items-center gap-3 bg-orange-50 border border-orange-200 rounded-xl px-4 py-2.5 text-xs text-left hover:bg-orange-100 transition-colors">
-                <span className="text-xl">🧾</span>
                 <div>
                   <span className="font-semibold text-orange-700">{noInvoice.length} payment belum dilampirkan invoice vendor</span>
                   {overdue.length > 0 && <span className="ml-2 text-red-600 font-bold">· {overdue.length} sudah &gt;7 hari</span>}
                 </div>
-                <span className="ml-auto text-orange-500 font-semibold">Lihat →</span>
+                <span className="ml-auto text-orange-500 font-semibold">Lihat</span>
               </button>
             )
           })()}
@@ -1158,7 +1153,7 @@ export default function FinancePage() {
                         })}
                         className="text-xs px-3 py-1 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 active:scale-95 font-medium transition-all"
                       >
-                        💳 Tandai Sudah Dibayar
+                        Tandai Sudah Dibayar
                       </button>
                     </div>
                   )}
@@ -1169,15 +1164,14 @@ export default function FinancePage() {
           </div>
         </div>
 
-        {/* ── 3. PIUTANG / INVOICE KLIEN ── */}
+        {/* 3. PIUTANG / INVOICE KLIEN */}
         {receivables && (
           <div id="receivable-section" className="card p-4 space-y-3 border-t-4 border-cyan-400">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
               <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-600 flex items-center justify-center text-xs">📄</span>
                 Piutang / Invoice Klien
                 {overdueReceivables.length > 0 && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-semibold animate-pulse">{overdueReceivables.length} lewat jatuh tempo</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-semibold animate-pulse">{overdueReceivables.length} lewat jatuh tempo</span>
                 )}
               </h2>
               {(role === 'OWNER' || role === 'FINANCE' || role === 'DIRECTOR' || isFinanceDirector(session.user)) && (
@@ -1188,16 +1182,16 @@ export default function FinancePage() {
             </div>
 
             {pendingSummary && pendingSummary.pendingCount > 0 && (
-              <Link href="/invoice" className="block p-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-100">
+              <Link href="/invoice" className="block p-3 rounded-lg bg-brand-50 hover:bg-brand-100 border border-brand-100">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="text-xs text-gray-500">Belum ditagih (estimasi), project selesai {pendingSummary.windowDays} hari terakhir, belum ada invoice</p>
-                    <p className="text-lg font-bold text-indigo-700">{formatRupiah(pendingSummary.pendingValue)}</p>
+                    <p className="text-lg font-bold text-brand-700">{formatRupiah(pendingSummary.pendingValue)}</p>
                     <p className="text-xs text-gray-400">
                       {pendingSummary.pendingCount} project{pendingSummary.pendingNoValue > 0 && ` · ${pendingSummary.pendingNoValue} belum ada nilainya`} · belum termasuk piutang di bawah
                     </p>
                   </div>
-                  <span className="text-xs font-medium text-indigo-700 shrink-0">Buka Invoice →</span>
+                  <span className="text-xs font-medium text-brand-700 shrink-0">Buka Invoice</span>
                 </div>
               </Link>
             )}
@@ -1214,10 +1208,8 @@ export default function FinancePage() {
               </div>
             </div>
 
-            {/* Search & Filter */}
             <div className="flex flex-col sm:flex-row gap-2">
               <div className="relative flex-1">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
                 <input
                   className="input pl-8 text-sm"
                   placeholder="Cari klien, project, no. invoice, PO..."
@@ -1308,10 +1300,10 @@ export default function FinancePage() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            {r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 font-semibold border border-cyan-200">Draft</span>}
-                            {r.status === 'PAID' && !r.isVirtual && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Lunas ✓</span>}
-                            {r.status === 'PAID' && r.paidWithoutKas && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600" title="Lunas dicatat tanpa membuat Kas Masuk, pembayarannya sudah tercatat di kas secara terpisah">kas dicatat terpisah</span>}
-                            {overdue && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium animate-pulse">⚠ Lewat Tenggat</span>}
+                            {r.isVirtual && <span className="text-xs px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 font-semibold border border-cyan-200">Draft</span>}
+                            {r.status === 'PAID' && !r.isVirtual && <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Lunas ✓</span>}
+                            {r.status === 'PAID' && r.paidWithoutKas && <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600" title="Lunas dicatat tanpa membuat Kas Masuk, pembayarannya sudah tercatat di kas secara terpisah">kas dicatat terpisah</span>}
+                            {overdue && <span className="text-xs px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 font-medium animate-pulse">⚠ Lewat Tenggat</span>}
                             <p className="text-sm font-semibold text-gray-800">{r.clientName}</p>
                           </div>
                           <p className="text-xs text-gray-500 mt-0.5">
@@ -1319,12 +1311,12 @@ export default function FinancePage() {
                             {r.project && <span className="text-gray-400"> · {r.project.code}</span>}
                           </p>
                           <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
-                            {r.invoiceNumber && <span className="text-[11px] text-gray-500">Invoice: <span className="font-medium">{r.invoiceNumber}</span></span>}
-                            {r.poNumber && <span className="text-[11px] text-gray-500">PO: <span className="font-medium">{r.poNumber}</span></span>}
-                            {r.taxInvoiceNumber && <span className="text-[11px] text-gray-500">Faktur Pajak: <span className="font-medium">{r.taxInvoiceNumber}</span></span>}
-                            {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-indigo-600 hover:underline">📎 {r.fileName || 'Lampiran'}</a>}
+                            {r.invoiceNumber && <span className="text-xs text-gray-500">Invoice: <span className="font-medium">{r.invoiceNumber}</span></span>}
+                            {r.poNumber && <span className="text-xs text-gray-500">PO: <span className="font-medium">{r.poNumber}</span></span>}
+                            {r.taxInvoiceNumber && <span className="text-xs text-gray-500">Faktur Pajak: <span className="font-medium">{r.taxInvoiceNumber}</span></span>}
+                            {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-600 hover:underline">{r.fileName || 'Lampiran'}</a>}
                           </div>
-                          <p className="text-[11px] text-gray-400 mt-0.5">
+                          <p className="text-xs text-gray-400 mt-0.5">
                             {r.dueDate ? `Jatuh tempo ${new Date(r.dueDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}` : ''}
                             {r.status === 'PAID' && r.paidAt ? `${r.dueDate ? ' · ' : ''}Dibayar ${new Date(r.paidAt).toLocaleDateString('id-ID', { dateStyle: 'medium' })}` : ''}
                             {r.notes ? ` · ${r.notes}` : ''}
@@ -1334,7 +1326,7 @@ export default function FinancePage() {
                         <div className="text-right shrink-0">
                           <p className="text-sm font-bold text-gray-800">{formatRupiah(r.amount)}</p>
                           {r.status === 'PAID' && r.paidAmount && r.paidAmount !== r.amount && (
-                            <p className="text-[11px] text-emerald-600">Diterima {formatRupiah(r.paidAmount)}</p>
+                            <p className="text-xs text-emerald-600">Diterima {formatRupiah(r.paidAmount)}</p>
                           )}
                         </div>
                       </div>
@@ -1374,12 +1366,11 @@ export default function FinancePage() {
         ══════════════════════════════════════════════════════════════ */}
         {activeTab === 'laporan' && <>
 
-        {/* ── 4. FORECAST KEBUTUHAN DANA VENDOR ── */}
+        {/* 4. FORECAST KEBUTUHAN DANA VENDOR */}
         {cashflow && (
           <div className="card p-4 space-y-3 border-t-4 border-orange-400">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
               <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs">💸</span>
                 Forecast Kebutuhan Dana Vendor
               </h2>
               <div className="flex items-center gap-3">
@@ -1418,7 +1409,7 @@ export default function FinancePage() {
           </div>
         )}
 
-        {/* ── 5. ANALYTICS: Revenue, Margin, Profitabilitas ── */}
+        {/* 5. ANALYTICS: Revenue, Margin, Profitabilitas */}
         {/* Hanya OWNER, FINANCE (Antoni), dan DIRECTOR (termasuk Direktur Finance) */}
         {(role === 'OWNER' || role === 'FINANCE' || role === 'DIRECTOR' || isFinanceDirector(session.user)) && profitability && profitability.byClient.length > 0 && (
           <RevenuePerClientCard rows={profitability.byClient} rowsByDivision={profitability.byClientDivision} />
@@ -1427,7 +1418,6 @@ export default function FinancePage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-200">
               <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs">📊</span>
                 Laporan Margin per Divisi
               </h2>
               <button
@@ -1441,7 +1431,7 @@ export default function FinancePage() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {marginReport.divisions.map(d => (
-                <div key={d.division} className="rounded-2xl bg-gradient-to-br from-brand-50 to-orange-50 border border-brand-100 p-4 space-y-3 shadow-sm hover:shadow-md transition-shadow">
+                <div key={d.division} className="rounded-2xl bg-brand-50 border border-brand-100 p-4 space-y-3 shadow-sm hover:shadow-sm transition-shadow">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-gray-900">{DIVISION_LABEL[d.division] || d.division}</h3>
                     <span className="text-xs text-gray-500">{d.projects.length} project</span>
@@ -1485,11 +1475,10 @@ export default function FinancePage() {
         ══════════════════════════════════════════════════════════════ */}
         {activeTab === 'pm' && <>
 
-        {/* ── 6. FORECAST BUDGET per PROJECT ── */}
+        {/* 6. FORECAST BUDGET per PROJECT */}
         <div className="card p-4 space-y-3 border-t-4 border-blue-400">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
             <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs">📋</span>
               Forecast Budget per Project
             </h2>
             {budgetProjectId && budgetItems.length > 0 && (
@@ -1518,25 +1507,25 @@ export default function FinancePage() {
 
           {budgetProjectId && budgetLoading && <p className="text-sm text-gray-400">Memuat...</p>}
 
-          {/* ── Tab selector: Forecast | Pengeluaran Aktual ── */}
+          {/* Tab selector: Forecast | Pengeluaran Aktual */}
           {budgetProjectId && !budgetLoading && (
             <div className="flex rounded-xl overflow-hidden border border-gray-200 w-fit">
-              {[['forecast','📋 Forecast Budget'], ['expenses','💸 Pengeluaran Aktual']].map(([key, label]) => (
+              {[['forecast','Forecast Budget'], ['expenses','Pengeluaran Aktual']].map(([key, label]) => (
                 <button
                   key={key}
                   onClick={() => setBudgetActiveTab(key)}
-                  className={`px-4 py-2 text-xs font-semibold transition-colors ${budgetActiveTab === key ? 'bg-violet-600 text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                  className={`px-4 py-2 text-xs font-semibold transition-colors ${budgetActiveTab === key ? 'bg-brand-600 text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
                 >
                   {label}
                   {key === 'expenses' && directExpenses.length > 0 && (
-                    <span className="ml-1.5 bg-violet-100 text-violet-700 rounded-full px-1.5 py-0.5 text-[10px]">{directExpenses.length}</span>
+                    <span className="ml-1.5 bg-brand-100 text-brand-700 rounded-full px-1.5 py-0.5 text-xs">{directExpenses.length}</span>
                   )}
                 </button>
               ))}
             </div>
           )}
 
-          {/* ── PANEL: Pengeluaran Aktual (Direct Expenses) ── */}
+          {/* PANEL: Pengeluaran Aktual (Direct Expenses) */}
           {budgetProjectId && !budgetLoading && budgetActiveTab === 'expenses' && (
             <div className="space-y-3">
               {/* Summary: total pengeluaran vs forecast */}
@@ -1548,22 +1537,21 @@ export default function FinancePage() {
                 return (
                   <div className="grid grid-cols-3 gap-3">
                     <div className="rounded-xl bg-blue-50 border border-blue-100 p-3">
-                      <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Forecast Budget</p>
+                      <p className="text-xs text-gray-500 font-medium">Forecast Budget</p>
                       <p className="text-lg font-bold text-blue-700 mt-0.5">{formatRupiah(totalFore)}</p>
                     </div>
                     <div className="rounded-xl bg-amber-50 border border-amber-100 p-3">
-                      <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Dibayar via PR</p>
+                      <p className="text-xs text-gray-500 font-medium">Dibayar via PR</p>
                       <p className="text-lg font-bold text-amber-700 mt-0.5">{formatRupiah(totalPaid)}</p>
                     </div>
-                    <div className="rounded-xl bg-purple-50 border border-purple-100 p-3">
-                      <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Input Manual / Import</p>
-                      <p className="text-lg font-bold text-purple-700 mt-0.5">{formatRupiah(totalDE)}</p>
+                    <div className="rounded-xl bg-brand-50 border border-brand-100 p-3">
+                      <p className="text-xs text-gray-500 font-medium">Input Manual / Import</p>
+                      <p className="text-lg font-bold text-brand-700 mt-0.5">{formatRupiah(totalDE)}</p>
                     </div>
                   </div>
                 )
               })()}
 
-              {/* Action bar */}
               <div className="flex flex-wrap items-center gap-2">
                 <button onClick={() => setShowExpenseForm(v => !v)} className="btn-secondary text-xs">
                   {showExpenseForm ? 'Tutup Form' : '+ Tambah Pengeluaran'}
@@ -1591,7 +1579,6 @@ export default function FinancePage() {
                 )}
               </div>
 
-              {/* Form tambah pengeluaran */}
               {showExpenseForm && (
                 <form onSubmit={saveExpense} className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-gray-50 border border-gray-200 p-4">
                   <div className="sm:col-span-2">
@@ -1627,7 +1614,6 @@ export default function FinancePage() {
                 </form>
               )}
 
-              {/* List pengeluaran */}
               {expenseLoading && <p className="text-sm text-gray-400">Memuat...</p>}
               {!expenseLoading && directExpenses.length === 0 && !showExpenseForm && (
                 <div className="rounded-xl border-2 border-dashed border-gray-200 p-8 text-center">
@@ -1637,7 +1623,6 @@ export default function FinancePage() {
               )}
               {directExpenses.length > 0 && (
                 <div className="space-y-1.5">
-                  {/* Group by category */}
                   {Object.entries(
                     directExpenses.reduce((acc, e) => {
                       const cat = e.category || 'OPERATIONAL_OTHER'
@@ -1648,7 +1633,7 @@ export default function FinancePage() {
                   ).map(([cat, items]) => (
                     <div key={cat}>
                       <div className="flex items-center justify-between px-2 py-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{EXPENSE_CATEGORY_LABEL[cat] || cat}</span>
+                        <span className="text-xs font-bold text-gray-400">{EXPENSE_CATEGORY_LABEL[cat] || cat}</span>
                         <span className="text-xs font-semibold text-gray-600">{formatRupiah(items.reduce((s,e) => s + e.amount, 0))}</span>
                       </div>
                       {items.map(e => (
@@ -1657,7 +1642,7 @@ export default function FinancePage() {
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-semibold text-gray-800">{e.description}</span>
                               {e.source !== 'manual' && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600 font-medium">{e.source}</span>
+                                <span className="text-xs px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600 font-medium">{e.source}</span>
                               )}
                             </div>
                             <div className="flex flex-wrap gap-x-3 text-gray-400 mt-0.5">
@@ -1671,11 +1656,11 @@ export default function FinancePage() {
                             <p className="font-bold text-gray-900">{formatRupiah(e.amount)}</p>
                             {confirmDeleteExpenseId === e.id ? (
                               <span className="inline-flex gap-1 mt-0.5">
-                                <button onClick={() => deleteExpense(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
-                                <button onClick={() => setConfirmDeleteExpenseId(null)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
+                                <button onClick={() => deleteExpense(e.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                                <button onClick={() => setConfirmDeleteExpenseId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                               </span>
                             ) : (
-                              <button onClick={() => setConfirmDeleteExpenseId(e.id)} className="text-[10px] text-gray-300 hover:text-red-400 mt-0.5">hapus</button>
+                              <button onClick={() => setConfirmDeleteExpenseId(e.id)} className="text-xs text-gray-300 hover:text-red-400 mt-0.5">hapus</button>
                             )}
                           </div>
                         </div>
@@ -1684,21 +1669,21 @@ export default function FinancePage() {
                   ))}
                   <div className="flex justify-between items-center pt-2 border-t border-gray-200 font-bold text-sm">
                     <span className="text-gray-700">Total Pengeluaran Manual/Import</span>
-                    <span className="text-purple-700">{formatRupiah(directExpenses.reduce((s,e) => s + e.amount, 0))}</span>
+                    <span className="text-brand-700">{formatRupiah(directExpenses.reduce((s,e) => s + e.amount, 0))}</span>
                   </div>
                 </div>
               )}
 
               {/* Tip: import Excel */}
               <div className="rounded-xl bg-blue-50 border border-blue-100 p-3 space-y-1.5">
-                <p className="text-xs font-bold text-blue-800">💡 Cara import pengeluaran dari Excel</p>
+                <p className="text-xs font-bold text-blue-800">Cara import pengeluaran dari Excel</p>
                 <ol className="text-xs text-blue-700 space-y-0.5 list-decimal list-inside">
                   <li>Klik <strong>"⬇ Unduh Template Excel"</strong> di atas untuk mendapatkan file template</li>
                   <li>Isi pengeluaran di sheet <strong>"Pengeluaran"</strong>, satu baris = satu item pengeluaran</li>
                   <li>Lihat sheet <strong>"Referensi Kategori"</strong> untuk daftar kategori yang valid</li>
                   <li>Klik <strong>"⬆ Import dari Excel"</strong> dan pilih file yang sudah diisi</li>
                 </ol>
-                <p className="text-[11px] text-blue-500">Kolom wajib: Deskripsi dan Nominal. Kolom lain opsional.</p>
+                <p className="text-xs text-blue-500">Kolom wajib: Deskripsi dan Nominal. Kolom lain opsional.</p>
               </div>
             </div>
           )}
@@ -1706,24 +1691,23 @@ export default function FinancePage() {
           {/* Banner: Quotation WON ditemukan → tawarkan auto-import */}
           {budgetProjectId && !budgetLoading && budgetActiveTab === 'forecast' && linkedQuotation && budgetMeta.canEditBudget && !budgetMeta.budgetLockedAt && !forecastLocked && (
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-violet-50 border border-violet-200 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-50 border border-brand-200 px-4 py-3">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-lg shrink-0">📄</span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-violet-900">Quotation terhubung ditemukan</p>
-                  <p className="text-xs text-violet-600 truncate">
+                  <p className="text-sm font-semibold text-brand-900">Quotation terhubung ditemukan</p>
+                  <p className="text-xs text-brand-600 truncate">
                     {linkedQuotation.quotationNumber} · {linkedQuotation.clientName} · {linkedQuotation.eventName}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Link href={`/quotation/${linkedQuotation.id}`} target="_blank" className="text-xs text-violet-600 hover:text-violet-800 underline">Buka Quotation ↗</Link>
+                <Link href={`/quotation/${linkedQuotation.id}`} target="_blank" className="text-xs text-brand-600 hover:text-brand-800 underline">Buka Quotation ↗</Link>
                 <button
                   onClick={importFromQuotation}
                   disabled={importingQuotation}
-                  className="text-xs px-3 py-1.5 rounded-lg bg-violet-600 text-white hover:bg-violet-700 font-semibold disabled:opacity-60"
+                  className="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 font-semibold disabled:opacity-60"
                 >
-                  {importingQuotation ? 'Mengimpor...' : '📥 Import Item dari Quotation'}
+                  {importingQuotation ? 'Mengimpor...' : 'Import Item dari Quotation'}
                 </button>
               </div>
             </div>
@@ -1734,7 +1718,7 @@ export default function FinancePage() {
               {budgetMeta.budgetLockedAt ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
                   <span>
-                    🔒 Forecast dikunci oleh <strong>{budgetMeta.budgetLockedBy?.name || '-'}</strong> pada{' '}
+                    Forecast dikunci oleh <strong>{budgetMeta.budgetLockedBy?.name || '-'}</strong> pada{' '}
                     {new Date(budgetMeta.budgetLockedAt).toLocaleDateString('id-ID')}. Hanya nilai aktual & catatan yang bisa diubah.
                   </span>
                   {budgetMeta.canLockBudget && (
@@ -1752,7 +1736,7 @@ export default function FinancePage() {
                         <button onClick={() => setConfirmLockBudget(false)} className="px-2 py-1 rounded bg-gray-100 text-gray-600 text-xs">Batal</button>
                       </span>
                     ) : (
-                      <button onClick={() => toggleLockBudget(true)} className="btn-secondary text-xs shrink-0">🔒 Kunci Forecast</button>
+                      <button onClick={() => toggleLockBudget(true)} className="btn-secondary text-xs shrink-0">Kunci Forecast</button>
                     )}
                   </div>
                 )
@@ -1795,7 +1779,7 @@ export default function FinancePage() {
                         <input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={handleQuotationFileUpload} disabled={uploadingQuotation} />
                       </label>
                       <button type="button" onClick={saveQuotationLink} className="btn-secondary text-xs" title="Untuk file besar: simpan link Google Drive">
-                        🔗 {quotationFileUrl ? 'Ganti dgn link' : 'Pakai link Drive'}
+                        {quotationFileUrl ? 'Ganti dgn link' : 'Pakai link Drive'}
                       </button>
                       {quotationFileUrl && (
                         confirmDeleteQuotation ? (
@@ -1877,7 +1861,7 @@ export default function FinancePage() {
               </div>
               {budgetItems.map((item, idx) => (
                 <div key={item.id || idx} className="border-b border-gray-50 py-1 last:border-0">
-                  {/* ── Baris input utama ── */}
+                  {/* Baris input utama */}
                   <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-2 items-center">
                     <input
                       className="input col-span-2"
@@ -1963,7 +1947,7 @@ export default function FinancePage() {
                     </div>
                   </div>
 
-                  {/* ── Status pembayaran (di bawah baris input, full width) ── */}
+                  {/* Status pembayaran (di bawah baris input, full width) */}
                   {item.id && (
                     <div className="flex items-center gap-2 flex-wrap text-xs text-gray-500 mt-1 px-0.5">
                       <span className={clsx('px-2 py-0.5 rounded-full font-medium', BUDGET_ITEM_STATUS_COLOR[item.paymentStatus] || 'bg-gray-100 text-gray-600')}>
@@ -1978,7 +1962,7 @@ export default function FinancePage() {
                     </div>
                   )}
 
-                  {/* ── Panel titipan — hanya visible untuk role yang berhak ── */}
+                  {/* Panel titipan — hanya visible untuk role yang berhak */}
                   {budgetMeta.canSeeTitipan && (
                     <div className="mt-1 px-0.5">
                       <label className="inline-flex items-center gap-1.5 text-xs text-gray-500 cursor-pointer select-none">
@@ -2000,7 +1984,6 @@ export default function FinancePage() {
                             placeholder="Catatan umum titipan (mis: hutang klien ke vendor lama)"
                             disabled={!budgetMeta.canEditBudget || !!budgetMeta.budgetLockedAt || forecastLocked}
                           />
-                          {/* Daftar vendor titipan */}
                           <div className="space-y-1">
                             {(item.titipanEntries || []).map((te, tIdx) => (
                               <div key={te.id || tIdx} className="flex gap-2 items-center flex-wrap">
@@ -2056,7 +2039,7 @@ export default function FinancePage() {
                                       const entries = (item.titipanEntries || []).filter((_, i) => i !== tIdx)
                                       updateBudgetRow(idx, { titipanEntries: entries })
                                     }}
-                                    className="text-red-400 text-xs hover:text-red-600"
+                                    className="text-red-600 text-xs hover:text-red-600"
                                   >✕</button>
                                 )}
                               </div>
@@ -2177,8 +2160,7 @@ export default function FinancePage() {
 
         </> /* end TAB PM — Section 6 */}
 
-        {/* ── Modals (selalu di-render, tidak di dalam tab) ── */}
-        {/* Modal Pembayaran */}
+        {/* Modals (selalu di-render, tidak di dalam tab) */}
         {payModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
             <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
@@ -2196,12 +2178,12 @@ export default function FinancePage() {
                 <div>
                   <label className="label">Nominal Diterima (Rp) *</label>
                   <ThousandsInput className="input" value={payModal.paidAmount} onChange={v => setPayModal(m => ({ ...m, paidAmount: v }))} />
-                  <p className="text-[11px] text-gray-400 mt-0.5">Nilai invoice: {formatRupiah(payModal.receivable.amount)}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">Nilai invoice: {formatRupiah(payModal.receivable.amount)}</p>
                 </div>
                 <div>
                   <label className="label">PPh Dipotong Klien (Rp)</label>
                   <ThousandsInput className="input" value={payModal.pphAmount} onChange={v => setPayModal(m => ({ ...m, pphAmount: v }))} placeholder="0 jika tidak ada pemotongan" />
-                  <p className="text-[11px] text-gray-400 mt-0.5">Akan dicatat sebagai Kas Keluar (beban pajak)</p>
+                  <p className="text-xs text-gray-400 mt-0.5">Akan dicatat sebagai Kas Keluar (beban pajak)</p>
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
@@ -2214,7 +2196,7 @@ export default function FinancePage() {
 
       </main>
 
-      {/* ── Modal Konfirmasi Pembayaran ── */}
+      {/* Modal Konfirmasi Pembayaran */}
       {markPaidModal && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setMarkPaidModal(null)}>
           <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4" onClick={e => e.stopPropagation()}>
@@ -2262,7 +2244,7 @@ export default function FinancePage() {
                 disabled={!markPaidModal.paidAmount}
                 className="btn-primary flex-1 disabled:opacity-50"
               >
-                💳 Tandai Lunas
+                Tandai Lunas
               </button>
               <button onClick={() => setMarkPaidModal(null)} className="btn-secondary">Batal</button>
             </div>
@@ -2302,7 +2284,7 @@ function InvoicePanel({ payment: p, onUpdated, canEdit }) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className={`font-bold ${hasInvoice ? 'text-emerald-700' : 'text-orange-600'}`}>
-            {hasInvoice ? '🧾 Invoice Vendor' : '⚠ Invoice Belum Dilampirkan'}
+            {hasInvoice ? 'Invoice Vendor' : '⚠ Invoice Belum Dilampirkan'}
           </span>
           {!hasInvoice && agingDays !== null && (
             <span className={`px-1.5 py-0.5 rounded-full font-semibold ${agingDays > 14 ? 'bg-red-100 text-red-600' : agingDays > 7 ? 'bg-orange-100 text-orange-600' : 'bg-yellow-100 text-yellow-600'}`}>
@@ -2321,7 +2303,7 @@ function InvoicePanel({ payment: p, onUpdated, canEdit }) {
         </div>
         {canEdit && !editing && (
           <button onClick={() => { setForm({ invoiceNumber: p.invoiceNumber || '', invoiceDate: p.invoiceDate ? p.invoiceDate.slice(0, 10) : '', invoiceUrl: p.invoiceUrl || '' }); setEditing(true) }}
-            className="text-[11px] px-2 py-1 rounded-lg border border-gray-200 text-gray-500 hover:bg-white">
+            className="text-xs px-2 py-1 rounded-lg border border-gray-200 text-gray-500 hover:bg-white">
             {hasInvoice ? 'Edit' : '+ Lampirkan'}
           </button>
         )}
@@ -2357,17 +2339,16 @@ function ApprovalTimeline({ payment: p }) {
   // Build timeline steps from payment data
   const steps = []
 
-  // Step 0: Submission
+  // Submission
   steps.push({
     role: 'Pengajuan',
     person: p.requestedBy?.name,
     at: fmtDt(p.createdAt),
     note: null,
     state: 'done',
-    icon: '📝',
   })
 
-  // Step 1: Owner (legacy)
+  // Owner (legacy)
   if (p.owner || p.status === 'PENDING_OWNER') {
     steps.push({
       role: 'Direktur Utama',
@@ -2375,11 +2356,10 @@ function ApprovalTimeline({ payment: p }) {
       at: fmtDt(p.ownerApprovedAt),
       note: p.ownerNote,
       state: p.owner ? 'done' : isRejected ? 'rejected' : 'pending',
-      icon: '👤',
     })
   }
 
-  // Step 2: Division director (if applicable)
+  // Division director (if applicable)
   if (p.director || p.status === 'PENDING_DIRECTOR') {
     steps.push({
       role: 'Direktur Divisi',
@@ -2387,28 +2367,25 @@ function ApprovalTimeline({ payment: p }) {
       at: fmtDt(p.approvedAt),
       note: p.directorNote,
       state: p.director ? 'done' : isRejected ? 'rejected' : p.status === 'PENDING_DIRECTOR' ? 'active' : 'pending',
-      icon: '🏢',
     })
   }
 
-  // Step 3: Finance Director
+  // Finance Director
   steps.push({
     role: 'Direktur Finance',
     person: p.financeDirector?.name,
     at: fmtDt(p.financeApprovedAt),
     note: p.financeDirectorNote,
     state: p.financeDirector ? 'done' : isRejected ? 'rejected' : p.status === 'PENDING_FINANCE_DIRECTOR' ? 'active' : ['APPROVED_BY_DIRECTOR','PAID'].includes(p.status) ? 'done' : 'pending',
-    icon: '💼',
   })
 
-  // Step 4: Payment execution
+  // Payment execution
   steps.push({
     role: 'Pembayaran',
     person: p.financeBy?.name,
     at: fmtDt(p.paidAt),
     note: p.financeNote,
     state: p.financeBy ? 'done' : isRejected ? 'rejected' : p.status === 'APPROVED_BY_DIRECTOR' ? 'active' : 'pending',
-    icon: '💳',
   })
 
   return (
@@ -2427,39 +2404,37 @@ function ApprovalTimeline({ payment: p }) {
           const isRej = step.state === 'rejected'
           return (
             <div key={idx} className="flex flex-col items-center flex-1 last:flex-none min-w-0 group">
-              {/* Connector + node row */}
               <div className="flex items-center w-full">
                 {idx > 0 && (
                   <div className={`h-0.5 flex-1 transition-colors ${isDone || (isActive && idx > 0) ? 'bg-emerald-400' : 'bg-gray-200'}`} />
                 )}
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 ring-2 transition-all ${
                   isDone ? 'bg-emerald-700 ring-emerald-200 text-white' :
-                  isActive ? 'bg-violet-600 ring-violet-200 text-white animate-pulse' :
+                  isActive ? 'bg-brand-600 ring-brand-200 text-white animate-pulse' :
                   isRej ? 'bg-red-600 ring-red-200 text-white' :
                   'bg-white ring-gray-200 text-gray-300'
                 }`}>
-                  {isDone ? '✓' : isRej ? '✕' : isActive ? step.icon : <span className="text-gray-300 text-xs">{idx + 1}</span>}
+                  {isDone ? '✓' : isRej ? '✕' : <span className={isActive ? 'text-xs font-bold' : 'text-gray-300 text-xs'}>{idx + 1}</span>}
                 </div>
                 {!isLast && (
                   <div className={`h-0.5 flex-1 transition-colors ${isDone ? 'bg-emerald-400' : 'bg-gray-200'}`} />
                 )}
               </div>
-              {/* Labels below node */}
               <div className="text-center mt-1.5 px-0.5 min-w-0 w-full">
-                <p className={`text-[10px] font-semibold leading-tight truncate ${isActive ? 'text-violet-700' : isDone ? 'text-emerald-700' : 'text-gray-400'}`}>
+                <p className={`text-xs font-semibold leading-tight truncate ${isActive ? 'text-brand-700' : isDone ? 'text-emerald-700' : 'text-gray-400'}`}>
                   {step.role}
                 </p>
                 {step.person && (
-                  <p className="text-[10px] text-gray-600 leading-tight truncate font-medium">{step.person}</p>
+                  <p className="text-xs text-gray-600 leading-tight truncate font-medium">{step.person}</p>
                 )}
                 {step.at && (
-                  <p className="text-[9px] text-gray-400 leading-tight">{step.at}</p>
+                  <p className="text-xs text-gray-400 leading-tight">{step.at}</p>
                 )}
                 {step.note && (
-                  <p className="text-[10px] text-amber-600 leading-tight mt-0.5 italic">"{step.note}"</p>
+                  <p className="text-xs text-amber-600 leading-tight mt-0.5 italic">"{step.note}"</p>
                 )}
                 {isActive && !step.person && (
-                  <p className="text-[10px] text-violet-500 font-medium">Menunggu…</p>
+                  <p className="text-xs text-brand-500 font-medium">Menunggu…</p>
                 )}
               </div>
             </div>
@@ -2493,12 +2468,12 @@ function PaymentStepper({ status, hasOwnerStage, hasDivisionStage }) {
           <div key={stage.key} className="flex items-center flex-1 last:flex-none">
             <div className="flex flex-col items-center gap-1 shrink-0">
               <div className={clsx(
-                'w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors',
+                'w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition-colors',
                 done ? 'bg-emerald-500 text-white' : active ? 'bg-brand-500 text-white animate-pulse' : 'bg-gray-200 text-gray-400'
               )}>
                 {done ? '✓' : idx + 1}
               </div>
-              <span className={clsx('text-[10px] whitespace-nowrap', active ? 'text-brand-700 font-semibold' : 'text-gray-400')}>
+              <span className={clsx('text-xs whitespace-nowrap', active ? 'text-brand-700 font-semibold' : 'text-gray-400')}>
                 {stage.label}
               </span>
             </div>
@@ -2522,8 +2497,8 @@ function ProfitabilityCard({ title, rows, labelMap }) {
       ) : (
         <div className="space-y-2">
           {top.map((r, i) => (
-            <div key={r.id} className="flex items-center gap-3 px-3 py-3 rounded-xl border border-gray-100 hover:border-violet-200 hover:bg-violet-50/30 transition-all group">
-              <span className="w-7 h-7 rounded-lg bg-gray-100 text-gray-400 text-xs font-black flex items-center justify-center shrink-0 group-hover:bg-violet-100 group-hover:text-violet-600 transition-colors">
+            <div key={r.id} className="flex items-center gap-3 px-3 py-3 rounded-xl border border-gray-100 hover:border-brand-200 hover:bg-brand-50/30 transition-all group">
+              <span className="w-7 h-7 rounded-lg bg-gray-100 text-gray-400 text-xs font-black flex items-center justify-center shrink-0 group-hover:bg-brand-100 group-hover:text-brand-600 transition-colors">
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1">
@@ -2532,7 +2507,7 @@ function ProfitabilityCard({ title, rows, labelMap }) {
               </div>
               <div className="text-right shrink-0">
                 <p className={clsx('text-sm font-black whitespace-nowrap', r.totalMargin >= 0 ? 'text-emerald-600' : 'text-red-500')}>{formatRupiah(r.totalMargin)}</p>
-                <span className="inline-block text-[10px] font-semibold bg-emerald-50 text-emerald-600 rounded-full px-2 py-0.5 mt-0.5">{r.marginPct.toFixed(1)}% margin</span>
+                <span className="inline-block text-xs font-semibold bg-emerald-50 text-emerald-600 rounded-full px-2 py-0.5 mt-0.5">{r.marginPct.toFixed(1)}% margin</span>
               </div>
             </div>
           ))}
@@ -2554,10 +2529,10 @@ function RevenueClientTable({ rows, accentColor = 'violet' }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left border-b-2 border-gray-200 bg-gray-50">
-            <th className="py-2.5 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400">Klien</th>
-            <th className="hidden sm:table-cell py-2.5 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">Project</th>
-            <th className="py-2.5 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">Total Revenue</th>
-            <th className="hidden sm:table-cell py-2.5 px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">Porsi</th>
+            <th className="py-2.5 px-3 text-xs font-bold text-gray-400">Klien</th>
+            <th className="hidden sm:table-cell py-2.5 px-3 text-xs font-bold text-gray-400 text-right">Project</th>
+            <th className="py-2.5 px-3 text-xs font-bold text-gray-400 text-right">Total Revenue</th>
+            <th className="hidden sm:table-cell py-2.5 px-3 text-xs font-bold text-gray-400 text-right">Porsi</th>
           </tr>
         </thead>
         <tbody>
@@ -2567,7 +2542,7 @@ function RevenueClientTable({ rows, accentColor = 'violet' }) {
               <tr key={r.id} className={clsx('border-b border-gray-100 transition-colors group', hoverRow)}>
                 <td className="py-2.5 px-3">
                   <div className="flex items-center gap-2">
-                    <span className={clsx('w-5 h-5 rounded-full bg-gray-100 text-gray-400 text-[10px] font-bold flex items-center justify-center shrink-0 transition-colors', rankHover)}>{i + 1}</span>
+                    <span className={clsx('w-5 h-5 rounded-full bg-gray-100 text-gray-400 text-xs font-bold flex items-center justify-center shrink-0 transition-colors', rankHover)}>{i + 1}</span>
                     <span className="font-semibold text-gray-800 text-sm truncate max-w-[140px] sm:max-w-none">{r.label}</span>
                   </div>
                 </td>
@@ -2603,11 +2578,11 @@ function RevenueClientTable({ rows, accentColor = 'violet' }) {
 }
 
 const DIV_STYLE = {
-  EVENT:   { gradient: 'from-blue-600 to-cyan-700',   border: 'border-blue-100',   bg: 'from-blue-50/50',   accent: 'blue',   icon: '🎪' },
-  PH:      { gradient: 'from-amber-700 to-orange-700', border: 'border-amber-100',  bg: 'from-amber-50/50',  accent: 'amber',  icon: '🎬' },
-  CREATIVE:{ gradient: 'from-purple-600 to-pink-700',  border: 'border-purple-100', bg: 'from-purple-50/50', accent: 'violet', icon: '🎨' },
+  EVENT:   { gradient: 'bg-cyan-700',   border: 'border-blue-100',   bg: 'bg-blue-50/50',   accent: 'blue' },
+  PH:      { gradient: 'bg-orange-700', border: 'border-amber-100',  bg: 'bg-amber-50/50',  accent: 'amber' },
+  CREATIVE:{ gradient: 'bg-purple-700',  border: 'border-purple-100', bg: 'bg-purple-50/50', accent: 'violet' },
 }
-const DIV_DEFAULT_STYLE = { gradient: 'from-gray-600 to-gray-700', border: 'border-gray-100', bg: 'from-gray-50/50', accent: 'violet', icon: '📁' }
+const DIV_DEFAULT_STYLE = { gradient: 'bg-gray-700', border: 'border-gray-100', bg: 'bg-gray-50/50', accent: 'violet' }
 
 function RevenuePerClientCard({ rows, rowsByDivision }) {
   const grandTotal = rows.reduce((s, r) => s + r.totalValue, 0)
@@ -2629,11 +2604,9 @@ function RevenuePerClientCard({ rows, rowsByDivision }) {
         <p className="text-xs text-gray-400 mt-0.5">Akumulasi nilai project (yang sudah/sedang berjalan) dari seluruh klien yang masuk ke Watermark.</p>
       </div>
 
-      {/* Semua Divisi */}
-      <details className="rounded-xl border border-violet-100 bg-gradient-to-r from-violet-50/50 to-white overflow-hidden shadow-sm">
-        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-violet-600 to-purple-700 text-white list-none">
+      <details className="rounded-xl border border-brand-100 bg-brand-50/50 overflow-hidden shadow-sm">
+        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-brand-700 text-white list-none">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-md bg-white/20 flex items-center justify-center text-xs">📊</span>
             <span className="text-sm font-bold tracking-tight">Semua Divisi (Total)</span>
           </div>
           <span className="text-base font-black">{formatRupiah(grandTotal)}</span>
@@ -2649,10 +2622,9 @@ function RevenuePerClientCard({ rows, rowsByDivision }) {
         const divTotal = divRows.reduce((s, r) => s + r.totalValue, 0)
         const s = DIV_STYLE[div] || DIV_DEFAULT_STYLE
         return (
-          <details key={div} className={clsx('rounded-xl border overflow-hidden shadow-sm bg-gradient-to-r to-white', s.border, s.bg)}>
-            <summary className={clsx('cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 text-white list-none bg-gradient-to-r', s.gradient)}>
+          <details key={div} className={clsx('rounded-xl border overflow-hidden shadow-sm', s.border, s.bg)}>
+            <summary className={clsx('cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 text-white list-none', s.gradient)}>
               <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-md bg-white/20 flex items-center justify-center text-xs">{s.icon}</span>
                 <span className="text-sm font-bold tracking-tight">{DIVISION_LABEL[div] || div}</span>
               </div>
               <span className="text-base font-black">{formatRupiah(divTotal)}</span>
@@ -2699,26 +2671,25 @@ function ProfitabilityByProjectCard({ rows }) {
         </div>
       </div>
 
-      {/* Expandable table */}
       {expanded && (
         <div className="overflow-x-auto rounded-xl border border-gray-100 mt-4">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b-2 border-gray-200">
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-left">Project</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-left hidden sm:table-cell">Klien</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right hidden md:table-cell">Nilai Project</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right hidden md:table-cell">Biaya Aktual</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">Margin</th>
-                <th className="py-3 px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400 text-right">%</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-left">Project</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-left hidden sm:table-cell">Klien</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-right hidden md:table-cell">Nilai Project</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-right hidden md:table-cell">Biaya Aktual</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-right">Margin</th>
+                <th className="py-3 px-4 text-xs font-bold text-gray-400 text-right">%</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(r => (
-                <tr key={r.projectId} className="border-b border-gray-100 hover:bg-violet-50/30 transition-colors">
+                <tr key={r.projectId} className="border-b border-gray-100 hover:bg-brand-50/30 transition-colors">
                   <td className="py-3 px-4">
-                    <Link href={`/projects/${r.projectId}`} className="hover:text-violet-700 transition-colors">
-                      <span className="text-[10px] font-bold text-violet-500 bg-violet-50 rounded px-1.5 py-0.5 mr-1.5 font-mono">{r.projectCode}</span>
+                    <Link href={`/projects/${r.projectId}`} className="hover:text-brand-700 transition-colors">
+                      <span className="text-xs font-bold text-brand-500 bg-brand-50 rounded px-1.5 py-0.5 mr-1.5 font-mono">{r.projectCode}</span>
                       <span className="text-sm font-semibold text-gray-800">{r.projectName}</span>
                     </Link>
                   </td>
@@ -2734,14 +2705,13 @@ function ProfitabilityByProjectCard({ rows }) {
                   </td>
                   <td className={clsx('py-3 px-4 text-right font-bold text-sm whitespace-nowrap', r.margin >= 0 ? 'text-emerald-600' : 'text-red-500')}>{formatRupiah(r.margin)}</td>
                   <td className="py-3 px-4 text-right">
-                    <span className={clsx('inline-flex items-center justify-center text-[11px] font-bold rounded-full px-2.5 py-1', r.marginPct >= 50 ? 'bg-emerald-50 text-emerald-700' : r.marginPct >= 20 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600')}>
+                    <span className={clsx('inline-flex items-center justify-center text-xs font-bold rounded-full px-2.5 py-1', r.marginPct >= 50 ? 'bg-emerald-50 text-emerald-700' : r.marginPct >= 20 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600')}>
                       {r.marginPct.toFixed(1)}%
                     </span>
                   </td>
                 </tr>
               ))}
             </tbody>
-            {/* Footer totals */}
             <tfoot>
               <tr className="bg-gray-50 border-t-2 border-gray-200 font-bold">
                 <td className="py-2.5 px-4 text-xs text-gray-600" colSpan={2}>Total ({rows.length} project)</td>
@@ -2749,7 +2719,7 @@ function ProfitabilityByProjectCard({ rows }) {
                 <td className="py-2.5 px-4 text-right text-xs text-gray-800 hidden md:table-cell">{formatRupiah(totalActual)}</td>
                 <td className={clsx('py-2.5 px-4 text-right text-sm', totalMargin >= 0 ? 'text-emerald-600' : 'text-red-500')}>{formatRupiah(totalMargin)}</td>
                 <td className="py-2.5 px-4 text-right">
-                  <span className={clsx('inline-flex items-center justify-center text-[11px] font-bold rounded-full px-2.5 py-1', avgPct >= 50 ? 'bg-emerald-50 text-emerald-700' : avgPct >= 20 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600')}>
+                  <span className={clsx('inline-flex items-center justify-center text-xs font-bold rounded-full px-2.5 py-1', avgPct >= 50 ? 'bg-emerald-50 text-emerald-700' : avgPct >= 20 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600')}>
                     {avgPct.toFixed(1)}%
                   </span>
                 </td>
@@ -2764,7 +2734,7 @@ function ProfitabilityByProjectCard({ rows }) {
 
 function LoadingScreen() {
   return (
-    <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
       <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
     </div>
   )

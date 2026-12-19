@@ -93,7 +93,7 @@ export async function PATCH(req, { params }) {
     }
   }
 
-  // ── Auto-sinkronisasi pitchResult ↔ status ──────────────────────────────
+  // Auto-sinkronisasi pitchResult ↔ status
   // Jika pitchResult diubah, sesuaikan status secara otomatis
   if ('pitchResult' in fields) {
     const currentStatus = existingProject.status
@@ -116,7 +116,6 @@ export async function PATCH(req, { params }) {
       data.pitchResult = null
     }
   }
-  // ────────────────────────────────────────────────────────────────────────
 
   const project = await prisma.project.update({
     where: { id: params.id },

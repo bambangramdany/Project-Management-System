@@ -56,16 +56,16 @@ export async function renderCalendarPng({ year, month, weeks, prospectMonth = []
 
   // Latar & kepala poster
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H)
-  // Warna kepala mengikuti navbar aplikasi (indigo → ungu), bukan hitam-kuning
+  // Warna kepala mengikuti navbar aplikasi (navy brand Watermark), bukan hitam-kuning
   const g = ctx.createLinearGradient(0, 0, W, HEAD)
-  g.addColorStop(0, '#1E1B4B'); g.addColorStop(0.5, '#312E81'); g.addColorStop(1, '#1E1B4B')
+  g.addColorStop(0, '#0C2532'); g.addColorStop(1, '#0C2532')
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, HEAD)
   const g2 = ctx.createLinearGradient(0, 0, W, 0)
-  g2.addColorStop(0, '#A78BFA'); g2.addColorStop(0.5, '#818CF8'); g2.addColorStop(1, '#A78BFA')
+  g2.addColorStop(0, '#25536A'); g2.addColorStop(1, '#25536A')
   ctx.fillStyle = g2; ctx.fillRect(0, HEAD - 10, W, 10)
   ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#ffffff'
   ctx.font = `800 92px ${FONT}`; ctx.fillText('CALENDAR OF EVENT', M, 130)
-  ctx.fillStyle = '#C4B5FD'; ctx.font = `700 60px ${FONT}`
+  ctx.fillStyle = '#C2D5E0'; ctx.font = `700 60px ${FONT}`
   ctx.fillText(`${MONTHS_ID[month].toUpperCase()} ${year}`, M, 208)
   ctx.fillStyle = '#ffffff'; ctx.font = `700 34px ${FONT}`; ctx.textAlign = 'right'
   ctx.fillText('WATERMARK INDONESIA', W - M, 130); ctx.textAlign = 'left'

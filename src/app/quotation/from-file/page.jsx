@@ -108,7 +108,7 @@ export default function QuotationFromFilePage() {
     } finally { setParsing(false) }
   }
 
-  // ── Hitung total live ──
+  // Hitung total live
   const calc = useMemo(() => {
     if (!form) return null
     let base = 0, agencyBase = 0
@@ -181,7 +181,7 @@ export default function QuotationFromFilePage() {
         <div className="text-center space-y-2">
           <p className="text-lg font-semibold text-gray-700">Akses ditolak</p>
           <p className="text-sm text-gray-400">Halaman ini untuk tim Finance dan Owner.</p>
-          <Link href="/invoice" className="text-sm text-violet-600 hover:underline">← Kembali</Link>
+          <Link href="/invoice" className="text-sm text-brand-600 hover:underline">← Kembali</Link>
         </div>
       </div>
     )
@@ -198,7 +198,7 @@ export default function QuotationFromFilePage() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 pt-5 space-y-5">
-        {/* ── Langkah 1 ── */}
+        {/* Langkah 1 */}
         <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
@@ -208,7 +208,7 @@ export default function QuotationFromFilePage() {
                 {projects.map(p => <option key={p.id} value={p.id}>{p.code ? `${p.code} ` : ''}{p.name}</option>)}
               </select>
               {wonQuots.length > 0 && (
-                <p className="text-[11px] text-amber-700 mt-1">Project ini sudah punya quotation WON ({wonQuots.map(q => q.quotationNumber).join(', ')}). Quotation baru akan dicatat sebagai <strong>Add Cost</strong>.</p>
+                <p className="text-xs text-amber-700 mt-1">Project ini sudah punya quotation WON ({wonQuots.map(q => q.quotationNumber).join(', ')}). Quotation baru akan dicatat sebagai <strong>Add Cost</strong>.</p>
               )}
             </div>
             <div>
@@ -216,13 +216,13 @@ export default function QuotationFromFilePage() {
               <div className="grid grid-cols-2 gap-2">
                 {COMPANIES.map(c => (
                   <button key={c.code} type="button" onClick={() => setCompany(c.code)}
-                    className={`text-left rounded-lg border px-3 py-2 ${company === c.code ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-300' : 'border-gray-200 bg-white hover:bg-gray-50'}`}>
+                    className={`text-left rounded-lg border px-3 py-2 ${company === c.code ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-300' : 'border-gray-200 bg-white hover:bg-gray-50'}`}>
                     <span className="block text-sm font-semibold text-gray-800">{c.label}</span>
-                    <span className="block text-[11px] text-gray-500">{c.sub}</span>
+                    <span className="block text-xs text-gray-500">{c.sub}</span>
                   </button>
                 ))}
               </div>
-              {parsed?.company && <p className="text-[11px] text-gray-500 mt-1">Terdeteksi dari PDF: {parsed.company === 'AKB' ? 'AKB' : 'Watermark'}</p>}
+              {parsed?.company && <p className="text-xs text-gray-500 mt-1">Terdeteksi dari PDF: {parsed.company === 'AKB' ? 'AKB' : 'Watermark'}</p>}
             </div>
           </div>
 
@@ -231,13 +231,13 @@ export default function QuotationFromFilePage() {
               <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2">
                 <span className="text-xs text-emerald-900 flex-1 min-w-0">PM sudah mengunggah file quotation ke project ini: <strong>{project.quotationFileName || 'quotation.pdf'}</strong></span>
                 <button type="button" onClick={() => readPdf(true)} disabled={parsing} className="btn-primary text-xs disabled:opacity-50">
-                  {parsing && useProjectFile ? 'Membaca…' : '📄 Baca file ini'}
+                  {parsing && useProjectFile ? 'Membaca…' : 'Baca file ini'}
                 </button>
               </div>
             )}
             {projectLink && (
               <p className="mb-3 text-xs text-gray-600">
-                Link quotation dari PM: <a href={projectLink} target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">🔗 buka</a>, unduh sebagai PDF, lalu pilih di bawah.
+                Link quotation dari PM: <a href={projectLink} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">buka</a>, unduh sebagai PDF, lalu pilih di bawah.
               </p>
             )}
             <label className="block text-xs font-medium text-gray-600 mb-1">PDF quotation dari PM</label>
@@ -247,12 +247,12 @@ export default function QuotationFromFilePage() {
               onError={m => setParseErr(m)} />
             <div className="flex flex-wrap items-center gap-2 mt-2">
               <button type="button" onClick={() => readPdf(false)} disabled={!file || parsing} className="btn-primary text-sm disabled:opacity-50">
-                {parsing ? 'Membaca…' : '📄 Baca PDF'}
+                {parsing ? 'Membaca…' : 'Baca PDF'}
               </button>
               <span className="text-xs text-gray-400">atau</span>
               <button type="button" onClick={() => { setParsed(null); setUseProjectFile(false); startForm(null) }} className="btn-secondary text-sm">Isi manual</button>
             </div>
-            <p className="text-[11px] text-gray-500 mt-1.5">
+            <p className="text-xs text-gray-500 mt-1.5">
               Bisa membaca PDF hasil <em>Save as PDF</em> dari Excel (format kolom NO · ITEM · RATE · UNIT · DAY · SUB TOTAL).
               Link Google Drive tidak bisa dibaca aplikasi, unduh dulu PDF-nya. PDF hasil scan/foto: pakai <em>Isi manual</em>.
             </p>
@@ -262,7 +262,6 @@ export default function QuotationFromFilePage() {
 
         {form && (
           <>
-            {/* ── Data quotation ── */}
             <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
               <h2 className="text-sm font-semibold text-gray-800">Data quotation</h2>
               <div className="grid sm:grid-cols-3 gap-3">
@@ -287,11 +286,10 @@ export default function QuotationFromFilePage() {
               </label>
             </div>
 
-            {/* ── Item ── */}
             <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-gray-800">Rincian item</h2>
-                <p className="text-[11px] text-gray-500">Rate kosong = <strong>By Client</strong> (tanpa biaya). Klik ▸ untuk melihat/ubah rincian.</p>
+                <p className="text-xs text-gray-500">Rate kosong = <strong>By Client</strong> (tanpa biaya). Klik ▸ untuk melihat/ubah rincian.</p>
               </div>
               {parsed?.warnings?.length > 0 && (
                 <ul className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 list-disc pl-6 space-y-0.5">
@@ -307,7 +305,7 @@ export default function QuotationFromFilePage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm min-w-[760px]">
                       <thead>
-                        <tr className="text-[11px] text-gray-500 border-b border-gray-100">
+                        <tr className="text-xs text-gray-500 border-b border-gray-100">
                           <th className="w-8"></th>
                           <th className="text-left px-2 py-1.5 font-medium">Item</th>
                           <th className="text-right px-2 font-medium w-32">Rate</th>
@@ -334,7 +332,7 @@ export default function QuotationFromFilePage() {
                                 </td>
                                 <td className="px-2 py-1">
                                   <input className="input w-full py-1" value={it.description} onChange={e => updItem(si, ii, { description: e.target.value })} aria-label="Nama item" />
-                                  {!openDetail[key] && it.detailText && <p className="text-[11px] text-gray-400 truncate max-w-[340px] mt-0.5">{it.detailText.split('\n').join(' · ')}</p>}
+                                  {!openDetail[key] && it.detailText && <p className="text-xs text-gray-400 truncate max-w-[340px] mt-0.5">{it.detailText.split('\n').join(' · ')}</p>}
                                 </td>
                                 <td className="px-2 py-1"><input className="input w-full py-1 text-right" inputMode="numeric" value={it.rate} placeholder="By Client" onChange={e => updItem(si, ii, { rate: e.target.value })} aria-label="Rate" /></td>
                                 <td className="px-2 py-1"><input className="input w-full py-1 text-right" inputMode="decimal" value={it.qty} onChange={e => updItem(si, ii, { qty: e.target.value })} aria-label="Qty" /></td>
@@ -360,14 +358,14 @@ export default function QuotationFromFilePage() {
                     </table>
                   </div>
                   <div className="px-3 py-1.5 bg-white">
-                    <button type="button" onClick={() => addItem(si)} className="text-xs text-indigo-600 hover:underline">+ Tambah item</button>
+                    <button type="button" onClick={() => addItem(si)} className="text-xs text-brand-600 hover:underline">+ Tambah item</button>
                   </div>
                 </div>
               ))}
-              <button type="button" onClick={addSec} className="text-xs text-indigo-600 hover:underline">+ Tambah bagian</button>
+              <button type="button" onClick={addSec} className="text-xs text-brand-600 hover:underline">+ Tambah bagian</button>
             </div>
 
-            {/* ── Total & cek ── */}
+            {/* Total & cek */}
             <div className="bg-white rounded-xl border border-gray-200 p-4 grid sm:grid-cols-2 gap-4">
               <div className="space-y-1 text-sm">
                 <Row l="Sub Total" v={rp(calc.base)} />

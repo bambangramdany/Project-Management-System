@@ -46,7 +46,7 @@ export default function TargetsPage() {
 
   if (status === 'authenticated' && VIEW_ROLES.includes(session?.user.role) && !loading && loadError) {
     return (
-      <div className="min-h-screen bg-brand-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-surface flex items-center justify-center p-4">
         <div className="card w-full max-w-md"><LoadError what="target tahunan" onRetry={fetchData} /></div>
       </div>
     )
@@ -54,7 +54,7 @@ export default function TargetsPage() {
 
   if (status !== 'authenticated' || !VIEW_ROLES.includes(session?.user.role) || loading || !data) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -73,7 +73,7 @@ export default function TargetsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
         <BackButton />
@@ -104,9 +104,9 @@ export default function TargetsPage() {
             const actual = data.actuals[d]
             const revenuePct = target.revenueTarget > 0 ? Math.min(100, (actual.revenue / target.revenueTarget) * 100) : 0
             const countPct = target.projectCountTarget > 0 ? Math.min(100, (actual.projectCount / target.projectCountTarget) * 100) : 0
-            const ACCENTS = ['border-blue-400', 'border-orange-400', 'border-emerald-400', 'border-purple-400']
+            const ACCENTS = ['border-blue-400', 'border-orange-400', 'border-emerald-400', 'border-brand-400']
             return (
-              <div key={d} className={`card p-4 hover:shadow-md transition-all duration-200 border-t-4 ${ACCENTS[i % ACCENTS.length]}`}>
+              <div key={d} className={`card p-4 hover:shadow-sm transition-all duration-200 border-t-4 ${ACCENTS[i % ACCENTS.length]}`}>
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">{DIVISION_LABEL[d]}</h3>
 
                 <div className="mb-3">
@@ -125,7 +125,7 @@ export default function TargetsPage() {
                       <div className="h-2 rounded-full bg-brand-500 transition-all" style={{ width: `${revenuePct}%` }} />
                     </div>
                   )}
-                  {!editing && <p className="text-[10px] text-gray-400 mt-1">{revenuePct.toFixed(0)}% tercapai</p>}
+                  {!editing && <p className="text-xs text-gray-400 mt-1">{revenuePct.toFixed(0)}% tercapai</p>}
                 </div>
 
                 <div>
@@ -144,7 +144,7 @@ export default function TargetsPage() {
                       <div className="h-2 rounded-full bg-emerald-500 transition-all" style={{ width: `${countPct}%` }} />
                     </div>
                   )}
-                  {!editing && <p className="text-[10px] text-gray-400 mt-1">{countPct.toFixed(0)}% tercapai</p>}
+                  {!editing && <p className="text-xs text-gray-400 mt-1">{countPct.toFixed(0)}% tercapai</p>}
                 </div>
               </div>
             )

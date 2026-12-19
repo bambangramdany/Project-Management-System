@@ -77,7 +77,7 @@ export default function ClientPicker({ value, onChange, label = 'Klien *', hint 
       {value && !open ? (
         <div className="flex items-center justify-between gap-2 input w-full">
           <span className="text-sm text-gray-800 truncate">{value.name}</span>
-          <button type="button" onClick={() => { setOpen(true); setQ('') }} className="text-xs text-indigo-600 hover:underline shrink-0">Ganti</button>
+          <button type="button" onClick={() => { setOpen(true); setQ('') }} className="text-xs text-brand-600 hover:underline shrink-0">Ganti</button>
         </div>
       ) : (
         <div className="rounded-lg border border-gray-200">
@@ -88,15 +88,15 @@ export default function ClientPicker({ value, onChange, label = 'Klien *', hint 
             <ul className="max-h-48 overflow-y-auto py-1" role="listbox">
               {filtered.slice(0, 50).map(c => (
                 <li key={c.id}>
-                  <button type="button" onClick={() => pick(c)} className="w-full text-left text-sm px-3 py-1.5 hover:bg-indigo-50">{c.name}</button>
+                  <button type="button" onClick={() => pick(c)} className="w-full text-left text-sm px-3 py-1.5 hover:bg-brand-50">{c.name}</button>
                 </li>
               ))}
               {clients && filtered.length === 0 && <li className="text-xs text-gray-400 px-3 py-1.5">Tidak ada klien yang cocok.</li>}
-              {filtered.length > 50 && <li className="text-[11px] text-gray-400 px-3 py-1">…ketik lebih spesifik untuk mempersempit</li>}
+              {filtered.length > 50 && <li className="text-xs text-gray-400 px-3 py-1">…ketik lebih spesifik untuk mempersempit</li>}
             </ul>
           )}
           {q.trim().length >= 2 && !exact && !adding && (
-            <button type="button" onClick={() => setAdding(true)} className="w-full text-left text-xs px-3 py-2 border-t border-gray-100 text-indigo-700 hover:bg-indigo-50">
+            <button type="button" onClick={() => setAdding(true)} className="w-full text-left text-xs px-3 py-2 border-t border-gray-100 text-brand-700 hover:bg-brand-50">
               + Tambah klien baru: <strong>{q.trim()}</strong>
             </button>
           )}
@@ -117,7 +117,7 @@ export default function ClientPicker({ value, onChange, label = 'Klien *', hint 
                 <p className="text-gray-600">Klien <strong>{q.trim()}</strong> akan ditambahkan ke daftar Klien. Gunakan nama resmi seperti di invoice (mis. PT …).</p>
               )}
               <div className="flex gap-2">
-                <button type="button" onClick={create} disabled={busy} className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-medium disabled:opacity-50">
+                <button type="button" onClick={create} disabled={busy} className="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-medium disabled:opacity-50">
                   {busy ? 'Menyimpan…' : similar.length ? 'Bukan, tetap buat klien baru' : 'Tambah klien'}
                 </button>
                 <button type="button" onClick={() => setAdding(false)} className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600">Batal</button>
@@ -132,7 +132,7 @@ export default function ClientPicker({ value, onChange, label = 'Klien *', hint 
         </div>
       )}
       {err && <p className="text-xs text-red-600 mt-1">{err}</p>}
-      {hint && <p className="text-[11px] text-gray-500 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
     </div>
   )
 }

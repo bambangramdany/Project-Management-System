@@ -109,14 +109,14 @@ export default function OpexPage() {
 
   if (status !== 'authenticated' || !allowed) {
     return (
-      <div className="fixed inset-0 bg-brand-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">
         <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-4">
         <div className="flex items-center gap-3">
@@ -213,7 +213,7 @@ export default function OpexPage() {
           </div>
         </details>
 
-        <div className="card divide-y divide-gray-50 border-t-4 border-purple-400">
+        <div className="card divide-y divide-gray-50 border-t-4 border-brand-400">
           <h3 className="text-sm font-semibold text-gray-700 px-5 py-3">Daftar Opex</h3>
           {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat...</div>}
           {!loading && data?.entries.length === 0 && (
@@ -222,7 +222,7 @@ export default function OpexPage() {
           {!loading && data?.entries.map(e => {
             const isAuto = e.isAutoSalary === true
             return (
-              <div key={e.id} className={`px-5 py-3.5 flex items-start gap-3 transition-colors ${isAuto ? 'bg-violet-50 hover:bg-violet-100/60' : 'hover:bg-gray-50'}`}>
+              <div key={e.id} className={`px-5 py-3.5 flex items-start gap-3 transition-colors ${isAuto ? 'bg-brand-50 hover:bg-brand-100/60' : 'hover:bg-gray-50'}`}>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-800">{e.description}</p>
                   <p className="text-xs text-gray-400 mt-0.5">
@@ -232,17 +232,17 @@ export default function OpexPage() {
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className={`text-sm font-semibold ${isAuto ? 'text-violet-700' : 'text-red-600'}`}>
+                  <p className={`text-sm font-semibold ${isAuto ? 'text-brand-700' : 'text-red-600'}`}>
                     -{formatRupiah(e.amount)}
                   </p>
                   {!isAuto && (
                     confirmDeleteId === e.id ? (
                       <span className="inline-flex items-center gap-1 mt-1">
-                        <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
-                        <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
+                        <button onClick={() => remove(e.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
+                        <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                       </span>
                     ) : (
-                      <button onClick={() => setConfirmDeleteId(e.id)} className="text-[10px] text-gray-400 hover:text-red-500">Hapus</button>
+                      <button onClick={() => setConfirmDeleteId(e.id)} className="text-xs text-gray-400 hover:text-red-500">Hapus</button>
                     )
                   )}
                 </div>

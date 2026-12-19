@@ -126,7 +126,7 @@ function ProspectModal({ initial, defaultMonth, onClose, onSaved }) {
         {err && <p className="text-sm text-red-600">{err}</p>}
         <div className="flex flex-wrap gap-2 pt-1">
           <button type="submit" disabled={busy} className="btn-primary text-sm">{busy ? 'Menyimpan…' : 'Simpan'}</button>
-          {editing && <button type="button" disabled={busy} onClick={() => router.push(`/projects/new?prospect=${initial.prospectId}`)} className="btn-secondary text-sm">Jadikan project →</button>}
+          {editing && <button type="button" disabled={busy} onClick={() => router.push(`/projects/new?prospect=${initial.prospectId}`)} className="btn-secondary text-sm">Jadikan project</button>}
           {editing && <button type="button" disabled={busy} onClick={cancelProspect} className="btn-secondary text-sm text-amber-700">Batal (klien tidak jadi)</button>}
           {editing && <button type="button" disabled={busy} onClick={remove} className="text-sm text-red-600 px-2">Hapus</button>}
           <button type="button" onClick={onClose} className="text-sm text-gray-500 px-2 ml-auto">Tutup</button>
@@ -260,7 +260,7 @@ export default function CalendarPage() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -280,7 +280,6 @@ export default function CalendarPage() {
           </div>
         </div>
 
-        {/* Legenda */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-600">
           {['EVENT', 'PH', 'CREATIVE'].map(d => (
             <span key={d} className="inline-flex items-center gap-1.5"><span className="w-5 h-3 rounded-sm" style={{ background: DIVISION_STYLE[d].fill }} />{DIVISION_STYLE[d].label}</span>

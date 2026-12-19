@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import Navbar from './Navbar'
 
-// ── helpers ──────────────────────────────────────────────────────────────────
+// helpers
 
 const formatRp = (n) => {
   if (n == null || n === '' || isNaN(n)) return ''
@@ -121,7 +121,7 @@ function calcTotals(sections, agencyFeePercent, includesPpn, ppnPercent) {
   }
 }
 
-// ── Main component ────────────────────────────────────────────────────────────
+// Main component
 
 export default function QuotationForm({ initial = null, onSaved, onCancel }) {
   const { data: session } = useSession()
@@ -233,7 +233,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
     })
   }, [])
 
-  // ── Section helpers ────────────────────────────────────────────────────────
+  // Section helpers
   function addSection() {
     setSections(prev => [...prev, emptySection(prev.length)])
   }
@@ -312,10 +312,10 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
     }))
   }
 
-  // ── Totals ────────────────────────────────────────────────────────────────
+  // Totals
   const totals = calcTotals(sections, agencyFeePercent, includesPpn, ppnPercent)
 
-  // ── Save ──────────────────────────────────────────────────────────────────
+  // Save
   async function save() {
     setError('')
     if (!clientName.trim()) { setError('Nama klien wajib diisi'); return }
@@ -398,16 +398,15 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
     ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'].includes(u.role)
   )
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // Render
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
 
-      {/* ── Sticky Summary Panel (desktop: fixed kanan, mobile: bottom bar) ── */}
+      {/* Sticky Summary Panel (desktop: fixed kanan, mobile: bottom bar) */}
       <StickyTotals totals={totals} agencyFeePercent={agencyFeePercent} includesPpn={includesPpn} ppnPercent={ppnPercent} />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-24 xl:pb-6 space-y-5">
-        {/* Page header */}
         <div className="flex items-center gap-3">
           <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">←</button>
           <div>
@@ -416,7 +415,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 1: Info dasar ── */}
+        {/* Section 1: Info dasar */}
         <div className="card p-5 space-y-4 border-t-4 border-brand">
           <h2 className="font-semibold text-gray-800">Informasi Dasar</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -516,7 +515,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Add Cost Flag ── */}
+        {/* Add Cost Flag */}
         <div className="flex items-start gap-3 px-1">
           <input
             type="checkbox"
@@ -537,8 +536,8 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 2: PIC & Approver ── */}
-        <div className="card p-5 space-y-4 border-t-4 border-purple-400">
+        {/* Section 2: PIC & Approver */}
+        <div className="card p-5 space-y-4 border-t-4 border-brand-400">
           <h2 className="font-semibold text-gray-800">PIC & Tanda Tangan Dokumen</h2>
           <p className="text-xs text-gray-500">Nama yang tampil di dokumen quotation (bisa berbeda dari pembuat).</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -572,7 +571,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 3: Keuangan ── */}
+        {/* Section 3: Keuangan */}
         <div className="card p-5 space-y-4 border-t-4 border-emerald-400">
           <h2 className="font-semibold text-gray-800">Pengaturan Keuangan</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -581,7 +580,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
               <input aria-label="Agency Fee (%)" type="number" min="0" max="100" className="input" value={agencyFeePercent}
                 onChange={e => setAgencyFeePercent(e.target.value)}
                 placeholder="0 = tidak ada agency fee" />
-              <p className="text-[11px] text-gray-400 mt-1">Diterapkan hanya pada item yang di-centang ✓ Agency Fee</p>
+              <p className="text-xs text-gray-400 mt-1">Diterapkan hanya pada item yang di-centang ✓ Agency Fee</p>
             </div>
             <div className="flex flex-col justify-between">
               <label className="label">PPN</label>
@@ -615,7 +614,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 4: Budget Items ── */}
+        {/* Section 4: Budget Items */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-gray-800">Rincian Budget</h2>
@@ -623,10 +622,9 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
 
           {sections.map((sec, si) => (
-            <div key={sec._key} className="card border-t-4 border-indigo-300">
-              {/* Category header */}
-              <div className="flex items-center gap-3 p-4 border-b border-gray-100 bg-indigo-50/40">
-                <span className="font-bold text-indigo-700 w-6 shrink-0">{sec.letter}.</span>
+            <div key={sec._key} className="card border-t-4 border-brand-300">
+              <div className="flex items-center gap-3 p-4 border-b border-gray-100 bg-brand-50/40">
+                <span className="font-bold text-brand-700 w-6 shrink-0">{sec.letter}.</span>
                 <input
                   className="input flex-1 font-semibold"
                   value={sec.name}
@@ -639,12 +637,11 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
                   <button onClick={() => moveSection(si, 1)} disabled={si === sections.length - 1}
                     className="text-gray-400 hover:text-gray-600 px-1 disabled:opacity-30">↓</button>
                   {sections.length > 1 && (
-                    <button aria-label="Hapus" onClick={() => removeSection(si)} className="text-red-400 hover:text-red-600 px-1 text-xs ml-1">✕</button>
+                    <button aria-label="Hapus" onClick={() => removeSection(si)} className="text-red-600 hover:text-red-600 px-1 text-xs ml-1">✕</button>
                   )}
                 </div>
               </div>
 
-              {/* Items */}
               <div className="divide-y divide-gray-50">
                 {sec.items.map((item, ii) => (
                   <ItemRow key={item._key}
@@ -665,17 +662,16 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
               </div>
 
               <div className="p-3 border-t border-gray-100">
-                <button onClick={() => addItem(si)} className="text-sm text-indigo-600 hover:underline">+ Tambah Item</button>
+                <button onClick={() => addItem(si)} className="text-sm text-brand-600 hover:underline">+ Tambah Item</button>
               </div>
             </div>
           ))}
         </div>
 
-        {/* ── Section 5: Totals ── */}
+        {/* Section 5: Totals */}
         <div className="card p-5 border-t-4 border-orange-400">
           <h2 className="font-semibold text-gray-800 mb-3">Ringkasan Harga</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* Price summary */}
             <div className="space-y-2 sm:col-start-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Sub Total</span>
@@ -702,8 +698,8 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
             {/* Internal breakdown — shown if any HPP or titipan is filled */}
             {(totals.hppFilled > 0 || totals.titipanTotal > 0) && (
               <div className="sm:row-start-1 sm:col-start-1 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4 space-y-2">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                  🔒 Breakdown Internal
+                <p className="text-xs font-semibold text-gray-500">
+                  Breakdown Internal
                 </p>
                 {totals.hppFilled > 0 && (
                   <div className="flex justify-between text-sm">
@@ -734,7 +730,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
                   </div>
                 )}
                 {totals.hppFilled < totals.itemCount && (
-                  <p className="text-[11px] text-amber-600 pt-1">
+                  <p className="text-xs text-amber-600 pt-1">
                     ⚠ {totals.itemCount - totals.hppFilled} item belum diisi HPP, margin belum lengkap
                   </p>
                 )}
@@ -743,7 +739,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
         </div>
 
-        {/* ── Section 6: Catatan ── */}
+        {/* Section 6: Catatan */}
         <div className="card p-5 border-t-4 border-gray-300 space-y-4">
           <div>
             <label className="label">Catatan Internal <span className="text-gray-400 font-normal">(tidak tampil di dokumen PDF)</span></label>
@@ -751,7 +747,6 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
               placeholder="Catatan untuk tim internal..." />
           </div>
 
-          {/* Terms & Conditions */}
           <div>
             <label className="label">
               Terms &amp; Conditions
@@ -763,12 +758,11 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
               onChange={e => setTermsConditions(e.target.value)}
             />
             <p className="text-xs text-gray-400 mt-1">
-              💡 Template ini akan otomatis terisi. Edit sesuai kebutuhan klien atau tambahkan poin baru di bawahnya.
+              Template ini akan otomatis terisi. Edit sesuai kebutuhan klien atau tambahkan poin baru di bawahnya.
             </p>
           </div>
         </div>
 
-        {/* ── Actions ── */}
         {error && <p className="text-sm text-red-600 font-medium">{error}</p>}
         <div className="flex justify-end gap-3 pb-8">
           <button onClick={onCancel} className="btn-secondary text-sm">Batal</button>
@@ -781,7 +775,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
   )
 }
 
-// ── Sticky totals panel ───────────────────────────────────────────────────────
+// Sticky totals panel
 
 function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
   const [expanded, setExpanded] = useState(false)
@@ -789,19 +783,18 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
   const hasInternal = totals.hppFilled > 0 || totals.titipanTotal > 0
   const exclPpn     = totals.baseSubtotal + totals.agencyFeeAmt
 
-  // ── Desktop: fixed panel di kanan layar ──────────────────────────────────
+  // Desktop: fixed panel di kanan layar
   const desktopPanel = (
     <div className="hidden xl:flex fixed top-24 right-4 z-40 flex-col w-56 rounded-2xl shadow-xl border border-gray-200 bg-white overflow-hidden">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-brand to-indigo-600 px-4 py-3">
-        <p className="text-white text-xs font-semibold uppercase tracking-wide">Ringkasan Live</p>
+      <div className="bg-brand-600 px-4 py-3">
+        <p className="text-white text-xs font-semibold">Ringkasan Live</p>
       </div>
 
       <div className="px-4 py-3 space-y-1.5 text-xs">
         <Row label="Sub Total" value={totals.baseSubtotal} />
 
         {totals.titipanTotal > 0 && (
-          <Row label="Titipan Klien 🔒" value={totals.titipanTotal} cls="text-amber-600" />
+          <Row label="Titipan Klien " value={totals.titipanTotal} cls="text-amber-600" />
         )}
 
         {agencyFeePercent > 0 && (
@@ -839,15 +832,14 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
     </div>
   )
 
-  // ── Mobile: sticky bottom bar ─────────────────────────────────────────────
+  // Mobile: sticky bottom bar
   const mobileBar = (
     <div className="xl:hidden fixed bottom-0 left-0 right-0 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
-      {/* Expanded detail */}
       {expanded && (
         <div className="bg-white border-t border-gray-200 px-4 py-3 space-y-1.5 text-xs">
           <Row label="Sub Total" value={totals.baseSubtotal} />
           {totals.titipanTotal > 0 && (
-            <Row label="Titipan Klien 🔒" value={totals.titipanTotal} cls="text-amber-600" />
+            <Row label="Titipan Klien " value={totals.titipanTotal} cls="text-amber-600" />
           )}
           {agencyFeePercent > 0 && (
             <Row label={`Agency Fee ${agencyFeePercent}%`} value={totals.agencyFeeAmt} cls="text-gray-500" />
@@ -873,16 +865,15 @@ function StickyTotals({ totals, agencyFeePercent, includesPpn, ppnPercent }) {
         </div>
       )}
 
-      {/* Always-visible summary bar */}
       <button
         onClick={() => setExpanded(e => !e)}
-        className="w-full bg-gradient-to-r from-brand to-indigo-600 px-4 py-3 flex items-center justify-between"
+        className="w-full bg-brand-600 px-4 py-3 flex items-center justify-between"
       >
         <div className="flex items-center gap-3 text-white text-sm">
           <span className="opacity-70 text-xs">Grand Total</span>
           <span className="font-bold text-base">{formatRp(totals.grandTotal) ? `Rp ${formatRp(totals.grandTotal)}` : 'Rp 0'}</span>
           {totals.titipanTotal > 0 && (
-            <span className="text-amber-300 text-xs">· Titipan Rp {formatRp(totals.titipanTotal)}</span>
+            <span className="text-amber-700 text-xs">· Titipan Rp {formatRp(totals.titipanTotal)}</span>
           )}
         </div>
         <span className="text-white opacity-70 text-xs">{expanded ? '▼' : '▲'} Detail</span>
@@ -909,7 +900,7 @@ function Row({ label, value, cls = 'text-gray-700', bold = false, large = false,
   )
 }
 
-// ── Item row component ────────────────────────────────────────────────────────
+// Item row component
 
 const ItemRow = forwardRef(function ItemRow(
   { item, secIdx, itemIdx, totalItems, onUpdate, onRemove, onMoveUp, onMoveDown, onDuplicate, onAddNext, agencyFeePercent, vendors = [] },
@@ -1014,14 +1005,13 @@ const ItemRow = forwardRef(function ItemRow(
           <button onClick={() => onMoveUp()} disabled={itemIdx === 0} className="text-gray-300 hover:text-gray-500 text-xs disabled:opacity-30">▲</button>
           <button onClick={() => onMoveDown()} disabled={itemIdx === totalItems - 1} className="text-gray-300 hover:text-gray-500 text-xs disabled:opacity-30">▼</button>
           {totalItems > 1 && (
-            <button aria-label="Hapus" onClick={onRemove} className="text-red-300 hover:text-red-500 text-xs mt-0.5">✕</button>
+            <button aria-label="Hapus" onClick={onRemove} className="text-red-600 hover:text-red-500 text-xs mt-0.5">✕</button>
           )}
         </div>
       </div>
 
       {/* Row 2: Pricing */}
       <div className="ml-0 sm:ml-8 mt-1">
-        {/* By client toggle */}
         <label className="flex items-center gap-1.5 cursor-pointer mb-2">
           <input type="checkbox" checked={item.byClient} onChange={e => onUpdate({ byClient: e.target.checked, rate: '' })} className="w-3.5 h-3.5" />
           <span className="text-xs text-gray-500">By Client (tidak dikenakan biaya)</span>
@@ -1031,7 +1021,7 @@ const ItemRow = forwardRef(function ItemRow(
           <div className="overflow-x-auto -mx-1 px-1">
             <div className="flex gap-2 items-end min-w-max">
               <div className="flex flex-col">
-                <span className="text-[10px] text-gray-400 mb-0.5">Rate</span>
+                <span className="text-xs text-gray-400 mb-0.5">Rate</span>
                 <input
                   ref={rateRef}
                   type="text"
@@ -1043,25 +1033,25 @@ const ItemRow = forwardRef(function ItemRow(
                 />
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] text-gray-400 mb-0.5">Unit</span>
+                <span className="text-xs text-gray-400 mb-0.5">Unit</span>
                 <select className="select text-sm py-1 w-24" value={item.unitType} onChange={e => onUpdate({ unitType: e.target.value })}>
                   {UNIT_TYPES.map(u => <option key={u} value={u}>{u}</option>)}
                 </select>
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] text-gray-400 mb-0.5">Qty</span>
+                <span className="text-xs text-gray-400 mb-0.5">Qty</span>
                 <input ref={qtyRef} type="number" min="0" className="input w-16 text-sm text-right"
                   value={item.qty} onChange={e => onUpdate({ qty: e.target.value })}
                   onKeyDown={e => handleKey(e, daysRef)} />
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] text-gray-400 mb-0.5">Days</span>
+                <span className="text-xs text-gray-400 mb-0.5">Days</span>
                 <input ref={daysRef} type="number" min="0" className="input w-16 text-sm text-right"
                   value={item.days} onChange={e => onUpdate({ days: e.target.value })}
                   onKeyDown={e => handleKey(e, hppRef)} />
               </div>
               <div className="flex flex-col">
-                <span className="text-[10px] text-gray-400 mb-0.5">Subtotal</span>
+                <span className="text-xs text-gray-400 mb-0.5">Subtotal</span>
                 <div className="text-sm font-semibold text-gray-800 py-2 text-right min-w-[100px]">
                   Rp {formatRp(item.subtotal)}
                 </div>
@@ -1069,7 +1059,7 @@ const ItemRow = forwardRef(function ItemRow(
               {/* HPP, Margin %, Titipan — internal only, never on PDF */}
               <div className="flex gap-2 border-l border-dashed border-gray-200 pl-3 ml-1">
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-rose-400 mb-0.5">HPP/Modal 🔒</span>
+                  <span className="text-xs text-rose-600 mb-0.5">HPP/Modal </span>
                   <input
                     ref={hppRef}
                     type="text"
@@ -1081,27 +1071,27 @@ const ItemRow = forwardRef(function ItemRow(
                   />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-violet-500 mb-0.5">Margin % 🔒</span>
+                  <span className="text-xs text-brand-500 mb-0.5">Margin % </span>
                   <div className="relative">
                     <input
                       ref={marginRef}
                       type="text"
-                      className="input w-20 text-sm text-right border-violet-200 focus:border-violet-400 bg-violet-50/30 placeholder-violet-200 pr-5"
+                      className="input w-20 text-sm text-right border-brand-200 focus:border-brand-400 bg-brand-50/30 placeholder-brand-200 pr-5"
                       value={item.marginPct}
                       onChange={e => handleMarginPctChange(e.target.value)}
                       placeholder="0"
                       onKeyDown={e => handleKey(e, titipanRef)}
                     />
-                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-violet-400">%</span>
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-brand-500">%</span>
                   </div>
                   {item.marginPct && parseNum(item.hppRate) > 0 && (
-                    <span className="text-[9px] text-violet-400 mt-0.5 text-right">
+                    <span className="text-xs text-brand-500 mt-0.5 text-right">
                       +Rp {formatRp(Math.round(parseNum(item.hppRate) * (parseFloat(item.marginPct) || 0) / 100))}
                     </span>
                   )}
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-amber-500 mb-0.5">Titipan Klien 🔒</span>
+                  <span className="text-xs text-amber-500 mb-0.5">Titipan Klien </span>
                   <input
                     ref={titipanRef}
                     type="text"
@@ -1122,16 +1112,16 @@ const ItemRow = forwardRef(function ItemRow(
       <div className="ml-8 mt-1">
         {item.vendorId ? (
           <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded px-2 py-1 w-fit">
-            {(() => { const v = vendors.find(x => x.id === item.vendorId); return v?.qualityTier ? <span className={`text-[9px] font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-violet-100 text-violet-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>{v.qualityTier}</span> : null })()}
-            <span className="text-[11px] text-emerald-700">🏢 {item.vendorName}</span>
-            <button aria-label="Hapus vendor" onClick={clearVendor} className="text-emerald-400 hover:text-red-500 text-[11px] ml-1">✕</button>
+            {(() => { const v = vendors.find(x => x.id === item.vendorId); return v?.qualityTier ? <span className={`text-xs font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-brand-100 text-brand-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>{v.qualityTier}</span> : null })()}
+            <span className="text-xs text-emerald-700">{item.vendorName}</span>
+            <button aria-label="Hapus vendor" onClick={clearVendor} className="text-emerald-700 hover:text-red-500 text-xs ml-1">✕</button>
           </div>
         ) : (
           <div className="relative w-56">
             <input
               type="text"
-              className="input text-[11px] py-1 pl-2 pr-6 w-full border-dashed text-gray-500 placeholder-gray-300"
-              placeholder="🏢 Pilih vendor (opsional)..."
+              className="input text-xs py-1 pl-2 pr-6 w-full border-dashed text-gray-500 placeholder-gray-300"
+              placeholder="Pilih vendor (opsional)..."
               value={vendorSearch}
               onChange={e => { setVendorSearch(e.target.value); setShowVendorDrop(true) }}
               onFocus={() => setShowVendorDrop(true)}
@@ -1140,13 +1130,13 @@ const ItemRow = forwardRef(function ItemRow(
             {showVendorDrop && (vendorSearch || filteredVendors.length > 0) && (
               <div className="absolute z-20 top-full left-0 w-full bg-white border border-gray-200 rounded shadow-lg mt-0.5 max-h-40 overflow-y-auto">
                 {filteredVendors.length === 0 ? (
-                  <div className="px-3 py-2 text-[11px] text-gray-400">Tidak ada vendor ditemukan</div>
+                  <div className="px-3 py-2 text-xs text-gray-400">Tidak ada vendor ditemukan</div>
                 ) : filteredVendors.map(v => (
-                  <button key={v.id} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 text-[11px]"
+                  <button key={v.id} className="w-full text-left px-3 py-1.5 hover:bg-gray-50 text-xs"
                     onMouseDown={() => selectVendor(v)}>
                     <div className="flex items-center gap-1.5">
                       {v.qualityTier && (
-                        <span className={`text-[9px] font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-violet-100 text-violet-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>
+                        <span className={`text-xs font-bold px-1 rounded ${v.qualityTier === 'A' ? 'bg-brand-100 text-brand-700' : v.qualityTier === 'B' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>
                           {v.qualityTier}
                         </span>
                       )}
@@ -1167,17 +1157,17 @@ const ItemRow = forwardRef(function ItemRow(
         {agencyFeePercent > 0 && (
           <label className="flex items-center gap-1.5 cursor-pointer">
             <input type="checkbox" checked={item.includeAgencyFee} onChange={e => onUpdate({ includeAgencyFee: e.target.checked })} className="w-3.5 h-3.5" />
-            <span className="text-[11px] text-gray-500">Kena Agency Fee ({agencyFeePercent}%)</span>
+            <span className="text-xs text-gray-500">Kena Agency Fee ({agencyFeePercent}%)</span>
           </label>
         )}
         <label className="flex items-center gap-1.5 cursor-pointer">
           <input type="checkbox" checked={item.showInInvoiceDetail} onChange={e => onUpdate({ showInInvoiceDetail: e.target.checked })} className="w-3.5 h-3.5" />
-          <span className="text-[11px] text-gray-500">Tampil di Invoice Detail</span>
+          <span className="text-xs text-gray-500">Tampil di Invoice Detail</span>
         </label>
-        <button onClick={() => setShowDetail(d => !d)} className="text-[11px] text-indigo-500 hover:underline">
+        <button onClick={() => setShowDetail(d => !d)} className="text-xs text-brand-500 hover:underline">
           {showDetail ? '↑ sembunyikan detail' : '+ detail teks'}
         </button>
-        <button onClick={onDuplicate} className="text-[11px] text-gray-400 hover:text-gray-600 hover:underline" title="Duplikasi baris ini">
+        <button onClick={onDuplicate} className="text-xs text-gray-400 hover:text-gray-600 hover:underline" title="Duplikasi baris ini">
           ⎘ duplikasi baris
         </button>
       </div>

@@ -2,11 +2,10 @@ export default function SopContent() {
   return (
     <div className="prose prose-sm max-w-none text-gray-800">
 
-      {/* ── Cover ─────────────────────────────────────────────────────── */}
       <div className="text-center mb-8 pb-6 border-b-2 border-gray-200">
-        <div className="text-xs text-gray-400 uppercase tracking-widest mb-2">PT Sinematik Anak Bangsa</div>
+        <div className="text-xs text-gray-400 mb-2">PT Sinematik Anak Bangsa</div>
         <h1 className="text-2xl font-bold text-gray-900 mb-1">Pedoman & Standard Operating Procedure</h1>
-        <p className="text-lg font-semibold text-purple-700">Watermark Indonesia</p>
+        <p className="text-lg font-semibold text-brand-700">Watermark Indonesia</p>
         <div className="mt-4 inline-flex gap-6 text-xs text-gray-500">
           <span>Dokumen: WM-SOP-000 s.d. WM-GA-SOP-01</span>
           <span>Versi: 1.0</span>
@@ -324,7 +323,7 @@ export default function SopContent() {
 
         <H2>V. Catatan Penting</H2>
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-800">
-          <p className="font-bold mb-2">⚠️ Tidak semua kondisi di atas berarti perusahaan bisa langsung mem-PHK karyawan.</p>
+          <p className="font-bold mb-2">⚠ Tidak semua kondisi di atas berarti perusahaan bisa langsung mem-PHK karyawan.</p>
           <ul className="list-disc list-inside space-y-1">
             <li>Setiap kasus PHK wajib melalui proses yang sesuai hukum ketenagakerjaan yang berlaku.</li>
             <li>Hak-hak karyawan (pesangon, uang penghargaan masa kerja, uang penggantian hak) dihitung sesuai UU No. 6 Tahun 2023 dan PP No. 35 Tahun 2021.</li>
@@ -349,7 +348,7 @@ export default function SopContent() {
   )
 }
 
-// ── Sub-components ──────────────────────────────────────────────────────────
+// Sub-components
 
 function Section({ title, color, children }) {
   const colors = {
@@ -381,7 +380,7 @@ function Section({ title, color, children }) {
 }
 
 function H2({ children }) {
-  return <h3 className="text-sm font-bold text-gray-800 mt-5 mb-2 uppercase tracking-wide">{children}</h3>
+  return <h3 className="text-sm font-bold text-gray-800 mt-5 mb-2">{children}</h3>
 }
 
 function Table({ headers, rows }) {

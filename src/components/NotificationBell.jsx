@@ -14,8 +14,13 @@ export default function NotificationBell() {
     function onClick(e) {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false)
     }
+    function onKey(e) { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('mousedown', onClick)
-    return () => document.removeEventListener('mousedown', onClick)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onClick)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [])
 
   const unread = items.filter(n => !n.read).length
@@ -36,12 +41,13 @@ export default function NotificationBell() {
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen(v => !v)} className="relative p-1.5 rounded text-ink-200 hover:text-white hover:bg-ink-700">
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button onClick={() => setOpen(v => !v)} aria-label={unread > 0 ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'} aria-expanded={open}
+              className="relative p-2.5 rounded text-ink-200 hover:text-white hover:bg-ink-700">
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 bg-brand text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+          <span className="absolute -top-0.5 -right-0.5 bg-brand text-white text-xs font-bold rounded-full w-4 h-4 flex items-center justify-center">
             {unread > 9 ? '9+' : unread}
           </span>
         )}

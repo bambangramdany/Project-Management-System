@@ -67,7 +67,7 @@ export async function POST(req) {
   const ws   = wb.Sheets[sheetName]
   const raw  = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' })
 
-  // ── Cari period ──────────────────────────────────────────────────────────
+  // Cari period
   // Baris 0 biasanya: ["", ..., "", "WTMJUN2026", ...]
   let period = null
   for (let r = 0; r < Math.min(5, raw.length); r++) {
@@ -87,7 +87,7 @@ export async function POST(req) {
     period = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   }
 
-  // ── Temukan baris header & data ───────────────────────────────────────────
+  // Temukan baris header & data
   // Header baris biasanya mengandung "Nama" atau "Gaji Pokok"
   let headerRowIdx = -1
   for (let r = 0; r < Math.min(10, raw.length); r++) {
@@ -100,7 +100,7 @@ export async function POST(req) {
   }
   const dataStart = headerRowIdx >= 0 ? headerRowIdx + 1 : 3
 
-  // ── Cari kolom berdasarkan header atau posisi default ────────────────────
+  // Cari kolom berdasarkan header atau posisi default
   // Format default (sesuai template Excel yang diberikan):
   // [0]=No, [1]=ID, [2]=Nama, [3]=ID+Nama, [4]=Unit, [5]=Status, [6]=GajiPokok,
   // [7]=SlipNo, [8]=BpjsTk, [9]=BpjsKes, [10]=BpjsKesKel, [11]=Pph21,
@@ -133,7 +133,7 @@ export async function POST(req) {
     })
   }
 
-  // ── Muat semua user aktif untuk matching ────────────────────────────────
+  // Muat semua user aktif untuk matching
   const users = await prisma.user.findMany({
     where: { employeeStatus: 'ACTIVE' },
     select: { id: true, name: true },

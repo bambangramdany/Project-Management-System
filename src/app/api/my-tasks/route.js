@@ -79,7 +79,7 @@ export async function GET() {
   const today = startOfTodayUTC()
   const teamDivisions = getTeamDivisions(session.user)
 
-  // ── OWNER: task sendiri (atas, editable) + monitoring semua tim (bawah, read-only) ──
+  // OWNER: task sendiri (atas, editable) + monitoring semua tim (bawah, read-only)
   if (teamDivisions === null) {
     const DIV_ORDER = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
     const [myOwnTasks, myOwnPersonalTasks, allTasks, allPersonalTasks, memberProjects] = await Promise.all([
@@ -169,7 +169,7 @@ export async function GET() {
     )
   }
 
-  // ── DIRECTOR / PM / FINANCE_STAFF dengan tim: mode team_lead ──────────────
+  // DIRECTOR / PM / FINANCE_STAFF dengan tim: mode team_lead
   // Tampilkan: (1) task sendiri — bisa di-edit, (2) task tim per divisi — read-only
   if (teamDivisions.length > 0) {
     const [myTasks, myPersonalTasks, teamTasks, teamPersonalTasks, memberProjects] = await Promise.all([
@@ -266,7 +266,7 @@ export async function GET() {
     )
   }
 
-  // ── USER BIASA: hanya tugas sendiri ────────────────────────────────────────
+  // USER BIASA: hanya tugas sendiri
   const [tasks, personalTasks, memberProjects] = await Promise.all([
     prisma.task.findMany({
       where: { assigneeId: userId, status: { not: 'DONE' } },

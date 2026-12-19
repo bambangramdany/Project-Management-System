@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import PDFPreviewModal from '@/components/PDFPreviewModal'
+import LoadError from '@/components/LoadError'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -12,7 +13,7 @@ const STATUS_COLOR = {
   DRAFT:     'bg-gray-100 text-gray-600',
   ISSUED:    'bg-blue-100 text-blue-700',
   PAID:      'bg-green-100 text-green-700',
-  CANCELLED: 'bg-red-100 text-red-400',
+  CANCELLED: 'bg-red-100 text-red-600',
 }
 
 export default function InvoiceDetailPage() {
@@ -22,6 +23,7 @@ export default function InvoiceDetailPage() {
 
   const [inv,         setInv]         = useState(null)
   const [loading,     setLoading]     = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [editing,     setEditing]     = useState(false)
   const [saving,      setSaving]      = useState(false)
   const [form,        setForm]        = useState(null)
@@ -34,11 +36,15 @@ export default function InvoiceDetailPage() {
 
   const load = () => {
     setLoading(true)
-    fetch(`/api/invoices/${id}`).then(r => r.json()).then(d => {
-      setInv(d)
-      setForm(buildForm(d))
-      setLoading(false)
-    })
+    setLoadError(false)
+    fetch(`/api/invoices/${id}`)
+      .then(r => r.json())
+      .then(d => {
+        setInv(d)
+        setForm(buildForm(d))
+      })
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => { if (id && status === 'authenticated') load() }, [id, status])
@@ -154,10 +160,13 @@ export default function InvoiceDetailPage() {
   }
 
   if (loading || status !== 'authenticated') {
-    return <div className="min-h-screen bg-brand-50"><Navbar /><div className="flex justify-center py-24 text-gray-400 text-sm">Memuat...</div></div>
+    return <div className="min-h-screen bg-surface"><Navbar /><div className="flex justify-center py-24 text-gray-400 text-sm">Memuat...</div></div>
+  }
+  if (loadError) {
+    return <div className="min-h-screen bg-surface"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12"><div className="card"><LoadError what="invoice" onRetry={load} /></div></div></div>
   }
   if (!inv || inv.error) {
-    return <div className="min-h-screen bg-brand-50"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Invoice tidak ditemukan. <Link href="/finance" className="text-brand underline">Kembali</Link></div></div>
+    return <div className="min-h-screen bg-surface"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Invoice tidak ditemukan. <Link href="/finance" className="text-brand underline">Kembali</Link></div></div>
   }
 
   const canEdit    = ['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role)
@@ -168,11 +177,10 @@ export default function InvoiceDetailPage() {
   const itemDetail = form?.items ? Object.fromEntries(form.items.map(it => [it.id, it.showInDetail])) : {}
 
   return (
-    <div className="min-h-screen bg-brand-50">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-        {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-3">
             <Link href="/finance" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
@@ -197,7 +205,7 @@ export default function InvoiceDetailPage() {
               onClick={() => setShowPreview(true)}
               className="btn-secondary text-sm flex items-center gap-1.5"
             >
-              👁 Preview PDF
+              Preview PDF
             </button>
             <a
               href={`/api/invoices/${id}/pdf`}
@@ -210,10 +218,10 @@ export default function InvoiceDetailPage() {
             {isDraft && canEdit && (
               <>
                 <button onClick={() => { setDisplay(null); setEditing(e => !e) }} className="btn-secondary text-sm">
-                  {editing ? '✕ Batal' : '✏ Edit'}
+                  {editing ? '✕ Batal' : 'Edit'}
                 </button>
                 <button onClick={issueInvoice} disabled={saving} className="btn-primary text-sm">
-                  📤 Issue Invoice
+                  Issue Invoice
                 </button>
               </>
             )}
@@ -224,12 +232,11 @@ export default function InvoiceDetailPage() {
               </button>
             )}
             {isDraft && canEdit && (
-              <button onClick={deleteInvoice} className="text-xs text-red-400 hover:text-red-600 ml-1">Hapus</button>
+              <button onClick={deleteInvoice} className="text-xs text-red-600 hover:text-red-600 ml-1">Hapus</button>
             )}
           </div>
         </div>
 
-        {/* Mode toggle + totals */}
         <div className="card p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-600 font-medium">Mode PDF:</span>
@@ -255,7 +262,7 @@ export default function InvoiceDetailPage() {
               <>
                 <span className="text-sm font-semibold text-brand">{inv.mode === 'SUMMARY' ? 'Bulky (1 baris)' : 'Detail per item'}</span>
                 {canEdit && !editing && inv.status !== 'CANCELLED' && (
-                  <button onClick={startDisplay} className="text-xs text-brand hover:underline">✏ Atur tampilan PDF</button>
+                  <button onClick={startDisplay} className="text-xs text-brand hover:underline">Atur tampilan PDF</button>
                 )}
               </>
             )}
@@ -289,9 +296,8 @@ export default function InvoiceDetailPage() {
           </div>
         </div>
 
-        {/* Edit form */}
         {editing && isDraft && (
-          <div className="card p-5 space-y-4 border-t-4 border-indigo-300">
+          <div className="card p-5 space-y-4 border-t-4 border-brand-300">
             <h3 className="font-semibold text-gray-800">Edit Detail Invoice</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -376,7 +382,7 @@ export default function InvoiceDetailPage() {
                 <input aria-label="Teks baris di PDF" className="input w-full" maxLength={200} value={display.summaryLabel}
                   onChange={e => setDisplay(d => ({ ...d, summaryLabel: e.target.value }))}
                   placeholder={q?.division === 'PH' ? 'Jasa Production House' : 'Jasa Event Organizer'} />
-                <p className="text-[11px] text-gray-400 mt-1">Kosongkan untuk teks bawaan. Nama event tetap tampil di bawahnya.</p>
+                <p className="text-xs text-gray-400 mt-1">Kosongkan untuk teks bawaan. Nama event tetap tampil di bawahnya.</p>
               </div>
             ) : (
               <p className="text-xs text-gray-500">Centang item yang ditampilkan di PDF pada kolom <strong>Tampil di PDF</strong> di tabel Rincian Item.</p>
@@ -388,7 +394,6 @@ export default function InvoiceDetailPage() {
           </div>
         )}
 
-        {/* Invoice info summary */}
         {!editing && (
           <div className="card p-4 space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -455,7 +460,7 @@ export default function InvoiceDetailPage() {
                     setRefForm({ poNumber: inv.poNumber || '', taxInvoiceNumber: inv.taxInvoiceNumber || '', notes: inv.notes || '' })
                     setEditingRef(true)
                   }} className="text-xs text-brand hover:underline">
-                    ✏ Edit No. PO, Faktur Pajak &amp; Keterangan
+                    Edit No. PO, Faktur Pajak &amp; Keterangan
                   </button>
                 )}
                 {inv.picFinanceName && <span className="text-xs text-gray-400 ml-auto">PIC Finance: {inv.picFinanceName}{inv.picFinancePhone && ` · ${inv.picFinancePhone}`}</span>}
@@ -467,7 +472,6 @@ export default function InvoiceDetailPage() {
           </div>
         )}
 
-        {/* Items table */}
         <div className="card overflow-hidden">
           <div className="px-5 py-3 bg-gray-50 flex items-center justify-between border-b border-gray-100">
             <p className="text-sm font-semibold text-gray-700">Rincian Item</p>
@@ -479,7 +483,7 @@ export default function InvoiceDetailPage() {
             <div className="min-w-[640px]">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-[11px] text-gray-400 border-b border-gray-100 bg-gray-50/50">
+                  <tr className="text-xs text-gray-400 border-b border-gray-100 bg-gray-50/50">
                     <th className="px-4 py-2 text-left">Item</th>
                     <th className="px-2 py-2 text-right w-28 hidden md:table-cell">Rate</th>
                     <th className="px-2 py-2 text-center w-16">Qty</th>
@@ -497,7 +501,7 @@ export default function InvoiceDetailPage() {
                         <td className="px-4 py-2.5 align-top">
                           <p className="font-medium text-gray-800">{item.description}</p>
                           {item.detailText && <p className="text-xs text-gray-400 whitespace-pre-line mt-0.5">{item.detailText}</p>}
-                          {item.includeAgencyFee && <span className="text-[10px] text-purple-500 mt-0.5 block">AF</span>}
+                          {item.includeAgencyFee && <span className="text-xs text-brand-500 mt-0.5 block">AF</span>}
                         </td>
                         <td className="px-2 py-2.5 text-right text-gray-600 align-top hidden md:table-cell">
                           {item.rate == null ? <span className="text-amber-500 text-xs">by client</span> : fmt(item.rate)}
@@ -528,7 +532,6 @@ export default function InvoiceDetailPage() {
               </table>
             </div>
           </div>
-          {/* Totals footer */}
           <div className="px-5 py-3 border-t border-gray-100 space-y-1 max-w-xs ml-auto">
             <div className="flex justify-between text-sm"><span className="text-gray-500">Sub Total</span><span>{fmt(inv.subtotal)}</span></div>
             {inv.agencyFeeAmount > 0 && <div className="flex justify-between text-sm"><span className="text-gray-500">Agency Fee</span><span>{fmt(inv.agencyFeeAmount)}</span></div>}
@@ -542,12 +545,11 @@ export default function InvoiceDetailPage() {
         {/* Terms & Conditions (read-only) */}
         {!editing && inv.termsConditions && (
           <div className="card p-4">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Terms &amp; Conditions</p>
+            <p className="text-xs font-semibold text-gray-500 mb-2">Terms &amp; Conditions</p>
             <pre className="text-xs text-gray-600 whitespace-pre-wrap font-mono leading-relaxed">{inv.termsConditions}</pre>
           </div>
         )}
 
-        {/* Receivable status */}
         {inv.receivables?.length > 0 && (
           <div className="card divide-y divide-gray-100">
             <p className="px-5 py-3 text-sm font-semibold text-gray-700">Status Pembayaran (Piutang)</p>
@@ -572,7 +574,6 @@ export default function InvoiceDetailPage() {
 
       </main>
 
-      {/* PDF Preview Modal */}
       {showPreview && (
         <PDFPreviewModal
           url={`/api/invoices/${id}/pdf`}
