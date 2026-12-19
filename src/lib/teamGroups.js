@@ -26,3 +26,36 @@ export function groupTeam(users = []) {
   for (const u of users) map.get(teamGroupKey(u)).users.push(u)
   return [...map.values()].filter(g => g.users.length)
 }
+
+// Urutan daftar di tab Tim (detail project): Direktur Divisi, Project Manager,
+// Project Officer, Producer/Production, Internship, jabatan lain, lalu tim Creative
+// paling bawah (Creative Director di urutan pertama tim Creative).
+const CREATIVE_ROLES = TEAM_ROLE_GROUPS.find(g => g.key === 'KREATIF').roles
+const PROJECT_ROLE_RANK = {
+  OWNER: 0, DIRECTOR: 0,
+  PROJECT_MANAGER: 1,
+  PROJECT_OFFICER: 2,
+  PRODUCER: 3,
+  PRODUCTION: 4,
+  INTERNSHIP: 6,
+}
+const OTHER_ROLE_RANK = 5
+
+function projectTeamRank(u) {
+  const isCreative = u?.divisi === 'CREATIVE' || CREATIVE_ROLES.includes(u?.role)
+  if (isCreative) {
+    const inner = u?.role === 'DIRECTOR' || u?.role === 'OWNER' ? 0
+      : u?.role === 'CREATIVE_LEAD' ? 1
+      : u?.role === 'INTERNSHIP' ? 3 : 2
+    return 100 + inner
+  }
+  return PROJECT_ROLE_RANK[u?.role] ?? OTHER_ROLE_RANK
+}
+
+/** Urutkan anggota project untuk tab Tim. Urutan asli dipakai bila jabatannya setara. */
+export function sortProjectTeam(users = []) {
+  return users
+    .map((u, i) => ({ u, i }))
+    .sort((a, b) => projectTeamRank(a.u) - projectTeamRank(b.u) || a.i - b.i)
+    .map(x => x.u)
+}
