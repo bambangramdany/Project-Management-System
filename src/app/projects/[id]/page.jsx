@@ -448,7 +448,7 @@ export default function ProjectDetailPage() {
           </div>
         )}
 
-        <div className="card p-5 border-t-4 border-blue-400">
+        <div className="card p-5">
           <div className="flex flex-col sm:flex-row sm:items-start gap-4">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -1179,7 +1179,7 @@ export default function ProjectDetailPage() {
         {/* TAB: Ringkasan (Info + Aktivitas) */}
         {activeTab === 'ringkasan' && (
           <div className="space-y-4">
-            <div className="card p-5 space-y-4 border-t-4 border-emerald-400">
+            <div className="card p-5 space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 <InfoRow label="Client" value={project.client?.name} />
                 <InfoRow label="Industri" value={project.client?.industry} />
@@ -1259,7 +1259,7 @@ function ActivitySection({ projectId }) {
   }, [projectId, loaded])
 
   return (
-    <div ref={ref} className="card divide-y divide-gray-50 border-t-4 border-brand-400">
+    <div ref={ref} className="card divide-y divide-gray-50">
       <div className="px-4 py-3">
         <p className="text-sm font-semibold text-gray-700">Aktivitas Project</p>
       </div>
@@ -1320,7 +1320,7 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
   }
 
   return (
-    <div className="card p-5 space-y-3 border-t-4 border-sky-400">
+    <div className="card p-5 space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <p className="text-sm font-bold text-gray-900">Brief Klien</p>
@@ -1762,7 +1762,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
     // Lihat saja (mis. Finance Staff): nilai final + file/link quotation, tanpa tombol ubah
     if (!canView || !sudahAda) return null
     return (
-      <div className="card p-4 border-t-4 border-emerald-400 space-y-2">
+      <div className="card p-4 space-y-2">
         <p className="text-sm font-semibold text-emerald-800">Nilai Final Project</p>
         <p className="text-lg font-bold text-gray-900">Rp {Number(project.projectValue).toLocaleString('id-ID')}</p>
         {project.estimasiBudget != null && <p className="text-xs text-gray-600">Estimasi budget belanja: Rp {Number(project.estimasiBudget).toLocaleString('id-ID')}</p>}
@@ -1885,7 +1885,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
   // Sudah ada nilai → tampilkan banner ringkas dengan opsi ubah + file section
   if (sudahAda) {
     return (
-      <div className="card p-4 border-t-4 border-emerald-400">
+      <div className="card p-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="min-w-0">
@@ -1930,7 +1930,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
 
   // Belum ada nilai → prompt mencolok
   return (
-    <div className="card p-5 border-t-4 border-amber-400 space-y-3">
+    <div className="card p-5 space-y-3">
       <div className="flex items-start gap-3">
         <div>
           <p className="text-sm font-semibold text-amber-800">Catat Nilai Penawaran & Estimasi Budget</p>
@@ -1984,7 +1984,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
   }
 
   return (
-    <div className="card p-5 border-t-4 border-amber-400 space-y-4">
+    <div className="card p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-semibold text-gray-700">Data Quotation & Invoice</p>

@@ -104,9 +104,8 @@ export default function TargetsPage() {
             const actual = data.actuals[d]
             const revenuePct = target.revenueTarget > 0 ? Math.min(100, (actual.revenue / target.revenueTarget) * 100) : 0
             const countPct = target.projectCountTarget > 0 ? Math.min(100, (actual.projectCount / target.projectCountTarget) * 100) : 0
-            const ACCENTS = ['border-blue-400', 'border-orange-400', 'border-emerald-400', 'border-brand-400']
             return (
-              <div key={d} className={`card p-4 hover:shadow-sm transition-all duration-200 border-t-4 ${ACCENTS[i % ACCENTS.length]}`}>
+              <div key={d} className={`card p-4 hover:shadow-sm transition-all duration-200`}>
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">{DIVISION_LABEL[d]}</h3>
 
                 <div className="mb-3">

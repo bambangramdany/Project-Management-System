@@ -157,7 +157,7 @@ function BonusProjectPanel({ period }) {
   }, [open, period])
 
   return (
-    <div className="card border-t-4 border-emerald-400">
+    <div className="card">
       <button onClick={()=>setOpen(o=>!o)} className="w-full flex items-center justify-between px-5 py-4 bg-emerald-50 hover:bg-emerald-100 transition-colors rounded-t-xl">
         <div className="flex items-center gap-3">
           <div className="text-left">
@@ -352,7 +352,7 @@ export default function SalaryPage() {
               { label: 'Total Potongan', value: fmtK(summary.totalPotongan), sub: 'BPJS + pajak', border: 'border-red-300', color: 'text-red-600' },
               { label: 'Diisi', value: `${summary.recordCount}/${allRows.length}`, sub: 'karyawan diinput', border: 'border-gray-200', color: 'text-gray-600' },
             ].map(c=>(
-              <div key={c.label} className={`card p-3 sm:p-4 border-t-4 ${c.border} ${c.span || ''}`}>
+              <div key={c.label} className={`card p-3 sm:p-4 ${c.span || ''}`}>
                 <p className="text-xs sm:text-xs text-gray-500 truncate">{c.label}</p>
                 <p className={`text-base sm:text-lg font-bold mt-0.5 ${c.color}`}>{c.value}</p>
                 <p className="text-xs text-gray-400 mt-0.5 truncate">{c.sub}</p>

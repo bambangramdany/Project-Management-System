@@ -416,7 +416,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
         </div>
 
         {/* Section 1: Info dasar */}
-        <div className="card p-5 space-y-4 border-t-4 border-brand">
+        <div className="card p-5 space-y-4">
           <h2 className="font-semibold text-gray-800">Informasi Dasar</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -537,7 +537,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
         </div>
 
         {/* Section 2: PIC & Approver */}
-        <div className="card p-5 space-y-4 border-t-4 border-brand-400">
+        <div className="card p-5 space-y-4">
           <h2 className="font-semibold text-gray-800">PIC & Tanda Tangan Dokumen</h2>
           <p className="text-xs text-gray-500">Nama yang tampil di dokumen quotation (bisa berbeda dari pembuat).</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -572,7 +572,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
         </div>
 
         {/* Section 3: Keuangan */}
-        <div className="card p-5 space-y-4 border-t-4 border-emerald-400">
+        <div className="card p-5 space-y-4">
           <h2 className="font-semibold text-gray-800">Pengaturan Keuangan</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
@@ -622,7 +622,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
           </div>
 
           {sections.map((sec, si) => (
-            <div key={sec._key} className="card border-t-4 border-brand-300">
+            <div key={sec._key} className="card">
               <div className="flex items-center gap-3 p-4 border-b border-gray-100 bg-brand-50/40">
                 <span className="font-bold text-brand-700 w-6 shrink-0">{sec.letter}.</span>
                 <input
@@ -669,7 +669,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
         </div>
 
         {/* Section 5: Totals */}
-        <div className="card p-5 border-t-4 border-orange-400">
+        <div className="card p-5">
           <h2 className="font-semibold text-gray-800 mb-3">Ringkasan Harga</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-2 sm:col-start-2">
@@ -740,7 +740,7 @@ export default function QuotationForm({ initial = null, onSaved, onCancel }) {
         </div>
 
         {/* Section 6: Catatan */}
-        <div className="card p-5 border-t-4 border-gray-300 space-y-4">
+        <div className="card p-5 space-y-4">
           <div>
             <label className="label">Catatan Internal <span className="text-gray-400 font-normal">(tidak tampil di dokumen PDF)</span></label>
             <textarea className="input mt-1 h-20 resize-none" value={notes} onChange={e => setNotes(e.target.value)}

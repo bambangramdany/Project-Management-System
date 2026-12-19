@@ -1009,7 +1009,7 @@ export default function FinancePage() {
         {activeTab === 'finance' && <>
 
         {/* 2. PENGAJUAN PEMBAYARAN */}
-        <div id="payment-section" className="card p-4 space-y-3 border-t-4 border-brand-400">
+        <div id="payment-section" className="card p-4 space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap pb-2 border-b border-gray-100">
             <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
               Pengajuan Pembayaran
@@ -1166,7 +1166,7 @@ export default function FinancePage() {
 
         {/* 3. PIUTANG / INVOICE KLIEN */}
         {receivables && (
-          <div id="receivable-section" className="card p-4 space-y-3 border-t-4 border-cyan-400">
+          <div id="receivable-section" className="card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
               <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 Piutang / Invoice Klien
@@ -1368,7 +1368,7 @@ export default function FinancePage() {
 
         {/* 4. FORECAST KEBUTUHAN DANA VENDOR */}
         {cashflow && (
-          <div className="card p-4 space-y-3 border-t-4 border-orange-400">
+          <div className="card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
               <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 Forecast Kebutuhan Dana Vendor
@@ -1476,7 +1476,7 @@ export default function FinancePage() {
         {activeTab === 'pm' && <>
 
         {/* 6. FORECAST BUDGET per PROJECT */}
-        <div className="card p-4 space-y-3 border-t-4 border-blue-400">
+        <div className="card p-4 space-y-3">
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
             <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
               Forecast Budget per Project

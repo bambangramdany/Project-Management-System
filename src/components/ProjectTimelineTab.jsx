@@ -363,7 +363,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
       </div>
 
       {/* Minutes of Meeting */}
-      <div className="card border-t-4 border-sky-400">
+      <div className="card">
         <div className="px-4 py-3 flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold text-gray-800">Minutes of Meeting (MoM)</p>

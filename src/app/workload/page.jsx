@@ -343,7 +343,7 @@ export default function WorkloadPage() {
 
         {activeTab === 'workload' && !loading && !loadError && isManager && (
           <>
-            <details className="card border-t-4 border-blue-400 overflow-hidden">
+            <details className="card overflow-hidden">
               <summary className="px-5 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors border-b border-gray-100">
                 <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2">Distribusi Beban Kerja</h2>
                 <span className="text-xs text-gray-400">▼</span>
@@ -492,7 +492,7 @@ function WorkloadWeightsEditor() {
   }
 
   return (
-    <div className="card p-5 border-t-4 border-brand-400">
+    <div className="card p-5">
       <button onClick={() => setOpen(o => !o)} className="flex items-center justify-between w-full text-left">
         <h3 className="text-sm font-semibold text-gray-700">Pengaturan Skor Beban Kerja</h3>
         <span className="text-xs text-gray-400">{open ? 'Tutup' : 'Atur'}</span>
@@ -547,7 +547,7 @@ function WorkloadWeightsEditor() {
 function TeamColumn({ title, members, onSelect, selectedId, accentClass = 'border-emerald-400' }) {
   if (members.length === 0) return null
   return (
-    <div className={`card p-4 border-t-4 ${accentClass}`}>
+    <div className={`card p-4`}>
       <h3 className="text-sm font-semibold text-gray-700 mb-3">{title}</h3>
       <div className="space-y-2">
         {members.map(w => (
@@ -605,7 +605,7 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
   const displayed = showAll ? (data.projects || []) : activeProjects
 
   return (
-    <div className="card p-5 border-t-4 border-pink-400">
+    <div className="card p-5">
       <div className="flex items-center gap-3 mb-4 pb-2 border-b border-gray-100">
         <div className="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold">
           {data.user.name[0]}

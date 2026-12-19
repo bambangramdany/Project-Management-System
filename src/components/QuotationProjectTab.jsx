@@ -224,7 +224,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
         const totals = calcTotals(q)
 
         return (
-          <div key={q.id} className="card border-t-4 border-brand-300 overflow-hidden">
+          <div key={q.id} className="card overflow-hidden">
             <div className="px-5 py-4 flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">

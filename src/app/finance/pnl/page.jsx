@@ -60,7 +60,7 @@ function SummaryCard({ label, value, sub, colorKey }) {
   }
   const cl = colors[colorKey] || colors.blue
   return (
-    <div className={`card border-t-4 ${cl.border} p-4`}>
+    <div className={`card p-4`}>
       <div className="flex items-center gap-2 mb-2">
         <span className="text-xs text-gray-500 leading-tight">{label}</span>
       </div>

@@ -102,7 +102,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
   const skipped = data.skipped || []
 
   return (
-    <div className="card border-t-4 border-brand-400 overflow-hidden">
+    <div className="card overflow-hidden">
       <div className="px-5 py-3 border-b border-gray-100">
         <p className="text-sm font-semibold text-gray-800">Tracking Invoice</p>
         <p className="text-xs text-gray-400 mt-0.5">

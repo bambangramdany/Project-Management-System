@@ -315,7 +315,7 @@ export default function DebtsPage() {
         )}
 
         {!loading && debts.length > 0 && (
-          <div className="card p-4 border-t-4 border-brand-400">
+          <div className="card p-4">
             <h2 className="text-sm font-bold text-gray-900 mb-3">Ringkasan Hutang</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[700px]">
