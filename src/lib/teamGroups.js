@@ -1,15 +1,15 @@
 // Kelompok jabatan untuk pemilih Anggota Tim. Urutan di array = urutan tampil.
-// Kelompok yang kosong tidak ditampilkan. Internship selalu paling bawah.
+// Kelompok yang kosong tidak ditampilkan.
 export const TEAM_ROLE_GROUPS = [
-  { key: 'KREATIF', label: 'Kreatif', roles: ['CREATIVE_LEAD', 'GRAPHIC_DESIGNER', 'STAGE_DESIGNER', 'MOTION_GRAPHICS', 'CONTENT_CREATOR', 'EDITOR'] },
+  { key: 'DIREKSI', label: 'Direksi', roles: ['OWNER', 'DIRECTOR'] },
   { key: 'MANAGER', label: 'Manager', roles: ['PROJECT_MANAGER'] },
   { key: 'PRODUCER', label: 'Producer', roles: ['PRODUCER'] },
   { key: 'PRODUCTION', label: 'Production', roles: ['PRODUCTION'] },
   { key: 'PO', label: 'Project Officer', roles: ['PROJECT_OFFICER'] },
-  { key: 'DIREKSI', label: 'Direksi', roles: ['OWNER', 'DIRECTOR'] },
+  { key: 'KREATIF', label: 'Kreatif', roles: ['CREATIVE_LEAD', 'GRAPHIC_DESIGNER', 'STAGE_DESIGNER', 'MOTION_GRAPHICS', 'CONTENT_CREATOR', 'EDITOR'] },
+  { key: 'INTERNSHIP', label: 'Internship', roles: ['INTERNSHIP'] },
   { key: 'FINANCE', label: 'Finance & HRGA', roles: ['FINANCE', 'FINANCE_STAFF'] },
   { key: 'LAINNYA', label: 'Lainnya', roles: [] },
-  { key: 'INTERNSHIP', label: 'Internship', roles: ['INTERNSHIP'] },
 ]
 
 /** Kunci kelompok untuk satu user. Staf umum (MEMBER) di divisi Finance/HRGA ikut Finance & HRGA. */
