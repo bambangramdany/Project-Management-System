@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 
@@ -174,6 +175,7 @@ export default function ReportsPage() {
   const router = useRouter()
   const [data, setData]     = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [month, setMonth]   = useState(() => new Date().toISOString().slice(0, 7))
   const [divisi, setDivisi] = useState('')
   const [sortCol, setSortCol] = useState('totalScore')
@@ -188,12 +190,14 @@ export default function ReportsPage() {
 
   const load = useCallback(() => {
     setLoading(true)
+    setLoadError(false)
     const params = new URLSearchParams({ month })
     if (divisi) params.set('divisi', divisi)
-    fetch(`/api/reports/team-performance?${params}`).then(r => r.ok ? r.json() : null).then(d => {
-      if (d) setData(d)
-      setLoading(false)
-    })
+    fetch(`/api/reports/team-performance?${params}`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(d => setData(d))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }, [month, divisi])
 
   useEffect(() => { if (status === 'authenticated') load() }, [status, load])
@@ -332,6 +336,8 @@ export default function ReportsPage() {
               </div>
             ))}
           </div>
+        ) : loadError ? (
+          <div className="bg-white rounded-2xl border border-gray-100"><LoadError what="laporan kinerja tim" onRetry={load} /></div>
         ) : filtered.length === 0 ? (
           <div className="bg-white rounded-2xl border border-gray-100 px-6 py-12 text-center">
             <p className="text-gray-400 text-sm">Tidak ada data untuk periode ini</p>

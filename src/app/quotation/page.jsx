@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 const fmt = (n) => n == null ? '-' : 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -27,6 +28,7 @@ export default function QuotationListPage() {
   const router = useRouter()
   const [quotations, setQuotations] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [filter, setFilter] = useState({ status: 'all', division: 'all' })
   const [search, setSearch] = useState('')
 
@@ -36,13 +38,15 @@ export default function QuotationListPage() {
 
   const load = () => {
     setLoading(true)
+    setLoadError(false)
     const q = new URLSearchParams()
     if (filter.status   !== 'all') q.set('status', filter.status)
     if (filter.division !== 'all') q.set('division', filter.division)
-    fetch(`/api/quotations?${q}`).then(r => r.json()).then(d => {
-      setQuotations(d.quotations || [])
-      setLoading(false)
-    })
+    fetch(`/api/quotations?${q}`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(d => setQuotations(d.quotations || []))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => { if (status === 'authenticated') load() }, [status, filter])
@@ -118,8 +122,9 @@ export default function QuotationListPage() {
 
         {/* List */}
         <div className="card divide-y divide-gray-100">
-          {loading && <div className="py-12 text-center text-sm text-gray-400">Memuat...</div>}
-          {!loading && quotations.length === 0 && (
+          {loading && <div className="py-12 text-center text-sm text-gray-400">Memuat quotation...</div>}
+          {!loading && loadError && <LoadError what="daftar quotation" onRetry={load} className="py-12" />}
+          {!loading && !loadError && quotations.length === 0 && (
             <div className="py-12 text-center text-sm text-gray-400">Belum ada quotation</div>
           )}
           {!loading && quotations.length > 0 && search.trim() && (() => {

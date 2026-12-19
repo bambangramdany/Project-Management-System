@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import BackButton from '@/components/BackButton'
 import InvoiceTracking from '@/components/InvoiceTracking'
+import LoadError from '@/components/LoadError'
 import DialogKeyboard from '@/components/DialogKeyboard'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
@@ -23,6 +24,7 @@ export default function InvoiceListPage() {
   const router = useRouter()
   const [invoices, setInvoices] = useState([])
   const [loading, setLoading]   = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [filter, setFilter]     = useState('all')
   const [queue, setQueue]       = useState([])
   const [queueLoading, setQueueLoading] = useState(true)
@@ -36,11 +38,13 @@ export default function InvoiceListPage() {
 
   const load = () => {
     setLoading(true)
+    setLoadError(false)
     const q = filter !== 'all' ? `?status=${filter}` : ''
-    fetch(`/api/invoices${q}`).then(r => r.json()).then(d => {
-      setInvoices(d.invoices || [])
-      setLoading(false)
-    })
+    fetch(`/api/invoices${q}`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(d => setInvoices(d.invoices || []))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   useEffect(() => { if (status === 'authenticated') load() }, [status, filter])
@@ -238,8 +242,9 @@ export default function InvoiceListPage() {
 
         {/* List */}
         <div className="card divide-y divide-gray-100">
-          {loading && <div className="py-10 text-center text-sm text-gray-400">Memuat...</div>}
-          {!loading && invoices.length === 0 && (
+          {loading && <div className="py-10 text-center text-sm text-gray-400">Memuat invoice...</div>}
+          {!loading && loadError && <LoadError what="daftar invoice" onRetry={load} />}
+          {!loading && !loadError && invoices.length === 0 && (
             <div className="py-10 text-center text-sm text-gray-400">Belum ada invoice</div>
           )}
           {!loading && invoices.map(inv => {

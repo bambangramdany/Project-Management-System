@@ -12,6 +12,7 @@ import KpiGapSummary from '@/components/KpiGapSummary'
 import clsx from 'clsx'
 import BackButton from '@/components/BackButton'
 import * as XLSX from 'xlsx'
+import LoadError from '@/components/LoadError'
 
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 const RATER_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER', 'PRODUCTION', 'MEMBER']
@@ -60,6 +61,8 @@ export default function ScoresPage() {
   const router = useRouter()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [allNotes, setAllNotes] = useState(null)
   const [directors, setDirectors] = useState([])
   const [checkInTeam, setCheckInTeam] = useState(null)
@@ -108,7 +111,13 @@ export default function ScoresPage() {
 
   useEffect(() => {
     if (status !== 'authenticated' || !session) return
-    fetch('/api/scores/summary').then(r => r.json()).then(d => { setData(d); setLoading(false) })
+    setLoading(true)
+    setLoadError(false)
+    fetch('/api/scores/summary')
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(d => setData(d))
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
     fetch('/api/team').then(r => r.json()).then(members => {
       const list = Array.isArray(members) ? members : []
       setDirectors(list.filter(m => ['DIRECTOR', 'OWNER'].includes(m.role) && m.id !== session.user.id))
@@ -131,7 +140,7 @@ export default function ScoresPage() {
     }
     // Check-in score diri sendiri
     fetch(`/api/daily-checkin/scores?period=${resolveKpiPeriod()}`).then(r => r.ok ? r.json() : null).then(setMyCheckIn)
-  }, [status, session])
+  }, [status, session, reloadKey])
 
   useEffect(() => {
     if (status !== 'authenticated') return
@@ -181,6 +190,14 @@ export default function ScoresPage() {
         .then(d => setExcuses(Array.isArray(d) ? d : []))
     }
     setExcuseReviewing(null)
+  }
+
+  if (status === 'authenticated' && !loading && loadError) {
+    return (
+      <div className="min-h-screen bg-brand-50 flex items-center justify-center p-4">
+        <div className="card w-full max-w-md"><LoadError what="data penilaian" onRetry={() => setReloadKey(k => k + 1)} /></div>
+      </div>
+    )
   }
 
   if (status !== 'authenticated' || loading || !data) {

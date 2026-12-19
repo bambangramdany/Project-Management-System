@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useCallback } from 'react'
 import Navbar from '@/components/Navbar'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 const DIVISI_LABEL = { EVENT:'Event', PH:'Production House', CREATIVE:'Creative', FINANCE_HRGA:'Finance & HRGA' }
 
@@ -37,6 +38,7 @@ export default function ProgramsPage() {
 
   const [summary, setSummary] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -44,10 +46,16 @@ export default function ProgramsPage() {
 
   const loadSummary = useCallback(async () => {
     setLoading(true)
-    const res = await fetch(`/api/programs/summary?finDate=${finDate}`)
-    const data = await res.json()
-    setSummary(data)
-    setLoading(false)
+    setLoadError(false)
+    try {
+      const res = await fetch(`/api/programs/summary?finDate=${finDate}`)
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setSummary(await res.json())
+    } catch {
+      setLoadError(true)
+    } finally {
+      setLoading(false)
+    }
   }, [finDate])
 
   useEffect(() => {
@@ -79,6 +87,10 @@ export default function ProgramsPage() {
         {loading ? (
           <div className="bg-white border border-gray-200 rounded-xl shadow-sm">
             <Spinner />
+          </div>
+        ) : loadError ? (
+          <div className="bg-white border border-gray-200 rounded-xl shadow-sm">
+            <LoadError what="ringkasan program" onRetry={loadSummary} />
           </div>
         ) : (
           <>

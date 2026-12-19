@@ -12,6 +12,7 @@ import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiPanel from '@/components/KpiPanel'
 import * as XLSX from 'xlsx'
 import BackButton from '@/components/BackButton'
+import LoadError from '@/components/LoadError'
 
 const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
 
@@ -41,6 +42,7 @@ export default function WorkloadPage() {
   const [activeTab, setActiveTab] = useState('workload') // 'workload' | 'recap' | 'kpi'
   const [workload, setWorkload] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [selectedUser, setSelectedUser] = useState(null)
   const [filterDivisi, setFilterDivisi] = useState('')
   const [teamList, setTeamList] = useState([])
@@ -65,20 +67,24 @@ export default function WorkloadPage() {
   const fetchWorkload = (from, to) => {
     if (status !== 'authenticated') return
     setLoading(true)
+    setLoadError(false)
     const isManager = MANAGER_ROLES.includes(session?.user.role)
     const params = `dateFrom=${from}&dateTo=${to}`
-    fetch(`/api/workload?${params}`).then(r => r.json()).then(data => {
-      if (Array.isArray(data)) {
-        if (isManager) {
-          setWorkload(data.filter(w => w.user.id !== session?.user?.id))
-        } else {
-          const mine = data.filter(w => w.user.id === session?.user?.id)
-          setWorkload(mine)
-          if (mine.length > 0) setSelectedUser(mine[0])
+    fetch(`/api/workload?${params}`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(data => {
+        if (Array.isArray(data)) {
+          if (isManager) {
+            setWorkload(data.filter(w => w.user.id !== session?.user?.id))
+          } else {
+            const mine = data.filter(w => w.user.id === session?.user?.id)
+            setWorkload(mine)
+            if (mine.length > 0) setSelectedUser(mine[0])
+          }
         }
-      }
-      setLoading(false)
-    })
+      })
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false))
   }
 
   const fetchRecap = (month) => {
@@ -331,8 +337,11 @@ export default function WorkloadPage() {
         )}
 
         {activeTab === 'workload' && loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat workload...</div>}
+        {activeTab === 'workload' && !loading && loadError && (
+          <div className="card"><LoadError what="data workload" onRetry={() => fetchWorkload(dateFrom, dateTo)} /></div>
+        )}
 
-        {activeTab === 'workload' && !loading && isManager && (
+        {activeTab === 'workload' && !loading && !loadError && isManager && (
           <>
             {/* Summary heatmap */}
             <details className="card border-t-4 border-blue-400 overflow-hidden">
