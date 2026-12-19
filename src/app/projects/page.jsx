@@ -63,6 +63,8 @@ function ProjectsContent() {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   // Di HP, sentuhan pertama di kartu hanya memilih kartu; halaman project dibuka lewat tombol "Buka project".
   const [selectedId, setSelectedId] = useState(null)
+  // Isi form Edit cepat saat dibuka, untuk tahu apakah ada perubahan yang belum disimpan.
+  const editInitial = useRef('')
   // Panel filter di HP; di laptop filter tetap tampil di halaman.
   const [filterOpen, setFilterOpen] = useState(false)
   // Grup status yang sedang terbuka. Diisi sekali setelah daftar pertama kali termuat.
@@ -359,11 +361,13 @@ function ProjectsContent() {
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
+  // Urutan anggota tim tidak dihitung sebagai perubahan.
+  const editSnapshot = (f) => JSON.stringify({ ...f, memberIds: [...(f.memberIds || [])].sort() })
+
   const openQuickEdit = (e, p) => {
     e.preventDefault()
     e.stopPropagation()
-    setEditId(p.id)
-    setEditForm({
+    const form = {
       division: p.division || 'EVENT',
       status: p.status,
       briefDate: p.briefDate ? p.briefDate.slice(0, 10) : '',
@@ -371,7 +375,47 @@ function ProjectsContent() {
       endDate: p.endDate ? p.endDate.slice(0, 10) : '',
       picId: p.picId || '',
       memberIds: (p.members?.map(m => m.user?.id).filter(Boolean)) || [],
+    }
+    editInitial.current = editSnapshot(form)
+    setEditId(p.id)
+    setEditForm(form)
+  }
+
+  // Hanya satu kartu yang terbuka. Sebelum menutup form Edit cepat yang isinya sudah diubah, tanya dulu.
+  const canCloseEdit = () => {
+    if (!editId || editSnapshot(editForm) === editInitial.current) return true
+    const name = projects.find(x => x.id === editId)?.name || 'project ini'
+    return window.confirm(`Perubahan di "${name}" belum disimpan. Tutup tanpa menyimpan?`)
+  }
+
+  // Kalau kartu di atasnya baru tertutup, kartu yang diketuk bisa bergeser ke atas layar. Gulir supaya judulnya terlihat.
+  const scrollCardIntoView = (id) => {
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`project-card-${id}`)
+      if (!el) return
+      const top = el.getBoundingClientRect().top
+      if (top < 176 || top > window.innerHeight - 160) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
     })
+  }
+
+  // Sentuhan di teks kartu (HP): buka kartu ini dan tutup kartu lain, atau tutup kalau sudah terbuka.
+  const toggleCard = (id) => {
+    if (!canCloseEdit()) return
+    setEditId(null)
+    setConfirmDeleteId(null)
+    if (selectedId === id) { setSelectedId(null); return }
+    setSelectedId(id)
+    scrollCardIntoView(id)
+  }
+
+  const toggleQuickEdit = (e, p) => {
+    e.stopPropagation()
+    if (!canCloseEdit()) return
+    if (editId === p.id) { setEditId(null); return }
+    openQuickEdit(e, p)
+    setSelectedId(p.id)
+    setConfirmDeleteId(null)
+    scrollCardIntoView(p.id)
   }
 
   const toggleEditMember = (userId) => {
@@ -645,14 +689,14 @@ function ProjectsContent() {
               </summary>
               <div className="space-y-2 p-2 bg-gray-50">
           {group.map(p => (
-            <div key={p.id} className={clsx('card flex flex-col gap-3 p-4 hover:shadow-sm hover:border-brand-200 transition-all duration-200', selectedId === p.id && 'max-lg:ring-2 max-lg:ring-brand max-lg:border-brand')}>
+            <div key={p.id} id={`project-card-${p.id}`} className={clsx('card scroll-mt-44 flex flex-col gap-3 p-4 hover:shadow-sm hover:border-brand-200 transition-all duration-200', selectedId === p.id && 'max-lg:ring-2 max-lg:ring-brand max-lg:border-brand')}>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <Link
                   href={`/projects/${p.id}`}
                   onClick={(e) => {
                     if (window.matchMedia('(min-width: 1024px)').matches) return
                     e.preventDefault()
-                    setSelectedId(id => (id === p.id ? null : p.id))
+                    toggleCard(p.id)
                   }}
                   className="flex-1 min-w-0 block hover:-translate-y-0.5 transition-transform"
                 >
@@ -695,10 +739,7 @@ function ProjectsContent() {
                   )}
                   {canQuickEdit && (
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        if (editId === p.id) { setEditId(null) } else { openQuickEdit(e, p) }
-                      }}
+                      onClick={(e) => toggleQuickEdit(e, p)}
                       title="Edit cepat"
                       aria-expanded={editId === p.id}
                       className="inline-flex items-center gap-1 text-xs min-h-[32px] px-2.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-brand-600"
