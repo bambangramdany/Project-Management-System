@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { PROJECT_SCORE_CRITERIA, PROJECT_SCORE_EXTRA_BY_ROLE, KPI_SCORE_LABEL } from '@/lib/constants'
 import { canScoreProjectMember } from '@/lib/rbac'
 import ScoreCriteriaEditor from '@/components/ScoreCriteriaEditor'
+import { sortProjectTeam } from '@/lib/teamGroups'
 
 export default function ProjectBonusTab({ project, session }) {
   const [scores, setScores] = useState([])
@@ -16,7 +17,7 @@ export default function ProjectBonusTab({ project, session }) {
 
   const members = [
     ...(project.pic ? [project.pic] : []),
-    ...((project.members || []).map(m => m.user).filter(u => u && u.id !== project.pic?.id)),
+    ...sortProjectTeam((project.members || []).map(m => m.user).filter(u => u && u.id !== project.pic?.id)),
   ].filter(u => canScoreProjectMember(session?.user, u, project))
 
   // 3 kriteria universal + indikator tambahan khusus role anggota tersebut

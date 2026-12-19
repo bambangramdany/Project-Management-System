@@ -14,6 +14,7 @@ import ProjectProfitabilityTab from '@/components/ProjectProfitabilityTab'
 import Link from 'next/link'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import TeamMultiPicker from '@/components/TeamMultiPicker'
+import { sortProjectTeam } from '@/lib/teamGroups'
 import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance, isCreativeCoordinator } from '@/lib/projectAccess'
 import { taxonomyKeyFor, categoryLabel, isInvoiceTask } from '@/lib/taskCategories'
 import DialogKeyboard from '@/components/DialogKeyboard'
@@ -1162,7 +1163,7 @@ export default function ProjectDetailPage() {
               </div>
             )}
 
-            {project.members?.map(({ user }) => (
+            {sortProjectTeam((project.members || []).map(m => m.user)).map(user => (
               <div key={user.id} className="card px-4 py-3 flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-sm shrink-0">
                   {user.name[0]}
