@@ -95,7 +95,7 @@ export default function Navbar() {
           {/* Logo */}
           <Link href="/dashboard" className="flex items-center gap-2 font-bold text-white shrink-0">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black shadow-lg"
-                 style={{ background: 'linear-gradient(135deg, #7C3AED, #A78BFA)' }}>W</div>
+                 style={{ background: '#6D28D9' }}>W</div>
             <span className="hidden sm:block text-sm font-bold tracking-wide">Watermark PM</span>
           </Link>
 
@@ -112,7 +112,7 @@ export default function Navbar() {
                     : 'text-violet-200 hover:text-white hover:bg-white/10'
                 )}
                 style={pathname === item.href || pathname.startsWith(item.href + '/') ? {
-                  background: 'linear-gradient(135deg, #7C3AED, #8B5CF6)',
+                  background: '#6D28D9',
                 } : {}}
               >
                 {item.label}
@@ -168,7 +168,7 @@ export default function Navbar() {
                   : 'text-violet-200 hover:bg-white/10 hover:text-white'
               )}
               style={pathname === item.href || pathname.startsWith(item.href + '/') ? {
-                background: 'linear-gradient(135deg, #7C3AED, #8B5CF6)',
+                background: '#6D28D9',
               } : {}}
             >
               {item.label}

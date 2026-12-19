@@ -6,6 +6,15 @@ module.exports = {
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
       },
+      // Teks abu-abu dibuat lebih gelap agar lolos kontras WCAG AA (4.5:1) di latar putih dan ungu muda.
+      // Hanya berlaku untuk text-gray-*; border, bg, dan ikon fill tetap pakai warna gray bawaan.
+      textColor: {
+        gray: {
+          300: '#636A77',
+          400: '#636A77',
+          500: '#565D6A',
+        },
+      },
       colors: {
         brand: {
           DEFAULT: '#7C3AED',

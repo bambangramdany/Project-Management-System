@@ -29,7 +29,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="card p-8">
           <div className="text-center mb-8">
-            <div className="w-12 h-12 bg-orange-500 rounded-2xl flex items-center justify-center text-white text-xl font-black mx-auto mb-3">W</div>
+            <div className="w-12 h-12 bg-orange-700 rounded-2xl flex items-center justify-center text-white text-xl font-black mx-auto mb-3">W</div>
             <h1 className="text-xl font-bold text-gray-900">Watermark PM</h1>
             <p className="text-sm text-gray-500 mt-1">Project Management System</p>
           </div>

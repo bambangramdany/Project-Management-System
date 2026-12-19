@@ -8,7 +8,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { VENDOR_TIER_COLOR, EXPENSE_CATEGORY_LABEL } from '@/lib/constants'
 import Link from 'next/link'
 
-const tierStyle = t => VENDOR_TIER_COLOR?.[t] ?? { bg: 'bg-gray-100', text: 'text-gray-600', badge: 'bg-gray-300 text-white' }
+const tierStyle = t => VENDOR_TIER_COLOR?.[t] ?? { bg: 'bg-gray-100', text: 'text-gray-600', badge: 'bg-gray-500 text-white' }
 
 function TierBadge({ tier }) {
   if (!tier) return null

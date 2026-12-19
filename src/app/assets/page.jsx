@@ -222,7 +222,7 @@ export default function AssetsPage() {
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     {confirmDeleteId === a.id ? (
                       <span className="inline-flex items-center gap-1">
-                        <button onClick={() => remove(a.id)} className="text-xs px-2 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                        <button onClick={() => remove(a.id)} className="text-xs px-2 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                         <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                       </span>
                     ) : (

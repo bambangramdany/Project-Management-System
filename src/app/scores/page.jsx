@@ -328,7 +328,7 @@ export default function ScoresPage() {
             {KPI_SUMMARY_ROLES.includes(session.user.role) && (
               <button
                 onClick={exportExcel}
-                className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors"
+                className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition-colors"
               >
                 <span>⬇</span> Export Excel
               </button>
@@ -950,13 +950,13 @@ export default function ScoresPage() {
                                 <button
                                   disabled={isReviewing}
                                   onClick={() => reviewExcuse(c.id, item.type, 'APPROVED', excuseReviewNote[key])}
-                                  className="px-4 py-1.5 rounded-lg bg-green-600 text-white text-sm font-bold hover:bg-green-700 disabled:opacity-50 transition-colors">
+                                  className="px-4 py-1.5 rounded-lg bg-green-700 text-white text-sm font-bold hover:bg-green-800 disabled:opacity-50 transition-colors">
                                   {isReviewing ? '...' : '✓ Terima'}
                                 </button>
                                 <button
                                   disabled={isReviewing}
                                   onClick={() => reviewExcuse(c.id, item.type, 'REJECTED', excuseReviewNote[key])}
-                                  className="px-4 py-1.5 rounded-lg bg-red-500 text-white text-sm font-bold hover:bg-red-600 disabled:opacity-50 transition-colors">
+                                  className="px-4 py-1.5 rounded-lg bg-red-600 text-white text-sm font-bold hover:bg-red-700 disabled:opacity-50 transition-colors">
                                   {isReviewing ? '...' : '✗ Tolak'}
                                 </button>
                               </div>
@@ -1040,7 +1040,7 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
         <div className="flex gap-1">
           {[['monthly', 'Per Bulan'], ['quarterly', 'Per 3 Bulan'], ['yearly', 'Per Tahun']].map(([v, l]) => (
             <button key={v} onClick={() => setViewType(v)}
-              className={`text-xs px-3 py-1 rounded-full border transition-colors ${viewType === v ? 'bg-orange-500 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>
+              className={`text-xs px-3 py-1 rounded-full border transition-colors ${viewType === v ? 'bg-orange-700 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>
               {l}
             </button>
           ))}

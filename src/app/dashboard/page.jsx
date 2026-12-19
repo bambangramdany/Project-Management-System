@@ -573,7 +573,7 @@ export default function DashboardPage() {
             {!isFinanceHrd && (
               <div className="card overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-gray-100 flex items-center gap-2"
-                  style={{ background: 'linear-gradient(135deg, #065f46 0%, #059669 100%)' }}>
+                  style={{ background: 'linear-gradient(135deg, #065f46 0%, #047857 100%)' }}>
                   <span className="text-base">🙋</span>
                   <h3 className="text-sm font-bold text-white">Pencapaian Saya</h3>
                   <span className="ml-auto text-[10px] font-semibold text-emerald-200 uppercase tracking-wide">{session?.user?.name?.split(' ')[0]}</span>

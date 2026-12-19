@@ -115,7 +115,7 @@ export default function SopPage() {
               disabled={!checked || agreeing || agreed}
               className={`min-w-[220px] px-8 py-3 rounded-lg font-semibold text-sm transition-all ${
                 agreed
-                  ? 'bg-green-500 text-white cursor-default'
+                  ? 'bg-green-700 text-white cursor-default'
                   : checked
                   ? 'bg-purple-700 hover:bg-purple-800 text-white cursor-pointer shadow-md'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed'

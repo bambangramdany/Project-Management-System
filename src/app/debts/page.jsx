@@ -368,7 +368,7 @@ export default function DebtsPage() {
                               <button onClick={() => startEdit(debt)} className="text-xs text-brand-600 hover:underline font-medium">Edit</button>
                               {confirmDeleteId === debt.id ? (
                                 <>
-                                  <button onClick={() => removeDebt(debt.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-500 text-white">Ya</button>
+                                  <button onClick={() => removeDebt(debt.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Ya</button>
                                   <button onClick={() => setConfirmDeleteId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                                 </>
                               ) : (
@@ -490,7 +490,7 @@ export default function DebtsPage() {
                 {canManage && (
                   confirmDeleteId === debt.id ? (
                     <span className="inline-flex items-center gap-1 shrink-0">
-                      <button onClick={() => removeDebt(debt.id)} className="text-xs px-2 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                      <button onClick={() => removeDebt(debt.id)} className="text-xs px-2 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                       <button onClick={() => setConfirmDeleteId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                     </span>
                   ) : (

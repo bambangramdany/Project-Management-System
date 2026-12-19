@@ -339,10 +339,10 @@ export default function SopContent() {
       ══════════════════════════════════════════════════════════════════ */}
       <div className="mt-10 p-6 bg-gray-900 text-white rounded-xl text-sm">
         <p className="font-bold text-base mb-2">Pernyataan Kesepakatan</p>
-        <p className="text-gray-300 leading-relaxed">
+        <p className="text-white/80 leading-relaxed">
           Seluruh ketentuan dalam dokumen ini berlaku sebagai <strong className="text-white">kontrak kerja digital</strong> antara karyawan dan PT Sinematik Anak Bangsa. Dengan menyetujui dokumen ini, karyawan menyatakan telah membaca, memahami, dan berkomitmen untuk menjalankan seluruh standar dan prosedur yang tercantum. Pelanggaran terhadap ketentuan ini dapat mengakibatkan tindakan disipliner sesuai kebijakan perusahaan. Dokumen ini ditinjau dan dapat diperbarui secara berkala; karyawan akan diminta menyetujui ulang setiap kali ada pembaruan.
         </p>
-        <p className="mt-3 text-gray-400 text-xs">PT Sinematik Anak Bangsa — Watermark Indonesia · 2026</p>
+        <p className="mt-3 text-white/60 text-xs">PT Sinematik Anak Bangsa — Watermark Indonesia · 2026</p>
       </div>
 
     </div>

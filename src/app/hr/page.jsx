@@ -264,7 +264,7 @@ function DisciplinaryAdmin({ items, users, onRefresh }) {
       {Object.values(byUser).map(({ user, records }) => (
         <div key={user.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
           <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
-            <div className="w-7 h-7 rounded-full bg-gray-300 flex items-center justify-center text-xs font-bold text-white">{user.name[0]}</div>
+            <div className="w-7 h-7 rounded-full bg-gray-500 flex items-center justify-center text-xs font-bold text-white">{user.name[0]}</div>
             <div>
               <p className="text-sm font-semibold text-gray-800">{user.name}</p>
               <p className="text-xs text-gray-500">{user.role} · {user.divisi}</p>
@@ -371,7 +371,7 @@ function EmployeeView({ session }) {
       <div>
         <h2 className="text-sm font-semibold text-gray-700 mb-3">
           📢 Pengumuman
-          {unread.length > 0 && <span className="ml-2 px-1.5 py-0.5 bg-red-500 text-white text-xs rounded-full">{unread.length}</span>}
+          {unread.length > 0 && <span className="ml-2 px-1.5 py-0.5 bg-red-600 text-white text-xs rounded-full">{unread.length}</span>}
         </h2>
         {announcements.length === 0 && <Empty text="Tidak ada pengumuman saat ini" />}
         <div className="space-y-3">
@@ -385,7 +385,7 @@ function EmployeeView({ session }) {
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       {item.pinned && <span className="text-xs text-amber-600 font-semibold">📌</span>}
                       <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${cfg.color}`}>{cfg.icon} {cfg.label}</span>
-                      {!read && <span className="text-xs px-1.5 py-0.5 bg-blue-500 text-white rounded-full font-medium">Baru</span>}
+                      {!read && <span className="text-xs px-1.5 py-0.5 bg-blue-600 text-white rounded-full font-medium">Baru</span>}
                     </div>
                     <p className="font-semibold text-gray-800 text-sm">{item.title}</p>
                     {item.content && <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{item.content}</p>}
@@ -453,7 +453,7 @@ function StarInput({ value, onChange }) {
       {[1,2,3,4,5].map(n => (
         <button key={n} type="button" onClick={() => onChange(n === value ? null : n)}
           className={`w-7 h-7 rounded text-sm font-bold transition-colors ${
-            value >= n ? 'bg-orange-400 text-white' : 'bg-gray-100 text-gray-400 hover:bg-orange-100'
+            value >= n ? 'bg-orange-700 text-white' : 'bg-gray-100 text-gray-400 hover:bg-orange-100'
           }`}>{n}</button>
       ))}
     </div>
@@ -694,7 +694,7 @@ function SharingScoringSection() {
       <div className="mt-3 flex gap-2 mb-3">
         {[['unscore', 'Belum dinilai'], ['all', 'Semua']].map(([v, l]) => (
           <button key={v} onClick={() => setFilter(v)}
-            className={`text-xs px-3 py-1 rounded-full border transition-colors ${filter === v ? 'bg-orange-500 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>
+            className={`text-xs px-3 py-1 rounded-full border transition-colors ${filter === v ? 'bg-orange-700 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>
             {l}
           </button>
         ))}
@@ -929,7 +929,7 @@ function RingkasanTimSection() {
         <div className="flex gap-1">
           {[['monthly', 'Bulanan'], ['quarterly', 'Per 3 Bulan'], ['yearly', 'Tahunan']].map(([v, l]) => (
             <button key={v} onClick={() => setViewType(v)}
-              className={`text-xs px-3 py-1 rounded-full border transition-colors ${viewType === v ? 'bg-orange-500 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>{l}</button>
+              className={`text-xs px-3 py-1 rounded-full border transition-colors ${viewType === v ? 'bg-orange-700 text-white border-orange-500' : 'border-gray-200 text-gray-600 hover:border-orange-300'}`}>{l}</button>
           ))}
         </div>
         <select className="border border-gray-200 rounded px-2 py-1 text-sm" value={period} onChange={e => setPeriod(e.target.value)}>
@@ -1405,7 +1405,7 @@ function DataKaryawanSection() {
             <div className="flex gap-1.5 flex-wrap">
               {['ALL', ...Object.keys(DIVISI_FULL_EMP)].map(d => (
                 <button key={d} onClick={() => setDivisiF(d)}
-                  className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${divisiF === d ? 'bg-brand-500 text-white border-brand-500' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+                  className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${divisiF === d ? 'bg-brand-600 text-white border-brand-500' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
                   {d === 'ALL' ? 'Semua' : DIVISI_LABEL_EMP[d]}
                 </button>
               ))}

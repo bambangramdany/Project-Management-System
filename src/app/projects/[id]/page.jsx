@@ -391,7 +391,7 @@ export default function ProjectDetailPage() {
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
               <Link href={`/quotation/new?projectId=${id}`}
-                className="text-sm px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 font-medium">
+                className="text-sm px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 font-medium">
                 📄 Buat Quotation Baru untuk Project Ini
               </Link>
               <button
@@ -425,7 +425,7 @@ export default function ProjectDetailPage() {
               </div>
             </div>
             <Link href={`/quotation/new?projectId=${id}`}
-              className="shrink-0 text-xs px-3 py-1.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-medium">
+              className="shrink-0 text-xs px-3 py-1.5 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium">
               Buat Quotation →
             </Link>
           </div>
@@ -657,7 +657,7 @@ export default function ProjectDetailPage() {
                     disabled={saving || s === project.status}
                     className={`px-3 py-1 rounded-full text-xs font-medium transition-all active:scale-95 ${
                       s === project.status
-                        ? 'bg-brand-500 text-white shadow-sm'
+                        ? 'bg-brand-600 text-white shadow-sm'
                         : i < currentStageIndex
                         ? 'bg-green-50 text-green-600 hover:bg-green-100'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -938,7 +938,7 @@ export default function ProjectDetailPage() {
                   {canTouchTask(task) && (
                     confirmDeleteTaskId === task.id ? (
                       <span className="inline-flex items-center gap-1">
-                        <button onClick={() => deleteTask(task.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                        <button onClick={() => deleteTask(task.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                         <button onClick={() => setConfirmDeleteTaskId(null)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
                       </span>
                     ) : (
@@ -1150,7 +1150,7 @@ export default function ProjectDetailPage() {
                 {(isManager || (creativeCoord && user.divisi === 'CREATIVE')) && (
                   confirmRemoveMemberId === user.id ? (
                     <span className="inline-flex items-center gap-1 shrink-0">
-                      <button onClick={() => { removeMember(user.id); setConfirmRemoveMemberId(null) }} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Ya</button>
+                      <button onClick={() => { removeMember(user.id); setConfirmRemoveMemberId(null) }} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Ya</button>
                       <button onClick={() => setConfirmRemoveMemberId(null)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
                     </span>
                   ) : (
@@ -1843,7 +1843,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
           {confirmDelete ? (
             <span className="inline-flex items-center gap-1 shrink-0">
               <button onClick={hapusFile} disabled={deleting}
-                className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white disabled:opacity-50">
+                className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white disabled:opacity-50">
                 {deleting ? '...' : 'Hapus'}
               </button>
               <button onClick={() => setConfirmDelete(false)} className="text-[10px] text-gray-400 hover:underline">Batal</button>
@@ -1942,7 +1942,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
 
       {!open ? (
         <button onClick={() => setOpen(true)}
-          className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition-colors">
+          className="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold transition-colors">
           + Catat Nilai & Estimasi Budget
         </button>
       ) : formModal('Catat Nilai Penawaran & Estimasi Budget')}

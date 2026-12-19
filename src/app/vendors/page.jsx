@@ -10,7 +10,7 @@ import {
 // ── helpers ──────────────────────────────────────────────────────────────────
 const fmt = n => n == null ? '–' : `${(n / 1_000_000).toFixed(0)} jt`
 const star = n => n == null ? '–' : `★ ${n.toFixed(1)}`
-const tierStyle = t => VENDOR_TIER_COLOR[t] ?? { bg: 'bg-gray-100', text: 'text-gray-600', border: 'border-gray-200', badge: 'bg-gray-300 text-white' }
+const tierStyle = t => VENDOR_TIER_COLOR[t] ?? { bg: 'bg-gray-100', text: 'text-gray-600', border: 'border-gray-200', badge: 'bg-gray-500 text-white' }
 
 function TierBadge({ tier }) {
   if (!tier) return <span className="text-[10px] text-gray-400 italic">Belum tier</span>

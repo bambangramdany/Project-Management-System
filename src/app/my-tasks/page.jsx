@@ -55,10 +55,10 @@ const STATUS_MAP  = Object.fromEntries(STATUS_OPTIONS.map(s => [s.value, s]))
 const NOTE_REQUIRED = ['DELAYED', 'HOLD', 'PROBLEM']
 
 const DIV_STYLE = {
-  EVENT:        { gradient: 'from-blue-500 to-blue-600',      abbr: 'EO' },
-  CREATIVE:     { gradient: 'from-violet-500 to-violet-600',  abbr: 'CR' },
-  PH:           { gradient: 'from-amber-500 to-amber-600',    abbr: 'PH' },
-  FINANCE_HRGA: { gradient: 'from-emerald-500 to-emerald-600', abbr: 'FN' },
+  EVENT:        { gradient: 'from-blue-600 to-blue-700',      abbr: 'EO' },
+  CREATIVE:     { gradient: 'from-violet-600 to-violet-700',  abbr: 'CR' },
+  PH:           { gradient: 'from-amber-700 to-amber-800',    abbr: 'PH' },
+  FINANCE_HRGA: { gradient: 'from-emerald-700 to-emerald-800', abbr: 'FN' },
 }
 
 function fmtDate(d) {
@@ -353,7 +353,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-600">✓ Updated</span>
             )}
             {saved && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-500 text-white">Tersimpan</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-700 text-white">Tersimpan</span>
             )}
             {dateInfo && (
               <span className={`text-[11px] font-semibold ${dateInfo.urgent ? 'text-red-500' : 'text-gray-400'}`}>
@@ -365,7 +365,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
             )}
             {confirmDel && (
               <div className="flex gap-1 mt-1">
-                <button onClick={() => onDelete(item.id)} className="text-[10px] px-1.5 py-0.5 bg-red-500 text-white rounded">Hapus</button>
+                <button onClick={() => onDelete(item.id)} className="text-[10px] px-1.5 py-0.5 bg-red-600 text-white rounded">Hapus</button>
                 <button onClick={() => setConfirmDel(false)} className="text-[10px] text-gray-400">Batal</button>
               </div>
             )}
@@ -450,7 +450,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
         <button onClick={save} disabled={saving || !statusVal}
           className={`px-5 py-2 rounded-xl text-sm font-bold transition-all duration-150 active:scale-95 ${
             !statusVal ? 'bg-gray-100 text-gray-400 cursor-not-allowed' :
-            saving ? 'bg-violet-400 text-white' :
+            saving ? 'bg-violet-600 text-white' :
             'bg-violet-600 text-white hover:bg-violet-700 shadow-md shadow-violet-200'
           }`}>
           {saving ? 'Menyimpan...' : 'Simpan'}
@@ -575,7 +575,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
         !hasMorning ? (
           <div className={`rounded-2xl p-4 flex items-center justify-between gap-4 shadow-lg ${
             isOnTime ? 'bg-gradient-to-r from-violet-600 to-indigo-600 shadow-violet-100'
-            : 'bg-gradient-to-r from-amber-500 to-orange-500 shadow-amber-100'
+            : 'bg-gradient-to-r from-amber-700 to-orange-700 shadow-amber-100'
           }`}>
             <div>
               <p className="font-bold text-white text-sm">
@@ -661,7 +661,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                   className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none" />
                 <div className="flex gap-2">
                   <button onClick={() => submitExcuse('morning')} disabled={excuseSubmitting || !morningExcuse.trim()}
-                    className="px-4 py-1.5 rounded-lg bg-amber-500 text-white text-sm font-bold hover:bg-amber-600 disabled:opacity-50">
+                    className="px-4 py-1.5 rounded-lg bg-amber-700 text-white text-sm font-bold hover:bg-amber-800 disabled:opacity-50">
                     {excuseSubmitting ? 'Mengirim...' : 'Kirim Alasan'}
                   </button>
                   <button onClick={() => setShowMorningExcuse(false)}
@@ -766,7 +766,7 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
                 className="w-full rounded-lg border border-orange-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 resize-none" />
               <div className="flex gap-2">
                 <button onClick={() => submitExcuse('evening')} disabled={excuseSubmitting || !eveningExcuse.trim()}
-                  className="px-4 py-1.5 rounded-lg bg-orange-500 text-white text-sm font-bold hover:bg-orange-600 disabled:opacity-50">
+                  className="px-4 py-1.5 rounded-lg bg-orange-700 text-white text-sm font-bold hover:bg-orange-800 disabled:opacity-50">
                   {excuseSubmitting ? 'Mengirim...' : 'Kirim Alasan'}
                 </button>
                 <button onClick={() => setShowEveningExcuse(false)}
@@ -1187,7 +1187,7 @@ function FinanceMeetingSection({ show, onSaved }) {
                     className="w-7 h-7 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors text-sm font-bold shrink-0 disabled:opacity-30">›</button>
                 </div>
                 <button onClick={exportExcel} disabled={exporting}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition-colors disabled:opacity-60">
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow transition-colors disabled:opacity-60">
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                   </svg>
@@ -2039,7 +2039,7 @@ function MyTasksPageBody() {
             <div className="flex items-center justify-between mb-2">
               <SectionHeader label="Monitoring Tim" count={teamItems.length} accent="bg-blue-400" />
               <button onClick={handleExport}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition-colors shrink-0">
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow transition-colors shrink-0">
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                 </svg>
@@ -2090,7 +2090,7 @@ function MyTasksPageBody() {
             </div>
             <div className="flex items-center gap-3">
               <button onClick={handleExport}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition-colors shrink-0">
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow transition-colors shrink-0">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                 </svg>

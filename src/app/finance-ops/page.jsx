@@ -273,7 +273,7 @@ function KasTab() {
               {!tx.paymentRequestId && (
                 confirmDeleteId === tx.id ? (
                   <span className="inline-flex items-center gap-1 mt-1">
-                    <button onClick={() => remove(tx.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                    <button onClick={() => remove(tx.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                     <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                   </span>
                 ) : (
@@ -452,7 +452,7 @@ function OpexTab() {
                 {!isAuto && (
                   confirmDeleteId === e.id ? (
                     <span className="inline-flex items-center gap-1 mt-1">
-                      <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                      <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                       <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                     </span>
                   ) : (
@@ -708,7 +708,7 @@ function HutangTab({ canManage }) {
                             <button onClick={() => startEdit(debt)} className="text-xs text-brand-600 hover:underline font-medium">Edit</button>
                             {confirmDeleteId === debt.id ? (
                               <>
-                                <button onClick={() => removeDebt(debt.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-500 text-white">Ya</button>
+                                <button onClick={() => removeDebt(debt.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Ya</button>
                                 <button onClick={() => setConfirmDeleteId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                               </>
                             ) : (
@@ -802,7 +802,7 @@ function HutangTab({ canManage }) {
               {canManage && (
                 confirmDeleteId === debt.id ? (
                   <span className="inline-flex items-center gap-1 shrink-0">
-                    <button onClick={() => removeDebt(debt.id)} className="text-xs px-2 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                    <button onClick={() => removeDebt(debt.id)} className="text-xs px-2 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                     <button onClick={() => setConfirmDeleteId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
                   </span>
                 ) : (
@@ -1056,7 +1056,7 @@ function AsetTab() {
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   {confirmDeleteId === a.id ? (
                     <span className="inline-flex items-center gap-1">
-                      <button onClick={() => remove(a.id)} className="text-xs px-2 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                      <button onClick={() => remove(a.id)} className="text-xs px-2 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                       <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                     </span>
                   ) : (

@@ -180,7 +180,7 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
             <p className="text-sm font-medium text-gray-700">Kehadiran Morning Briefing hari ini:</p>
             <div className="flex gap-2 flex-wrap">
               <button onClick={() => submit('HADIR')} disabled={saving}
-                className="px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors">
+                className="px-4 py-2 bg-green-700 text-white text-sm font-semibold rounded-lg hover:bg-green-800 disabled:opacity-50 transition-colors">
                 ✅ Hadir
               </button>
               <button onClick={() => submit('IZIN_PROJECT')} disabled={saving}

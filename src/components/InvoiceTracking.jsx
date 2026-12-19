@@ -498,7 +498,7 @@ function AttachmentCell({ r, canEdit, onChanged, onError }) {
           {busy ? <span className="text-gray-400">Memproses…</span> : confirmDel ? (
             <>
               <span className="text-gray-600">Hapus lampiran?</span>
-              <button onClick={remove} className="px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+              <button onClick={remove} className="px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
               <button onClick={() => setConfirmDel(false)} className="text-gray-400 hover:underline">Batal</button>
             </>
           ) : (
@@ -531,7 +531,7 @@ function DeleteReceivable({ r, onDeleted, onError }) {
         Hapus catatan piutang ini?{r.status === 'PAID' && !r.paidWithoutKas ? ' Kas Masuk dari pelunasannya ikut terhapus.' : ''}
       </p>
       <div className="flex gap-1.5">
-        <button onClick={remove} disabled={busy} className="px-1.5 py-0.5 rounded bg-red-500 text-white disabled:opacity-50">{busy ? '…' : 'Hapus'}</button>
+        <button onClick={remove} disabled={busy} className="px-1.5 py-0.5 rounded bg-red-600 text-white disabled:opacity-50">{busy ? '…' : 'Hapus'}</button>
         <button onClick={() => setAsking(false)} className="text-gray-400 hover:underline">Batal</button>
       </div>
     </div>

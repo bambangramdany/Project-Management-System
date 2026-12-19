@@ -494,7 +494,7 @@ function ProjectsContent() {
                       <span className="inline-flex items-center gap-1">
                         <button
                           onClick={(e) => { e.stopPropagation(); deleteProject(p.id) }}
-                          className="text-xs px-2 py-1 rounded-md bg-red-500 text-white"
+                          className="text-xs px-2 py-1 rounded-md bg-red-600 text-white"
                         >Hapus</button>
                         <button
                           onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(null) }}

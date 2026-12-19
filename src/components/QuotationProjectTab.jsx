@@ -301,7 +301,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                     ↩ Kembalikan Draft
                   </button>
                   <button onClick={() => approveAction(q.id, 'approve_wulan')}
-                    className="text-sm px-3 py-1.5 rounded-lg bg-yellow-600 text-white hover:bg-yellow-700">
+                    className="text-sm px-3 py-1.5 rounded-lg bg-yellow-700 text-white hover:bg-yellow-800">
                     ✓ Approve (Wulan)
                   </button>
                 </>
@@ -313,7 +313,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                     ↩ Kembalikan Draft
                   </button>
                   <button onClick={() => approveAction(q.id, 'approve_director')}
-                    className="text-sm px-3 py-1.5 rounded-lg bg-orange-600 text-white hover:bg-orange-700">
+                    className="text-sm px-3 py-1.5 rounded-lg bg-orange-700 text-white hover:bg-orange-800">
                     ✓ Approve Final (Direktur)
                   </button>
                 </>
@@ -325,7 +325,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
                     ✗ Lost
                   </button>
                   <button onClick={() => markWon(q.id)}
-                    className="text-sm px-3 py-1.5 rounded-lg bg-green-600 text-white hover:bg-green-700">
+                    className="text-sm px-3 py-1.5 rounded-lg bg-green-700 text-white hover:bg-green-800">
                     🏆 Won
                   </button>
                 </>

@@ -31,8 +31,8 @@
 
   /* Buttons */
   .btn-primary {
-    @apply bg-gradient-to-r from-violet-600 to-purple-500 text-white px-4 py-2 rounded-xl text-sm font-semibold
-           hover:from-violet-700 hover:to-purple-600 transition-all duration-200 disabled:opacity-50 shadow-sm
+    @apply bg-violet-700 text-white px-4 py-2 rounded-xl text-sm font-semibold
+           hover:bg-violet-800 transition-all duration-200 disabled:opacity-50 shadow-sm
            hover:shadow-md hover:-translate-y-0.5 active:translate-y-0;
   }
   .btn-secondary {

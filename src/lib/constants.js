@@ -18,15 +18,15 @@ export const PH_STATUS_PIPELINE = [
 // Display groups: beberapa status digabung dalam satu header group
 export const STATUS_DISPLAY_GROUPS = [
   { key: 'HOLD',                 label: 'Hold',                   statuses: ['HOLD'],                          color: 'bg-gray-500 text-white' },
-  { key: 'PITCHING',             label: 'Pitching',                 statuses: ['PITCHING'],                        color: 'bg-blue-500 text-white' },
-  { key: 'WAITING_PITCH_RESULT', label: 'Waiting Result',           statuses: ['WAITING_PITCH_RESULT'],            color: 'bg-yellow-500 text-white' },
-  { key: 'PREPARATION',         label: 'Preparation',            statuses: ['PREPARATION'],                   color: 'bg-orange-500 text-white' },
-  { key: 'EVENT_DAY',           label: 'Project Days (Pelaksanaan)', statuses: ['EVENT_DAY'],                 color: 'bg-purple-500 text-white' },
-  { key: 'POST_PRODUCTION',     label: 'Post Production/Editing', statuses: ['POST_PRODUCTION'],              color: 'bg-pink-500 text-white' },
-  { key: 'REPORTING_INVOICING', label: 'Reporting & Invoicing',  statuses: ['REPORTING', 'INVOICING'],        color: 'bg-teal-500 text-white' },
-  { key: 'DONE',                label: 'Done',                   statuses: ['DONE'],                          color: 'bg-green-500 text-white' },
-  { key: 'FAILED',              label: 'Failed',                 statuses: ['FAILED'],                        color: 'bg-red-500 text-white' },
-  { key: 'CANCELED',            label: 'Canceled',               statuses: ['CANCELED'],                      color: 'bg-slate-400 text-white' },
+  { key: 'PITCHING',             label: 'Pitching',                 statuses: ['PITCHING'],                        color: 'bg-blue-600 text-white' },
+  { key: 'WAITING_PITCH_RESULT', label: 'Waiting Result',           statuses: ['WAITING_PITCH_RESULT'],            color: 'bg-yellow-700 text-white' },
+  { key: 'PREPARATION',         label: 'Preparation',            statuses: ['PREPARATION'],                   color: 'bg-orange-700 text-white' },
+  { key: 'EVENT_DAY',           label: 'Project Days (Pelaksanaan)', statuses: ['EVENT_DAY'],                 color: 'bg-purple-600 text-white' },
+  { key: 'POST_PRODUCTION',     label: 'Post Production/Editing', statuses: ['POST_PRODUCTION'],              color: 'bg-pink-600 text-white' },
+  { key: 'REPORTING_INVOICING', label: 'Reporting & Invoicing',  statuses: ['REPORTING', 'INVOICING'],        color: 'bg-teal-700 text-white' },
+  { key: 'DONE',                label: 'Done',                   statuses: ['DONE'],                          color: 'bg-green-700 text-white' },
+  { key: 'FAILED',              label: 'Failed',                 statuses: ['FAILED'],                        color: 'bg-red-600 text-white' },
+  { key: 'CANCELED',            label: 'Canceled',               statuses: ['CANCELED'],                      color: 'bg-slate-500 text-white' },
 ]
 
 export const STATUS_LABEL = {
@@ -59,16 +59,16 @@ export const STATUS_COLOR = {
 
 export const STATUS_GROUP_COLOR = {
   HOLD: 'bg-gray-500 text-white',
-  PITCHING: 'bg-blue-500 text-white',
-  WAITING_PITCH_RESULT: 'bg-yellow-500 text-white',
-  PREPARATION: 'bg-orange-500 text-white',
-  EVENT_DAY: 'bg-purple-500 text-white',
-  POST_PRODUCTION: 'bg-pink-500 text-white',
-  REPORTING: 'bg-indigo-500 text-white',
-  INVOICING: 'bg-teal-500 text-white',
-  DONE: 'bg-green-500 text-white',
-  FAILED: 'bg-red-500 text-white',
-  CANCELED: 'bg-slate-400 text-white',
+  PITCHING: 'bg-blue-600 text-white',
+  WAITING_PITCH_RESULT: 'bg-yellow-700 text-white',
+  PREPARATION: 'bg-orange-700 text-white',
+  EVENT_DAY: 'bg-purple-600 text-white',
+  POST_PRODUCTION: 'bg-pink-600 text-white',
+  REPORTING: 'bg-indigo-600 text-white',
+  INVOICING: 'bg-teal-700 text-white',
+  DONE: 'bg-green-700 text-white',
+  FAILED: 'bg-red-600 text-white',
+  CANCELED: 'bg-slate-500 text-white',
 }
 
 // Lokasi/kota yang tersedia sebagai pilihan di multi-date project
@@ -559,8 +559,8 @@ export const VENDOR_TIER_SHORT = {
 
 export const VENDOR_TIER_COLOR = {
   A: { bg: 'bg-yellow-100', text: 'text-yellow-800', border: 'border-yellow-300', badge: 'bg-yellow-400 text-yellow-900' },
-  B: { bg: 'bg-gray-100',   text: 'text-gray-700',   border: 'border-gray-300',   badge: 'bg-gray-400 text-white'        },
-  C: { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300', badge: 'bg-orange-500 text-white'      },
+  B: { bg: 'bg-gray-100',   text: 'text-gray-700',   border: 'border-gray-300',   badge: 'bg-gray-500 text-white'        },
+  C: { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300', badge: 'bg-orange-700 text-white'      },
 }
 
 export const VENDOR_TIER_MIN_SLOTS = 4  // minimum vendor per tier per sub-category

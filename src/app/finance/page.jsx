@@ -1238,7 +1238,7 @@ export default function FinancePage() {
                   <button
                     key={f.key}
                     onClick={() => setReceivableFilter(f.key)}
-                    className={`text-xs px-2.5 py-1.5 rounded-lg border font-medium transition-colors ${receivableFilter === f.key ? 'bg-cyan-600 text-white border-cyan-600' : 'bg-white text-gray-600 border-gray-200 hover:border-cyan-300'}`}
+                    className={`text-xs px-2.5 py-1.5 rounded-lg border font-medium transition-colors ${receivableFilter === f.key ? 'bg-cyan-700 text-white border-cyan-600' : 'bg-white text-gray-600 border-gray-200 hover:border-cyan-300'}`}
                   >{f.label}</button>
                 ))}
               </div>
@@ -2430,9 +2430,9 @@ function ApprovalTimeline({ payment: p }) {
                   <div className={`h-0.5 flex-1 transition-colors ${isDone || (isActive && idx > 0) ? 'bg-emerald-400' : 'bg-gray-200'}`} />
                 )}
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 ring-2 transition-all ${
-                  isDone ? 'bg-emerald-500 ring-emerald-200 text-white' :
-                  isActive ? 'bg-violet-500 ring-violet-200 text-white animate-pulse' :
-                  isRej ? 'bg-red-400 ring-red-200 text-white' :
+                  isDone ? 'bg-emerald-700 ring-emerald-200 text-white' :
+                  isActive ? 'bg-violet-600 ring-violet-200 text-white animate-pulse' :
+                  isRej ? 'bg-red-600 ring-red-200 text-white' :
                   'bg-white ring-gray-200 text-gray-300'
                 }`}>
                   {isDone ? '✓' : isRej ? '✕' : isActive ? step.icon : <span className="text-gray-300 text-xs">{idx + 1}</span>}
@@ -2600,11 +2600,11 @@ function RevenueClientTable({ rows, accentColor = 'violet' }) {
 }
 
 const DIV_STYLE = {
-  EVENT:   { gradient: 'from-blue-600 to-cyan-500',   border: 'border-blue-100',   bg: 'from-blue-50/50',   accent: 'blue',   icon: '🎪' },
-  PH:      { gradient: 'from-amber-500 to-orange-500', border: 'border-amber-100',  bg: 'from-amber-50/50',  accent: 'amber',  icon: '🎬' },
-  CREATIVE:{ gradient: 'from-purple-600 to-pink-500',  border: 'border-purple-100', bg: 'from-purple-50/50', accent: 'violet', icon: '🎨' },
+  EVENT:   { gradient: 'from-blue-600 to-cyan-700',   border: 'border-blue-100',   bg: 'from-blue-50/50',   accent: 'blue',   icon: '🎪' },
+  PH:      { gradient: 'from-amber-700 to-orange-700', border: 'border-amber-100',  bg: 'from-amber-50/50',  accent: 'amber',  icon: '🎬' },
+  CREATIVE:{ gradient: 'from-purple-600 to-pink-700',  border: 'border-purple-100', bg: 'from-purple-50/50', accent: 'violet', icon: '🎨' },
 }
-const DIV_DEFAULT_STYLE = { gradient: 'from-gray-600 to-gray-500', border: 'border-gray-100', bg: 'from-gray-50/50', accent: 'violet', icon: '📁' }
+const DIV_DEFAULT_STYLE = { gradient: 'from-gray-600 to-gray-700', border: 'border-gray-100', bg: 'from-gray-50/50', accent: 'violet', icon: '📁' }
 
 function RevenuePerClientCard({ rows, rowsByDivision }) {
   const grandTotal = rows.reduce((s, r) => s + r.totalValue, 0)
@@ -2628,7 +2628,7 @@ function RevenuePerClientCard({ rows, rowsByDivision }) {
 
       {/* Semua Divisi */}
       <details className="rounded-xl border border-violet-100 bg-gradient-to-r from-violet-50/50 to-white overflow-hidden shadow-sm">
-        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-violet-600 to-purple-500 text-white list-none">
+        <summary className="cursor-pointer select-none flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-violet-600 to-purple-700 text-white list-none">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-md bg-white/20 flex items-center justify-center text-xs">📊</span>
             <span className="text-sm font-bold tracking-tight">Semua Divisi (Total)</span>

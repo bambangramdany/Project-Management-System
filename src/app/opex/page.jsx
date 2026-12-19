@@ -238,7 +238,7 @@ export default function OpexPage() {
                   {!isAuto && (
                     confirmDeleteId === e.id ? (
                       <span className="inline-flex items-center gap-1 mt-1">
-                        <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                        <button onClick={() => remove(e.id)} className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
                         <button onClick={() => setConfirmDeleteId(null)} className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Batal</button>
                       </span>
                     ) : (

@@ -54,7 +54,7 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
-        <div className="bg-gradient-to-r from-red-500 to-orange-500 rounded-t-2xl px-5 py-4">
+        <div className="bg-gradient-to-r from-red-700 to-orange-700 rounded-t-2xl px-5 py-4">
           <p className="font-bold text-white">Laporan Masalah</p>
           <p className="text-xs text-red-100">{project.name}</p>
         </div>
@@ -88,7 +88,7 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
             </div>
             <div className="flex gap-2 pt-1">
               <button type="button" onClick={onClose} className="btn-secondary flex-1 py-2.5">Batal</button>
-              <button type="submit" disabled={loading || !title.trim()} className="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-bold text-sm hover:bg-red-600 disabled:opacity-50 transition-colors">
+              <button type="submit" disabled={loading || !title.trim()} className="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 disabled:opacity-50 transition-colors">
                 {loading ? 'Mengirim...' : 'Laporkan'}
               </button>
             </div>
@@ -168,7 +168,7 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
         return (
           <div key={event.id} className="rounded-2xl overflow-hidden shadow-lg">
             {/* Header */}
-            <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 px-5 py-4">
+            <div className="bg-gradient-to-r from-amber-700 via-orange-700 to-red-700 px-5 py-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-white font-black text-lg">
@@ -244,7 +244,7 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                           <div key={item.id} className={`flex gap-3 items-start px-3 py-2.5 rounded-xl ${isCurrent ? 'bg-orange-100 ring-1 ring-orange-300' : isPast ? 'opacity-50' : 'bg-white'}`}>
                             <div className="w-12 shrink-0 text-center">
                               <span className="text-xs font-bold text-orange-600">{item.time}</span>
-                              {isCurrent && <div className="text-[9px] bg-orange-500 text-white rounded-full px-1.5 mt-0.5 font-bold">NOW</div>}
+                              {isCurrent && <div className="text-[9px] bg-orange-700 text-white rounded-full px-1.5 mt-0.5 font-bold">NOW</div>}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-semibold text-gray-900 leading-tight">{item.title}</p>
@@ -288,7 +288,7 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                     ) : (
                       crew.map(c => (
                         <div key={c.id} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl ${c.isMe ? 'bg-violet-50 ring-1 ring-violet-200' : 'bg-white'}`}>
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${c.checkedIn ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-500'}`}>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${c.checkedIn ? 'bg-green-700 text-white' : 'bg-gray-200 text-gray-500'}`}>
                             {c.checkedIn ? '✓' : c.name.charAt(0)}
                           </div>
                           <div className="flex-1">
@@ -335,7 +335,7 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                 {/* Report issue button */}
                 <div className="px-3 pb-3">
                   <button onClick={() => setReportModal(event)}
-                    className="w-full py-3 rounded-xl bg-red-500 text-white font-bold text-sm hover:bg-red-600 transition-colors">
+                    className="w-full py-3 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition-colors">
                     Laporkan Masalah
                   </button>
                 </div>

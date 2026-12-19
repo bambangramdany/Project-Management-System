@@ -99,7 +99,7 @@ export default function ProjectBonusTab({ project, session }) {
                 <button
                   onClick={() => handleSave(m.id)}
                   disabled={saving === m.id}
-                  className="text-xs px-3 py-1.5 rounded-lg bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-50"
+                  className="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50"
                 >
                   {saving === m.id ? 'Menyimpan...' : 'Simpan'}
                 </button>
@@ -137,7 +137,7 @@ export default function ProjectBonusTab({ project, session }) {
                     <button
                       onClick={() => handleSave(m.id)}
                       disabled={saving === m.id}
-                      className="text-xs px-3 py-1.5 rounded-lg bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-50"
+                      className="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50"
                     >
                       {saving === m.id ? 'Menyimpan...' : 'Ya, Simpan'}
                     </button>
@@ -151,7 +151,7 @@ export default function ProjectBonusTab({ project, session }) {
                 ) : (
                   <button
                     onClick={() => setConfirming(m.id)}
-                    className="text-xs px-3 py-1.5 rounded-lg bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-50"
+                    className="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50"
                   >
                     Konfirmasi & Simpan
                   </button>
