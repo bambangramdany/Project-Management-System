@@ -221,7 +221,6 @@ export async function buildBriefingRekap(from, to) {
     }),
   ])
   const userById = Object.fromEntries(users.map(u => [u.id, u]))
-  const order = Object.fromEntries(users.map((u, i) => [u.id, i]))
 
   const byDate = {}
   for (const r of rows) {
@@ -237,17 +236,24 @@ export async function buildBriefingRekap(from, to) {
 
   const days = Object.keys(byDate).sort().map(date => {
     const entries = byDate[date]
-    // Urut per divisi lalu jabatan (sama dengan Nilai KPI / Rekap Bulanan); jabatan setara ikut urutan tim
-    const hadirIds = Object.keys(entries).sort((a, b) => (order[a] ?? Infinity) - (order[b] ?? Infinity))
-    const hadir = sortByHierarchy(hadirIds.map(userId => {
-      const e = entries[userId]
+    // Satu daftar per hari, hadir dan tidak hadir bercampur, urut per divisi lalu jabatan
+    // (sama dengan Nilai KPI / Rekap Bulanan); jabatan setara ikut urutan tim.
+    const extraIds = Object.keys(entries).filter(id => !userById[id]) // akun yang sudah tidak aktif
+    const base = [...users.map(u => u.id), ...extraIds]
+    const rows = sortByHierarchy(base.map(userId => {
       const u = userById[userId]
-      return {
+      const e = entries[userId]
+      const row = {
         userId,
         name: u?.name || '(akun tidak aktif)',
         jobTitle: u?.jobTitle || '',
         divisi: u?.divisi || '',
         role: u?.role || null,
+        present: !!e,
+      }
+      if (!e) return row
+      return {
+        ...row,
         joinedAt: e.firstJoin,
         leftAt: e.lastOut,
         joinTime: fmtTimeWIB(e.firstJoin),
@@ -256,10 +262,10 @@ export async function buildBriefingRekap(from, to) {
         sessions: e.sessions,
         devices: [...e.devices].join(', '),
       }
-    }), h => ({ role: h.role, divisi: h.divisi || null }))
-    const tidakHadir = sortByHierarchy(users.filter(u => !entries[u.id]))
-      .map(u => ({ userId: u.id, name: u.name, jobTitle: u.jobTitle || '', divisi: u.divisi || '' }))
-    return { date, hadir, tidakHadir }
+    }), r => ({ role: r.role, divisi: r.divisi || null }))
+    const hadir = rows.filter(r => r.present)
+    const tidakHadir = rows.filter(r => !r.present)
+    return { date, rows, hadir, tidakHadir }
   })
   return { from, to, days, totalStaff: users.length }
 }

@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -9,6 +9,20 @@ export const dynamic = 'force-dynamic'
 
 function todayWIB() {
   return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10)
+}
+
+const DIV_LABEL = { EVENT: 'Event', PH: 'PH', MARKETING: 'Marketing', FINANCE_HRGA: 'Finance & HRGA', CREATIVE: 'Creative' }
+
+// Baris sudah urut per divisi lalu jabatan dari server; di sini hanya dipotong per divisi
+function groupByDivisi(rows = []) {
+  const groups = []
+  for (const r of rows) {
+    const key = r.divisi || ''
+    const last = groups[groups.length - 1]
+    if (last && last.key === key) last.rows.push(r)
+    else groups.push({ key, label: DIV_LABEL[key] || 'Tanpa divisi', rows: [r] })
+  }
+  return groups
 }
 
 function fmtDay(date) {
@@ -101,20 +115,34 @@ export default function BriefingRekapPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {day.hadir.map(h => (
-                    <tr key={h.userId} className="border-t">
-                      <td className="px-4 py-2 font-medium text-gray-800">{h.name}</td>
-                      <td className="px-2 py-2 tabular-nums">{h.joinTime}</td>
-                      <td className="px-2 py-2 tabular-nums">{h.leaveTime}</td>
-                      <td className="px-2 py-2 tabular-nums">{h.minutes}</td>
-                      <td className="px-4 py-2 text-gray-600">{h.devices}{h.sessions > 1 ? ` · masuk ${h.sessions}x` : ''}</td>
-                    </tr>
-                  ))}
-                  {day.tidakHadir.map(t => (
-                    <tr key={t.userId} className="border-t bg-red-50/40">
-                      <td className="px-4 py-2 text-gray-700">{t.name}</td>
-                      <td colSpan={4} className="px-2 py-2 text-xs font-semibold text-red-700">Tidak hadir</td>
-                    </tr>
+                  {groupByDivisi(day.rows).map(g => (
+                    <Fragment key={g.key || 'none'}>
+                      <tr className="border-t bg-gray-100">
+                        <th colSpan={5} scope="colgroup" className="px-4 py-1.5 text-left text-xs font-bold text-gray-700">
+                          {g.label} <span className="font-normal text-gray-500">· {g.rows.filter(r => r.present).length}/{g.rows.length} hadir</span>
+                        </th>
+                      </tr>
+                      {g.rows.map(r => r.present ? (
+                        <tr key={r.userId} className="border-t">
+                          <td className="px-4 py-2">
+                            <p className="font-medium text-gray-800">{r.name}</p>
+                            {r.jobTitle && <p className="text-xs text-gray-500">{r.jobTitle}</p>}
+                          </td>
+                          <td className="px-2 py-2 tabular-nums">{r.joinTime}</td>
+                          <td className="px-2 py-2 tabular-nums">{r.leaveTime}</td>
+                          <td className="px-2 py-2 tabular-nums">{r.minutes}</td>
+                          <td className="px-4 py-2 text-gray-600">{r.devices}{r.sessions > 1 ? ` · masuk ${r.sessions}x` : ''}</td>
+                        </tr>
+                      ) : (
+                        <tr key={r.userId} className="border-t bg-red-50/40">
+                          <td className="px-4 py-2">
+                            <p className="text-gray-700">{r.name}</p>
+                            {r.jobTitle && <p className="text-xs text-gray-500">{r.jobTitle}</p>}
+                          </td>
+                          <td colSpan={4} className="px-2 py-2 text-xs font-semibold text-red-700">Tidak hadir</td>
+                        </tr>
+                      ))}
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
