@@ -13,7 +13,7 @@ import Link from 'next/link'
 import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
 import DialogKeyboard from '@/components/DialogKeyboard'
-import { AdjustmentsHorizontalIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { AdjustmentsHorizontalIcon, XMarkIcon, PencilSquareIcon, TrashIcon, ArrowRightIcon } from '@heroicons/react/24/outline'
 
 export default function ProjectsPage() {
   return (
@@ -46,6 +46,8 @@ function ProjectsContent() {
   const [savingEdit, setSavingEdit] = useState(false)
   const [allUsers, setAllUsers] = useState([])
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  // Di HP, sentuhan pertama di kartu hanya memilih kartu; halaman project dibuka lewat tombol "Buka project".
+  const [selectedId, setSelectedId] = useState(null)
   // Panel filter di HP; di laptop filter tetap tampil di halaman.
   const [filterOpen, setFilterOpen] = useState(false)
   // Grup status yang sedang terbuka. Diisi sekali setelah daftar pertama kali termuat.
@@ -593,9 +595,17 @@ function ProjectsContent() {
               </summary>
               <div className="space-y-2 p-2 bg-gray-50">
           {group.map(p => (
-            <div key={p.id} className="card flex flex-col gap-3 p-4 hover:shadow-sm hover:border-brand-200 transition-all duration-200">
+            <div key={p.id} className={clsx('card flex flex-col gap-3 p-4 hover:shadow-sm hover:border-brand-200 transition-all duration-200', selectedId === p.id && 'max-lg:ring-2 max-lg:ring-brand max-lg:border-brand')}>
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <Link href={`/projects/${p.id}`} className="flex-1 min-w-0 block hover:-translate-y-0.5 transition-transform">
+                <Link
+                  href={`/projects/${p.id}`}
+                  onClick={(e) => {
+                    if (window.matchMedia('(min-width: 1024px)').matches) return
+                    e.preventDefault()
+                    setSelectedId(id => (id === p.id ? null : p.id))
+                  }}
+                  className="flex-1 min-w-0 block hover:-translate-y-0.5 transition-transform"
+                >
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="text-xs text-gray-400 font-mono">{p.code} · {CATEGORY_LABEL[p.category] || p.category?.replace(/_/g, ' ')}</span>
                     {p.recommendation === 'PRIORITIZE' && <span className="text-xs font-semibold text-red-700">Prioritas</span>}
@@ -640,8 +650,11 @@ function ProjectsContent() {
                         if (editId === p.id) { setEditId(null) } else { openQuickEdit(e, p) }
                       }}
                       title="Edit cepat"
-                      className="text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-brand-600"
+                      aria-expanded={editId === p.id}
+                      className="inline-flex items-center gap-1 text-xs min-h-[32px] px-2.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-brand-600"
                     >
+                      <PencilSquareIcon className="w-4 h-4" aria-hidden="true" />
+                      Edit
                     </button>
                   )}
                   {canDelete && (
@@ -660,13 +673,24 @@ function ProjectsContent() {
                       <button
                         onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(p.id) }}
                         title="Hapus project"
-                        className="text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
+                        className="inline-flex items-center gap-1 text-xs min-h-[32px] px-2.5 rounded-md border border-gray-200 text-gray-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
                       >
+                        <TrashIcon className="w-4 h-4" aria-hidden="true" />
+                        Hapus
                       </button>
                     )
                   )}
                 </div>
               </div>
+
+              {selectedId === p.id && editId !== p.id && (
+                <div className="lg:hidden border-t border-gray-100 pt-3">
+                  <Link href={`/projects/${p.id}`} className="btn-primary w-full h-11 inline-flex items-center justify-center gap-2">
+                    Buka project
+                    <ArrowRightIcon className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
 
               {editId === p.id && (
                 <div className="border-t border-gray-100 pt-3 space-y-3">
