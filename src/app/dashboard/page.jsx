@@ -517,7 +517,7 @@ export default function DashboardPage() {
                 gradient="#163646"
                 labelColor="text-brand-200"
                 data={teamStats.all}
-                linkBase="/projects"
+                linkBase="/projects?division=ALL"
               />
               <OverviewCard
                 title="Tim Event Organizer"
@@ -830,7 +830,7 @@ function DivisionSection({ projects, isPH, onProjectUpdate }) {
         <h3 className="text-sm font-semibold text-gray-700 mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">Pipeline Project</h3>
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
           {PIPELINE_STAGES.map((stage, i) => (
-            <Link key={stage.key} href={`/projects?status=${stage.key}`} className="group text-center shrink-0 min-w-[60px]">
+            <Link key={stage.key} href={`/projects?division=${isPH ? 'PH' : 'EVENT'}&status=${stage.key}`} className="group text-center shrink-0 min-w-[60px]">
               <div className="relative">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-orange-50 border-2 border-orange-200 flex items-center justify-center mx-auto text-base font-bold text-orange-600 group-hover:bg-orange-100 group-hover:scale-110 group-hover:border-orange-300 transition-all duration-200">
                   {countByStatus[stage.key]}
