@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
@@ -36,6 +36,15 @@ const formatScore = (score) => Number.isInteger(score) ? String(score) : score.t
 
 const MANAGER_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 
+const FILTER_DIVISI = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
+
+function defaultDivisiFor(user) {
+  if (!user) return ''
+  if (['OWNER', 'FINANCE', 'FINANCE_STAFF'].includes(user.role)) return ''
+  if (user.role === 'DIRECTOR' && user.divisi === 'FINANCE_HRGA') return ''
+  return FILTER_DIVISI.includes(user.divisi) ? user.divisi : ''
+}
+
 export default function WorkloadPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
@@ -45,6 +54,8 @@ export default function WorkloadPage() {
   const [loadError, setLoadError] = useState(false)
   const [selectedUser, setSelectedUser] = useState(null)
   const [filterDivisi, setFilterDivisi] = useState('')
+  const filterDivisiSet = useRef(false)
+  const [distribusiOpen, setDistribusiOpen] = useState(true)
   const [teamList, setTeamList] = useState([])
   const now = new Date()
 
@@ -136,6 +147,14 @@ export default function WorkloadPage() {
     if (status === 'unauthenticated') router.push('/login')
   }, [status, router])
 
+  // Pilihan divisi awal mengikuti divisi pengguna. Owner, direktur Finance/HRGA,
+  // dan tim Finance tetap melihat semua divisi.
+  useEffect(() => {
+    if (status !== 'authenticated' || filterDivisiSet.current) return
+    filterDivisiSet.current = true
+    setFilterDivisi(defaultDivisiFor(session?.user))
+  }, [status, session])
+
   useEffect(() => {
     if (status !== 'authenticated') return
     fetch('/api/team').then(r => r.json()).then(data => {
@@ -156,8 +175,8 @@ export default function WorkloadPage() {
   const isManager = MANAGER_ROLES.includes(session?.user.role)
 
   const filtered = workload.filter(w => !filterDivisi || w.user.divisi === filterDivisi)
-  const eventTeam = workload.filter(w => w.user.divisi === 'EVENT')
-  const creativeTeam = workload.filter(w => w.user.divisi === 'CREATIVE')
+  const eventTeam = filtered.filter(w => w.user.divisi === 'EVENT')
+  const creativeTeam = filtered.filter(w => w.user.divisi === 'CREATIVE')
 
   const totalActive = workload.reduce((sum, w) => sum + w.activeCount, 0)
 
@@ -343,7 +362,7 @@ export default function WorkloadPage() {
 
         {activeTab === 'workload' && !loading && !loadError && isManager && (
           <>
-            <details className="card overflow-hidden">
+            <details className="card overflow-hidden" open={distribusiOpen} onToggle={e => setDistribusiOpen(e.currentTarget.open)}>
               <summary className="px-5 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors border-b border-gray-100">
                 <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2">Distribusi Beban Kerja</h2>
                 <span className="text-xs text-gray-400">▼</span>
