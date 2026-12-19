@@ -12,6 +12,8 @@ import { HEALTH_LABEL, HEALTH_DOT } from '@/lib/health'
 import Link from 'next/link'
 import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
+import DialogKeyboard from '@/components/DialogKeyboard'
+import { AdjustmentsHorizontalIcon, XMarkIcon } from '@heroicons/react/24/outline'
 
 export default function ProjectsPage() {
   return (
@@ -44,6 +46,11 @@ function ProjectsContent() {
   const [savingEdit, setSavingEdit] = useState(false)
   const [allUsers, setAllUsers] = useState([])
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  // Panel filter di HP; di laptop filter tetap tampil di halaman.
+  const [filterOpen, setFilterOpen] = useState(false)
+  // Grup status yang sedang terbuka. Diisi sekali setelah daftar pertama kali termuat.
+  const [openGroups, setOpenGroups] = useState(() => new Set())
+  const groupsInitialized = useRef(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -62,6 +69,27 @@ function ProjectsContent() {
       setDivisionInitialized(true)
     }
   }, [status, session, divisionInitialized])
+
+  const defaultShowEO = session?.user?.divisi !== 'PH'
+  const defaultShowPH = session?.user?.divisi === 'PH'
+
+  function resetFilters() {
+    setSearch('')
+    setFilterStatus('')
+    setFilterCategory('')
+    setFilterMonth('')
+    setInvolvedOnly(false)
+    setShowEO(defaultShowEO)
+    setShowPH(defaultShowPH)
+  }
+
+  // Halaman di belakang panel filter tidak ikut ter-scroll selama panel terbuka.
+  useEffect(() => {
+    if (!filterOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [filterOpen])
 
   const fetchProjects = useCallback(() => {
     const params = new URLSearchParams()
@@ -164,6 +192,35 @@ function ProjectsContent() {
     if (!bDate) return -1
     return new Date(aDate) - new Date(bDate)
   })
+
+  // Jumlah filter yang beda dari bawaan (divisi bawaan = divisi user sendiri), untuk angka di tombol Filter.
+  const activeFilterCount = [
+    search.trim() !== '',
+    filterStatus !== '',
+    filterCategory !== '',
+    filterMonth !== '',
+    involvedOnly,
+    divisionInitialized && (showEO !== defaultShowEO || showPH !== defaultShowPH),
+  ].filter(Boolean).length
+
+  // Saat halaman dibuka: grup Pitching terbuka, atau Preparation kalau Pitching kosong. Grup lain tertutup.
+  useEffect(() => {
+    if (groupsInitialized.current || loading || loadError || !divisionInitialized || visibleProjects.length === 0) return
+    groupsInitialized.current = true
+    const pitching = STATUS_DISPLAY_GROUPS.find(g => g.key === 'PITCHING')
+    const hasPitching = visibleProjects.some(p => pitching?.statuses.includes(p.status))
+    setOpenGroups(new Set([hasPitching ? 'PITCHING' : 'PREPARATION']))
+  }, [loading, loadError, divisionInitialized, visibleProjects])
+
+  function onGroupToggle(key, isOpen) {
+    setOpenGroups(prev => {
+      if (prev.has(key) === isOpen) return prev
+      const next = new Set(prev)
+      if (isOpen) next.add(key)
+      else next.delete(key)
+      return next
+    })
+  }
 
   const downloadProjectTemplate = async () => {
     const XLSX = await import('xlsx')
@@ -312,6 +369,85 @@ function ProjectsContent() {
     }
   }
 
+  const searchField = (
+    <input
+      className="input flex-1"
+      aria-label="Cari nama project"
+      placeholder="Cari nama project..."
+      value={search}
+      onChange={e => setSearch(e.target.value)}
+    />
+  )
+  const statusField = (
+    <select aria-label="Status" className="select lg:w-44 transition-shadow focus:shadow-sm" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+      <option value="">Semua Status</option>
+      {(showPH && !showEO ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE).map(s => (
+        <option key={s} value={s}>{STATUS_LABEL[s]}</option>
+      ))}
+    </select>
+  )
+  const categoryField = (
+    <select aria-label="Kategori" className="select lg:w-44 transition-shadow focus:shadow-sm" value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
+      <option value="">Semua Kategori</option>
+      {Object.entries(CATEGORY_LABEL)
+        .filter(([k]) => {
+          if (showEO && !showPH) return EO_CATEGORIES.includes(k)
+          if (showPH && !showEO) return PH_CATEGORIES.includes(k)
+          return true
+        })
+        .map(([k, v]) => (
+          <option key={k} value={k}>{v}</option>
+        ))}
+    </select>
+  )
+  const monthField = (
+    <input
+      type="month"
+      aria-label="Bulan pelaksanaan"
+      className="input w-40 transition-shadow focus:shadow-sm"
+      value={filterMonth}
+      onChange={e => setFilterMonth(e.target.value)}
+      title="Filter berdasarkan bulan pelaksanaan project"
+    />
+  )
+  const monthFieldMobile = (
+    <input
+      type="month"
+      id="filter-bulan-hp"
+      className="input w-full min-h-[42px] transition-shadow focus:shadow-sm"
+      value={filterMonth}
+      onChange={e => setFilterMonth(e.target.value)}
+      title="Filter berdasarkan bulan pelaksanaan project"
+    />
+  )
+  const divisionChips = (
+    <>
+      <span className="text-xs text-gray-500 mr-1">Divisi:</span>
+      <button
+        type="button"
+        onClick={() => setShowEO(v => !v)}
+        className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 ${showEO ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
+      >
+        {showEO && '✓'} EO
+      </button>
+      <button
+        type="button"
+        onClick={() => setShowPH(v => !v)}
+        className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 ${showPH ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
+      >
+        {showPH && '✓'} PH
+      </button>
+      <span className="text-xs text-gray-500 ml-3 mr-1">|</span>
+      <button
+        type="button"
+        onClick={() => setInvolvedOnly(v => !v)}
+        className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 ${involvedOnly ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
+      >
+        {involvedOnly && '✓'} Project Saya
+      </button>
+    </>
+  )
+
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
@@ -349,40 +485,14 @@ function ProjectsContent() {
           </div>
         )}
 
-        <div className="card p-4 border-t-4 border-blue-400">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input
-              className="input flex-1"
-              placeholder="Cari nama project..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-            <select className="select sm:w-44 transition-shadow focus:shadow-sm" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-              <option value="">Semua Status</option>
-              {(showPH && !showEO ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE).map(s => (
-                <option key={s} value={s}>{STATUS_LABEL[s]}</option>
-              ))}
-            </select>
-            <select className="select sm:w-44 transition-shadow focus:shadow-sm" value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
-              <option value="">Semua Kategori</option>
-              {Object.entries(CATEGORY_LABEL)
-                .filter(([k]) => {
-                  if (showEO && !showPH) return EO_CATEGORIES.includes(k)
-                  if (showPH && !showEO) return PH_CATEGORIES.includes(k)
-                  return true
-                })
-                .map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
-                ))}
-            </select>
+        {/* Filter tampil di halaman hanya di laptop; di HP dibuka lewat tombol Filter. */}
+        <div className="hidden lg:block card p-4 border-t-4 border-blue-400">
+          <div className="flex flex-row gap-3">
+            {searchField}
+            {statusField}
+            {categoryField}
             <div className="flex items-center gap-2">
-              <input
-                type="month"
-                className="input w-full sm:w-40 transition-shadow focus:shadow-sm"
-                value={filterMonth}
-                onChange={e => setFilterMonth(e.target.value)}
-                title="Filter berdasarkan bulan pelaksanaan project"
-              />
+              {monthField}
               {filterMonth && (
                 <button aria-label="Hapus filter bulan" type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-400 hover:text-red-500 px-1 shrink-0">
                   ✕
@@ -391,33 +501,77 @@ function ProjectsContent() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-100">
-            <span className="text-xs text-gray-500 mr-1">Divisi:</span>
-            <button
-              type="button"
-              onClick={() => setShowEO(v => !v)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 ${showEO ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
-            >
-              {showEO && '✓'} EO
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowPH(v => !v)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 ${showPH ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
-            >
-              {showPH && '✓'} PH
-            </button>
-            <span className="text-xs text-gray-500 ml-3 mr-1">|</span>
-            <button
-              type="button"
-              onClick={() => setInvolvedOnly(v => !v)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 ${involvedOnly ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
-            >
-              {involvedOnly && '✓'} Project Saya
-            </button>
+            {divisionChips}
           </div>
         </div>
 
-        <p className="text-xs text-gray-500">{visibleProjects.length} project ditemukan</p>
+        {/* Di HP baris ini menempel di bawah header saat di-scroll, jadi tombol Filter selalu terjangkau. */}
+        <div className="sticky lg:static z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-2 lg:mx-0 lg:px-0 lg:py-0 bg-surface flex items-center justify-between gap-3"
+          style={{ top: 'calc(3rem + env(safe-area-inset-top))' }}>
+          <p className="text-xs text-gray-500">{visibleProjects.length} project ditemukan</p>
+          <button
+            type="button"
+            onClick={() => setFilterOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={activeFilterCount > 0 ? `Filter, ${activeFilterCount} aktif` : 'Filter'}
+            className="lg:hidden relative inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white border border-brand text-brand text-sm font-semibold shadow-sm active:bg-brand-50"
+          >
+            <AdjustmentsHorizontalIcon className="w-5 h-5" aria-hidden="true" />
+            Filter
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center" aria-hidden="true">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {filterOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <div className="absolute inset-0 bg-ink/40" onClick={() => setFilterOpen(false)} aria-hidden="true" />
+            <div role="dialog" aria-modal="true" aria-labelledby="filter-project-title"
+              className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t-2xl bg-white shadow-xl"
+              style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+              <DialogKeyboard onClose={() => setFilterOpen(false)} />
+              <div className="w-10 h-1 rounded-full bg-gray-300 mx-auto mt-2" aria-hidden="true" />
+              <div className="flex items-center justify-between px-4 pt-1 pb-2">
+                <h2 id="filter-project-title" className="text-base font-bold text-gray-900">Filter project</h2>
+                <button type="button" onClick={() => setFilterOpen(false)} aria-label="Tutup"
+                  className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-100">
+                  <XMarkIcon className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="px-4 space-y-3">
+                {searchField}
+                {statusField}
+                {categoryField}
+                <div>
+                  <label htmlFor="filter-bulan-hp" className="label">Bulan pelaksanaan</label>
+                  <div className="flex items-center gap-2">
+                    {monthFieldMobile}
+                    {filterMonth && (
+                      <button type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-500 hover:text-red-500 px-2 h-10 shrink-0">
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {divisionChips}
+                </div>
+                <div className="flex gap-2 pt-2">
+                  <button type="button" onClick={resetFilters}
+                    className="flex-1 h-11 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50">
+                    Reset
+                  </button>
+                  <button type="button" onClick={() => setFilterOpen(false)} className="btn-primary flex-[2] h-11">
+                    Lihat {visibleProjects.length} project
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="space-y-2">
           {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat project...</div>}
@@ -429,7 +583,7 @@ function ProjectsContent() {
             const group = visibleProjects.filter(p => grp.statuses.includes(p.status))
             if (group.length === 0) return null
             return (
-            <details key={grp.key} className="group rounded-xl overflow-hidden border border-gray-100">
+            <details key={grp.key} open={openGroups.has(grp.key)} onToggle={e => onGroupToggle(grp.key, e.currentTarget.open)} className="group rounded-xl overflow-hidden border border-gray-100">
               <summary className={clsx('px-4 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none list-none', grp.color)}>
                 <span className="flex items-center gap-2 text-sm font-bold">
                   {grp.label}
