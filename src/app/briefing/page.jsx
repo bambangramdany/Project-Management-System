@@ -4,10 +4,12 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
+import BriefingBoard from '@/components/BriefingBoard'
 
 export const dynamic = 'force-dynamic'
 
 const PING_MS = 60 * 1000
+const PRESENTASI_POLL_MS = 3000
 
 // Script Jitsi dari JaaS dimuat sekali per halaman
 function loadJitsiScript(appId) {
@@ -46,6 +48,13 @@ export default function BriefingPage() {
   const apiRef = useRef(null)
   const attendanceIdRef = useRef(null)
   const pingRef = useRef(null)
+  const tokenRef = useRef(null)
+  const reconnectingRef = useRef(false)
+  const [reconnecting, setReconnecting] = useState(false)
+  const [pres, setPres] = useState(null)
+  const [canPresentState, setCanPresent] = useState(false)
+  const [boardProjects, setBoardProjects] = useState([])
+  const [hideBoard, setHideBoard] = useState(false)
 
   useEffect(() => {
     if (authStatus === 'unauthenticated') router.push('/login')
@@ -74,12 +83,79 @@ export default function BriefingPage() {
     if (apiRef.current) { try { apiRef.current.dispose() } catch {} apiRef.current = null }
   }, [])
 
-  // Tutup tab / pindah aplikasi di HP: catat jam keluar
+  const exitMeeting = useCallback(() => {
+    leaveMeeting()
+    tokenRef.current = null
+    setPhase('lobby')
+    loadStatus()
+  }, [leaveMeeting, loadStatus])
+
+  // Tutup tab / pindah halaman: catat jam keluar
   useEffect(() => {
     const onHide = () => { if (attendanceIdRef.current) leaveMeeting({ beacon: true }) }
     window.addEventListener('pagehide', onHide)
     return () => { window.removeEventListener('pagehide', onHide); onHide() }
   }, [leaveMeeting])
+
+  // Swipe dari tepi kiri di iPhone = "kembali". Selama di ruang meeting, tahan dulu dan tanya.
+  const inMeeting = phase === 'meeting' || phase === 'joining'
+  useEffect(() => {
+    if (!inMeeting) return
+    window.history.pushState({ briefingMeeting: true }, '')
+    const onPop = () => {
+      if (window.confirm('Keluar dari briefing?')) exitMeeting()
+      else window.history.pushState({ briefingMeeting: true }, '')
+    }
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      // Keluar lewat tombol: buang entri riwayat tambahan supaya tombol kembali normal lagi
+      if (window.history.state?.briefingMeeting) window.history.back()
+    }
+  }, [inMeeting, exitMeeting])
+
+  // Pasang ruang Jitsi di kontainer. Dipakai saat masuk dan saat "Sambung ulang suara".
+  function mountJitsi(data) {
+    const api = new window.JitsiMeetExternalAPI(data.domain, {
+      roomName: data.roomName,
+      jwt: data.jwt,
+      parentNode: containerRef.current,
+      width: '100%',
+      height: '100%',
+      lang: 'id',
+      configOverwrite: {
+        startWithAudioMuted: true,
+        startWithVideoMuted: true,
+        prejoinConfig: { enabled: false },
+        disableDeepLinking: true,
+        subject: 'Briefing Pagi',
+        readOnlyName: true,
+        disableInviteFunctions: true,
+        toolbarButtons: ['microphone', 'camera', 'desktop', 'chat', 'raisehand', 'participants-pane', 'tileview', 'settings', 'hangup'],
+      },
+      interfaceConfigOverwrite: {
+        MOBILE_APP_PROMO: false,
+        SHOW_JITSI_WATERMARK: false,
+      },
+      userInfo: { displayName: session?.user?.name || '' },
+    })
+    apiRef.current = api
+
+    api.addListener('videoConferenceJoined', async () => {
+      if (attendanceIdRef.current) return // sambung ulang: tetap baris kehadiran yang sama
+      const res = await postAttendance({ action: 'join' })
+      if (res?.id) {
+        attendanceIdRef.current = res.id
+        stopPing()
+        pingRef.current = setInterval(() => {
+          if (attendanceIdRef.current) postAttendance({ action: 'ping', id: attendanceIdRef.current })
+        }, PING_MS)
+      }
+    })
+    const close = () => { if (!reconnectingRef.current) exitMeeting() }
+    api.addListener('videoConferenceLeft', close)
+    api.addListener('readyToClose', close)
+  }
 
   async function join() {
     setJoinError('')
@@ -89,48 +165,11 @@ export default function BriefingPage() {
       const data = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(data.error || 'Belum bisa masuk briefing.')
       await loadJitsiScript(data.appId)
+      tokenRef.current = data
       setPhase('meeting')
       // Tunggu kontainer meeting tampil
       await new Promise(res => requestAnimationFrame(() => res()))
-      const api = new window.JitsiMeetExternalAPI(data.domain, {
-        roomName: data.roomName,
-        jwt: data.jwt,
-        parentNode: containerRef.current,
-        width: '100%',
-        height: '100%',
-        lang: 'id',
-        configOverwrite: {
-          startWithAudioMuted: true,
-          startWithVideoMuted: true,
-          prejoinConfig: { enabled: false },
-          disableDeepLinking: true,
-          subject: 'Briefing Pagi',
-          readOnlyName: true,
-          disableInviteFunctions: true,
-          toolbarButtons: ['microphone', 'camera', 'desktop', 'chat', 'raisehand', 'participants-pane', 'tileview', 'settings', 'hangup'],
-        },
-        interfaceConfigOverwrite: {
-          MOBILE_APP_PROMO: false,
-          SHOW_JITSI_WATERMARK: false,
-        },
-        userInfo: { displayName: session?.user?.name || '' },
-      })
-      apiRef.current = api
-
-      api.addListener('videoConferenceJoined', async () => {
-        if (attendanceIdRef.current) return
-        const res = await postAttendance({ action: 'join' })
-        if (res?.id) {
-          attendanceIdRef.current = res.id
-          stopPing()
-          pingRef.current = setInterval(() => {
-            if (attendanceIdRef.current) postAttendance({ action: 'ping', id: attendanceIdRef.current })
-          }, PING_MS)
-        }
-      })
-      const close = () => { leaveMeeting(); setPhase('lobby'); loadStatus() }
-      api.addListener('videoConferenceLeft', close)
-      api.addListener('readyToClose', close)
+      mountJitsi(data)
     } catch (e) {
       leaveMeeting()
       setPhase('lobby')
@@ -138,21 +177,118 @@ export default function BriefingPage() {
     }
   }
 
+  // Safari di iPhone kadang menahan suara dari ruang meeting. Pasang ulang ruangnya tanpa keluar halaman.
+  async function reconnectAudio() {
+    if (!tokenRef.current || reconnectingRef.current) return
+    reconnectingRef.current = true
+    setReconnecting(true)
+    try {
+      if (apiRef.current) { try { apiRef.current.dispose() } catch {} apiRef.current = null }
+      if (containerRef.current) containerRef.current.querySelectorAll('iframe').forEach(f => f.remove())
+      let data = tokenRef.current
+      // Tiket berlaku 3 jam; ambil baru kalau gagal dipakai
+      const r = await fetch('/api/briefing/token', { method: 'POST' })
+      if (r.ok) { data = await r.json(); tokenRef.current = data }
+      mountJitsi(data)
+    } finally {
+      setTimeout(() => { reconnectingRef.current = false; setReconnecting(false) }, 1500)
+    }
+  }
+
+  // ── Mode Presentasi: status diikuti tiap 3 detik selama di ruang meeting ──
+  const applyPresentasi = useCallback(next => {
+    if (!next) return
+    setPres(cur => (!cur || (next.version || 0) >= (cur.version || 0) ? next : cur))
+  }, [])
+
+  const loadBoard = useCallback(async () => {
+    try {
+      const r = await fetch('/api/briefing/presentasi?board=1')
+      if (!r.ok) return
+      const d = await r.json()
+      applyPresentasi(d.state)
+      setCanPresent(!!d.canPresent)
+      setBoardProjects(d.projects || [])
+    } catch {}
+  }, [applyPresentasi])
+
+  useEffect(() => {
+    if (phase !== 'meeting') return
+    loadBoard()
+    const poll = setInterval(async () => {
+      try {
+        const r = await fetch('/api/briefing/presentasi')
+        if (r.ok) applyPresentasi((await r.json()).state)
+      } catch {}
+    }, PRESENTASI_POLL_MS)
+    const boardRefresh = setInterval(loadBoard, 60 * 1000)
+    return () => { clearInterval(poll); clearInterval(boardRefresh) }
+  }, [phase, loadBoard, applyPresentasi])
+
+  async function sendPresentasi(body) {
+    // Tampilan pemimpin langsung berubah, lalu disimpan untuk peserta lain
+    if (body.action === 'set') {
+      setPres(cur => ({ ...(cur || {}), active: true, presenterId: session?.user?.id, presenterName: session?.user?.name, stage: body.stage, projectId: body.projectId ?? null, version: (cur?.version || 0) + 1 }))
+    }
+    try {
+      const r = await fetch('/api/briefing/presentasi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      if (r.ok) {
+        const d = await r.json()
+        setPres(d.state)
+      }
+    } catch {}
+  }
+
   if (authStatus !== 'authenticated') return null
 
-  if (phase === 'meeting' || phase === 'joining') {
+  if (inMeeting) {
+    const presActive = !!pres?.active
+    const iAmPresenter = presActive && pres?.presenterId === session?.user?.id
+    const boardVisible = presActive && !hideBoard
     return (
-      <div className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="flex items-center justify-between px-4 py-2 text-white">
-          <p className="text-sm font-semibold">Briefing Pagi</p>
-          <button
-            type="button"
-            onClick={() => { leaveMeeting(); setPhase('lobby'); loadStatus() }}
-            className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20">
-            Keluar
-          </button>
+      <div className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-white">
+          <p className="mr-auto min-w-0 truncate text-sm font-semibold">Briefing Pagi</p>
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {canPresentState && !presActive && (
+              <button type="button" onClick={() => sendPresentasi({ action: 'start' })}
+                className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
+                Mulai presentasi
+              </button>
+            )}
+            {presActive && (canPresentState && iAmPresenter ? (
+              <button type="button" onClick={() => sendPresentasi({ action: 'stop' })}
+                className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
+                Akhiri presentasi
+              </button>
+            ) : (
+              <button type="button" onClick={() => setHideBoard(v => !v)}
+                className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
+                {hideBoard ? 'Tampilkan papan' : 'Sembunyikan papan'}
+              </button>
+            ))}
+            <button type="button" onClick={reconnectAudio} disabled={reconnecting || phase !== 'meeting'}
+              className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50">
+              {reconnecting ? 'Menyambung…' : 'Sambung ulang suara'}
+            </button>
+            <button type="button" onClick={exitMeeting}
+              className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
+              Keluar
+            </button>
+          </div>
         </div>
-        <div ref={containerRef} className="relative flex-1 bg-black">
+        {boardVisible && (
+          <div className="max-h-[45vh] shrink-0 overflow-y-auto border-y border-white/10">
+            <BriefingBoard
+              state={pres}
+              projects={boardProjects}
+              canControl={canPresentState}
+              iAmPresenter={iAmPresenter}
+              onSelect={(stage, projectId) => sendPresentasi({ action: 'set', stage, projectId })}
+            />
+          </div>
+        )}
+        <div ref={containerRef} className="relative min-h-0 flex-1 bg-black">
           {phase === 'joining' && (
             <div className="absolute inset-0 flex items-center justify-center text-sm text-white/80">Menyambungkan ke ruang briefing…</div>
           )}
