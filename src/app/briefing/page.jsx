@@ -319,8 +319,8 @@ export default function BriefingPage() {
   const reasonBox = info && !info.allowed && (
     info.reason === 'NO_TASK' ? (
       <div className="rounded-2xl border border-orange-300 bg-orange-50 p-4">
-        <p className="text-sm font-bold text-orange-800">Isi tugas hari ini dulu</p>
-        <p className="mt-1 text-sm text-orange-800">Tulis tugas baru, atau update status minimal 1 tugas di halaman Tugas. Setelah itu tombol masuk briefing langsung aktif.</p>
+        <p className="text-sm font-bold text-orange-800">Siapkan rencana kerja hari ini</p>
+        <p className="mt-1 text-sm text-orange-800">Tulis apa yang akan kamu kerjakan hari ini di halaman Tugas, supaya bisa dibahas saat briefing. Tombol masuk aktif setelah rencanamu terisi.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/my-tasks" className="inline-block rounded-xl border border-brand-600 bg-white px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">Buka halaman Tugas</Link>
           {!confirmWaiting && (
