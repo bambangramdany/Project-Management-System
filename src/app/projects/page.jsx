@@ -14,7 +14,7 @@ import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import TeamChipsGrouped from '@/components/TeamChipsGrouped'
-import { AdjustmentsHorizontalIcon, XMarkIcon, PencilSquareIcon, TrashIcon, ArrowRightIcon } from '@heroicons/react/24/outline'
+import { AdjustmentsHorizontalIcon, XMarkIcon, PencilSquareIcon, TrashIcon, ArrowRightIcon, EllipsisHorizontalIcon, PlusIcon } from '@heroicons/react/24/outline'
 
 export default function ProjectsPage() {
   return (
@@ -50,6 +50,7 @@ function ProjectsContent() {
   })
   const [search, setSearch] = useState('')
   const [importing, setImporting] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const [importResult, setImportResult] = useState(null)
   const fileInputRef = useRef(null)
   const [showEO, setShowEO] = useState(true)
@@ -536,21 +537,45 @@ function ProjectsContent() {
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col gap-3">
           <BackButton />
-          <h1 className="text-xl font-bold text-gray-900">Projects</h1>
-          {isManager && (
-            <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
-              <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
-              <button onClick={downloadProjectTemplate} className="text-sm px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
-                ⬇ Unduh Template
-              </button>
-              <button onClick={() => fileInputRef.current?.click()} disabled={importing} className="text-sm px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
-                {importing ? 'Mengunggah...' : '⬆ Import Project'}
-              </button>
-              <Link href="/projects/new" className="btn-primary">+ Project Baru</Link>
-            </div>
-          )}
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-xl font-bold text-gray-900">Projects</h1>
+            {/* Unduh Template dan Import Project jarang dipakai, jadi disimpan di menu ini. */}
+            {isManager && (
+              <div className="relative">
+                <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen(v => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={moreOpen}
+                  aria-label="Menu template dan import"
+                  className="inline-flex items-center gap-1.5 h-10 px-3 rounded-full text-sm font-medium text-gray-600 hover:bg-gray-100 active:bg-gray-100"
+                >
+                  {importing ? 'Mengunggah...' : 'Import'}
+                  <EllipsisHorizontalIcon className="w-5 h-5" aria-hidden="true" />
+                </button>
+                {moreOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} aria-hidden="true" />
+                    <div role="menu" className="absolute right-0 top-full mt-1 z-50 w-52 rounded-xl border border-gray-200 bg-white py-1 shadow-lg">
+                      <button role="menuitem" type="button"
+                        onClick={() => { setMoreOpen(false); downloadProjectTemplate() }}
+                        className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
+                        Unduh Template
+                      </button>
+                      <button role="menuitem" type="button" disabled={importing}
+                        onClick={() => { setMoreOpen(false); fileInputRef.current?.click() }}
+                        className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+                        Import Project
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         {importResult && (
@@ -605,6 +630,14 @@ function ProjectsContent() {
               </button>
             )}
           </div>
+          <div className="flex items-center gap-2 shrink-0">
+          {isManager && (
+            <Link href="/projects/new"
+              className="inline-flex items-center gap-1 h-10 px-4 rounded-full bg-brand text-white text-sm font-semibold shadow-sm hover:bg-brand-700 active:bg-brand-700">
+              <PlusIcon className="w-4 h-4" aria-hidden="true" />
+              Project Baru
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setFilterOpen(true)}
@@ -620,6 +653,7 @@ function ProjectsContent() {
               </span>
             )}
           </button>
+          </div>
         </div>
 
         {filterOpen && (

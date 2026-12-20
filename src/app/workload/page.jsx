@@ -234,13 +234,15 @@ export default function WorkloadPage() {
           </div>
 
           {isManager && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-gray-100">
+            // Timeline Project (gantt) tidak terbaca di layar HP, jadi tab-nya hanya tampil mulai layar sm.
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-gray-100">
               {TABS.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={clsx(
-                    'rounded-lg px-2 py-2 text-sm font-medium transition-colors',
+                    'rounded-lg px-2 py-2 text-sm font-medium leading-tight transition-colors',
+                    tab.key === 'gantt' && 'hidden sm:block',
                     activeTab === tab.key
                       ? 'bg-white text-brand-700 shadow-sm'
                       : 'text-gray-500 hover:text-gray-700'
@@ -278,7 +280,14 @@ export default function WorkloadPage() {
 
         {/* GANTT / TIMELINE TAB */}
         {activeTab === 'gantt' && isManager && (
-          <GanttView workload={workload} dateFrom={dateFrom} dateTo={dateTo} />
+          <>
+            <p className="sm:hidden rounded-xl bg-white border border-gray-200 px-4 py-3 text-sm text-gray-600">
+              Timeline Project hanya tampil di layar laptop.
+            </p>
+            <div className="hidden sm:block">
+              <GanttView workload={workload} dateFrom={dateFrom} dateTo={dateTo} />
+            </div>
+          </>
         )}
 
         {/* REKAP BULANAN TAB */}
