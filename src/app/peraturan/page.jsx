@@ -3,7 +3,6 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import SopContent from '@/components/SopContent'
-import BackButton from '@/components/BackButton'
 
 export default function PeraturanPage() {
   const { data: session, status } = useSession()
@@ -16,8 +15,7 @@ export default function PeraturanPage() {
   if (status === 'loading') return null
 
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-8 py-8">
-      <BackButton />
+    <div className="max-w-4xl mx-auto px-4 md:px-8 pt-4 pb-8 md:py-8">
 
       <div className="mb-8">
         <div className="flex items-center gap-2 text-xs text-gray-400 mb-2">

@@ -4,7 +4,6 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
-import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
 
 const fmt = (n) => n == null ? '-' : 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
@@ -67,12 +66,11 @@ export default function QuotationListPage() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-6 sm:py-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link href="/dashboard" className="text-gray-400 hover:text-gray-600">←</Link>
             <div>
-          <BackButton />
               <h1 className="text-xl font-bold text-gray-900">Quotation</h1>
               <p className="text-sm text-gray-500">Penawaran harga kepada klien</p>
             </div>

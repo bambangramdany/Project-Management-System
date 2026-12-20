@@ -4,7 +4,6 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
-import BackButton from '@/components/BackButton'
 import InvoiceTracking from '@/components/InvoiceTracking'
 import LoadError from '@/components/LoadError'
 import DialogKeyboard from '@/components/DialogKeyboard'
@@ -91,13 +90,12 @@ export default function InvoiceListPage() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-6 sm:py-6 space-y-4">
 
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <Link href="/dashboard" className="text-gray-400 hover:text-gray-600">←</Link>
             <div>
-          <BackButton />
               <h1 className="text-xl font-bold text-gray-900">Invoice</h1>
               <p className="text-sm text-gray-500">Invoice yang diterbitkan ke klien</p>
             </div>

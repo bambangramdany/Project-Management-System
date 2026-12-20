@@ -4,7 +4,6 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
-import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { seesAllDivisi } from '@/lib/rbac'
@@ -268,16 +267,10 @@ export default function ReportsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-5">
+      <main className="max-w-6xl mx-auto px-4 pt-3 pb-6 sm:py-6 space-y-5">
 
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Link href="/dashboard" className="text-sm text-gray-400 hover:text-gray-600">Dashboard</Link>
-              <span className="text-gray-300">/</span>
-              <span className="text-sm text-gray-700 font-medium">Laporan Kinerja</span>
-            </div>
-          <BackButton />
             <h1 className="text-xl font-bold text-gray-900">Laporan Kinerja Tim</h1>
             <p className="text-sm text-gray-500 mt-0.5">{monthLabel} · {filtered.length} anggota</p>
           </div>

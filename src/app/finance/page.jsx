@@ -11,7 +11,6 @@ import {
   DIVISION_LABEL, CATEGORY_LABEL,
 } from '@/lib/constants'
 import { isFinanceDirector } from '@/lib/rbac'
-import BackButton from '@/components/BackButton'
 import ClientPicker from '@/components/ClientPicker'
 import DialogKeyboard from '@/components/DialogKeyboard'
 
@@ -834,11 +833,10 @@ export default function FinancePage() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-5xl mx-auto px-2 sm:px-6 lg:px-8 py-6 space-y-5 overflow-x-hidden">
+      <main className="max-w-5xl mx-auto px-2 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 space-y-5 overflow-x-hidden">
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-          <BackButton />
             <h1 className="text-xl font-bold text-gray-900">Finance</h1>
             {isAnalyticsRole && (
               <Link href="/finance/pnl" className="text-xs text-brand-600 hover:text-brand-800 font-medium">
