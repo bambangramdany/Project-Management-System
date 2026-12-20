@@ -9,7 +9,7 @@ import { HEALTH_LABEL } from '@/lib/health'
 import { isFinanceDirector } from '@/lib/rbac'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { ChartBarIcon, UsersIcon, WalletIcon, BanknotesIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon, LockClosedIcon } from '@heroicons/react/24/outline'
+import { ChartBarIcon, UsersIcon, WalletIcon, BanknotesIcon, VideoCameraIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon, LockClosedIcon } from '@heroicons/react/24/outline'
 const RevenueTrendCharts = dynamic(() => import('@/components/RevenueTrendChart'), { ssr: false })
 
 function getHoroscope(birthDate) {
@@ -237,45 +237,47 @@ function ProgramReminderBanner({ session }) {
   // Hadir briefing tercatat otomatis saat masuk ruang. Banner hilang setelah masuk atau setelah ruang ditutup 08.10.
   if (!isWeekend && beforeBriefingClose && briefingLog === null) {
     banners.push({
-      gradient: '#0369a1',
-      rail: '#38bdf8',
-      tag: 'Morning Briefing 08:00 WIB',
-      title: 'Masuk Morning Briefing hari ini',
-      sub: 'Klik untuk buka ruang Morning Briefing WTM',
+      icon: VideoCameraIcon,
+      title: 'Morning Briefing 08.00 WIB',
+      sub: 'Ruang ditutup 08.10, masuk sekarang',
+      action: 'Masuk',
       link: '/briefing',
     })
   }
 
   if (needsFin && finLog === null) {
     banners.push({
-      gradient: '#047857',
-      rail: '#6ee7b7',
-      tag: 'Meeting Keuangan Jumat',
-      title: 'Isi catatan AR/AP meeting keuangan minggu ini',
+      icon: BanknotesIcon,
+      title: 'Meeting Keuangan Jumat',
+      sub: 'Catatan AR/AP minggu ini belum diisi',
+      action: 'Isi',
       link: '/programs',
-      sub: 'Klik untuk buka Program Mingguan',
     })
   }
 
   if (banners.length === 0) return null
 
+  // Pengingat tampil sebagai baris, sama dengan baris ringkasan di bawahnya (ikon dalam kotak brand-50,
+  // judul + keterangan, aksi teks di kanan), supaya tidak jadi kotak biru yang lepas dari desain Beranda.
   return (
-    <>
-      {banners.map((b, i) => (
-        <a key={i} href={b.link} className="block rounded-2xl overflow-hidden no-underline"
-          style={{ background: b.gradient }}>
-          <div className="flex items-stretch">
-            <div className="w-1.5 flex-shrink-0" style={{ background: b.rail }} />
-            <div className="flex-1 min-w-0 py-3 pr-3">
-              <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
-                style={{ background: 'rgba(255,255,255,.18)', color: 'rgba(255,255,255,.85)' }}>{b.tag}</div>
-              <p className="text-sm font-extrabold text-white">{b.title}</p>
-              <p className="text-xs text-white/70 mt-0.5">{b.sub}</p>
-            </div>
-          </div>
-        </a>
+    <div className="card overflow-hidden divide-y divide-gray-100">
+      {banners.map(b => (
+        <Link key={b.link + b.title} href={b.link}
+          className="flex items-center gap-3 px-4 sm:px-5 py-3 hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
+          <span className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0" aria-hidden="true">
+            <b.icon className="w-5 h-5" />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-sm font-semibold text-gray-900">{b.title}</span>
+            <span className="block text-xs text-gray-500">{b.sub}</span>
+          </span>
+          <span className="shrink-0 inline-flex items-center gap-0.5 text-sm font-semibold text-brand-700">
+            {b.action}
+            <ChevronRightIcon className="w-4 h-4" aria-hidden="true" />
+          </span>
+        </Link>
       ))}
-    </>
+    </div>
   )
 }
 
