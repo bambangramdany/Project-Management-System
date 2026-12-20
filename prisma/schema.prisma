@@ -228,6 +228,21 @@ model AppSetting {
   updatedAt DateTime @updatedAt
 }
 
+// Langganan Web Push per perangkat (PWA). Satu user bisa punya beberapa perangkat.
+// Tabel dibuat otomatis oleh lib/push.js (CREATE TABLE IF NOT EXISTS).
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  device    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
 // Daily check-in: morning acknowledgment + evening progress report per user per day.
 // Used to enforce task awareness and track discipline as part of KPI variable score.
 model DailyCheckIn {

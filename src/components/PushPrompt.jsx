@@ -1,0 +1,156 @@
+'use client'
+import { useEffect, useRef, useState } from 'react'
+import { BellIcon } from '@heroicons/react/24/outline'
+
+// Baris di Beranda untuk menyalakan push notifikasi (pengingat 08.00 & 17.00).
+// iPhone: push hanya bisa dari app yang ditambahkan ke Layar Utama (iOS 16.4+).
+
+const HIDE_KEY = 'push_prompt_hide_until'
+const HIDE_DAYS = 3
+
+function base64UrlToUint8Array(base64) {
+  const padded = (base64 + '='.repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')
+  const raw = atob(padded)
+  return Uint8Array.from(raw, c => c.charCodeAt(0))
+}
+
+function sameKey(sub, publicKey) {
+  const current = sub?.options?.applicationServerKey
+  if (!current) return true // browser tidak memberi tahu: anggap sama
+  const a = new Uint8Array(current)
+  const b = base64UrlToUint8Array(publicKey)
+  return a.length === b.length && a.every((v, i) => v === b[i])
+}
+
+async function saveToServer(sub) {
+  const res = await fetch('/api/push', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ subscription: sub.toJSON() }),
+  })
+  if (!res.ok) throw new Error('SAVE_FAILED')
+}
+
+export default function PushPrompt({ session }) {
+  // null = tidak tampil; 'off' | 'busy' | 'on' | 'denied' | 'ios-install' | 'ios-old' | 'error'
+  const [state, setState] = useState(null)
+  const [testMsg, setTestMsg] = useState('')
+  const regRef = useRef(null)
+  const keyRef = useRef(null)
+  const isDireksi = ['OWNER', 'DIRECTOR'].includes(session?.user?.role)
+
+  useEffect(() => {
+    if (!session?.user || session.user.impersonating) return
+    const hidden = Date.now() < Number(localStorage.getItem(HIDE_KEY) || 0)
+    const ua = navigator.userAgent
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+
+    if (!supported) {
+      if (isIOS && !hidden) setState(standalone ? 'ios-old' : 'ios-install')
+      return
+    }
+    if (Notification.permission === 'denied') { if (!hidden) setState('denied'); return }
+
+    let cancelled = false
+    ;(async () => {
+      const [reg, keyRes] = await Promise.all([
+        navigator.serviceWorker.register('/sw.js'),
+        fetch('/api/push').then(r => (r.ok ? r.json() : null)),
+      ])
+      regRef.current = reg
+      keyRef.current = keyRes?.publicKey || null
+      if (!keyRef.current) return
+      const sub = await reg.pushManager.getSubscription()
+      if (Notification.permission === 'granted') {
+        try {
+          let s = sub
+          if (s && !sameKey(s, keyRef.current)) { await s.unsubscribe(); s = null }
+          if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToUint8Array(keyRef.current) })
+          await saveToServer(s) // jaga data di server tetap terbaru
+          return // sudah aktif: baris tidak perlu tampil
+        } catch { /* lanjut tampilkan tombol */ }
+      }
+      if (!cancelled && !hidden) setState('off')
+    })().catch(() => {})
+    return () => { cancelled = true }
+  }, [session?.user?.id, session?.user?.impersonating])
+
+  function hide() {
+    localStorage.setItem(HIDE_KEY, String(Date.now() + HIDE_DAYS * 24 * 3600 * 1000))
+    setState(null)
+  }
+
+  async function enable() {
+    setState('busy')
+    try {
+      // Minta izin dulu, langsung dari ketukan (syarat Safari iPhone)
+      const permission = await Notification.requestPermission()
+      if (permission !== 'granted') { setState(permission === 'denied' ? 'denied' : 'off'); return }
+      const reg = regRef.current || await navigator.serviceWorker.register('/sw.js')
+      const publicKey = keyRef.current || (await fetch('/api/push').then(r => r.json())).publicKey
+      let sub = await reg.pushManager.getSubscription()
+      if (sub && !sameKey(sub, publicKey)) { await sub.unsubscribe(); sub = null }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToUint8Array(publicKey) })
+      await saveToServer(sub)
+      localStorage.removeItem(HIDE_KEY)
+      setState('on')
+    } catch (e) {
+      console.error('push enable', e)
+      setState('error')
+    }
+  }
+
+  async function sendTest() {
+    setTestMsg('Mengirim...')
+    try {
+      const r = await fetch('/api/push/test', { method: 'POST' }).then(res => res.json())
+      setTestMsg(r?.sent ? 'Terkirim, cek notifikasi di perangkat ini.' : 'Belum terkirim, coba nyalakan ulang.')
+    } catch {
+      setTestMsg('Belum terkirim, coba lagi.')
+    }
+  }
+
+  if (!state) return null
+
+  const reminderLine = isDireksi
+    ? 'Direksi tidak dapat pengingat 08.00 dan 17.00. Pakai Kirim tes untuk cek.'
+    : 'Pengingat Morning Briefing 08.00 dan update progres 17.00 di hari kerja.'
+
+  const view = {
+    off: { title: 'Nyalakan notifikasi', sub: reminderLine, action: { label: 'Nyalakan', onClick: enable } },
+    busy: { title: 'Menyalakan notifikasi...', sub: 'Pilih Izinkan kalau muncul pertanyaan.' },
+    error: { title: 'Notifikasi gagal dinyalakan', sub: 'Periksa koneksi, lalu coba lagi.', action: { label: 'Coba lagi', onClick: enable } },
+    on: { title: 'Notifikasi aktif', sub: testMsg || reminderLine, action: { label: 'Kirim tes', onClick: sendTest }, close: true },
+    denied: { title: 'Notifikasi diblokir', sub: 'Izinkan notifikasi untuk Watermark PM di pengaturan HP atau browser, lalu buka Beranda lagi.', close: true },
+    'ios-install': { title: 'Notifikasi di iPhone', sub: 'Tambahkan app ke Layar Utama dulu: tap Bagikan, lalu Tambah ke Layar Utama. Buka dari ikonnya, lalu nyalakan di sini.', close: true },
+    'ios-old': { title: 'Notifikasi di iPhone', sub: 'Perbarui iOS ke versi 16.4 atau lebih baru supaya notifikasi bisa dinyalakan.', close: true },
+  }[state]
+
+  return (
+    <div className="card overflow-hidden">
+      <div className="flex items-center gap-3 px-4 sm:px-5 py-3">
+        <span className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0" aria-hidden="true">
+          <BellIcon className="w-5 h-5" />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-semibold text-gray-900">{view.title}</span>
+          <span className="block text-xs text-gray-500">{view.sub}</span>
+        </span>
+        {view.action && (
+          <button type="button" onClick={view.action.onClick}
+            className="shrink-0 text-sm font-semibold text-brand-700 px-2 py-2 rounded-lg hover:bg-gray-50 active:bg-gray-100">
+            {view.action.label}
+          </button>
+        )}
+        {(state === 'off' || view.close) && (
+          <button type="button" onClick={hide}
+            className="shrink-0 text-xs text-gray-500 px-2 py-2 rounded-lg hover:bg-gray-50 active:bg-gray-100">
+            {state === 'off' ? 'Nanti' : 'Tutup'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
