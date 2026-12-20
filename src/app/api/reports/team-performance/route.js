@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
+import { isFinanceDirector } from '@/lib/rbac'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
@@ -48,8 +49,8 @@ export async function GET(req) {
   const workDaySet = new Set(workDayDates)
   const workDays = workDayDates.length
 
-  // DIRECTOR: only their own divisi (unless OWNER/FINANCE/PM)
-  const divisiFilter = session.user.role === 'DIRECTOR' && !divisi
+  // DIRECTOR: only their own divisi (unless OWNER/FINANCE/PM). Direktur Finance & HRGA lihat semua.
+  const divisiFilter = session.user.role === 'DIRECTOR' && !isFinanceDirector(session.user) && !divisi
     ? session.user.divisi
     : divisi || undefined
 

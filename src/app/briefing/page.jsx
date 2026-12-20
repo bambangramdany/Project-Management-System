@@ -377,6 +377,12 @@ export default function BriefingPage() {
       <main className="mx-auto max-w-lg space-y-4 px-4 py-6">
         <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
           <h1 className="text-lg font-bold">Morning Briefing WTM</h1>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-white/70">Tujuan</p>
+          <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-sm text-white/90">
+            <li>Rekap singkat kerjaan kemarin: apa yang sudah selesai dan yang belum.</li>
+            <li>Cek rencana hari ini dan kendala yang perlu dibantu.</li>
+            <li>Sepakati langkah berikutnya dan siapa yang mengerjakan.</li>
+          </ol>
         </div>
 
         <div className="card p-4">

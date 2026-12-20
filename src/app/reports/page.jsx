@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
@@ -7,6 +7,7 @@ import Link from 'next/link'
 import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
 import { sortByHierarchy } from '@/lib/teamGroups'
+import { seesAllDivisi } from '@/lib/rbac'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 
@@ -183,6 +184,18 @@ export default function ReportsPage() {
   const [sortDir, setSortDir] = useState('desc')
   const [expanded, setExpanded] = useState({})
   const [search, setSearch]  = useState('')
+  // Pilihan divisi awal mengikuti divisi pengguna (sama dengan Workload dan Kalender).
+  // Owner, Direktur Finance & HRGA, dan tim Finance mulai dari Semua Divisi.
+  const [divisiReady, setDivisiReady] = useState(false)
+  const divisiSet = useRef(false)
+
+  useEffect(() => {
+    if (status !== 'authenticated' || divisiSet.current) return
+    divisiSet.current = true
+    const u = session?.user
+    if (!seesAllDivisi(u) && DIVISI_LABEL[u?.divisi]) setDivisi(u.divisi)
+    setDivisiReady(true)
+  }, [status, session])
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -201,7 +214,7 @@ export default function ReportsPage() {
       .finally(() => setLoading(false))
   }, [month, divisi])
 
-  useEffect(() => { if (status === 'authenticated') load() }, [status, load])
+  useEffect(() => { if (status === 'authenticated' && divisiReady) load() }, [status, divisiReady, load])
 
   function toggleSort(col) {
     if (sortCol === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
@@ -344,7 +357,7 @@ export default function ReportsPage() {
           </div>
         ) : (
           Object.entries(grouped).map(([div, divUsers]) => (
-            <details key={div} className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+            <details key={div} open className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
               <summary className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 flex items-center gap-2 cursor-pointer select-none list-none hover:bg-gray-100 transition-colors">
                 <div className="w-1 h-4 rounded-full bg-brand-400" />
                 <span className="text-xs font-bold text-gray-600">{DIVISI_LABEL[div] || div}</span>

@@ -236,8 +236,9 @@ function ProgramReminderBanner({ session }) {
       gradient: '#0369a1',
       rail: '#38bdf8',
       tag: 'Morning Briefing 08:00 WIB',
-      title: 'Catat kehadiran Morning Briefing hari ini',
-      link: '/programs',
+      title: 'Masuk Morning Briefing hari ini',
+      sub: 'Klik untuk buka ruang Morning Briefing WTM',
+      link: '/briefing',
     })
   }
 
@@ -248,6 +249,7 @@ function ProgramReminderBanner({ session }) {
       tag: 'Meeting Keuangan Jumat',
       title: 'Isi catatan AR/AP meeting keuangan minggu ini',
       link: '/programs',
+      sub: 'Klik untuk buka Program Mingguan',
     })
   }
 
@@ -264,7 +266,7 @@ function ProgramReminderBanner({ session }) {
               <div className="text-xs font-extrabold rounded px-1.5 py-0.5 inline-block mb-1"
                 style={{ background: 'rgba(255,255,255,.18)', color: 'rgba(255,255,255,.85)' }}>{b.tag}</div>
               <p className="text-sm font-extrabold text-white">{b.title}</p>
-              <p className="text-xs text-white/70 mt-0.5">Klik untuk buka Program Mingguan</p>
+              <p className="text-xs text-white/70 mt-0.5">{b.sub}</p>
             </div>
           </div>
         </a>

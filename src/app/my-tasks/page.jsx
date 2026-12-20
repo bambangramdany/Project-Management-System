@@ -9,6 +9,7 @@ import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import DisciplineFloating from '@/components/DisciplineFloating'
 import BriefingInAppCard from '@/components/BriefingInAppCard'
+import { BanknotesIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
 import BackButton from '@/components/BackButton'
 import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
@@ -972,9 +973,9 @@ function getFriday(offset = 0) {
   return fri.toISOString().slice(0, 10)
 }
 
-function FinanceMeetingSection({ show, onSaved }) {
-  if (!show) return null
-
+// Baris ubin meeting di halaman Tugas: Morning Briefing (navy) dan Finance Meeting Mingguan
+// (hijau) sebaris. Isi Finance Meeting terbuka di bawah baris, selebar penuh.
+function MeetingRow({ showFinance, onSaved }) {
   const thisWeek = getFriday(0)
   const [open, setOpen] = useState(false)
   const [meetingData, setMeetingData] = useState(null)
@@ -1033,24 +1034,26 @@ function FinanceMeetingSection({ show, onSaved }) {
   const displayDate = new Date(selectedWeek + 'T12:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
-      <button onClick={handleOpen}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
-        <div className="flex items-center gap-2">
-          <div className="w-1 h-4 rounded-full bg-emerald-500 shrink-0" />
-          <span className="text-sm font-bold text-gray-800">Finance Meeting Mingguan</span>
-          {meetingData && <span className="text-xs bg-emerald-100 text-emerald-700 rounded-full px-2 py-0.5 font-semibold">{meetingData.types.length} meeting</span>}
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <svg className={`w-3.5 h-3.5 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
-            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
-        </div>
-      </button>
+    <div className="space-y-2">
+      <div className={showFinance ? 'grid grid-cols-2 gap-2' : ''}>
+        <BriefingInAppCard />
+        {showFinance && (
+          <button type="button" onClick={handleOpen} aria-expanded={open}
+            className={`flex min-h-[64px] items-center gap-3 rounded-2xl border px-3 py-3 text-left transition-colors ${open ? 'border-emerald-300 bg-emerald-100' : 'border-emerald-200 bg-emerald-50 hover:bg-emerald-100'}`}>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white" aria-hidden="true">
+              <BanknotesIcon className="h-5 w-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold leading-tight text-emerald-900">Finance Meeting</span>
+              <span className="block text-xs text-emerald-700">{meetingData ? `${meetingData.types.length} meeting` : 'Mingguan'}</span>
+            </span>
+            <ChevronDownIcon className={`h-4 w-4 shrink-0 text-emerald-700 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
-      {open && (
-        <div className="border-t border-gray-100 p-4 space-y-3">
+      {showFinance && open && (
+        <div className="rounded-2xl border border-emerald-200 bg-white p-4 space-y-3">
           {(!meetingData || loadingWeek) ? (
             <div className="rounded-2xl bg-white border border-gray-100 p-6 text-center text-sm text-gray-400 animate-pulse">Memuat data...</div>
           ) : (
@@ -1859,9 +1862,7 @@ function MyTasksPageBody() {
           </div>
 
           <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={ownerAllTasksDone} />
-          <BriefingInAppCard />
-
-          <FinanceMeetingSection show={hasFinanceMeeting} />
+          <MeetingRow showFinance={hasFinanceMeeting} />
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
             <PersonalStatsWidget />
@@ -2039,9 +2040,7 @@ function MyTasksPageBody() {
           </div>
 
           <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={teamLeadAllTasksDone} />
-          <BriefingInAppCard />
-
-          <FinanceMeetingSection show={hasFinanceMeeting} />
+          <MeetingRow showFinance={hasFinanceMeeting} />
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
             <PersonalStatsWidget />
@@ -2170,10 +2169,8 @@ function MyTasksPageBody() {
 
         {/* Check-in + Briefing */}
         <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={personalAllTasksDone} />
-        <BriefingInAppCard />
-
-        {/* Finance Meeting Mingguan */}
-        <FinanceMeetingSection show={hasFinanceMeeting} />
+        {/* Morning Briefing + Finance Meeting Mingguan */}
+        <MeetingRow showFinance={hasFinanceMeeting} />
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
           <PersonalStatsWidget />
