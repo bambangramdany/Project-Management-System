@@ -11,7 +11,7 @@ import DisciplineFloating from '@/components/DisciplineFloating'
 import BriefingInAppCard from '@/components/BriefingInAppCard'
 import { BanknotesIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
 import BackButton from '@/components/BackButton'
-import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
+import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 
@@ -465,13 +465,11 @@ function hourWIBNow() {
   return wib.getUTCHours() + wib.getUTCMinutes() / 60
 }
 
-function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEveningUndo, session, allTasksDone }) {
+function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, session, allTasksDone }) {
   const [eveningNote, setEveningNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(!!checkIn?.eveningAt)
-  const [showAbsensiReminder, setShowAbsensiReminder] = useState(false)
-  const [ackLoading, setAckLoading] = useState(false)
-  const [ackSuccess, setAckSuccess] = useState(false)
+  const [absensiDismissed, setAbsensiDismissed] = useState(false)
   const [morningExcuse, setMorningExcuse] = useState('')
   const [eveningExcuse, setEveningExcuse] = useState('')
   const [showMorningExcuse, setShowMorningExcuse] = useState(false)
@@ -498,12 +496,10 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
   // Re-render tiap menit supaya tombol sore otomatis aktif pukul 17:00 tanpa reload
   const [, setTick] = useState(0)
   useEffect(() => { const t = setInterval(() => setTick(x => x + 1), 60000); return () => clearInterval(t) }, [])
-  const ackOnce = useRef(false)      // cegah check-in pagi terkirim 2x (ketukan ganda)
   const eveningOnce = useRef(false)  // cegah konfirmasi sore terkirim 2x
 
   const now = hourWIBNow()
   const eveningOpen = now >= EVENING_START_HOUR_WIB // konfirmasi selesai kerja dibuka 17:00 WIB (sebelumnya dinilai 0)
-  const isOnTime    = now >= 4 && now <= MORNING_DEADLINE_HOUR_WIB   // 04:00–08:10 WIB tepat waktu
   const isAfterCutoff = now > MORNING_DEADLINE_HOUR_WIB              // lewat jam 08:10, dianggap terlambat
 
   async function submitExcuse(type) {
@@ -571,39 +567,52 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
     <div className="space-y-2">
       {!isHoliday && (
         !hasMorning ? (
-          <div className={`rounded-2xl p-4 flex items-center justify-between gap-4 shadow-sm ${
-            isOnTime ? 'bg-brand-600'
-            : 'bg-orange-700'
-          }`}>
-            <div>
-              <p className="font-bold text-white text-sm">
-                {isOnTime ? `Morning Briefing, check-in paling lambat ${MORNING_DEADLINE_LABEL} WIB` : '⚠ Check-in pagi (terlambat)'}
-              </p>
-              <p className="text-xs text-white/75 mt-0.5">
-                {isOnTime ? 'Klik untuk konfirmasi kehadiran briefing & cek tugas hari ini'
-                : 'Catat jam hadir sekarang, sistem merekam waktu terlambat'}
-              </p>
+          // Check-in pagi tercatat otomatis saat masuk ruang Morning Briefing (ubin di bawah).
+          // Lewat 08:10 tanpa check-in: beri jalan kirim alasan (mis. sedang event/shooting).
+          isAfterCutoff ? (
+            <div className="space-y-2">
+              <div className="rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 bg-amber-50 border border-amber-200">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-2 h-2 rounded-full shrink-0 bg-amber-500" />
+                  <p className="text-sm font-semibold text-amber-700">Belum check-in pagi, tidak masuk Morning Briefing</p>
+                </div>
+                {!excuseStatus.morning && !impersonating && (
+                  <button onClick={() => setShowMorningExcuse(v => !v)}
+                    className="shrink-0 text-xs px-2 py-1 rounded-lg bg-amber-100 text-amber-700 hover:bg-amber-200 font-semibold">
+                    + Alasan
+                  </button>
+                )}
+                {excuseStatus.morning && (
+                  <span className={`shrink-0 text-xs px-2 py-1 rounded-lg font-semibold ${
+                    excuseStatus.morning === 'APPROVED' ? 'bg-green-100 text-green-700'
+                    : excuseStatus.morning === 'REJECTED' ? 'bg-red-100 text-red-700'
+                    : 'bg-yellow-100 text-yellow-700'
+                  }`}>
+                    {excuseStatus.morning === 'APPROVED' ? '✓ Alasan diterima' : excuseStatus.morning === 'REJECTED' ? '✗ Alasan ditolak' : 'Alasan pending review'}
+                  </span>
+                )}
+              </div>
+              {showMorningExcuse && !excuseStatus.morning && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+                  <p className="text-sm font-semibold text-amber-800">Alasan tidak ikut Morning Briefing</p>
+                  <p className="text-xs text-amber-600">Alasan akan dikirim ke Director divisi dan Direktur HR untuk ditinjau.</p>
+                  <textarea value={morningExcuse} onChange={e => setMorningExcuse(e.target.value)} rows={3}
+                    placeholder="Misal: sedang loading event di venue sejak pagi"
+                    className="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 resize-none" />
+                  <div className="flex gap-2">
+                    <button onClick={() => submitExcuse('morning')} disabled={excuseSubmitting || !morningExcuse.trim()}
+                      className="px-4 py-1.5 rounded-lg bg-amber-700 text-white text-sm font-bold hover:bg-amber-800 disabled:opacity-50">
+                      {excuseSubmitting ? 'Mengirim...' : 'Kirim Alasan'}
+                    </button>
+                    <button onClick={() => setShowMorningExcuse(false)}
+                      className="px-4 py-1.5 rounded-lg bg-gray-100 text-gray-600 text-sm font-semibold hover:bg-gray-200">
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-            <button
-              disabled={ackLoading || ackSuccess || impersonating}
-              title={impersonating ? 'Nonaktif di mode pengawasan' : ''}
-              onClick={async () => {
-                if (impersonating || ackOnce.current) return
-                ackOnce.current = true
-                // Open Zoom synchronously before await — mobile browsers block window.open after async
-                window.open('https://us02web.zoom.us/j/83057800992', '_blank')
-                setAckLoading(true)
-                await onMorningAck()
-                setAckLoading(false)
-                setAckSuccess(true)
-                setShowAbsensiReminder(true)
-                if (isAfterCutoff) setShowMorningExcuse(true)
-                setTimeout(() => setAckSuccess(false), 3000)
-              }}
-              className="shrink-0 px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-sm font-bold transition-colors active:scale-95 border border-white/30 disabled:opacity-60">
-              {ackLoading ? '...' : ackSuccess ? '✓ Tercatat!' : isOnTime ? '✓ Hadir' : '✓ Hadir (Telat)'}
-            </button>
-          </div>
+          ) : null
         ) : (
           <>
             {briefingStatus ? (
@@ -673,12 +682,12 @@ function CheckInCard({ checkIn, briefingLog, onMorningAck, onEveningSubmit, onEv
       )}
 
       {/* Reminder absensi aplikasi setelah check-in pagi */}
-      {showAbsensiReminder && hasMorning && (
+      {!absensiDismissed && hasMorning && !isHoliday && now < 10 && (
         <div className="rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 flex items-start gap-3">
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-amber-800">Jangan lupa melakukan absensi pada pukul 10.00 WIB di aplikasi Absensi Watermark Indonesia</p>
           </div>
-          <button aria-label="Tutup" onClick={() => setShowAbsensiReminder(false)} className="text-amber-500 hover:text-amber-700 shrink-0 text-lg leading-none">✕</button>
+          <button aria-label="Tutup" onClick={() => setAbsensiDismissed(true)} className="text-amber-500 hover:text-amber-700 shrink-0 text-lg leading-none">✕</button>
         </div>
       )}
 
@@ -1728,25 +1737,6 @@ function MyTasksPageBody() {
     load()
   }, [status, load])
 
-  async function handleMorningAck() {
-    const now = hourWIBNow()
-    const isLate = now > MORNING_DEADLINE_HOUR_WIB
-    const todayStr = new Date(Date.now() + 7*3600000).toISOString().slice(0,10)
-    // Check-in pagi (existing)
-    await fetch('/api/daily-checkin', { method: 'POST' })
-    // Sekaligus catat kehadiran briefing
-    await fetch('/api/programs/briefing', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ date: todayStr, status: 'HADIR', note: isLate ? 'Telat' : null }),
-    })
-    const [ci, br] = await Promise.all([
-      fetch('/api/daily-checkin', { cache: 'no-store' }).then(r => r.ok ? r.json() : null),
-      fetch(`/api/programs/briefing?date=${todayStr}`).then(r => r.ok ? r.json() : null),
-    ])
-    if (ci) setCheckIn(ci)
-    if (br) setBriefingLog(br.log || null)
-  }
-
   async function handleEveningSubmit() {
     const res = await fetch('/api/daily-checkin', {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -1861,7 +1851,7 @@ function MyTasksPageBody() {
             )}
           </div>
 
-          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={ownerAllTasksDone} />
+          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={ownerAllTasksDone} />
           <MeetingRow showFinance={hasFinanceMeeting} />
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
@@ -2039,7 +2029,7 @@ function MyTasksPageBody() {
             )}
           </div>
 
-          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={teamLeadAllTasksDone} />
+          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={teamLeadAllTasksDone} />
           <MeetingRow showFinance={hasFinanceMeeting} />
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
@@ -2168,7 +2158,7 @@ function MyTasksPageBody() {
         </div>
 
         {/* Check-in + Briefing */}
-        <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onMorningAck={handleMorningAck} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={personalAllTasksDone} />
+        <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={personalAllTasksDone} />
         {/* Morning Briefing + Finance Meeting Mingguan */}
         <MeetingRow showFinance={hasFinanceMeeting} />
 

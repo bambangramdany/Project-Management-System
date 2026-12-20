@@ -215,7 +215,10 @@ function ProgramReminderBanner({ session }) {
   ) && todayDay === 5
   const isWeekend = todayDay === 0 || todayDay === 6
 
-  const today = new Date().toISOString().slice(0, 10)
+  // Tanggal & jam WIB (toISOString() saja masih tanggal kemarin sebelum 07.00 WIB)
+  const wibNow = new Date(Date.now() + 7 * 3600 * 1000)
+  const today = wibNow.toISOString().slice(0, 10)
+  const beforeBriefingClose = wibNow.getUTCHours() + wibNow.getUTCMinutes() / 60 <= 8 + 10 / 60
   function getTuesdayDate() {
     const d = new Date(); const diff = 2 - d.getDay(); const t = new Date(d); t.setDate(d.getDate() + diff); return t.toISOString().slice(0,10)
   }
@@ -231,7 +234,8 @@ function ProgramReminderBanner({ session }) {
 
   const banners = []
 
-  if (!isWeekend && briefingLog === null) {
+  // Hadir briefing tercatat otomatis saat masuk ruang. Banner hilang setelah masuk atau setelah ruang ditutup 08.10.
+  if (!isWeekend && beforeBriefingClose && briefingLog === null) {
     banners.push({
       gradient: '#0369a1',
       rail: '#38bdf8',

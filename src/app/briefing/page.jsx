@@ -389,6 +389,7 @@ export default function BriefingPage() {
           <p className="text-sm font-semibold text-gray-800">Ketentuan Morning Briefing</p>
           <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-gray-600">
             <li>Diadakan setiap hari kerja pukul 08.00 WIB.</li>
+            <li>Masuk ruang otomatis tercatat sebagai check-in pagi.</li>
             <li>Ruang ditutup pukul 08.10 WIB. Karyawan yang belum masuk dicatat mangkir.</li>
             <li>Berhalangan hadir? Kabari HRD sebelum 08.00 WIB.</li>
           </ul>
