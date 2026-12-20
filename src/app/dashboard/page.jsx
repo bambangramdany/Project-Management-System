@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
+import PushPrompt from '@/components/PushPrompt'
 import { StatusBadge } from '@/components/StatusBadge'
 import { ACTIVE_STATUSES, WON_STATUSES } from '@/lib/constants'
 import { HEALTH_LABEL } from '@/lib/health'
@@ -447,6 +448,7 @@ export default function DashboardPage() {
         <AnnouncementBanner />
         <DisciplinaryBanner />
         <ProgramReminderBanner session={session} />
+        <PushPrompt session={session} />
 
         {/* Di HP judul dan tombol satu baris supaya tampilan awal Beranda muat tanpa scroll. */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">

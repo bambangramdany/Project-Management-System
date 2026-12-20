@@ -14,7 +14,7 @@ const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 // kalau suatu hari ikut masuk, tetap tercatat hadir. Tambah email di sini bila ada yang serupa.
 const BRIEFING_EXEMPT_EMAILS = ['sutrisna@watermark.co.id']
 const BRIEFING_EXEMPT_NAMES = ['sutrisna']
-function isBriefingExempt(u) {
+export function isBriefingExempt(u) {
   return BRIEFING_EXEMPT_EMAILS.includes((u?.email || '').toLowerCase()) ||
     BRIEFING_EXEMPT_NAMES.includes((u?.name || '').trim().toLowerCase())
 }
