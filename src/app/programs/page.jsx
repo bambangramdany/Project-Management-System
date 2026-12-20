@@ -123,8 +123,6 @@ export default function ProgramsPage() {
 function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUsers, today }) {
   const [log, setLog] = useState(initialLog ?? null)
   const [allLogs, setAllLogs] = useState(initialAllLogs ?? null)
-  const [saving, setSaving] = useState(false)
-  const [note, setNote] = useState('')
   const [showAll, setShowAll] = useState(false)
 
   const reload = useCallback(async () => {
@@ -136,22 +134,6 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
     setAllLogs(all)
   }, [today, isAdmin])
 
-  const ZOOM_LINK = 'https://us02web.zoom.us/j/83057800992'
-
-  const submit = async (status) => {
-    setSaving(true)
-    const res = await fetch('/api/programs/briefing', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ date: today, status, note: note.trim() || null }),
-    })
-    const data = await res.json()
-    setLog(data)
-    setSaving(false)
-    if (isAdmin) reload()
-    if (status === 'HADIR') window.open(ZOOM_LINK, '_blank')
-  }
-
   const hadir = log?.status === 'HADIR'
   const izin = log?.status === 'IZIN_PROJECT'
   const todayDayId = new Date().getDay()
@@ -162,7 +144,7 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
       <div className="flex items-center justify-between mb-3">
         <div>
           <h2 className="text-base font-bold text-gray-800">Morning Briefing Harian</h2>
-          <p className="text-xs text-gray-500">Zoom online · Setiap hari kerja pukul <strong>08:00 WIB</strong> · Wajib semua tim</p>
+          <p className="text-xs text-gray-500">Di app · Setiap hari kerja pukul <strong>08:00 WIB</strong> · Wajib semua tim</p>
         </div>
         {isAdmin && allLogs && (
           <button onClick={() => setShowAll(!showAll)} className="text-xs text-brand-600 font-medium hover:underline">
@@ -175,38 +157,21 @@ function BriefingSection({ session, isAdmin, initialLog, initialAllLogs, totalUs
         {isWeekend ? (
           <p className="text-sm text-gray-400 text-center py-2">Tidak ada briefing di hari ini (akhir pekan)</p>
         ) : log ? (
-          <div className="flex items-center justify-between">
-            <div>
-              <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold ${
-                hadir ? 'bg-green-100 text-green-700' : izin ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
-              }`}>
-                {hadir ? 'Hadir' : izin ? 'Izin Project' : 'Tidak Hadir'}
-              </div>
-              {log.note && <p className="text-xs text-gray-500 mt-1">{log.note}</p>}
-              <p className="text-xs text-gray-400 mt-1">Dicatat {fmtDateTime(log.loggedAt)}</p>
+          <div>
+            <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold ${
+              hadir ? 'bg-green-100 text-green-700' : izin ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
+            }`}>
+              {hadir ? 'Hadir' : izin ? 'Izin Project' : 'Tidak Hadir'}
             </div>
-            <button onClick={() => setLog(null)} className="text-xs text-gray-400 hover:text-gray-600 underline">Ubah</button>
+            {log.note && <p className="text-xs text-gray-500 mt-1">{log.note}</p>}
+            <p className="text-xs text-gray-400 mt-1">Dicatat {fmtDateTime(log.loggedAt)}</p>
           </div>
         ) : (
-          <div className="space-y-3">
-            <p className="text-sm font-medium text-gray-700">Kehadiran Morning Briefing hari ini:</p>
-            <div className="flex gap-2 flex-wrap">
-              <button onClick={() => submit('HADIR')} disabled={saving}
-                className="px-4 py-2 bg-green-700 text-white text-sm font-semibold rounded-lg hover:bg-green-800 disabled:opacity-50 transition-colors">
-                Hadir
-              </button>
-              <button onClick={() => submit('IZIN_PROJECT')} disabled={saving}
-                className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
-                Izin · Ada Project Bersamaan
-              </button>
-              <button onClick={() => submit('TIDAK_HADIR')} disabled={saving}
-                className="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-300 disabled:opacity-50 transition-colors">
-                Tidak Hadir
-              </button>
-            </div>
-            <input value={note} onChange={e => setNote(e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
-              placeholder="Catatan (opsional)" />
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-gray-600">Kehadiran tercatat otomatis saat kamu masuk ruang Morning Briefing.</p>
+            <a href="/briefing" className="shrink-0 px-4 py-2 bg-brand-600 text-white text-sm font-semibold rounded-lg hover:bg-brand-700 transition-colors">
+              Masuk
+            </a>
           </div>
         )}
       </div>
