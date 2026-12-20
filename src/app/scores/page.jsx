@@ -12,7 +12,6 @@ import KpiPanel, { canScoreKpiClient } from '@/components/KpiPanel'
 import KpiMyResultPanel from '@/components/KpiMyResultPanel'
 import KpiGapSummary from '@/components/KpiGapSummary'
 import clsx from 'clsx'
-import BackButton from '@/components/BackButton'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
 
@@ -353,10 +352,9 @@ export default function ScoresPage() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 space-y-5">
 
         <div className="space-y-3">
-          <BackButton />
           <div className="flex items-start justify-between gap-3">
             <div>
               <h1 className="text-xl font-bold text-gray-900">Penilaian Tim</h1>

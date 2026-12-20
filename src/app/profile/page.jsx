@@ -4,7 +4,6 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Navbar from '@/components/Navbar'
-import BackButton from '@/components/BackButton'
 
 const GENDER_OPTIONS = [{ value: 'L', label: 'Laki-laki' }, { value: 'P', label: 'Perempuan' }]
 const MARITAL_OPTIONS = [
@@ -275,8 +274,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-md mx-auto px-4 sm:px-6 py-6 space-y-5">
-        <BackButton />
+      <main className="max-w-md mx-auto px-4 sm:px-6 pt-3 pb-6 sm:py-6 space-y-5">
 
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-4">

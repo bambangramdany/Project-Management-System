@@ -12,7 +12,6 @@ import { sortByHierarchy } from '@/lib/teamGroups'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiPanel from '@/components/KpiPanel'
 import * as XLSX from 'xlsx'
-import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
 
 const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
@@ -222,10 +221,9 @@ export default function WorkloadPage() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 space-y-6">
 
         <div className="flex flex-col gap-3">
-          <BackButton />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 className="text-xl font-bold text-gray-900">Workload Tim</h1>

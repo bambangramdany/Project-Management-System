@@ -10,7 +10,6 @@ import { canViewAllProjects, canQuickEditProjects, canDeleteProject } from '@/li
 import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { HEALTH_LABEL, HEALTH_DOT } from '@/lib/health'
 import Link from 'next/link'
-import BackButton from '@/components/BackButton'
 import LoadError from '@/components/LoadError'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import TeamChipsGrouped from '@/components/TeamChipsGrouped'
@@ -535,52 +534,14 @@ function ProjectsContent() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6 sm:py-6 space-y-4">
 
-        <div className="flex flex-col gap-3">
-          <BackButton />
-          <h1 className="text-xl font-bold text-gray-900">Projects</h1>
-        </div>
-
-        {importResult && (
-          <div className={`card p-3 text-sm ${importResult.error ? 'border-l-4 border-red-400 text-red-600' : 'border-l-4 border-green-400 text-green-700'}`}>
-            {importResult.error ? importResult.error : (
-              <>
-                Berhasil mengimpor {importResult.imported} project{importResult.skipped > 0 && `, ${importResult.skipped} dilewati`}.
-                {importResult.errors?.length > 0 && (
-                  <ul className="mt-1 text-xs text-gray-500 list-disc list-inside">
-                    {importResult.errors.map((e, i) => <li key={i}>{e}</li>)}
-                  </ul>
-                )}
-              </>
-            )}
-          </div>
-        )}
-
-        {/* Filter tampil di halaman hanya di laptop; di HP dibuka lewat tombol Filter. */}
-        <div className="hidden lg:block card p-4">
-          <div className="flex flex-row gap-3">
-            {searchField}
-            {statusField}
-            {categoryField}
-            <div className="flex items-center gap-2">
-              {monthField}
-              {filterMonth && (
-                <button aria-label="Hapus filter bulan" type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-400 hover:text-red-500 px-1 shrink-0">
-                  ✕
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-100">
-            {divisionChips}
-          </div>
-        </div>
-
-        {/* Di HP baris ini menempel di bawah header saat di-scroll, jadi tombol Filter selalu terjangkau. */}
+        {/* Header Projects: judul, jumlah, dan aksi dalam satu blok. Di HP menempel di bawah header saat di-scroll. */}
         <div className="sticky lg:static z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-2 lg:mx-0 lg:px-0 lg:py-0 bg-surface flex items-center justify-between gap-3"
           style={{ top: 'calc(3rem + env(safe-area-inset-top))' }}>
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold leading-tight text-gray-900">Projects</h1>
+            <div className="flex items-center gap-2 flex-wrap">
             <p className="text-xs text-gray-500 truncate">{visibleProjects.length} project<span className="hidden sm:inline"> ditemukan</span></p>
             {filterYear && (
               <button
@@ -593,13 +554,14 @@ function ProjectsContent() {
                 <XMarkIcon className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
+            </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
           {isManager && (
-            <Link href="/projects/new"
+            <Link href="/projects/new" aria-label="Project baru"
               className="inline-flex items-center gap-1 h-10 px-3 rounded-full bg-brand text-white text-sm font-semibold shadow-sm hover:bg-brand-700 active:bg-brand-700">
               <PlusIcon className="w-4 h-4" aria-hidden="true" />
-              Project Baru
+              <span><span className="hidden sm:inline">Project </span>Baru</span>
             </Link>
           )}
           {/* Unduh Template dan Import Project jarang dipakai: disimpan di balik ikon ini. */}
@@ -652,6 +614,41 @@ function ProjectsContent() {
               </span>
             )}
           </button>
+          </div>
+        </div>
+
+        {importResult && (
+          <div className={`card p-3 text-sm ${importResult.error ? 'border-l-4 border-red-400 text-red-600' : 'border-l-4 border-green-400 text-green-700'}`}>
+            {importResult.error ? importResult.error : (
+              <>
+                Berhasil mengimpor {importResult.imported} project{importResult.skipped > 0 && `, ${importResult.skipped} dilewati`}.
+                {importResult.errors?.length > 0 && (
+                  <ul className="mt-1 text-xs text-gray-500 list-disc list-inside">
+                    {importResult.errors.map((e, i) => <li key={i}>{e}</li>)}
+                  </ul>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Filter tampil di halaman hanya di laptop; di HP dibuka lewat tombol Filter. */}
+        <div className="hidden lg:block card p-4">
+          <div className="flex flex-row gap-3">
+            {searchField}
+            {statusField}
+            {categoryField}
+            <div className="flex items-center gap-2">
+              {monthField}
+              {filterMonth && (
+                <button aria-label="Hapus filter bulan" type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-400 hover:text-red-500 px-1 shrink-0">
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-100">
+            {divisionChips}
           </div>
         </div>
 

@@ -10,7 +10,6 @@ import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import DisciplineFloating from '@/components/DisciplineFloating'
 import BriefingInAppCard from '@/components/BriefingInAppCard'
 import { BanknotesIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
-import BackButton from '@/components/BackButton'
 import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
@@ -1946,10 +1945,9 @@ function MyTasksPageBody() {
     return (
       <div className="min-h-screen bg-gray-50">
         <Navbar />
-        <main className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+        <main className="max-w-3xl mx-auto px-4 pt-3 pb-6 sm:py-6 space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div>
-          <BackButton />
               <h1 className="text-xl font-bold text-gray-900">Monitoring Tim</h1>
               <p className="text-sm text-gray-500 mt-0.5">Progress update seluruh tim hari ini</p>
             </div>
