@@ -1,7 +1,7 @@
 import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { sortByHierarchy } from '@/lib/teamGroups'
-import { isWorkDay } from '@/lib/holidays'
+import { isWorkDay, holidayName } from '@/lib/holidays'
 import { isFinanceDirector } from '@/lib/rbac'
 
 // Meeting Morning Briefing di dalam app, lewat JaaS (Jitsi as a Service dari 8x8).
@@ -151,6 +151,9 @@ export async function checkBriefingGate(user) {
   const todayTasks = await countTodayTasks(user.id)
   if (!configured) return { allowed: false, reason: 'NOT_CONFIGURED', todayTasks, direksi, configured }
   if (cfg.error) return { allowed: false, reason: 'KEY_FORMAT', todayTasks, direksi, configured }
+  // Sabtu, Minggu, dan tanggal merah tidak ada Morning Briefing: ruang tutup seharian untuk semua.
+  const ymd = todayWIB()
+  if (!isWorkDay(ymd)) return { allowed: false, reason: 'HOLIDAY', holiday: holidayName(ymd) || null, todayTasks, direksi, configured }
   // Hari kerja: ruang baru dibuka 07.30 WIB, untuk semua termasuk Direksi.
   if (isBriefingNotOpen()) return { allowed: false, reason: 'NOT_OPEN', todayTasks, direksi, configured }
   // 08.30 WIB briefing selesai: tombol masuk mati untuk semua, termasuk Direksi.

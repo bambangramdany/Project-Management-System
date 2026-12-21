@@ -307,6 +307,11 @@ export default function BriefingPage() {
         <p className="text-sm font-bold text-red-800">Private key JaaS tidak terbaca</p>
         <p className="mt-1 text-sm text-red-800">Isi JAAS_PRIVATE_KEY di Vercel belum lengkap atau rusak. Salin ulang seluruh isi file private key, dari baris BEGIN sampai END, lalu deploy ulang.</p>
       </div>
+    ) : info.reason === 'HOLIDAY' ? (
+      <div className="rounded-2xl border border-gray-300 bg-white p-4">
+        <p className="text-sm font-bold text-gray-800">Hari ini libur{info.holiday ? `: ${info.holiday}` : ''}</p>
+        <p className="mt-1 text-sm text-gray-600">Morning Briefing hanya ada di hari kerja, Senin sampai Jumat selain tanggal merah. Untuk meeting lain, pakai menu Meeting.</p>
+      </div>
     ) : info.reason === 'NOT_OPEN' ? (
       <div className="rounded-2xl border border-gray-300 bg-white p-4">
         <p className="text-sm font-bold text-gray-800">Ruang briefing dibuka pukul 07.30 WIB</p>
@@ -351,6 +356,7 @@ export default function BriefingPage() {
           <p className="text-sm font-semibold text-gray-800">Ketentuan Morning Briefing</p>
           <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-gray-600">
             <li>Diadakan setiap hari kerja pukul 08.00 WIB. Ruang dibuka mulai 07.30 WIB.</li>
+            <li>Sabtu, Minggu, dan tanggal merah tidak ada briefing. Ruang ditutup seharian.</li>
             <li>Masuk ruang otomatis tercatat sebagai check-in pagi.</li>
             <li>Ruang ditutup pukul 08.10 WIB. Karyawan yang belum masuk dicatat mangkir.</li>
             <li>Briefing selesai pukul 08.30 WIB. Setelah itu ruang ditutup untuk semua.</li>

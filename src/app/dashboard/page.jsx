@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { ACTIVE_STATUSES, WON_STATUSES } from '@/lib/constants'
 import { HEALTH_LABEL } from '@/lib/health'
 import { isFinanceDirector } from '@/lib/rbac'
+import { isWorkDay } from '@/lib/holidays'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { ChartBarIcon, UsersIcon, WalletIcon, BanknotesIcon, VideoCameraIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon, LockClosedIcon } from '@heroicons/react/24/outline'
@@ -236,7 +237,7 @@ function ProgramReminderBanner({ session }) {
   const banners = []
 
   // Hadir briefing tercatat otomatis saat masuk ruang. Banner hilang setelah masuk atau setelah ruang ditutup 08.10.
-  if (!isWeekend && beforeBriefingClose && briefingLog === null) {
+  if (!isWeekend && isWorkDay(today) && beforeBriefingClose && briefingLog === null) {
     banners.push({
       icon: VideoCameraIcon,
       title: 'Morning Briefing 08.00 WIB',
