@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
+import { projectLabel, sortProjectsByDate } from '@/lib/projectLabel'
 import { isInvoiceTask, requiresCategory, parseCategoryInput, timingTakesCategory } from '@/lib/taskCategories'
 
 export const dynamic = 'force-dynamic'
@@ -142,7 +143,7 @@ export async function GET() {
       // Untuk OWNER: ambil 50 project aktif terbaru (hindari DONE/CANCELED/FAILED)
       prisma.project.findMany({
         where: { status: { notIn: ['DONE', 'CANCELED', 'FAILED'] } },
-        select: { id: true, code: true, name: true, client: { select: { name: true } } },
+        select: { id: true, code: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
         orderBy: { updatedAt: 'desc' },
         take: 50,
       }),
@@ -176,7 +177,7 @@ export async function GET() {
         groups,
         deadlinePassed: isPastDeadlineWIB(),
         today: today.toISOString(),
-        projectOptions: memberProjects.map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null })),
+        projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
       },
       { headers: { 'Cache-Control': 'private, no-store' } }
     )
@@ -238,7 +239,7 @@ export async function GET() {
             { tasks: { some: { assigneeId: userId } } },
           ],
         },
-        select: { id: true, code: true, name: true, client: { select: { name: true } } },
+        select: { id: true, code: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
         orderBy: { updatedAt: 'desc' },
       }),
     ])
@@ -273,7 +274,7 @@ export async function GET() {
         groups,
         deadlinePassed: isPastDeadlineWIB(),
         today: today.toISOString(),
-        projectOptions: memberProjects.map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null })),
+        projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
       },
       { headers: { 'Cache-Control': 'private, no-store' } }
     )
@@ -305,7 +306,7 @@ export async function GET() {
           { tasks: { some: { assigneeId: userId } } },
         ],
       },
-      select: { id: true, code: true, name: true, client: { select: { name: true } } },
+      select: { id: true, code: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
       orderBy: { updatedAt: 'desc' },
     }),
   ])
@@ -321,7 +322,7 @@ export async function GET() {
       items,
       deadlinePassed: isPastDeadlineWIB(),
       today: today.toISOString(),
-      projectOptions: memberProjects.map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null })),
+      projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
     },
     { headers: { 'Cache-Control': 'private, no-store' } }
   )
