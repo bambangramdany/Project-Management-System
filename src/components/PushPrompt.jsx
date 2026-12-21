@@ -28,13 +28,60 @@ async function saveToServer(sub) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ subscription: sub.toJSON() }),
   })
-  if (!res.ok) throw new Error('SAVE_FAILED')
+  if (!res.ok) {
+    const d = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(`${d.error || 'Gagal menyimpan'}${d.detail ? ` (${d.detail})` : ''} [${res.status}]`), { step: 'server' })
+  }
+}
+
+// Service worker yang sudah aktif. pushManager.subscribe gagal (InvalidStateError) kalau
+// service worker masih dipasang, jadi tunggu navigator.serviceWorker.ready.
+async function readyRegistration() {
+  await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('Service worker belum aktif'), { step: 'sw' })), 10000)),
+  ])
+}
+
+async function subscribe(reg, publicKey) {
+  const opts = { userVisibleOnly: true, applicationServerKey: base64UrlToUint8Array(publicKey) }
+  try {
+    return await reg.pushManager.subscribe(opts)
+  } catch (e) {
+    // Layanan push kadang menolak sekali (AbortError); coba sekali lagi
+    if (e?.name !== 'AbortError') throw e
+    await new Promise(r => setTimeout(r, 1500))
+    return reg.pushManager.subscribe(opts)
+  }
+}
+
+/** Kalimat untuk pengguna, sesuai langkah yang gagal. */
+function explain(e, step) {
+  const name = e?.name || ''
+  const raw = `${name ? name + ': ' : ''}${e?.message || e}`.slice(0, 160)
+  if (step === 'permission' || name === 'NotAllowedError') {
+    return 'Izin notifikasi belum diberikan. Di iPhone: Pengaturan › Notifikasi › Watermark PM › Izinkan Notifikasi, lalu buka Beranda lagi.'
+  }
+  if (step === 'key') return `Kunci notifikasi dari server tidak terbaca. (${raw})`
+  if (step === 'sw') return `Service worker app belum aktif. Tutup app sepenuhnya, buka lagi, lalu coba. (${raw})`
+  if (step === 'subscribe') return `HP menolak pendaftaran notifikasi. (${raw})`
+  if (step === 'server') return `Server gagal menyimpan: ${e?.message || ''}`.slice(0, 200)
+  return raw
+}
+
+function reportError(step, e) {
+  fetch('/api/push', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ clientError: { step, name: e?.name || null, message: String(e?.message || e).slice(0, 300), ua: navigator.userAgent.slice(0, 200) } }),
+  }).catch(() => {})
 }
 
 export default function PushPrompt({ session }) {
   // null = tidak tampil; 'off' | 'busy' | 'on' | 'denied' | 'ios-install' | 'ios-old' | 'error'
   const [state, setState] = useState(null)
   const [testMsg, setTestMsg] = useState('')
+  const [errMsg, setErrMsg] = useState('')
   const regRef = useRef(null)
   const keyRef = useRef(null)
 
@@ -55,7 +102,7 @@ export default function PushPrompt({ session }) {
     let cancelled = false
     ;(async () => {
       const [reg, keyRes] = await Promise.all([
-        navigator.serviceWorker.register('/sw.js'),
+        readyRegistration(),
         fetch('/api/push').then(r => (r.ok ? r.json() : null)),
       ])
       regRef.current = reg
@@ -66,7 +113,7 @@ export default function PushPrompt({ session }) {
         try {
           let s = sub
           if (s && !sameKey(s, keyRef.current)) { await s.unsubscribe(); s = null }
-          if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToUint8Array(keyRef.current) })
+          if (!s) s = await subscribe(reg, keyRef.current)
           await saveToServer(s) // jaga data di server tetap terbaru
           return // sudah aktif: baris tidak perlu tampil
         } catch { /* lanjut tampilkan tombol */ }
@@ -83,20 +130,28 @@ export default function PushPrompt({ session }) {
 
   async function enable() {
     setState('busy')
+    let step = 'permission'
     try {
       // Minta izin dulu, langsung dari ketukan (syarat Safari iPhone)
       const permission = await Notification.requestPermission()
       if (permission !== 'granted') { setState(permission === 'denied' ? 'denied' : 'off'); return }
-      const reg = regRef.current || await navigator.serviceWorker.register('/sw.js')
+      step = 'sw'
+      const reg = await readyRegistration()
+      step = 'key'
       const publicKey = keyRef.current || (await fetch('/api/push').then(r => r.json())).publicKey
+      if (!publicKey) throw new Error('kunci kosong')
+      step = 'subscribe'
       let sub = await reg.pushManager.getSubscription()
       if (sub && !sameKey(sub, publicKey)) { await sub.unsubscribe(); sub = null }
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToUint8Array(publicKey) })
+      if (!sub) sub = await subscribe(reg, publicKey)
+      step = 'server'
       await saveToServer(sub)
       localStorage.removeItem(HIDE_KEY)
       setState('on')
     } catch (e) {
-      console.error('push enable', e)
+      console.error('push enable', step, e)
+      reportError(step, e)
+      setErrMsg(explain(e, e?.step || step))
       setState('error')
     }
   }
@@ -118,7 +173,7 @@ export default function PushPrompt({ session }) {
   const view = {
     off: { title: 'Nyalakan notifikasi', sub: reminderLine, action: { label: 'Nyalakan', onClick: enable } },
     busy: { title: 'Menyalakan notifikasi...', sub: 'Pilih Izinkan kalau muncul pertanyaan.' },
-    error: { title: 'Notifikasi gagal dinyalakan', sub: 'Periksa koneksi, lalu coba lagi.', action: { label: 'Coba lagi', onClick: enable } },
+    error: { title: 'Notifikasi gagal dinyalakan', sub: errMsg || 'Coba lagi sebentar lagi.', action: { label: 'Coba lagi', onClick: enable } },
     on: { title: 'Notifikasi aktif', sub: testMsg || reminderLine, action: { label: 'Kirim tes', onClick: sendTest }, close: true },
     denied: { title: 'Notifikasi diblokir', sub: 'Izinkan notifikasi untuk Watermark PM di pengaturan HP atau browser, lalu buka Beranda lagi.', close: true },
     'ios-install': { title: 'Notifikasi di iPhone', sub: 'Tambahkan app ke Layar Utama dulu: tap Bagikan, lalu Tambah ke Layar Utama. Buka dari ikonnya, lalu nyalakan di sini.', close: true },

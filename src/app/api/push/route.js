@@ -15,7 +15,7 @@ export async function GET() {
     return NextResponse.json({ publicKey })
   } catch (e) {
     console.error('push GET', e)
-    return NextResponse.json({ error: 'Gagal menyiapkan notifikasi' }, { status: 500 })
+    return NextResponse.json({ error: 'Gagal menyiapkan notifikasi', detail: String(e?.message || e).slice(0, 160) }, { status: 500 })
   }
 }
 
@@ -26,13 +26,18 @@ export async function POST(req) {
   // Mode pengawasan: jangan daftarkan HP pengawas sebagai perangkat staf yang diawasi
   if (session.user.impersonating) return NextResponse.json({ error: 'Nonaktif di mode pengawasan' }, { status: 403 })
   try {
-    const { subscription } = await req.json()
+    const { subscription, clientError } = await req.json()
+    // Laporan gagal dari browser: dicatat di log Vercel supaya penyebabnya terlihat
+    if (clientError) {
+      console.error('[push] gagal di perangkat', session.user.id, JSON.stringify(clientError).slice(0, 600))
+      return NextResponse.json({ ok: true })
+    }
     await saveSubscription(session.user.id, subscription, deviceLabel(req.headers.get('user-agent') || ''))
     return NextResponse.json({ ok: true })
   } catch (e) {
     if (e?.message === 'INVALID_SUBSCRIPTION') return NextResponse.json({ error: 'Data langganan tidak valid' }, { status: 400 })
     console.error('push POST', e)
-    return NextResponse.json({ error: 'Gagal menyimpan' }, { status: 500 })
+    return NextResponse.json({ error: 'Gagal menyimpan', detail: String(e?.message || e).slice(0, 160) }, { status: 500 })
   }
 }
 
