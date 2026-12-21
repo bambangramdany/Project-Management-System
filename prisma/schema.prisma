@@ -178,6 +178,7 @@ model Meeting {
   title       String
   startAt     DateTime
   durationMin Int       @default(60)
+  presentasi  Boolean   @default(false)
   createdById String
   canceledAt  DateTime?
   createdAt   DateTime  @default(now())

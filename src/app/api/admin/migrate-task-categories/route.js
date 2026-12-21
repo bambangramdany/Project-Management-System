@@ -18,6 +18,7 @@ import { JAAS_TABLE_SQL } from '@/lib/jaasUsage'
  * POST → tambahkan kolom yang belum ada
  */
 const COLUMNS = [
+  ['Meeting', 'presentasi', 'BOOLEAN NOT NULL DEFAULT false'],
   ['Task', 'categoryGroup', 'TEXT'],
   ['Task', 'categoryDetail', 'TEXT'],
   ['Task', 'categoryOther', 'TEXT'],

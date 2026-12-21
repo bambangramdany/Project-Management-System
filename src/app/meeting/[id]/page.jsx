@@ -5,9 +5,11 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import MeetingPeoplePicker from '@/components/MeetingPeoplePicker'
+import BriefingBoard from '@/components/BriefingBoard'
+import { usePresentasi } from '@/components/usePresentasi'
 import JitsiChatToast from '@/components/JitsiChatToast'
 import { useJitsiExtras } from '@/components/useJitsiExtras'
-import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
+import { jitsiInterfaceConfig, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
 
 export const dynamic = 'force-dynamic'
 
@@ -49,6 +51,7 @@ export default function MeetingRoomPage() {
   const [reconnecting, setReconnecting] = useState(false)
   const wrapperRef = useRef(null)
   const extras = useJitsiExtras(wrapperRef)
+  const presentasi = usePresentasi({ endpoint: `/api/meetings/${id}/presentasi`, enabled: phase === 'meeting' && !!meeting?.presentasi, apiRef, user: session?.user })
 
   useEffect(() => {
     if (authStatus === 'unauthenticated') router.push('/login')
@@ -128,11 +131,13 @@ export default function MeetingRoomPage() {
       height: '100%',
       lang: 'id',
       configOverwrite: jitsiConfigOverwrite(data.title),
-      interfaceConfigOverwrite: JITSI_INTERFACE,
+      interfaceConfigOverwrite: jitsiInterfaceConfig(),
       userInfo: { displayName: session?.user?.name || '' },
     })
     apiRef.current = api
     extras.attach(api)
+    // Gulir papan presentasi dari pemimpin, lewat jalur data ruang meeting (cepat)
+    api.addListener('endpointTextMessageReceived', presentasi.handleEndpointMessage)
     api.addListener('videoConferenceJoined', async () => {
       if (attendanceIdRef.current) return
       const res = await postAttendance({ action: 'join', deviceId: meetingDeviceId() })
@@ -226,10 +231,32 @@ export default function MeetingRoomPage() {
   if (authStatus !== 'authenticated') return null
 
   if (inMeeting) {
+    const { pres, canPresent: canPresentState, boardProjects, hideBoard, setHideBoard, send: sendPresentasi, boardScrollRef, onBoardScroll, iAmPresenter } = presentasi
+    const presOn = !!meeting?.presentasi
+    const presActive = presOn && !!pres?.active
+    const isDireksiUser = ['OWNER', 'DIRECTOR'].includes(session?.user?.role)
+    const boardVisible = presActive && !hideBoard && !extras.big
     return (
       <div ref={wrapperRef} className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
         <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-white">
           <p className="mr-auto min-w-0 truncate text-sm font-semibold">{meeting?.title || 'Meeting'}</p>
+          {presOn && canPresentState && !presActive && (
+            <button type="button" onClick={() => sendPresentasi({ action: 'start' })}
+              className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
+              Mulai presentasi
+            </button>
+          )}
+          {presActive && ((iAmPresenter || isDireksiUser) ? (
+            <button type="button" onClick={() => sendPresentasi({ action: 'stop' })}
+              className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
+              Akhiri presentasi
+            </button>
+          ) : (
+            <button type="button" onClick={() => setHideBoard(v => !v)}
+              className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
+              {hideBoard ? 'Tampilkan papan' : 'Sembunyikan papan'}
+            </button>
+          ))}
           <button type="button" onClick={extras.toggleBig} disabled={phase !== 'meeting'}
             className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50">
             {extras.big ? 'Kecilkan layar' : 'Layar penuh'}
@@ -243,6 +270,17 @@ export default function MeetingRoomPage() {
             Keluar
           </button>
         </div>
+        {boardVisible && (
+          <div ref={boardScrollRef} onScroll={onBoardScroll} className="max-h-[45vh] shrink-0 overflow-y-auto border-y border-white/10">
+            <BriefingBoard
+              state={pres}
+              projects={boardProjects}
+              canControl={iAmPresenter}
+              iAmPresenter={iAmPresenter}
+              onSelect={({ division, stage, projectId }) => sendPresentasi({ action: 'set', division, stage, projectId })}
+            />
+          </div>
+        )}
         <div ref={containerRef} className="relative min-h-0 flex-1">
           {phase === 'joining' && <p className="p-6 text-center text-sm text-white/70">Menyiapkan ruang meeting…</p>}
           <JitsiChatToast toast={extras.toast} onOpen={extras.openChat} onClose={extras.dismissToast} />

@@ -432,8 +432,13 @@ export function canPresent(user) {
   return PRESENTER_ROLES.includes(user?.role) && !user?.impersonating
 }
 
-function presentasiKey(date) {
-  return `briefing_presentasi_${date}`
+// Kunci AppSetting status presentasi: per tanggal untuk Morning Briefing, per meeting untuk Meeting lain.
+// Posisi gulir papan pemimpin disimpan di kunci terpisah, supaya simpan gulir tidak
+// menimpa pilihan tahap/project yang disimpan bersamaan.
+function presentasiKeys(date, meetingId) {
+  return meetingId
+    ? { main: `meeting_presentasi_${meetingId}`, scroll: `meeting_presentasi_scroll_${meetingId}` }
+    : { main: `briefing_presentasi_${date}`, scroll: `briefing_presentasi_scroll_${date}` }
 }
 
 const EMPTY_PRESENTASI = { active: false, presenterId: null, presenterName: null, division: 'ALL', stage: 'HOLD', projectId: null, version: 0 }
@@ -444,43 +449,79 @@ export function defaultBoardDivision(user) {
   return user?.divisi === 'EVENT' || user?.divisi === 'PH' ? user.divisi : 'ALL'
 }
 
-// Posisi gulir papan pemimpin disimpan di kunci terpisah, supaya simpan gulir tidak
-// menimpa pilihan tahap/project yang disimpan bersamaan.
-function presentasiScrollKey(date) {
-  return `briefing_presentasi_scroll_${date}`
-}
-
 function parseJson(value) {
   try { return JSON.parse(value) || {} } catch { return {} }
 }
 
-export async function getPresentasi(date) {
-  const rows = await prisma.appSetting.findMany({ where: { key: { in: [presentasiKey(date), presentasiScrollKey(date)] } } })
-  const main = rows.find(r => r.key === presentasiKey(date))
-  const sc = rows.find(r => r.key === presentasiScrollKey(date))
+export async function getPresentasi(date, { meetingId } = {}) {
+  const keys = presentasiKeys(date, meetingId)
+  const rows = await prisma.appSetting.findMany({ where: { key: { in: [keys.main, keys.scroll] } } })
+  const main = rows.find(r => r.key === keys.main)
+  const sc = rows.find(r => r.key === keys.scroll)
   const state = { ...EMPTY_PRESENTASI, ...(main ? parseJson(main.value) : {}) }
   const scroll = sc ? parseJson(sc.value) : {}
   return { ...state, scroll: Number(scroll.scroll) || 0, scrollAt: Number(scroll.scrollAt) || 0 }
 }
 
-export async function savePresentasi(date, next) {
+export async function savePresentasi(date, next, { meetingId } = {}) {
   const { scroll, scrollAt, ...rest } = next
+  const key = presentasiKeys(date, meetingId).main
   const value = JSON.stringify(rest)
-  await prisma.appSetting.upsert({
-    where: { key: presentasiKey(date) },
-    create: { key: presentasiKey(date), value },
-    update: { value },
-  })
+  await prisma.appSetting.upsert({ where: { key }, create: { key, value }, update: { value } })
   return next
 }
 
-export async function savePresentasiScroll(date, { scroll, scrollAt }) {
+export async function savePresentasiScroll(date, { scroll, scrollAt }, { meetingId } = {}) {
+  const key = presentasiKeys(date, meetingId).scroll
   const value = JSON.stringify({ scroll, scrollAt })
-  await prisma.appSetting.upsert({
-    where: { key: presentasiScrollKey(date) },
-    create: { key: presentasiScrollKey(date), value },
-    update: { value },
-  })
+  await prisma.appSetting.upsert({ where: { key }, create: { key, value }, update: { value } })
+}
+
+/**
+ * Aksi Mode Presentasi dari klien: { action: 'start' | 'stop' | 'set' | 'scroll', division?, stage?, projectId?, ratio?, at? }.
+ * Hanya Direksi, PM, Producer. Saat presentasi berjalan hanya pemimpinnya yang bisa 'set'/'scroll';
+ * 'stop' oleh pemimpin atau Direksi. → { status, json }
+ */
+export async function applyPresentasiAction(user, body, { date, meetingId } = {}) {
+  if (!canPresent(user)) return { status: 403, json: { error: 'Hanya Direksi, PM, atau Producer yang bisa memimpin presentasi' } }
+  const opt = { meetingId }
+  const cur = await getPresentasi(date, opt)
+  const mine = cur.active && cur.presenterId === user.id
+  const locked = cur.active && !mine
+  if (locked && body.action !== 'stop') {
+    return { status: 409, json: { error: `Presentasi sedang dipimpin ${cur.presenterName || 'orang lain'}`, state: cur } }
+  }
+  if (locked && body.action === 'stop' && !isDireksi(user)) {
+    return { status: 403, json: { error: 'Hanya pemimpin presentasi atau Direksi yang bisa mengakhiri', state: cur } }
+  }
+  let next = cur
+  if (body.action === 'start') {
+    const division = defaultBoardDivision(user)
+    const stage = division === 'EVENT' && cur.stage === 'POST_PRODUCTION' ? 'HOLD' : cur.stage
+    next = { ...cur, active: true, presenterId: user.id, presenterName: user.name || 'Pemimpin', division, stage, projectId: null, scroll: 0, scrollAt: 0, version: (cur.version || 0) + 1 }
+  } else if (body.action === 'scroll') {
+    // Posisi gulir papan pemimpin (0 = atas, 1 = bawah). at = jam HP pemimpin, dipakai peserta untuk urutan.
+    if (!mine) return { status: 200, json: { state: cur } }
+    const ratio = Number(body.ratio)
+    const at = Number(body.at)
+    if (!Number.isFinite(ratio) || !Number.isFinite(at)) return { status: 400, json: { error: 'Posisi tidak valid' } }
+    const pos = { scroll: Math.min(1, Math.max(0, ratio)), scrollAt: at }
+    await savePresentasiScroll(date, pos, opt)
+    return { status: 200, json: { state: { ...cur, ...pos } } }
+  } else if (body.action === 'stop') {
+    next = { ...cur, active: false, version: (cur.version || 0) + 1 }
+  } else if (body.action === 'set') {
+    const division = BOARD_DIVISIONS.includes(body.division) ? body.division : (cur.division || 'ALL')
+    let stage = BOARD_STAGES.includes(body.stage) ? body.stage : cur.stage
+    if (division === 'EVENT' && stage === 'POST_PRODUCTION') stage = 'HOLD' // alur EO tanpa Post Production
+    const projectId = typeof body.projectId === 'string' ? body.projectId : null
+    next = { ...cur, active: true, presenterId: user.id, presenterName: user.name || 'Pemimpin', division, stage, projectId, version: (cur.version || 0) + 1 }
+  } else {
+    return { status: 400, json: { error: 'Permintaan tidak dikenal' } }
+  }
+  await savePresentasi(date, next, opt)
+  if (body.action === 'start') await savePresentasiScroll(date, { scroll: 0, scrollAt: 0 }, opt)
+  return { status: 200, json: { state: next } }
 }
 
 // ── Info tanggal per tahap di papan presentasi ──
