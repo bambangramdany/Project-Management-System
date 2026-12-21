@@ -7,7 +7,7 @@ import Navbar from '@/components/Navbar'
 import MeetingPeoplePicker from '@/components/MeetingPeoplePicker'
 import JitsiChatToast from '@/components/JitsiChatToast'
 import { useJitsiExtras } from '@/components/useJitsiExtras'
-import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
+import { jitsiInterfaceConfig, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
 
 export const dynamic = 'force-dynamic'
 
@@ -128,7 +128,7 @@ export default function MeetingRoomPage() {
       height: '100%',
       lang: 'id',
       configOverwrite: jitsiConfigOverwrite(data.title),
-      interfaceConfigOverwrite: JITSI_INTERFACE,
+      interfaceConfigOverwrite: jitsiInterfaceConfig(),
       userInfo: { displayName: session?.user?.name || '' },
     })
     apiRef.current = api

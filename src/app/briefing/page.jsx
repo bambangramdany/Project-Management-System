@@ -7,7 +7,7 @@ import Navbar from '@/components/Navbar'
 import BriefingBoard from '@/components/BriefingBoard'
 import JitsiChatToast from '@/components/JitsiChatToast'
 import { useJitsiExtras } from '@/components/useJitsiExtras'
-import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
+import { jitsiInterfaceConfig, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
 
 export const dynamic = 'force-dynamic'
 
@@ -143,7 +143,7 @@ export default function BriefingPage() {
       height: '100%',
       lang: 'id',
       configOverwrite: jitsiConfigOverwrite('Morning Briefing WTM'),
-      interfaceConfigOverwrite: JITSI_INTERFACE,
+      interfaceConfigOverwrite: jitsiInterfaceConfig(),
       userInfo: { displayName: session?.user?.name || '' },
     })
     apiRef.current = api
