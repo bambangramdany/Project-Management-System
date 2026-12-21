@@ -128,7 +128,7 @@ export default function BriefingRekapPage() {
     setError('')
     try {
       const r = await fetch(`/api/briefing/rekap?from=${from}&to=${to}`)
-      if (r.status === 403) throw new Error('Rekap hanya untuk Direksi dan HRD.')
+      if (r.status === 403) throw new Error('Rekap hanya untuk Direksi, HRD, dan Finance.')
       if (!r.ok) throw new Error('Rekap gagal dimuat.')
       setData(await r.json())
     } catch (e) {
