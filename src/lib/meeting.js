@@ -24,6 +24,8 @@ export const MEETING_TABLE_SQL = [
     "canceledAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
   'CREATE INDEX IF NOT EXISTS "Meeting_startAt_idx" ON "Meeting"("startAt")',
+  // Opsi Mode Presentasi (papan progres project, seperti di Morning Briefing)
+  'ALTER TABLE "Meeting" ADD COLUMN IF NOT EXISTS "presentasi" BOOLEAN NOT NULL DEFAULT false',
   `CREATE TABLE IF NOT EXISTS "MeetingParticipant" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "meetingId" TEXT NOT NULL,
@@ -91,6 +93,7 @@ function shape(m, participants, users, user, now = Date.now()) {
     title: m.title,
     startAt: m.startAt,
     durationMin: m.durationMin,
+    presentasi: !!m.presentasi,
     createdById: m.createdById,
     createdByName: users.get(m.createdById)?.name || '',
     participantCount: ids.length,
@@ -146,7 +149,7 @@ export async function getMeetingFor(user, id) {
 }
 
 /**
- * Buat meeting. input: { title, date, time, durationMin, userIds[], divisi[] }
+ * Buat meeting. input: { title, date, time, durationMin, presentasi, userIds[], divisi[] }
  * Peserta = orang yang dipilih + semua karyawan aktif di divisi yang dipilih + pembuatnya.
  */
 export async function createMeeting(user, input) {
@@ -160,7 +163,7 @@ export async function createMeeting(user, input) {
   const ids = [...new Set([user.id, ...(await resolveInvitees(input))])]
   if (ids.length < 2) return { error: 'Pilih minimal 1 peserta.' }
 
-  const meeting = await prisma.meeting.create({ data: { title, startAt, durationMin, createdById: user.id } })
+  const meeting = await prisma.meeting.create({ data: { title, startAt, durationMin, presentasi: input.presentasi === true, createdById: user.id } })
   await prisma.meetingParticipant.createMany({ data: ids.map(userId => ({ meetingId: meeting.id, userId })), skipDuplicates: true })
   await notifyInvited(meeting, ids.filter(id => id !== user.id), user)
   return { meeting }

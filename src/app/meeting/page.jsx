@@ -86,7 +86,7 @@ export default function MeetingPage() {
             <Link key={m.id} href={`/meeting/${m.id}`} className="card flex items-center justify-between gap-3 p-4">
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-gray-900">{m.title}</p>
-                <p className="mt-0.5 text-xs text-gray-500">{formatWhen(m.startAt)} · {durationLabel(m.durationMin)}</p>
+                <p className="mt-0.5 text-xs text-gray-500">{formatWhen(m.startAt)} · {durationLabel(m.durationMin)}{m.presentasi ? ' · Mode Presentasi' : ''}</p>
                 <p className="mt-0.5 text-xs text-gray-500">{m.participantCount} peserta · dibuat {m.isCreator ? 'kamu' : m.createdByName}</p>
               </div>
               {m.open
@@ -105,6 +105,7 @@ function CreateForm({ onCancel, onCreated }) {
   const [date, setDate] = useState(todayWIB())
   const [time, setTime] = useState('')
   const [durationMin, setDurationMin] = useState(60)
+  const [presentasi, setPresentasi] = useState(false)
   const [people, setPeople] = useState({ userIds: [], divisi: [] })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -117,7 +118,7 @@ function CreateForm({ onCancel, onCreated }) {
     try {
       const r = await fetch('/api/meetings', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, date, time, durationMin, ...people }),
+        body: JSON.stringify({ title, date, time, durationMin, presentasi, ...people }),
       })
       const d = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(d.error || 'Gagal membuat meeting.')
@@ -151,6 +152,14 @@ function CreateForm({ onCancel, onCreated }) {
           </select>
         </div>
       </div>
+
+      <label className="flex items-start gap-2 rounded-xl border border-gray-200 bg-white p-3">
+        <input type="checkbox" className="mt-0.5 h-4 w-4" checked={presentasi} onChange={e => setPresentasi(e.target.checked)} />
+        <span>
+          <span className="block text-sm font-semibold text-gray-800">Tampilkan Mode Presentasi</span>
+          <span className="block text-xs text-gray-600">Papan progres pekerjaan per tahap project, seperti di Morning Briefing. Dipimpin Direksi, PM, atau Producer.</span>
+        </span>
+      </label>
 
       <MeetingPeoplePicker value={people} onChange={setPeople} />
 
