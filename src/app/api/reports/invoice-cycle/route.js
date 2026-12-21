@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server'
 import { isFinanceDirector } from '@/lib/rbac'
 import { wibDate, workDaysAfter } from '@/lib/workHistory'
 import { INVOICE_TASK_MARKER } from '@/lib/taskCategories'
+import { projectLabel } from '@/lib/projectLabel'
 
 /**
  * Siklus invoice otomatis, per quotation WON:
@@ -36,7 +37,7 @@ export async function GET(req) {
     },
     select: {
       id: true, quotationNumber: true, eventName: true, clientName: true, division: true, isAddCost: true,
-      project: { select: { id: true, code: true, name: true, startDate: true, endDate: true } },
+      project: { select: { id: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } } },
       invoices: {
         where: { status: { not: 'CANCELLED' } },
         select: { id: true, status: true, createdAt: true, issueDate: true, receivables: { select: { status: true, paidAt: true } } },
@@ -74,7 +75,7 @@ export async function GET(req) {
     return {
       quotationId: q.id,
       quotationNumber: q.quotationNumber,
-      project: q.project ? `${q.project.code} · ${q.project.name}` : q.eventName,
+      project: q.project ? projectLabel(q.project, q.clientName) : q.eventName,
       projectId: q.project?.id || null,
       clientName: q.clientName,
       division: q.division,

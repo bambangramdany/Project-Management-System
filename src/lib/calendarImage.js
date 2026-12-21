@@ -111,7 +111,7 @@ export async function renderCalendarPng({ year, month, weeks, prospectMonth = []
         tagW += w2 + 6
       }
       ctx.fillStyle = fg; ctx.font = `800 22px ${FONT}`
-      const client = wrap(ctx, (b.ev.clientName || b.ev.code || '').toUpperCase(), tw - tagW, 1)[0] || ''
+      const client = wrap(ctx, (b.ev.clientName || '').toUpperCase(), tw - tagW, 1)[0] || ''
       ctx.fillText(client, tx, by + 33)
       ctx.font = `500 21px ${FONT}`
       wrap(ctx, eventTitle(b.ev), tw, 3).forEach((l, li) => ctx.fillText(l, tx, by + 62 + li * 26))

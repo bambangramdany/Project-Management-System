@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { KPI_SCORE_LABEL, KPI_GROUPS, MASUKAN_PREFIX, getKpiByRole } from '@/lib/constants'
 import { canScoreKpi } from '@/lib/rbac'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
+import { projectLabel } from '@/lib/projectLabel'
 
 const GROUP_ORDER = ['individu', 'tim', 'leadership', 'role', 'auto']
 const SCORES = [1, 2, 3, 4, 5]
@@ -550,7 +551,7 @@ function Detail({
           <summary className="cursor-pointer font-semibold text-ink-800">Project terlibat di periode {period} ({projects.length})</summary>
           <ul className="mt-2 list-inside list-disc space-y-0.5 text-gray-500">
             {projects.map(p => (
-              <li key={p.id}>{p.code ? `${p.code} ` : ''}{p.name}{p.picId === user.id ? ' (PIC)' : ''}</li>
+              <li key={p.id}>{projectLabel(p)}{p.picId === user.id ? ' (PIC)' : ''}</li>
             ))}
           </ul>
         </details>

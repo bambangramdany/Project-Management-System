@@ -19,6 +19,7 @@ import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance, isCre
 import { taxonomyKeyFor, categoryLabel, isInvoiceTask } from '@/lib/taskCategories'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { PencilSquareIcon } from '@heroicons/react/24/outline'
+import { projectLabel } from '@/lib/projectLabel'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -378,7 +379,7 @@ export default function ProjectDetailPage() {
         <div className="flex items-center gap-2 text-sm">
           <Link href="/projects" className="text-gray-400 hover:text-gray-600">Projects</Link>
           <span className="text-gray-300">/</span>
-          <span className="text-gray-600 truncate">{project.name}</span>
+          <span className="text-gray-600 truncate">{projectLabel(project)}</span>
         </div>
 
         {/* "Langkah Selanjutnya" banner — muncul setelah buat project baru */}
@@ -453,7 +454,6 @@ export default function ProjectDetailPage() {
           <div className="flex flex-col sm:flex-row sm:items-start gap-4">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="text-xs text-gray-400 font-mono">{project.code}</span>
                 {editingCategory ? (
                   <span className="flex items-center gap-1.5 flex-wrap">
                     <select

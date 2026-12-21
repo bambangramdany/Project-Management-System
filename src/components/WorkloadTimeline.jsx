@@ -4,6 +4,7 @@ import Link from 'next/link'
 import clsx from 'clsx'
 import { STATUS_LABEL } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
+import { projectLabel } from '@/lib/projectLabel'
 import {
   TIMELINE_PHASES, addDays, makeWindow, packLanes, visibleProjects, weeklyLoad,
 } from '@/lib/workloadTimeline'
@@ -187,7 +188,7 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
                 <li key={p.id} className="flex items-center gap-2 text-sm">
                   <span className={clsx('text-xs px-1.5 py-0.5 rounded font-medium shrink-0', PHASE_STYLE[p.phase].chip)}>{phaseLabel(p)}</span>
                   <Link href={`/projects/${p.id}`} className="min-w-0 truncate text-gray-800 hover:underline">
-                    <span className="font-mono text-xs text-gray-500">{p.code}</span> {p.name}
+                    {projectLabel(p, p.clientName)}
                   </Link>
                   <span className="ml-auto text-xs text-gray-500 shrink-0">{fmtShort(p.start)} – {fmtShort(addDays(p.end, -1))}{p.isPic ? ' · PIC' : ''}</span>
                 </li>
@@ -202,7 +203,7 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
         selectedProject ? (
           <div className="rounded-xl bg-brand-50 px-4 py-3 flex items-start gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-gray-900">{selectedProject.code} · {selectedProject.name}</p>
+              <p className="text-sm font-bold text-gray-900">{projectLabel(selectedProject, selectedProject.clientName)}</p>
               <p className="text-xs text-gray-600 mt-0.5">
                 {fmtFull(selectedProject.start)} – {fmtFull(addDays(selectedProject.end, -1))} · {phaseLabel(selectedProject)}
                 {picByProject[selectedProject.id] ? ` · PIC ${picByProject[selectedProject.id]}` : ''}
@@ -317,7 +318,7 @@ function CapacityView({ sections, weeks, weekHeads, monthSpans, loadColor, focus
                       <button key={i} type="button"
                         onClick={() => setFocusCell(active ? null : { userId: r.user.id, week: i })}
                         aria-label={`${r.user.name}, minggu ${fmtShort(cell.from)}: ${cell.count} project berjalan${cell.hasProjectDay ? ', ada Project Day' : ''}`}
-                        title={cell.list.map(p => `${p.code} · ${p.name}`).join('\n') || 'Kosong'}
+                        title={cell.list.map(p => projectLabel(p, p.clientName)).join('\n') || 'Kosong'}
                         className={clsx('relative h-9 rounded text-xs font-semibold transition-shadow',
                           loadColor(cell.count), active && 'ring-2 ring-brand-600', weekHeads[i].isNow && !active && 'ring-1 ring-red-300')}>
                         {cell.count > 0 ? cell.count : ''}
@@ -335,7 +336,7 @@ function CapacityView({ sections, weeks, weekHeads, monthSpans, loadColor, focus
   )
 }
 
-// Lebar label bar sempit (kode + nama, sekitar 150px) dan lebar minimal sebuah bar sebelum labelnya dipindah
+// Lebar label bar sempit (klien - nama project, sekitar 150px) dan lebar minimal sebuah bar sebelum labelnya dipindah
 // ke kanan, dihitung dari lebar area timeline yang sebenarnya.
 const LABEL_PX = 165
 const NARROW_PX = 90
@@ -386,8 +387,8 @@ function TimelineView({ sections, win, weeks, weekHeads, monthSpans, showToday, 
                             <button type="button"
                               onMouseEnter={() => setHovered(p.id)} onMouseLeave={() => setHovered(null)}
                               onClick={() => setSelected(selected === p.id ? null : p.id)}
-                              aria-label={`${p.code} ${p.name}, ${phaseLabel(p)}, ${fmtShort(p.start)} sampai ${fmtShort(addDays(p.end, -1))}`}
-                              title={`${p.code} · ${p.name}\n${fmtFull(p.start)} – ${fmtFull(addDays(p.end, -1))}\n${phaseLabel(p)}`}
+                              aria-label={`${projectLabel(p, p.clientName)}, ${phaseLabel(p)}, ${fmtShort(p.start)} sampai ${fmtShort(addDays(p.end, -1))}`}
+                              title={`${projectLabel(p, p.clientName)}\n${fmtFull(p.start)} – ${fmtFull(addDays(p.end, -1))}\n${phaseLabel(p)}`}
                               className={clsx(
                                 'w-full h-full text-xs font-medium text-left leading-[22px] px-1.5 overflow-hidden whitespace-nowrap text-ellipsis transition-shadow',
                                 PHASE_STYLE[p.phase].bar,
@@ -397,7 +398,7 @@ function TimelineView({ sections, win, weeks, weekHeads, monthSpans, showToday, 
                               {!narrow && (
                                 <>
                                   {clippedL && <span aria-hidden="true">‹ </span>}
-                                  <span className="font-mono">{p.code}</span> · {p.name}
+                                  {projectLabel(p, p.clientName)}
                                   {clippedR && <span aria-hidden="true"> ›</span>}
                                 </>
                               )}
@@ -405,7 +406,7 @@ function TimelineView({ sections, win, weeks, weekHeads, monthSpans, showToday, 
                             {narrow && (
                               <span className={clsx('absolute top-0 text-xs leading-[22px] text-gray-700 whitespace-nowrap pointer-events-none',
                                 labelLeft ? 'right-full mr-1' : 'left-full ml-1')}>
-                                <span className="font-mono">{p.code}</span> {clip(p.name, 16)}
+                                {clip(projectLabel(p, p.clientName), 22)}
                               </span>
                             )}
                           </div>

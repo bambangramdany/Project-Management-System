@@ -601,7 +601,7 @@ export async function getBoardProjects() {
   const projects = await prisma.project.findMany({
     where: { status: { in: BOARD_STAGES } },
     select: {
-      id: true, code: true, name: true, status: true, division: true, startDate: true, endDate: true,
+      id: true, name: true, status: true, division: true, startDate: true, endDate: true,
       submitDate: true, submitDate2: true,
       projectDates: { select: { startDate: true, endDate: true } },
       receivables: { select: { sentAt: true }, orderBy: { createdAt: 'desc' }, take: 1 },
@@ -614,7 +614,6 @@ export async function getBoardProjects() {
   const today = todayWIB()
   return projects.map(p => ({
     id: p.id,
-    code: p.code,
     name: p.name,
     status: p.status,
     division: p.division,

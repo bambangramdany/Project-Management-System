@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { projectLabel } from '@/lib/projectLabel'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,7 +33,7 @@ export async function GET() {
       title: true,
       status: true,
       dueDate: true,
-      project: { select: { code: true, name: true } },
+      project: { select: { name: true, client: { select: { name: true } } } },
     },
     orderBy: { createdAt: 'desc' },
   })
@@ -51,7 +52,7 @@ export async function GET() {
     if (!sampleMap[t.assigneeId]) sampleMap[t.assigneeId] = []
     if (sampleMap[t.assigneeId].length < 3) sampleMap[t.assigneeId].push({
       title: t.title, status: t.status,
-      project: t.project ? `${t.project.code} – ${t.project.name}` : null,
+      project: t.project ? projectLabel(t.project) : null,
       dueDate: t.dueDate,
     })
   }

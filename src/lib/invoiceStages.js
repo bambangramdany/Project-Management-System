@@ -19,6 +19,7 @@
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { ADDCOST_GO_LIVE, QUOTATION_BILLING_SELECT, withBillingState } from '@/lib/quotationBilling'
+import { projectLabel } from '@/lib/projectLabel'
 
 // Project yang dianggap jalan/menang (bukan pitching, batal, gagal)
 export const WON_STATUSES = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
@@ -179,7 +180,7 @@ function loadEndedProjects(today, days) {
         ],
       },
       select: {
-        id: true, code: true, name: true, division: true, picId: true, startDate: true, endDate: true,
+        id: true, name: true, division: true, picId: true, startDate: true, endDate: true,
         client: { select: { id: true, name: true } }, pic: { select: { name: true } },
         projectDates: { select: { startDate: true, endDate: true } },
       },
@@ -249,11 +250,11 @@ async function notifyProjectsDone(projects, staff) {
 /** Pesan H+1 project selesai (satu pesan per penerima, bisa berisi beberapa project). */
 export function formatProjectsDoneMessage(projects, financeNames) {
   const lines = projects.map((p, i) => [
-    `${i + 1}. *${p.name}* (${[p.code, DIV_LABEL[p.division] || p.division].filter(Boolean).join(' · ')})`,
-    `   Klien: ${p.client?.name || '-'} · Selesai: ${fmtLong(p.end)}${p.pic?.name ? ` · PIC: ${p.pic.name}` : ''}`,
+    `${i + 1}. *${projectLabel(p)}* (${DIV_LABEL[p.division] || p.division})`,
+    `   Selesai: ${fmtLong(p.end)}${p.pic?.name ? ` · PIC: ${p.pic.name}` : ''}`,
   ].join('\n'))
   const n = projects.length
-  const title = n === 1 ? `Project selesai: ${projects[0].name} — siapkan report & invoice` : `${n} project selesai — siapkan report & invoice`
+  const title = n === 1 ? `Project selesai: ${projectLabel(projects[0])} — siapkan report & invoice` : `${n} project selesai — siapkan report & invoice`
   return {
     type: 'INVOICE_PROJECT_DONE',
     title,
@@ -286,7 +287,7 @@ export async function syncInvoiceStages({ notify = false, today = todayWIB() } =
   const notified = notify ? await notifyProjectsDone(plan.notifyProjects, state.staff) : 0
   return {
     created: plan.create.length, completed: plan.complete.length, converted: plan.tag.length,
-    projectsDone: plan.notifyProjects.map(p => p.code || p.name), notified,
+    projectsDone: plan.notifyProjects.map(p => projectLabel(p)), notified,
   }
 }
 
@@ -309,7 +310,7 @@ export async function loadInvoiceTracking(today = todayWIB()) {
         id: true, projectId: true, clientName: true, financeProjectName: true, invoiceNumber: true, amount: true,
         status: true, createdAt: true, issueDate: true, sentAt: true, receivedAt: true, expectedPaymentDate: true,
         dueDate: true, paidAt: true, invoiceId: true, fileUrl: true, fileName: true, paidWithoutKas: true,
-        project: { select: { code: true, name: true, division: true } },
+        project: { select: { name: true, division: true, client: { select: { name: true } } } },
       },
       orderBy: { createdAt: 'desc' },
       take: 300,
@@ -342,7 +343,7 @@ export async function loadInvoiceTracking(today = todayWIB()) {
   const pub = q => ({ id: q.id, quotationNumber: q.quotationNumber, clientName: q.clientName, eventName: q.eventName,
     isAddCost: q.isAddCost, total: q.total, claimed: q.claimed })
   const base = p => ({
-    id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null, clientId: p.client?.id || null,
+    id: p.id, name: p.name, division: p.division, client: p.client?.name || null, clientId: p.client?.id || null,
     pic: p.pic?.name || null, end: p.end, daysSinceEnd: Math.round((asDate(today) - asDate(p.end)) / 86400000),
     projectValue: valueOf[p.id] ?? null,
   })
@@ -384,14 +385,14 @@ export async function loadInvoiceTracking(today = todayWIB()) {
   const extraProjects = extraIds.length
     ? await prisma.project.findMany({
         where: { id: { in: extraIds } },
-        select: { id: true, code: true, name: true, division: true, startDate: true, endDate: true,
+        select: { id: true, name: true, division: true, startDate: true, endDate: true,
           client: { select: { name: true } }, projectDates: { select: { startDate: true, endDate: true } } },
       })
     : []
   const byId = Object.fromEntries([...projects, ...extraProjects].map(p => [p.id, p]))
   const skippedList = allSkips.filter(r => byId[r.projectId]).map(r => {
     const p = byId[r.projectId]
-    return { id: p.id, code: p.code, name: p.name, division: p.division, client: p.client?.name || null,
+    return { id: p.id, name: p.name, division: p.division, client: p.client?.name || null,
       end: projectEndYmd(p), note: r.note, by: r.skippedByName, at: r.createdAt }
   }).sort((a, b) => (a.end || '').localeCompare(b.end || ''))
   return { today, pending, skipped: skippedList, receivables: rows, summary }

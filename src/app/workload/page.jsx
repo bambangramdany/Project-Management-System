@@ -12,6 +12,7 @@ import { sortByHierarchy } from '@/lib/teamGroups'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiPanel from '@/components/KpiPanel'
 import KpiTeamBoard from '@/components/KpiTeamBoard'
+import { projectLabel } from '@/lib/projectLabel'
 import WorkloadTimeline from '@/components/WorkloadTimeline'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
@@ -681,7 +682,6 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
               <div key={t.id} className="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-gray-100 hover:shadow-sm hover:border-gray-200 transition-all duration-200">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    {t.project && <span className="text-xs text-gray-400 font-mono">{t.project.code}</span>}
                     <span className={clsx('text-xs px-1.5 py-0.5 rounded font-medium',
                       t.priority === 'HIGH' ? 'bg-red-100 text-red-600' : t.priority === 'LOW' ? 'bg-gray-100 text-gray-500' : 'bg-yellow-100 text-yellow-700')}>
                       {t.priority}
@@ -689,7 +689,7 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
                     <span className="text-xs text-gray-400">{t.status}</span>
                   </div>
                   <p className="text-sm text-gray-800 truncate">{t.title}</p>
-                  {t.project && <p className="text-xs text-gray-400 truncate">{t.project.name}</p>}
+                  {t.project && <p className="text-xs text-gray-400 truncate">{projectLabel(t.project)}</p>}
                 </div>
                 {canReassign && (
                   <select
@@ -724,10 +724,9 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
           <Link key={p.id} href={`/projects/${p.id}`} className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 hover:shadow-sm transition-all duration-200">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-400 font-mono">{p.code}</span>
                 {p.isPic && <span className="text-xs bg-brand-100 text-brand-700 px-1.5 rounded font-medium">PIC</span>}
               </div>
-              <p className="text-sm text-gray-800 truncate">{p.name}</p>
+              <p className="text-sm text-gray-800 truncate">{projectLabel(p)}</p>
               {p.startDate && (
                 <p className="text-xs text-gray-400">{new Date(p.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
               )}

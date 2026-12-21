@@ -4,6 +4,7 @@ import { PROJECT_SCORE_CRITERIA, PROJECT_SCORE_EXTRA_BY_ROLE, KPI_SCORE_LABEL } 
 import { canScoreProjectMember } from '@/lib/rbac'
 import ScoreCriteriaEditor from '@/components/ScoreCriteriaEditor'
 import { sortProjectTeam } from '@/lib/teamGroups'
+import { projectLabel } from '@/lib/projectLabel'
 
 export default function ProjectBonusTab({ project, session }) {
   const [scores, setScores] = useState([])
@@ -128,7 +129,7 @@ export default function ProjectBonusTab({ project, session }) {
               })}
             </div>
             {locked && (
-              <p className="text-xs text-green-600 flex items-center gap-1">✓ Penilaian untuk project {project.code} - {project.name} tersimpan dan terkunci. Klik "Edit" untuk mengubah.</p>
+              <p className="text-xs text-green-600 flex items-center gap-1">✓ Penilaian untuk project {projectLabel(project)} tersimpan dan terkunci. Klik "Edit" untuk mengubah.</p>
             )}
             {editing[m.id] && !locked && (
               <div className="flex items-center gap-2 pt-1 border-t border-gray-100">

@@ -10,6 +10,7 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { isCreativeCoordinator } from '@/lib/projectAccess'
 import { loadOpenItems, groupByName, formatTeamSummary, waBold, EXCLUDED_ROLES, HIDDEN_EMAILS } from '@/lib/teamDigest'
+import { projectLabel } from '@/lib/projectLabel'
 
 const STATUS_LABEL = { DELAYED: 'Terlambat', HOLD: 'Hold', PROBLEM: 'Bermasalah' }
 const DIV_LABEL = { EVENT: 'Event', PH: 'PH', CREATIVE: 'Creative', FINANCE_HRGA: 'Finance' }
@@ -32,8 +33,8 @@ async function notifyCoordinators({ excludeUserId, ...payload }) {
 export async function notifyCreativeProject(project, { reason, actorId } = {}) {
   if (!project || !['EVENT', 'PH'].includes(project.division)) return 0
   const title = reason === 'preparation'
-    ? `Project masuk Preparation: ${project.code} ${project.name}`
-    : `Project baru (${DIV_LABEL[project.division]}): ${project.code} ${project.name}`
+    ? `Project masuk Preparation: ${projectLabel(project)}`
+    : `Project baru (${DIV_LABEL[project.division]}): ${projectLabel(project)}`
   return notifyCoordinators({
     excludeUserId: actorId,
     type: 'CREATIVE_PROJECT',
@@ -50,7 +51,7 @@ export async function notifyCreativeTaskAssigned({ taskTitle, assignee, actor, p
     excludeUserId: actor?.id,
     type: 'CREATIVE_TASK_ASSIGNED',
     title: `${actor?.name || 'PM'} memberi task ke ${assignee.name}`,
-    message: `${taskTitle}${project ? ` — ${project.code} ${project.name}` : ''}`,
+    message: `${taskTitle}${project ? ` — ${projectLabel(project)}` : ''}`,
     link: project ? `/projects/${project.id}` : '/workload',
     whatsapp: false,
   })
@@ -63,7 +64,7 @@ export async function notifyCreativeBlocked({ user, status, note, itemTitle, pro
     excludeUserId: user.id,
     type: 'CREATIVE_TASK_BLOCKED',
     title: `${user.name}: ${STATUS_LABEL[status]} — ${itemTitle}`,
-    message: `${project ? `${project.code} ${project.name}\n` : ''}Kendala: ${note || '—'}`,
+    message: `${project ? `${projectLabel(project)}\n` : ''}Kendala: ${note || '—'}`,
     link: project ? `/projects/${project.id}` : '/my-tasks',
   })
 }

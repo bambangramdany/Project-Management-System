@@ -84,7 +84,7 @@ export async function GET(req) {
       picQuotation: { select: { id: true, name: true } },
       approver1:    { select: { id: true, name: true } },
       approver2:    { select: { id: true, name: true } },
-      project:        { select: { id: true, code: true, name: true } },
+      project:        { select: { id: true, name: true } },
       parent:         { select: { id: true, quotationNumber: true, eventName: true } },
       subQuotations:  { select: { id: true, quotationNumber: true, eventName: true, status: true, location: true } },
       sections: {

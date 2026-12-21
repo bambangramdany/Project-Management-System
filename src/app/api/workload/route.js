@@ -69,9 +69,10 @@ export async function GET(req) {
   const projects = await prisma.project.findMany({
     where: projectWhere,
     select: {
-      id: true, code: true, name: true, status: true, category: true,
+      id: true, name: true, status: true, category: true,
       startDate: true, endDate: true,
       picId: true,
+      client: { select: { name: true } },
       members: { select: { userId: true } },
     },
   })
@@ -89,7 +90,7 @@ export async function GET(req) {
     },
   })
   const projectInfo = {}
-  projects.forEach(p => { projectInfo[p.id] = { code: p.code, name: p.name } })
+  projects.forEach(p => { projectInfo[p.id] = { name: p.name, clientName: p.client?.name || null } })
 
   // Configurable workload weights per status (PIC vs other members)
   const weightRows = await prisma.workloadWeight.findMany()
@@ -145,7 +146,7 @@ export async function GET(req) {
       loadScore: Math.round(loadScore * 10) / 10,
       byStatus,
       projects: allProjects.map(p => ({
-        id: p.id, code: p.code, name: p.name,
+        id: p.id, name: p.name, clientName: p.client?.name || null,
         status: p.status, category: p.category,
         startDate: p.startDate, endDate: p.endDate,
         isPic: p.picId === user.id,

@@ -76,6 +76,7 @@ export async function GET() {
         OR: [{ picId: userId }, { members: { some: { userId } } }],
       },
       include: {
+        client: { select: { name: true } },
         pic: { select: { id: true, name: true } },
         members: { include: { user: { select: { id: true, name: true, role: true, divisi: true } } } },
         rundown: { orderBy: [{ sortOrder: 'asc' }, { time: 'asc' }] },
@@ -104,7 +105,7 @@ export async function GET() {
       ]
       const uniqueCrew = [...new Map(allCrew.map(c => [c.id, c])).values()]
       return {
-        id: p.id, code: p.code, name: p.name,
+        id: p.id, name: p.name, clientName: p.client?.name || null,
         startDate: p.startDate, endDate: p.endDate, pic: p.pic,
         rundown: p.rundown, issues: p.issues,
         crew: uniqueCrew.map(c => ({

@@ -8,6 +8,7 @@ import { isLimitedProjectViewer, seesAllProjects, sanitizeProjectFor, involvemen
 import { notifyCreativeProject } from '@/lib/creativeNotify'
 import { logAudit } from '@/lib/audit'
 import { looksDuplicate } from '@/lib/projectName'
+import { projectLabel } from '@/lib/projectLabel'
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -26,10 +27,9 @@ export async function GET(req) {
   if (status) where.status = status
   if (category) where.category = category
 
-  // Search: name, code, or client name
+  // Search: name or client name
   const searchClause = search ? { OR: [
     { name: { contains: search, mode: 'insensitive' } },
-    { code: { contains: search, mode: 'insensitive' } },
     { client: { name: { contains: search, mode: 'insensitive' } } },
   ]} : null
 
@@ -93,7 +93,7 @@ export async function POST(req) {
     // nama sama atau sangat mirip (mis. "SKK MIGAS | Motion Graphics" vs "SKK MIGAS - Graphic Motion")
     const sameDivision = await prisma.project.findMany({
       where: { division },
-      select: { id: true, code: true, name: true, status: true },
+      select: { id: true, name: true, status: true, client: { select: { name: true } } },
       orderBy: { createdAt: 'desc' },
     })
     const dup = sameDivision.find(p => looksDuplicate(p.name, nameNorm))
@@ -134,7 +134,7 @@ export async function POST(req) {
 
   await logAudit({
     userId: session.user.id, action: 'PROJECT_CREATE', entity: 'Project', entityId: project.id,
-    summary: `${session.user.name} membuat project ${project.code} ${project.name}${body.allowDuplicate ? ' (nama sama sudah ada, dikonfirmasi)' : ''}`,
+    summary: `${session.user.name} membuat project ${projectLabel(project)}${body.allowDuplicate ? ' (nama sama sudah ada, dikonfirmasi)' : ''}`,
   }).catch(() => {})
 
   // Dibuat dari "Potensi Event" di Kalender → potensi selesai, digantikan project ini

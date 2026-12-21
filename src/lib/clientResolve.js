@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { logAudit } from '@/lib/audit'
+import { projectLabel } from '@/lib/projectLabel'
 
 /**
  * Nama klien piutang diambil dari master Klien (bukan ketikan bebas) supaya tidak ada penulisan ganda.
@@ -13,7 +14,7 @@ export async function resolveClientForReceivable({ clientId, projectId, user }) 
   if (!client) return { error: 'Klien tidak ditemukan — pilih dari daftar', status: 400 }
   let linkedProject = false
   if (projectId) {
-    const project = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true, code: true, name: true, clientId: true } })
+    const project = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true, name: true, clientId: true } })
     if (project && !project.clientId) {
       // updateMany + syarat clientId null: aman bila dua orang menyimpan bersamaan
       const r = await prisma.project.updateMany({ where: { id: project.id, clientId: null }, data: { clientId: client.id } })
@@ -21,7 +22,7 @@ export async function resolveClientForReceivable({ clientId, projectId, user }) 
       if (linkedProject && user) {
         await logAudit({
           userId: user.id, action: 'PROJECT_UPDATE', entity: 'Project', entityId: project.id,
-          summary: `${user.name} memasang klien ${client.name} ke project ${project.code || project.name} (saat mencatat invoice)`,
+          summary: `${user.name} memasang klien ${client.name} ke project ${projectLabel(project, client.name)} (saat mencatat invoice)`,
         })
       }
     }

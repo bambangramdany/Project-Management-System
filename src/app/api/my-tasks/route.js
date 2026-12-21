@@ -87,7 +87,7 @@ export async function GET() {
       prisma.task.findMany({
         where: { assigneeId: userId, status: { not: 'DONE' } },
         include: {
-          project: { select: { id: true, code: true, name: true, status: true, client: { select: { name: true } } } },
+          project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
           progressUpdates: { where: { userId }, orderBy: { date: 'desc' }, take: 1 },
         },
         orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
@@ -96,7 +96,7 @@ export async function GET() {
       prisma.personalTask.findMany({
         where: { userId, status: { not: 'DONE' } },
         include: {
-          project: { select: { id: true, code: true, name: true, status: true, client: { select: { name: true } } } },
+          project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
           progressUpdates: { where: { userId }, orderBy: { date: 'desc' }, take: 1 },
         },
         orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
@@ -106,7 +106,7 @@ export async function GET() {
         where: { ...openOrDoneToday(), assigneeId: { not: userId }, assignee: { email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } } },
         select: {
           id: true, title: true, description: true, dueDate: true, status: true, createdAt: true, assigneeId: true,
-          project: { select: { id: true, code: true, name: true, status: true, division: true, client: { select: { name: true } } } },
+          project: { select: { id: true, name: true, status: true, division: true, client: { select: { name: true } } } },
           assignee: { select: { id: true, name: true, divisi: true, role: true } },
           progressUpdates: { select: { userId: true, status: true, note: true, date: true, createdAt: true, updatedAt: true }, orderBy: { date: 'desc' }, take: 1 },
         },
@@ -118,7 +118,7 @@ export async function GET() {
         select: {
           id: true, title: true, description: true, dueDate: true, status: true, createdAt: true, userId: true,
           timing: true, clientName: true, projectName: true,
-          project: { select: { id: true, code: true, name: true, status: true, division: true, client: { select: { name: true } } } },
+          project: { select: { id: true, name: true, status: true, division: true, client: { select: { name: true } } } },
           user: { select: { id: true, name: true, divisi: true, role: true } },
           progressUpdates: { select: { userId: true, status: true, note: true, date: true, createdAt: true, updatedAt: true }, orderBy: { date: 'desc' }, take: 1 },
         },
@@ -127,7 +127,7 @@ export async function GET() {
       // Untuk OWNER: ambil 50 project aktif terbaru (hindari DONE/CANCELED/FAILED)
       prisma.project.findMany({
         where: { status: { notIn: ['DONE', 'CANCELED', 'FAILED'] } },
-        select: { id: true, code: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
+        select: { id: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
         orderBy: { updatedAt: 'desc' },
         take: 50,
       }),
@@ -162,7 +162,7 @@ export async function GET() {
         groups,
         deadlinePassed: isPastDeadlineWIB(),
         today: today.toISOString(),
-        projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
+        projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
       },
       { headers: { 'Cache-Control': 'private, no-store' } }
     )
@@ -176,7 +176,7 @@ export async function GET() {
       prisma.task.findMany({
         where: { assigneeId: userId, status: { not: 'DONE' } },
         include: {
-          project: { select: { id: true, code: true, name: true, status: true, client: { select: { name: true } } } },
+          project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
           progressUpdates: { where: { userId }, orderBy: { date: 'desc' }, take: 1 },
         },
         orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
@@ -184,7 +184,7 @@ export async function GET() {
       prisma.personalTask.findMany({
         where: { userId, status: { not: 'DONE' } },
         include: {
-          project: { select: { id: true, code: true, name: true, status: true, client: { select: { name: true } } } },
+          project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
           progressUpdates: { where: { userId }, orderBy: { date: 'desc' }, take: 1 },
         },
         orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
@@ -197,7 +197,7 @@ export async function GET() {
           assignee: { divisi: { in: teamDivisions }, email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } },
         },
         include: {
-          project: { select: { id: true, code: true, name: true, status: true, client: { select: { name: true } } } },
+          project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
           assignee: { select: { id: true, name: true, divisi: true, role: true } },
           progressUpdates: { orderBy: { date: 'desc' }, take: 1 },
         },
@@ -210,7 +210,7 @@ export async function GET() {
           user: { divisi: { in: teamDivisions }, email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } },
         },
         include: {
-          project: { select: { id: true, code: true, name: true, status: true, client: { select: { name: true } } } },
+          project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
           user: { select: { id: true, name: true, divisi: true, role: true } },
           progressUpdates: { orderBy: { date: 'desc' }, take: 1 },
         },
@@ -224,7 +224,7 @@ export async function GET() {
             { tasks: { some: { assigneeId: userId } } },
           ],
         },
-        select: { id: true, code: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
+        select: { id: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
         orderBy: { updatedAt: 'desc' },
       }),
     ])
@@ -260,7 +260,7 @@ export async function GET() {
         groups,
         deadlinePassed: isPastDeadlineWIB(),
         today: today.toISOString(),
-        projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
+        projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
       },
       { headers: { 'Cache-Control': 'private, no-store' } }
     )
@@ -271,7 +271,7 @@ export async function GET() {
     prisma.task.findMany({
       where: { assigneeId: userId, status: { not: 'DONE' } },
       include: {
-        project: { select: { id: true, code: true, name: true, status: true, client: { select: { name: true } } } },
+        project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
         progressUpdates: { where: { userId }, orderBy: { date: 'desc' }, take: 1 },
       },
       orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
@@ -279,7 +279,7 @@ export async function GET() {
     prisma.personalTask.findMany({
       where: { userId, status: { not: 'DONE' } },
       include: {
-        project: { select: { id: true, code: true, name: true, status: true, client: { select: { name: true } } } },
+        project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
         progressUpdates: { where: { userId }, orderBy: { date: 'desc' }, take: 1 },
       },
       orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
@@ -292,7 +292,7 @@ export async function GET() {
           { tasks: { some: { assigneeId: userId } } },
         ],
       },
-      select: { id: true, code: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
+      select: { id: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
       orderBy: { updatedAt: 'desc' },
     }),
   ])
@@ -309,7 +309,7 @@ export async function GET() {
       items,
       deadlinePassed: isPastDeadlineWIB(),
       today: today.toISOString(),
-      projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, code: p.code, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
+      projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
     },
     { headers: { 'Cache-Control': 'private, no-store' } }
   )
@@ -346,7 +346,7 @@ export async function POST(req) {
       clientName: body.projectId ? null : (body.clientName || null),
       projectName: body.projectId ? null : (body.projectName || null),
     },
-    include: { project: { select: { id: true, code: true, name: true, client: { select: { name: true } } } } },
+    include: { project: { select: { id: true, name: true, client: { select: { name: true } } } } },
   })
 
   return NextResponse.json(item, { status: 201 })

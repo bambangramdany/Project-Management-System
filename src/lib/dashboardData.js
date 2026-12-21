@@ -26,7 +26,7 @@ export async function getCashPosition() {
     prisma.projectBudgetItem.findMany({
       where: { neededDate: { gte: now, lte: horizon } },
       include: {
-        project: { select: { id: true, code: true, name: true, division: true } },
+        project: { select: { id: true, name: true, division: true, client: { select: { name: true } } } },
         payments: { select: { status: true } },
       },
       orderBy: { neededDate: 'asc' },

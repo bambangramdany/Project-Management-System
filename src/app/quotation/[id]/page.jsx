@@ -9,6 +9,7 @@ import CreateInvoiceModal from '@/components/CreateInvoiceModal'
 import PDFPreviewModal from '@/components/PDFPreviewModal'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import LoadError from '@/components/LoadError'
+import { projectLabel } from '@/lib/projectLabel'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -670,7 +671,7 @@ export default function QuotationDetailPage() {
               >
                 <option value="">Tanpa project (standalone)</option>
                 {dupProjects.map(p => (
-                  <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
+                  <option key={p.id} value={p.id}>{projectLabel(p)}</option>
                 ))}
               </select>
             </div>

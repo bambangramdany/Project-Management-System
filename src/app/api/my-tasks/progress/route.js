@@ -103,8 +103,8 @@ export async function POST(req) {
   // Anggota Creative tersendat → Koordinator Creative (WA)
   if (isBlocker && prev?.status !== status && session.user.divisi === 'CREATIVE') {
     const project = taskId
-      ? await prisma.project.findUnique({ where: { id: item.projectId }, select: { id: true, code: true, name: true } })
-      : (item.projectId ? await prisma.project.findUnique({ where: { id: item.projectId }, select: { id: true, code: true, name: true } }) : null)
+      ? await prisma.project.findUnique({ where: { id: item.projectId }, select: { id: true, name: true, client: { select: { name: true } } } })
+      : (item.projectId ? await prisma.project.findUnique({ where: { id: item.projectId }, select: { id: true, name: true, client: { select: { name: true } } } }) : null)
     await notifyCreativeBlocked({ user: session.user, status, note, itemTitle: item.title, project }).catch(() => {})
   }
 

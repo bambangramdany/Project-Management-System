@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import { isFinanceDirector } from '@/lib/rbac'
 import BackButton from '@/components/BackButton'
+import { projectLabel } from '@/lib/projectLabel'
 
 const formatRupiah = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -181,7 +182,7 @@ export default function CashflowPage() {
                 <p className="text-sm text-gray-800">
                   {tx.description}
                   {tx.paymentRequest && (
-                    <span className="text-xs text-gray-400"> · {tx.paymentRequest.project.code}</span>
+                    <span className="text-xs text-gray-400"> · {projectLabel(tx.paymentRequest.project)}</span>
                   )}
                 </p>
                 <p className="text-xs text-gray-400 mt-0.5">

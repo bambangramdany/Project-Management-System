@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server'
 import { isFinanceDirector } from '@/lib/rbac'
 import { analyzeItem, summarize, summarizeByCategory, averageByCategory, sortForReview, wibDate } from '@/lib/workHistory'
 import { requiresCategory, isInvoiceTask } from '@/lib/taskCategories'
+import { projectLabel } from '@/lib/projectLabel'
 
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 
@@ -75,7 +76,7 @@ export async function GET(req) {
       select: {
         id: true, title: true, status: true, createdAt: true, updatedAt: true,
         startDate: true, dueDate: true, ...CATEGORY_FIELDS, assignedAt: true, completedAt: true,
-        project: { select: { name: true, code: true } },
+        project: { select: { name: true, client: { select: { name: true } } } },
         progressUpdates: updatesOfTarget,
       },
     }),
@@ -93,7 +94,7 @@ export async function GET(req) {
   ])
 
   const items = [
-    ...tasks.map(t => ({ ...t, kind: 'task', projectName: t.project ? (t.project.code ? `${t.project.code} · ${t.project.name}` : t.project.name) : null })),
+    ...tasks.map(t => ({ ...t, kind: 'task', projectName: t.project ? projectLabel(t.project) : null })),
     ...personal.map(t => ({ ...t, kind: 'personal', projectName: t.project?.name || t.projectName || null })),
   ]
 

@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { SOP_TEMPLATES } from '@/lib/constants'
+import { projectLabel } from '@/lib/projectLabel'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +26,7 @@ export async function POST(req) {
       title: { in: [...ALL_SOP_TITLES] },
       status: { not: 'DONE' },
     },
-    select: { id: true, title: true, assigneeId: true, project: { select: { code: true, name: true } } },
+    select: { id: true, title: true, assigneeId: true, project: { select: { name: true, client: { select: { name: true } } } } },
   })
 
   if (sopTasks.length === 0) {
@@ -41,6 +42,6 @@ export async function POST(req) {
 
   return NextResponse.json({
     updated: ids.length,
-    tasks: sopTasks.map(t => ({ title: t.title, project: `${t.project?.code} – ${t.project?.name}` })),
+    tasks: sopTasks.map(t => ({ title: t.title, project: t.project ? projectLabel(t.project) : null })),
   })
 }

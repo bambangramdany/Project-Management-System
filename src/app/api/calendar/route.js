@@ -48,7 +48,7 @@ export async function GET(req) {
       ],
     },
     select: {
-      id: true, code: true, name: true, division: true, status: true, startDate: true, endDate: true,
+      id: true, name: true, division: true, status: true, startDate: true, endDate: true,
       client: { select: { name: true } },
       projectDates: { select: { id: true, label: true, location: true, startDate: true, endDate: true }, orderBy: { startDate: 'asc' } },
     },
@@ -72,7 +72,7 @@ export async function GET(req) {
   const events = []
   for (const p of projects) {
     const base = {
-      projectId: p.id, code: p.code, projectName: p.name, clientName: p.client?.name || null,
+      projectId: p.id, projectName: p.name, clientName: p.client?.name || null,
       division: p.division, isPitching: PITCH.includes(p.status), isAkb: akb.has(p.id),
       canOpen: canOpenSet ? canOpenSet.has(p.id) : true,
     }
@@ -105,7 +105,7 @@ export async function GET(req) {
   const cNames = new Map((cIds.length ? await prisma.client.findMany({ where: { id: { in: cIds } }, select: { id: true, name: true } }) : []).map(c => [c.id, c.name]))
   const today = todayYmd()
   const toProspect = p => ({
-    id: `pr:${p.id}`, prospectId: p.id, projectId: null, code: null, projectName: p.name,
+    id: `pr:${p.id}`, prospectId: p.id, projectId: null, projectName: p.name,
     clientId: p.clientId, clientName: cNames.get(p.clientId) || null, division: p.division,
     company: p.company, isAkb: p.company === 'AKB', isProspect: true, isPitching: false, canOpen: false,
     location: null, notes: p.notes, monthKey: p.monthKey, stale: isProspectStale(p, today),
