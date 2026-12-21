@@ -13,6 +13,7 @@ import { BanknotesIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
 import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
+import { sortByHierarchy } from '@/lib/teamGroups'
 
 // Kategori tugas: context untuk semua TaskCard di halaman ini
 const CategoryCtx = createContext({ categoryKey: null, recent: [], saveCategory: async () => ({ ok: false }) })
@@ -1407,13 +1408,15 @@ function DivisionGroup({ group, onSave }) {
   }
 
   // Kelompokkan personal tasks per anggota
+  // Urut sesuai struktur: PM, Project Officer, Producer, Production, ..., Internship
   const memberMap = {}
+  const memberUser = {}
   for (const item of personalOnlyItems) {
     const name = item.assignee?.name || 'Anggota'
-    if (!memberMap[name]) memberMap[name] = []
+    if (!memberMap[name]) { memberMap[name] = []; memberUser[name] = item.assignee || {} }
     memberMap[name].push(item)
   }
-  const memberNames = Object.keys(memberMap).sort()
+  const memberNames = sortByHierarchy(Object.keys(memberMap).sort(), name => memberUser[name])
 
   return (
     <div className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
