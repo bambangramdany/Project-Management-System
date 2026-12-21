@@ -11,6 +11,7 @@ import { CROSS_TEAM_PM_EMAIL, canScoreKpi, isFinanceDirector } from '@/lib/rbac'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiPanel from '@/components/KpiPanel'
+import KpiTeamBoard from '@/components/KpiTeamBoard'
 import WorkloadTimeline from '@/components/WorkloadTimeline'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
@@ -469,38 +470,20 @@ export default function WorkloadPage() {
 
         {/* TAB: NILAI KPI TIM */}
         {activeTab === 'kpi' && isManager && (
-          <div className="space-y-4">
-            <div className="card p-4 flex flex-wrap items-end gap-3">
-              <div className="flex flex-col gap-1">
-                <label className="text-xs text-gray-500">Periode Penilaian</label>
-                <input aria-label="Periode Penilaian"
-                  type="month"
-                  className="input text-sm py-1.5"
-                  value={kpiPeriod}
-                  onChange={e => setKpiPeriod(e.target.value)}
-                />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs text-gray-400 leading-relaxed">
-                  Isi penilaian KPI bulanan untuk anggota tim yang menjadi tanggung jawab Anda.
-                  Batas pengisian: <strong>akhir bulan pukul 23.59</strong>.
-                </p>
-              </div>
+          kpiTeam.length === 0 ? (
+            <div className="card p-8 text-center text-gray-400 space-y-2">
+              <p className="font-medium">Tidak ada anggota tim yang bisa dinilai</p>
+              <p className="text-xs">PM/Produser dapat menilai anggota yang berada di bawah koordinasinya.</p>
             </div>
-
-            {kpiTeam.length === 0 ? (
-              <div className="card p-8 text-center text-gray-400 space-y-2">
-                <p className="font-medium">Tidak ada anggota tim yang bisa dinilai</p>
-                <p className="text-xs">PM/Produser dapat menilai anggota yang berada di bawah koordinasinya.</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {kpiTeam.map(m => (
-                  <KpiPanel key={m.id} user={m} session={session} period={kpiPeriod} projects={allProjects} />
-                ))}
-              </div>
-            )}
-          </div>
+          ) : (
+            <KpiTeamBoard
+              team={kpiTeam}
+              session={session}
+              period={kpiPeriod}
+              onPeriodChange={setKpiPeriod}
+              projects={allProjects}
+            />
+          )
         )}
 
       </main>
