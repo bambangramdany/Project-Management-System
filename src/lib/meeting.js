@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { isDireksi, startOfTodayWIB } from '@/lib/briefing'
 import { sortByHierarchy } from '@/lib/teamGroups'
+import { sendPushToUsers } from '@/lib/push'
 
 // Meeting selain Morning Briefing (menu Meeting). Ruang JaaS yang sama, satu ruang per meeting.
 // Hanya peserta yang diundang (dan pembuatnya) yang bisa masuk; Owner bisa masuk semua.
@@ -156,10 +157,21 @@ export async function createMeeting(user, input) {
   if (!startAt) return { error: 'Tanggal atau jam tidak valid.' }
   if (startAt.getTime() < Date.now() - 15 * 60 * 1000) return { error: 'Jam mulai sudah lewat.' }
   const durationMin = DURATIONS.includes(Number(input.durationMin)) ? Number(input.durationMin) : 60
+  const ids = [...new Set([user.id, ...(await resolveInvitees(input))])]
+  if (ids.length < 2) return { error: 'Pilih minimal 1 peserta.' }
+
+  const meeting = await prisma.meeting.create({ data: { title, startAt, durationMin, createdById: user.id } })
+  await prisma.meetingParticipant.createMany({ data: ids.map(userId => ({ meetingId: meeting.id, userId })), skipDuplicates: true })
+  await notifyInvited(meeting, ids.filter(id => id !== user.id), user)
+  return { meeting }
+}
+
+/** Orang yang dipilih + divisi yang dipilih → id karyawan aktif. */
+async function resolveInvitees(input) {
   const pickedIds = Array.isArray(input.userIds) ? input.userIds.filter(x => typeof x === 'string').slice(0, 100) : []
   const divisi = Array.isArray(input.divisi) ? input.divisi.filter(x => typeof x === 'string').slice(0, 10) : []
-
-  const invited = await prisma.user.findMany({
+  if (!pickedIds.length && !divisi.length) return []
+  const users = await prisma.user.findMany({
     where: {
       employeeStatus: 'ACTIVE',
       email: { notIn: HIDDEN_EMAILS },
@@ -167,12 +179,52 @@ export async function createMeeting(user, input) {
     },
     select: { id: true },
   })
-  const ids = [...new Set([user.id, ...invited.map(u => u.id)])]
-  if (ids.length < 2) return { error: 'Pilih minimal 1 peserta.' }
+  return users.map(u => u.id)
+}
 
-  const meeting = await prisma.meeting.create({ data: { title, startAt, durationMin, createdById: user.id } })
-  await prisma.meetingParticipant.createMany({ data: ids.map(userId => ({ meetingId: meeting.id, userId })), skipDuplicates: true })
-  return { meeting }
+/** Tambah peserta ke meeting yang sudah dibuat (pembuat atau Owner). Peserta baru dapat notifikasi. */
+export async function addParticipants(user, id, input) {
+  await ensureMeetingTables()
+  const m = await prisma.meeting.findUnique({ where: { id } })
+  if (!m || m.canceledAt) return { error: 'NOT_FOUND' }
+  if (m.createdById !== user.id && user.role !== 'OWNER') return { error: 'FORBIDDEN' }
+  if (Date.now() > meetingWindow(m).closesAt) return { error: 'Meeting ini sudah selesai.' }
+  const existing = new Set((await prisma.meetingParticipant.findMany({ where: { meetingId: id }, select: { userId: true } })).map(p => p.userId))
+  const fresh = (await resolveInvitees(input)).filter(uid => !existing.has(uid))
+  if (!fresh.length) return { error: 'Pilih orang yang belum diundang.' }
+  await prisma.meetingParticipant.createMany({ data: fresh.map(userId => ({ meetingId: id, userId })), skipDuplicates: true })
+  await notifyInvited(m, fresh, user)
+  return { added: fresh.length }
+}
+
+function whenLabel(startAt) {
+  const d = new Date(startAt)
+  const day = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })
+  const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+  return `${day}, ${time} WIB`
+}
+
+/**
+ * Undangan meeting: notifikasi di aplikasi (lonceng) + push ke HP yang sudah menyalakan notifikasi.
+ * Gagal kirim tidak membatalkan pembuatan meeting.
+ */
+async function notifyInvited(meeting, userIds, by) {
+  if (!userIds.length) return
+  const link = `/meeting/${meeting.id}`
+  const title = `Undangan meeting: ${meeting.title}`
+  const message = `${whenLabel(meeting.startAt)} · dari ${by.name || 'tim'}`
+  try {
+    await prisma.notification.createMany({
+      data: userIds.map(userId => ({ userId, type: 'MEETING_INVITE', title, message, link })),
+    })
+  } catch (e) {
+    console.error('[meeting] gagal membuat notifikasi', e?.message || e)
+  }
+  try {
+    await sendPushToUsers(userIds, { title, body: message, url: link, tag: `meeting-${meeting.id}` }, { ttl: 6 * 3600 })
+  } catch (e) {
+    console.error('[meeting] gagal kirim push', e?.message || e)
+  }
 }
 
 export async function cancelMeeting(user, id) {

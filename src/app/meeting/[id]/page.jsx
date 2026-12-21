@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
+import MeetingPeoplePicker from '@/components/MeetingPeoplePicker'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,6 +45,11 @@ export default function MeetingRoomPage() {
   const [joinError, setJoinError] = useState('')
   const [canceling, setCanceling] = useState(false)
   const [confirmCancel, setConfirmCancel] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [newPeople, setNewPeople] = useState({ userIds: [], divisi: [] })
+  const [addBusy, setAddBusy] = useState(false)
+  const [addError, setAddError] = useState('')
+  const [addedNote, setAddedNote] = useState('')
 
   const containerRef = useRef(null)
   const apiRef = useRef(null)
@@ -196,6 +202,27 @@ export default function MeetingRoomPage() {
     }
   }
 
+  async function addPeople() {
+    if (addBusy) return
+    setAddBusy(true)
+    setAddError('')
+    try {
+      const r = await fetch(`/api/meetings/${id}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newPeople),
+      })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(d.error || 'Gagal menambah peserta.')
+      setAdding(false)
+      setNewPeople({ userIds: [], divisi: [] })
+      setAddedNote(`${d.added} peserta ditambahkan dan sudah dikirimi notifikasi.`)
+      load()
+    } catch (e) {
+      setAddError(e.message)
+    } finally {
+      setAddBusy(false)
+    }
+  }
+
   async function cancelMeeting() {
     if (canceling) return
     setCanceling(true)
@@ -280,6 +307,24 @@ export default function MeetingRoomPage() {
                 ))}
               </ul>
             </div>
+
+            {addedNote && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">{addedNote}</p>}
+
+            {meeting.canManage && !meeting.ended && (
+              adding ? (
+                <div className="card space-y-3 p-4">
+                  <p className="text-sm font-semibold text-gray-900">Tambah peserta</p>
+                  <MeetingPeoplePicker value={newPeople} onChange={setNewPeople} exclude={meeting.participants.map(p => p.id)} />
+                  {addError && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{addError}</p>}
+                  <div className="flex gap-2">
+                    <button type="button" onClick={addPeople} disabled={addBusy} className="btn-primary">{addBusy ? 'Menyimpan…' : 'Undang'}</button>
+                    <button type="button" onClick={() => { setAdding(false); setAddError('') }} disabled={addBusy} className="btn-secondary">Batal</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => { setAdding(true); setAddedNote('') }} className="btn-secondary w-full">Tambah peserta</button>
+              )
+            )}
 
             {meeting.canManage && !meeting.ended && (
               confirmCancel ? (
