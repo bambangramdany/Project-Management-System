@@ -33,8 +33,10 @@ export function isDireksi(user) {
   return DIREKSI_ROLES.includes(user?.role)
 }
 
+// Rekap kehadiran: Direksi, HRD, dan staf Finance (Bima dkk). Mengubah status tetap HRD/Owner.
+const REKAP_FINANCE_ROLES = ['FINANCE', 'FINANCE_STAFF']
 export function canSeeBriefingRekap(user) {
-  return isDireksi(user) || !!user?.canHrdEvaluate
+  return isDireksi(user) || !!user?.canHrdEvaluate || REKAP_FINANCE_ROLES.includes(user?.role)
 }
 
 export function roomNameFor(date) {
