@@ -37,7 +37,9 @@ export function jitsiConfigOverwrite(subject) {
     // Pilihan "Show subtitles on stage" di Pengaturan > Umum ikut hilang. Fitur teks/terjemahan otomatis memang tidak dipakai.
     transcription: { enabled: false, disableClosedCaptions: true },
     // Pop up chat bawaan Jitsi besar dan bertumpuk. Diganti pop up kecil milik kita (JitsiChatToast).
-    disabledNotifications: ['notify.chatMessages'],
+    // Pemberitahuan "X dikeluarkan oleh Y" juga dimatikan: sambungan lama yang tertinggal dikeluarkan
+    // otomatis (lib/jitsiSession.js), dan pemberitahuan itu hanya membingungkan.
+    disabledNotifications: ['notify.chatMessages', 'notify.kickParticipant'],
     ...(phone ? { mainToolbarButtons: PHONE_MAIN_BUTTONS } : {}),
   }
 }

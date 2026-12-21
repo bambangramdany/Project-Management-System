@@ -11,6 +11,7 @@ import { useLockPageScroll } from '@/components/useLockPageScroll'
 import JitsiChatToast from '@/components/JitsiChatToast'
 import { useJitsiExtras } from '@/components/useJitsiExtras'
 import { jitsiInterfaceConfig, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
+import { leaveJitsi, watchDuplicateSessions } from '@/lib/jitsiSession'
 import MeetingBarButton from '@/components/MeetingBarButton'
 
 export const dynamic = 'force-dynamic'
@@ -92,11 +93,14 @@ export default function MeetingRoomPage() {
     const aid = attendanceIdRef.current
     attendanceIdRef.current = null
     if (aid) postAttendance({ action: 'leave', id: aid }, { beacon })
-    if (apiRef.current) { try { apiRef.current.dispose() } catch {} apiRef.current = null }
+    // Kirim "hangup" dulu supaya server tahu kita keluar (kalau tidak, nama tertinggal dobel di daftar peserta)
+    const api = apiRef.current
+    apiRef.current = null
+    return leaveJitsi(api, { wait: beacon ? 0 : 1500 })
   }, [postAttendance])
 
-  const exitMeeting = useCallback(() => {
-    leaveMeeting()
+  const exitMeeting = useCallback(async () => {
+    await leaveMeeting()
     tokenRef.current = null
     setPhase('lobby')
     load()
@@ -139,6 +143,7 @@ export default function MeetingRoomPage() {
     })
     apiRef.current = api
     extras.attach(api)
+    watchDuplicateSessions(api)
     // Gulir papan presentasi dari pemimpin, lewat jalur data ruang meeting (cepat)
     api.addListener('endpointTextMessageReceived', presentasi.handleEndpointMessage)
     api.addListener('videoConferenceJoined', async () => {
@@ -182,7 +187,9 @@ export default function MeetingRoomPage() {
     reconnectingRef.current = true
     setReconnecting(true)
     try {
-      if (apiRef.current) { try { apiRef.current.dispose() } catch {} apiRef.current = null }
+      const oldApi = apiRef.current
+      apiRef.current = null
+      await leaveJitsi(oldApi)
       if (containerRef.current) containerRef.current.querySelectorAll('iframe').forEach(f => f.remove())
       let data = tokenRef.current
       const r = await fetch(`/api/meetings/${id}/token`, { method: 'POST' })

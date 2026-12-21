@@ -10,6 +10,7 @@ import { useJitsiExtras } from '@/components/useJitsiExtras'
 import { usePresentasi } from '@/components/usePresentasi'
 import { useLockPageScroll } from '@/components/useLockPageScroll'
 import { jitsiInterfaceConfig, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
+import { leaveJitsi, watchDuplicateSessions } from '@/lib/jitsiSession'
 import MeetingBarButton from '@/components/MeetingBarButton'
 
 export const dynamic = 'force-dynamic'
@@ -96,11 +97,14 @@ export default function BriefingPage() {
     const id = attendanceIdRef.current
     attendanceIdRef.current = null
     if (id) postAttendance({ action: 'leave', id }, { beacon })
-    if (apiRef.current) { try { apiRef.current.dispose() } catch {} apiRef.current = null }
+    // Kirim "hangup" dulu supaya server tahu kita keluar (kalau tidak, nama tertinggal dobel di daftar peserta)
+    const api = apiRef.current
+    apiRef.current = null
+    return leaveJitsi(api, { wait: beacon ? 0 : 1500 })
   }, [])
 
-  const exitMeeting = useCallback(() => {
-    leaveMeeting()
+  const exitMeeting = useCallback(async () => {
+    await leaveMeeting()
     tokenRef.current = null
     setPhase('lobby')
     loadStatus()
@@ -146,6 +150,7 @@ export default function BriefingPage() {
     })
     apiRef.current = api
     extras.attach(api)
+    watchDuplicateSessions(api)
     // Gulir papan presentasi dari pemimpin, lewat jalur data ruang meeting (cepat)
     api.addListener('endpointTextMessageReceived', presentasi.handleEndpointMessage)
 
@@ -191,7 +196,9 @@ export default function BriefingPage() {
     reconnectingRef.current = true
     setReconnecting(true)
     try {
-      if (apiRef.current) { try { apiRef.current.dispose() } catch {} apiRef.current = null }
+      const oldApi = apiRef.current
+      apiRef.current = null
+      await leaveJitsi(oldApi)
       if (containerRef.current) containerRef.current.querySelectorAll('iframe').forEach(f => f.remove())
       let data = tokenRef.current
       // Tiket berlaku 3 jam; ambil baru kalau gagal dipakai
