@@ -13,7 +13,7 @@ import { BanknotesIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
 import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
-import { sortByHierarchy } from '@/lib/teamGroups'
+import { sortByHierarchy, roleStyle } from '@/lib/teamGroups'
 
 // Kategori tugas: context untuk semua TaskCard di halaman ini
 const CategoryCtx = createContext({ categoryKey: null, recent: [], saveCategory: async () => ({ ok: false }) })
@@ -147,7 +147,9 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false }) {
     <div className={`rounded-xl border transition-colors ${item.hasTodayUpdate ? 'bg-white border-green-100' : 'bg-white border-gray-100'}`}>
       <div className="flex items-start gap-3 px-3 py-3">
         <div className="flex-1 min-w-0">
-          {item.assignee && !hideAssignee && <p className="text-xs font-semibold text-brand-600 mb-0.5">{item.assignee.name}</p>}
+          {item.assignee && !hideAssignee && (
+            <p className={`text-xs font-semibold mb-0.5 ${roleStyle(item.assignee.role)?.text || 'text-brand-600'}`}>{item.assignee.name}</p>
+          )}
           <p className="text-sm font-medium text-gray-900 leading-tight">{item.title}</p>
           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
             {item.project && !hideProject && (
@@ -1343,6 +1345,7 @@ function groupByProject(items) {
 }
 
 function MemberPersonalTaskTabs({ name, tasks }) {
+  const role = roleStyle(tasks[0]?.assignee?.role)
   const isProjectItem = i => i.kind === 'task' || !!i.project
   const routine = tasks.filter(i => !isProjectItem(i))
   const groups = {
@@ -1363,7 +1366,10 @@ function MemberPersonalTaskTabs({ name, tasks }) {
   return (
     <div className="rounded-xl border border-gray-100 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 bg-gray-50 border-b border-gray-100">
-        <span className="text-xs font-bold text-gray-700">{name}</span>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className={`text-xs font-bold ${role?.text || 'text-gray-700'}`}>{name}</span>
+          {role && <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${role.chip}`}>{role.label}</span>}
+        </div>
         {allDoneAll && <span className="text-xs font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">✓ Semua selesai</span>}
       </div>
       {tabDefs.length > 0 && (
