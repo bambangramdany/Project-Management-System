@@ -2,6 +2,7 @@ import webpush from 'web-push'
 import { prisma } from '@/lib/prisma'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { ensureBriefingTable, isBriefingExempt } from '@/lib/briefing'
+import { sendToDailyGroup, dailyGroupMessage } from '@/lib/waGroup'
 
 // Web Push dari PWA (tanpa layanan pihak ketiga). Kunci VAPID dibuat otomatis sekali dan
 // disimpan di AppSetting, kecuali VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY diisi di Vercel env.
@@ -178,6 +179,11 @@ export async function runDailyPush(slot, { now = Date.now(), dryRun = false } = 
   } catch {
     return { slot, date, skipped: 'sudah terkirim hari ini' }
   }
-  const result = await sendPushToUsers(recipients, { title: cfg.title, body: cfg.body, url: cfg.url, tag: `daily-${slot}` }, { ttl: cfg.ttl })
-  return { slot, date, ...result }
+  // Push ke HP dan pesan ke grup WA (bila grup sudah dipilih di Pengaturan) berjalan bersamaan
+  const [push, group] = await Promise.all([
+    sendPushToUsers(recipients, { title: cfg.title, body: cfg.body, url: cfg.url, tag: `daily-${slot}` }, { ttl: cfg.ttl }),
+    sendToDailyGroup({ type: `WA_GROUP_DAILY_${slot.toUpperCase()}`, title: cfg.title, message: dailyGroupMessage(slot) })
+      .catch(e => ({ ok: false, detail: String(e?.message || e) })),
+  ])
+  return { slot, date, ...push, group }
 }

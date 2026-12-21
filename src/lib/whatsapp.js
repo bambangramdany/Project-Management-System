@@ -50,3 +50,51 @@ export async function sendWhatsapp({ phone, message }) {
     return { status: false, reason: String(e?.message || e) }
   }
 }
+
+// ── Grup WhatsApp ────────────────────────────────────────────────────────────
+// Fonnte hanya bisa mengirim ke grup yang nomor perangkatnya menjadi anggota.
+// Daftar grup: fetch-group memperbarui daftar di Fonnte, lalu get-whatsapp-group membacanya.
+
+async function fonntePost(path, body) {
+  const token = process.env.FONNTE_TOKEN
+  if (!token) return { status: false, reason: 'FONNTE_TOKEN not set' }
+  try {
+    const res = await fetch(`https://api.fonnte.com/${path}`, {
+      method: 'POST',
+      headers: { Authorization: token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    return await res.json()
+  } catch (e) {
+    console.error(`[whatsapp] ${path} failed:`, e)
+    return { status: false, reason: String(e?.message || e) }
+  }
+}
+
+export function isWaGroupId(id) {
+  return typeof id === 'string' && /^[0-9-]+@g\.us$/.test(id)
+}
+
+/** Nomor perangkat Fonnte dan paketnya (tanpa token). */
+export async function fonnteDeviceInfo() {
+  const d = await fonntePost('device')
+  return { number: d?.device || null, status: d?.device_status || null, package: d?.package || null }
+}
+
+/** Daftar grup yang diikuti nomor Fonnte: [{ id, name }]. */
+export async function listWaGroups() {
+  const refreshed = await fonntePost('fetch-group')
+  const r = await fonntePost('get-whatsapp-group')
+  if (!r?.status || !Array.isArray(r.data)) {
+    return { ok: false, groups: [], reason: r?.detail || r?.reason || refreshed?.detail || 'Gagal mengambil daftar grup' }
+  }
+  const groups = r.data.filter(g => isWaGroupId(g?.id)).map(g => ({ id: g.id, name: String(g.name || g.id) }))
+  return { ok: true, groups }
+}
+
+export async function sendWhatsappGroup({ groupId, message }) {
+  if (!isWaGroupId(groupId)) return { status: false, reason: 'invalid group id' }
+  const data = await fonntePost('send', { target: groupId, message })
+  if (!data?.status) console.error('[whatsapp] Fonnte group error:', groupId, data)
+  return data
+}

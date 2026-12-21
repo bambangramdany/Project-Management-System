@@ -74,7 +74,7 @@ export default function Navbar() {
   const canSeeCash = session?.user.role === 'OWNER' || session?.user.role === 'FINANCE' || isFinanceDirector(session?.user)
   const canSeeFinanceStaff = canSeeCash || session?.user.role === 'FINANCE_STAFF'
   const visibleItems = NAV_ITEMS.filter(item => {
-    if (item.settingsOnly) return session?.user.role === 'OWNER' || canSeeAudit
+    if (item.settingsOnly) return ['OWNER', 'DIRECTOR'].includes(session?.user.role) || canSeeAudit
     if (item.cashOnly) return canSeeCash
     if (item.financeStaffOk) return canSeeFinanceStaff
     if (item.financeOpsOk) return canSeeCash || session?.user.role === 'DIRECTOR'
