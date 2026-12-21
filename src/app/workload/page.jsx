@@ -11,6 +11,7 @@ import { CROSS_TEAM_PM_EMAIL, canScoreKpi, isFinanceDirector } from '@/lib/rbac'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiPanel from '@/components/KpiPanel'
+import WorkloadTimeline from '@/components/WorkloadTimeline'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
 
@@ -283,7 +284,7 @@ export default function WorkloadPage() {
               Timeline Project hanya tampil di layar laptop.
             </p>
             <div className="hidden sm:block">
-              <GanttView workload={workload} dateFrom={dateFrom} dateTo={dateTo} />
+              <WorkloadTimeline workload={workload} loadColor={LOAD_COLOR} initialDivisi={filterDivisi} />
             </div>
           </>
         )}
@@ -755,210 +756,6 @@ function UserDetail({ data, session, teamList = [], canReassign = false }) {
           <p className="text-sm text-gray-400 text-center py-4">Tidak ada project aktif</p>
         )}
       </div>
-    </div>
-  )
-}
-
-// Gantt / Timeline view
-const STATUS_GANTT_COLOR = {
-  HOLD: 'bg-gray-300',
-  PITCHING: 'bg-blue-400',
-  WAITING_PITCH_RESULT: 'bg-yellow-400',
-  PREPARATION: 'bg-orange-400',
-  EVENT_DAY: 'bg-purple-500',
-  REPORTING: 'bg-indigo-400',
-  INVOICING: 'bg-teal-400',
-  DONE: 'bg-green-400',
-  FAILED: 'bg-red-300',
-  CANCELED: 'bg-slate-300',
-}
-
-function GanttView({ workload, dateFrom, dateTo }) {
-  const [groupBy, setGroupBy] = useState('person') // 'person' | 'division'
-  const [ganttFrom, setGanttFrom] = useState(dateFrom || new Date().toISOString().slice(0, 10))
-  const [ganttTo, setGanttTo] = useState(dateTo || new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10))
-  const [hovered, setHovered] = useState(null)
-  const [selected, setSelected] = useState(null) // project yang diketuk (HP tidak punya hover)
-
-  const startD = new Date(ganttFrom)
-  const endD = new Date(new Date(ganttTo).setHours(23,59,59,999))
-  const totalDays = Math.max(1, Math.ceil((endD - startD) / 86400000))
-
-  // Collect unique projects across all users
-  const allProjects = []
-  const seen = new Set()
-  for (const w of workload) {
-    for (const p of (w.projects || [])) {
-      if (!seen.has(p.id) && (p.startDate || p.endDate)) {
-        seen.add(p.id)
-        allProjects.push({ ...p, picName: workload.find(x => x.projects?.some(pp => pp.id === p.id && pp.isPic))?.user?.name })
-      }
-    }
-  }
-
-  // Build rows
-  const rows = groupBy === 'person'
-    ? workload.filter(w => (w.projects || []).some(p => p.startDate || p.endDate)).map(w => ({
-        label: w.user.name,
-        sub: w.user.jobTitle || w.user.role,
-        divisi: w.user.divisi,
-        projects: (w.projects || []).filter(p => p.startDate || p.endDate),
-        loadScore: w.loadScore,
-      }))
-    : (() => {
-        const byDiv = {}
-        for (const w of workload) {
-          const d = w.user.divisi || 'Lainnya'
-          if (!byDiv[d]) byDiv[d] = { label: d, sub: 'Divisi', divisi: d, projects: [], loadScore: 0, count: 0 }
-          byDiv[d].count++
-          byDiv[d].loadScore += w.loadScore
-          for (const p of (w.projects || [])) {
-            if ((p.startDate || p.endDate) && !byDiv[d].projects.find(x => x.id === p.id)) {
-              byDiv[d].projects.push(p)
-            }
-          }
-        }
-        return Object.values(byDiv).map(d => ({ ...d, loadScore: d.count > 0 ? d.loadScore / d.count : 0 }))
-      })()
-
-  function barStyle(p) {
-    const ps = p.startDate ? new Date(p.startDate) : startD
-    const pe = p.endDate ? new Date(new Date(p.endDate).setHours(23,59,59,999)) : endD
-    const left = Math.max(0, Math.min(100, ((ps - startD) / (endD - startD)) * 100))
-    const right = Math.max(0, Math.min(100, ((endD - pe) / (endD - startD)) * 100))
-    const width = Math.max(1, 100 - left - right)
-    return { left: `${left}%`, width: `${width}%` }
-  }
-
-  // Month tick markers
-  const monthTicks = []
-  const cur = new Date(startD.getFullYear(), startD.getMonth(), 1)
-  while (cur <= endD) {
-    const pct = ((cur - startD) / (endD - startD)) * 100
-    if (pct >= 0 && pct <= 92) {
-      monthTicks.push({ pct, label: cur.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }) })
-    }
-    cur.setMonth(cur.getMonth() + 1)
-  }
-
-  // Today marker
-  const todayPct = ((new Date() - startD) / (endD - startD)) * 100
-  const showToday = todayPct >= 0 && todayPct <= 100
-
-  const selectedProject = selected ? allProjects.find(p => p.id === selected) : null
-  const fmtD = d => d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '?'
-
-  return (
-    <div className="card p-4 space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-bold text-gray-800 flex items-center gap-2">Timeline Project</h2>
-        <div className="flex gap-1 ml-auto">
-          {[{k:'person',l:'Per Orang'},{k:'division',l:'Per Divisi'}].map(g => (
-            <button key={g.k} onClick={() => setGroupBy(g.k)}
-              className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${groupBy === g.k ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
-              {g.l}
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-2 text-xs items-center w-full sm:w-auto">
-          <input aria-label="Timeline dari" type="date" className="input text-xs py-1 min-w-0 flex-1 sm:flex-none sm:w-auto" value={ganttFrom} onChange={e => setGanttFrom(e.target.value)} />
-          <span className="text-gray-400">–</span>
-          <input aria-label="Timeline sampai" type="date" className="input text-xs py-1 min-w-0 flex-1 sm:flex-none sm:w-auto" value={ganttTo} onChange={e => setGanttTo(e.target.value)} />
-        </div>
-      </div>
-
-      {rows.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-8">Tidak ada project dengan tanggal dalam rentang ini.</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <div className="flex gap-2 sm:min-w-[600px]">
-          <div className="w-20 sm:w-36 shrink-0" />
-          <div className="relative flex-1 h-6 border-b border-gray-200 mb-1">
-            {monthTicks.map((t, i) => (
-              <div key={i} className="absolute top-0 flex flex-col items-start" style={{ left: `${t.pct}%` }}>
-                <div className="h-full border-l border-dashed border-gray-200" />
-                <span className="text-xs text-gray-400 pl-1 whitespace-nowrap">{t.label}</span>
-              </div>
-            ))}
-            {showToday && (
-              <div className="absolute top-0 bottom-0 border-l-2 border-red-400 border-dashed" style={{ left: `${todayPct}%` }} />
-            )}
-          </div>
-          <div className="hidden sm:block w-8 shrink-0" />
-          </div>
-
-          <div className="space-y-1.5 sm:min-w-[600px]">
-            {rows.map((row, ri) => (
-              <div key={ri} className="flex items-start gap-2">
-                <div className="w-20 sm:w-36 shrink-0 pt-1 min-w-0">
-                  <p className="text-xs font-semibold text-gray-800 truncate">{row.label}</p>
-                  <p className="text-xs text-gray-500 truncate">{row.sub}</p>
-                  <span className={`sm:hidden inline-block mt-0.5 text-xs font-bold px-1.5 py-0.5 rounded ${LOAD_COLOR(row.loadScore)}`}>
-                    {formatScore(row.loadScore)}
-                  </span>
-                </div>
-                <div className="flex-1 min-w-0 relative rounded bg-gray-50 border border-gray-100" style={{ height: `${Math.max(32, row.projects.length * 24 + 4)}px` }}>
-                  {showToday && (
-                    <div className="absolute top-0 bottom-0 w-px bg-red-300 opacity-50 z-10" style={{ left: `${todayPct}%` }} />
-                  )}
-                  {row.projects.map((p, pi) => {
-                    const style = barStyle(p)
-                    const color = STATUS_GANTT_COLOR[p.status] || 'bg-gray-300'
-                    const isHov = hovered === p.id || selected === p.id
-                    return (
-                      <button type="button" key={p.id}
-                        onMouseEnter={() => setHovered(p.id)}
-                        onMouseLeave={() => setHovered(null)}
-                        onClick={() => setSelected(selected === p.id ? null : p.id)}
-                        aria-label={`${p.code} ${p.name}`}
-                        className={`absolute rounded-sm text-white text-xs font-medium overflow-hidden text-ellipsis whitespace-nowrap px-1 text-left leading-5 transition-all ${color} ${isHov ? 'z-20 shadow-lg ring-2 ring-brand-900 opacity-100' : 'opacity-80'}`}
-                        style={{ ...style, top: `${pi * 24 + 4}px`, height: '20px' }}
-                        title={`${p.code} · ${p.name}\n${p.startDate ? new Date(p.startDate).toLocaleDateString('id-ID') : '?'} → ${p.endDate ? new Date(p.endDate).toLocaleDateString('id-ID') : '?'}\nStatus: ${STATUS_LABEL[p.status] || p.status}`}
-                      >
-                        {p.code}
-                      </button>
-                    )
-                  })}
-                </div>
-                <div className={`hidden sm:block w-8 text-center shrink-0 text-xs font-bold px-1.5 py-0.5 rounded mt-1 ${LOAD_COLOR(row.loadScore)}`}>
-                  {formatScore(row.loadScore)}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {selectedProject ? (
-            <div className="mt-3 rounded-xl bg-brand-50 px-3 py-2.5 flex items-start gap-3">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-gray-900">{selectedProject.code} · {selectedProject.name}</p>
-                <p className="text-xs text-gray-600 mt-0.5">
-                  {fmtD(selectedProject.startDate)} – {fmtD(selectedProject.endDate)} · {STATUS_LABEL[selectedProject.status] || selectedProject.status}
-                  {selectedProject.picName ? ` · PIC ${selectedProject.picName}` : ''}
-                </p>
-                <Link href={`/projects/${selectedProject.id}`} className="text-xs font-semibold text-brand-600 hover:underline mt-1 inline-block">Buka project</Link>
-              </div>
-              <button type="button" onClick={() => setSelected(null)} aria-label="Tutup detail" className="text-gray-400 hover:text-gray-600 text-sm px-1">✕</button>
-            </div>
-          ) : (
-            <p className="mt-3 text-xs text-gray-500">Ketuk bar untuk lihat detail project.</p>
-          )}
-
-          <div className="flex flex-wrap gap-x-3 gap-y-1.5 mt-3 text-xs text-gray-500">
-            {showToday && (
-              <span className="flex items-center gap-1">
-                <span className="w-0.5 h-3 bg-red-400 inline-block" />
-                Hari ini
-              </span>
-            )}
-            {Object.entries(STATUS_GANTT_COLOR).map(([s, c]) => (
-              <span key={s} className="flex items-center gap-1">
-                <span className={`w-3 h-2 rounded-sm inline-block ${c}`} />
-                {STATUS_LABEL[s] || s}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   )
 }
