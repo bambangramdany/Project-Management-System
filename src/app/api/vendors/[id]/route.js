@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { logAudit } from '@/lib/audit'
+import { removeVendorFiles } from '@/lib/vendorFileStorage'
 import { NextResponse } from 'next/server'
 
 const ALLOWED = [
@@ -52,6 +53,7 @@ export async function DELETE(req, { params }) {
   if (!existing) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
 
   await prisma.vendor.delete({ where: { id: params.id } })
+  await removeVendorFiles(existing)
 
   await logAudit({
     userId: session.user.id, action: 'VENDOR_DELETE', entity: 'Vendor', entityId: params.id,
