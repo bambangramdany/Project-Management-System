@@ -9,6 +9,7 @@ const REASON_MESSAGE = {
   NO_TASK: 'Siapkan rencana kerja hari ini: tulis apa yang akan kamu kerjakan hari ini di halaman Tugas, supaya bisa dibahas saat briefing.',
   NOT_CONFIGURED: 'Meeting belum bisa dipakai: kunci JaaS belum dipasang di Vercel.',
   IMPERSONATING: 'Tidak bisa masuk briefing di mode pengawasan.',
+  NOT_OPEN: 'Ruang Morning Briefing dibuka pukul 07.30 WIB.',
   CLOSED: 'Ruang briefing sudah ditutup pukul 08.10 WIB. Bila berhalangan, kabari HRD.',
   ENDED: 'Morning Briefing hari ini sudah selesai. Ruang ditutup untuk semua pukul 08.30 WIB.',
   KEY_FORMAT: 'Private key JaaS di Vercel tidak terbaca. Salin ulang seluruh isi file dari baris BEGIN sampai END.',

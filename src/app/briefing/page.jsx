@@ -60,6 +60,13 @@ export default function BriefingPage() {
   }, [])
 
   useEffect(() => { if (authStatus === 'authenticated') loadStatus() }, [authStatus, loadStatus])
+  // Menunggu ruang dibuka 07.30: cek ulang tiap 30 detik supaya tombol aktif tanpa muat ulang halaman
+  const waitingOpen = info?.reason === 'NOT_OPEN'
+  useEffect(() => {
+    if (!waitingOpen) return
+    const t = setInterval(loadStatus, 30 * 1000)
+    return () => clearInterval(t)
+  }, [waitingOpen, loadStatus])
 
   const [waitingBusy, setWaitingBusy] = useState(false)
   const [waitingError, setWaitingError] = useState('')
@@ -300,6 +307,14 @@ export default function BriefingPage() {
         <p className="text-sm font-bold text-red-800">Private key JaaS tidak terbaca</p>
         <p className="mt-1 text-sm text-red-800">Isi JAAS_PRIVATE_KEY di Vercel belum lengkap atau rusak. Salin ulang seluruh isi file private key, dari baris BEGIN sampai END, lalu deploy ulang.</p>
       </div>
+    ) : info.reason === 'NOT_OPEN' ? (
+      <div className="rounded-2xl border border-gray-300 bg-white p-4">
+        <p className="text-sm font-bold text-gray-800">Ruang briefing dibuka pukul 07.30 WIB</p>
+        <p className="mt-1 text-sm text-gray-600">Tombol masuk aktif sendiri pukul 07.30 WIB. Briefing mulai pukul 08.00 WIB.</p>
+        {!info.direksi && info.todayTasks < 1 && (
+          <p className="mt-2 text-sm text-gray-600">Sambil menunggu, tulis rencana kerja hari ini di <Link href="/my-tasks" className="font-semibold text-brand-700 hover:underline">halaman Tugas</Link>, karena tombol masuk baru aktif setelah rencanamu terisi.</p>
+        )}
+      </div>
     ) : info.reason === 'ENDED' ? (
       <div className="rounded-2xl border border-gray-300 bg-white p-4">
         <p className="text-sm font-bold text-gray-800">Morning Briefing hari ini sudah selesai</p>
@@ -335,7 +350,7 @@ export default function BriefingPage() {
         <div className="card p-4">
           <p className="text-sm font-semibold text-gray-800">Ketentuan Morning Briefing</p>
           <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-gray-600">
-            <li>Diadakan setiap hari kerja pukul 08.00 WIB.</li>
+            <li>Diadakan setiap hari kerja pukul 08.00 WIB. Ruang dibuka mulai 07.30 WIB.</li>
             <li>Masuk ruang otomatis tercatat sebagai check-in pagi.</li>
             <li>Ruang ditutup pukul 08.10 WIB. Karyawan yang belum masuk dicatat mangkir.</li>
             <li>Briefing selesai pukul 08.30 WIB. Setelah itu ruang ditutup untuk semua.</li>
