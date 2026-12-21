@@ -4,7 +4,24 @@
 // waktunya diselaraskan. Ini jalan di HP juga, beda dengan share layar + suara tab.
 export const JITSI_TOOLBAR = ['microphone', 'camera', 'desktop', 'sharedvideo', 'chat', 'raisehand', 'participants-pane', 'tileview', 'settings', 'hangup']
 
+// HP = layar sempit (di bawah 768px).
+export function isPhoneScreen() {
+  return typeof window !== 'undefined' && Math.min(window.innerWidth || 0, window.screen?.width || Infinity) < 768
+}
+
+// Di HP share layar tidak jalan dengan baik, jadi tombolnya tidak ditampilkan.
+// Tombol utama di bawah diatur sendiri supaya "Tampilan ubin" tetap kelihatan, sisanya
+// (Bagikan video, Angkat tangan, Pengaturan) ada di menu titik tiga.
+const PHONE_TOOLBAR = JITSI_TOOLBAR.filter(b => b !== 'desktop')
+const PHONE_MAIN_BUTTONS = [
+  ['microphone', 'camera', 'chat', 'participants-pane', 'tileview', 'raisehand'],
+  ['microphone', 'camera', 'chat', 'participants-pane', 'tileview'],
+  ['microphone', 'camera', 'chat', 'participants-pane'],
+  ['microphone', 'camera', 'chat'],
+]
+
 export function jitsiConfigOverwrite(subject) {
+  const phone = isPhoneScreen()
   return {
     startWithAudioMuted: true,
     startWithVideoMuted: true,
@@ -13,9 +30,20 @@ export function jitsiConfigOverwrite(subject) {
     subject,
     readOnlyName: true,
     disableInviteFunctions: true,
-    toolbarButtons: JITSI_TOOLBAR,
+    toolbarButtons: phone ? PHONE_TOOLBAR : JITSI_TOOLBAR,
+    // Toolbar bawah selalu tampil, tidak hilang sendiri.
+    toolbarConfig: { alwaysVisible: true, autoHideWhileChatIsOpen: false },
+    // Pilihan "Show subtitles on stage" di Pengaturan > Umum ikut hilang. Fitur teks/terjemahan otomatis memang tidak dipakai.
+    transcription: { enabled: false, disableClosedCaptions: true },
     // Pop up chat bawaan Jitsi besar dan bertumpuk. Diganti pop up kecil milik kita (JitsiChatToast).
     disabledNotifications: ['notify.chatMessages'],
+    ...(phone ? {
+      mainToolbarButtons: PHONE_MAIN_BUTTONS,
+      // Baris emoji di menu titik tiga memakan hampir seluruh tinggi menu saat papan presentasi terbuka
+      // (area video jadi pendek), sehingga pilihan lain tidak kelihatan. Di HP emoji dimatikan;
+      // Angkat tangan tetap ada sebagai pilihan biasa.
+      disableReactions: true,
+    } : {}),
   }
 }
 
@@ -24,8 +52,7 @@ export const JITSI_INTERFACE = { MOBILE_APP_PROMO: false, SHOW_JITSI_WATERMARK: 
 // Di HP (layar sempit): share screen/pembicara besar di atas, peserta berjajar di bawah dan bisa digeser.
 // Laptop tetap memakai kolom peserta di kanan (bawaan Jitsi).
 export function jitsiInterfaceConfig() {
-  const phone = typeof window !== 'undefined' && Math.min(window.innerWidth || 0, window.screen?.width || Infinity) < 768
-  return phone
+  return isPhoneScreen()
     ? { ...JITSI_INTERFACE, VERTICAL_FILMSTRIP: false, FILM_STRIP_MAX_HEIGHT: 110 }
     : JITSI_INTERFACE
 }
