@@ -14,6 +14,7 @@ import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOU
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 import { sortByHierarchy, roleStyle } from '@/lib/teamGroups'
+import { projectLabel } from '@/lib/projectLabel'
 
 // Kategori tugas: context untuk semua TaskCard di halaman ini
 const CategoryCtx = createContext({ categoryKey: null, recent: [], saveCategory: async () => ({ ok: false }) })
@@ -169,7 +170,7 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
           <span className="text-sm font-medium text-gray-900">{item.title}</span>
           {timingLabel && <>{sep}<span className="font-semibold text-orange-600">{timingLabel}</span></>}
           {item.project && !hideProject && (
-            <>{sep}<Link href={`/projects/${item.project.id}`} className="text-brand-500 hover:underline">{item.project.code} · {item.project.name}</Link></>
+            <>{sep}<Link href={`/projects/${item.project.id}`} className="text-brand-500 hover:underline">{projectLabel(item.project, item.clientName)}</Link></>
           )}
           {savedAtStr && <>{sep}<span className="text-gray-500">Update {savedAtStr}</span></>}
           {sep}
@@ -308,8 +309,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
             <p className="font-semibold text-gray-900 leading-tight">{item.title}</p>
             {item.project ? (
               <Link href={`/projects/${item.project.id}`} className="text-xs text-brand-500 hover:underline mt-0.5 block">
-                {item.project.code} · {item.project.name}
-                {item.clientName ? ` · ${item.clientName}` : ''}
+                {projectLabel(item.project, item.clientName)}
               </Link>
             ) : (item.clientName || item.projectName) ? (
               <p className="text-xs text-gray-400 mt-0.5">{[item.clientName, item.projectName].filter(Boolean).join(' · ')}</p>
@@ -1174,7 +1174,7 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
           <select className="select w-full" value={projectId} onChange={e => setProjectId(e.target.value)}>
             <option value="">Tanpa project</option>
             {(projectOptions || []).map(p => (
-              <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
+              <option key={p.id} value={p.id}>{p.label || projectLabel(p)}</option>
             ))}
           </select>
         </label>
@@ -1220,7 +1220,7 @@ function FilterSort({ items, children }) {
 
   // Kumpulkan daftar project unik dari items
   const projectOptions = [...new Map(
-    items.flatMap(i => i.project ? [{ id: i.project.id, label: `${i.project.code} · ${i.project.name}` }] : [])
+    items.flatMap(i => i.project ? [{ id: i.project.id, label: projectLabel(i.project, i.clientName) }] : [])
   .map(p => [p.id, p])).values()]
 
   const filtered = items
@@ -1284,7 +1284,7 @@ function FilterSort({ items, children }) {
 function ProjectSubGroup({ projectKey, items, onSave }) {
   const [open, setOpen] = useState(false)
   const doneCount = items.filter(i => i.hasTodayUpdate).length
-  // projectKey: "P-038 · Subdealer Gathering" or "(Tanpa Project)"
+  // projectKey: "Midea - Strategic Town Hall" (klien - project) atau "(Tanpa Project)"
   return (
     <div className="rounded-xl border border-gray-100 overflow-hidden">
       <button onClick={() => setOpen(v => !v)}
@@ -1380,7 +1380,7 @@ function MemberPersonalTaskTabs({ name, tasks }) {
                 <div key={key}>
                   <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-white/50">
                     <Link href={`/projects/${project.id}`} className="text-xs font-bold text-gray-700 hover:underline truncate">
-                      {project.code} · {project.name}
+                      {project.code === '-' ? project.name : projectLabel(project)}
                     </Link>
                     <span className="text-xs text-gray-400 shrink-0">{pItems.filter(i => i.hasTodayUpdate).length}/{pItems.length}</span>
                   </div>
@@ -1412,6 +1412,7 @@ function DivisionGroup({ group, onSave }) {
     const q = search.toLowerCase()
     const matchName = !q || i.title.toLowerCase().includes(q) || (i.assignee?.name || '').toLowerCase().includes(q)
       || (i.project?.name || '').toLowerCase().includes(q) || (i.project?.code || '').toLowerCase().includes(q)
+      || (i.project?.client?.name || '').toLowerCase().includes(q)
     const matchStatus = statusFilter === 'all' || (statusFilter === 'updated' ? i.hasTodayUpdate : !i.hasTodayUpdate)
     return matchName && matchStatus
   })
@@ -1420,7 +1421,7 @@ function DivisionGroup({ group, onSave }) {
   const projectGroups = []
   const seen = {}
   for (const item of filtered) {
-    const key = item.project ? `${item.project.code} · ${item.project.name}` : '(Tanpa Project)'
+    const key = item.project ? projectLabel(item.project, item.clientName) : '(Tanpa Project)'
     if (!seen[key]) { seen[key] = []; projectGroups.push(key) }
     seen[key].push(item)
   }
