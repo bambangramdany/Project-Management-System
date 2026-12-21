@@ -80,6 +80,9 @@ export async function GET() {
   const teamDivisions = getTeamDivisions(session.user)
 
   // OWNER: task sendiri (atas, editable) + monitoring semua tim (bawah, read-only)
+  // Tanpa batas jumlah (take): urutan dueDate asc menaruh tugas tanpa tenggat
+  // (mis. tugas Harian yang baru dibuat) di paling akhir, jadi batas 300 dulu
+  // memotong tugas terbaru tim dan tugas hari ini tidak tampil di Tugas Saya.
   if (teamDivisions === null) {
     const DIV_ORDER = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
     const [myOwnTasks, myOwnPersonalTasks, allTasks, allPersonalTasks, memberProjects] = await Promise.all([
@@ -111,7 +114,6 @@ export async function GET() {
           progressUpdates: { select: { userId: true, status: true, note: true, date: true, createdAt: true, updatedAt: true }, orderBy: { date: 'desc' }, take: 1 },
         },
         orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
-        take: 300,
       }),
       // Personal task tim (exclude OWNER dan dirinya sendiri)
       prisma.personalTask.findMany({
@@ -124,7 +126,6 @@ export async function GET() {
           progressUpdates: { select: { userId: true, status: true, note: true, date: true, createdAt: true, updatedAt: true }, orderBy: { date: 'desc' }, take: 1 },
         },
         orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
-        take: 300,
       }),
       // Untuk OWNER: ambil 50 project aktif terbaru (hindari DONE/CANCELED/FAILED)
       prisma.project.findMany({
