@@ -1697,7 +1697,7 @@ const TIMING_TAB_DEFS = [
     badge:  'bg-gray-200 text-gray-600' },
 ]
 
-function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
+function PersonalTaskTabs({ tasks, onSave, onDelete, jump }) {
   const groups = {
     daily:    tasks.filter(i => i.timing === 'daily'),
     weekly:   tasks.filter(i => i.timing === 'weekly'),
@@ -1709,6 +1709,11 @@ function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
   const tabDefs = TIMING_TAB_DEFS.filter(t => groups[t.key].length > 0)
   const [activeTab, setActiveTab] = useState(tabDefs[0]?.key || 'other')
   useRevealTarget(tasks, it => setActiveTab(it.timing || 'other'))
+
+  // Form "Tambah tugas personal" ada di atas halaman; setelah tugas ditambah, buka tab frekuensinya
+  useEffect(() => {
+    if (jump?.timing) setActiveTab(jump.timing)
+  }, [jump])
 
   // If the active tab becomes empty (e.g. task deleted), fall back
   const resolvedTab = tabDefs.find(t => t.key === activeTab) ? activeTab : tabDefs[0]?.key
@@ -1741,16 +1746,7 @@ function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
         })}
       </div>
 
-      {/* AddTaskForm — always visible at top, above task list */}
-      <div className="px-4 pt-4">
-        <AddTaskForm
-          projectOptions={projectOptions}
-          defaultTiming="daily"
-          onAdd={(item) => { onAdd(item); setActiveTab(item.timing || 'other') }}
-        />
-      </div>
-
-      <div className="px-4 pb-4 pt-3">
+      <div className="px-4 pb-4 pt-4">
         {items.length > 0 ? (
           <div className="space-y-2">
             {items.map(item => (
@@ -1811,6 +1807,7 @@ function MyTasksPageBody() {
   const [hasFinanceMeeting, setHasFinanceMeeting] = useState(false)
   const [sharingSessions, setSharingSessions] = useState([])
   const [todayEvents, setTodayEvents] = useState([])
+  const [tabJump, setTabJump] = useState(null)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -1921,6 +1918,19 @@ function MyTasksPageBody() {
     )
   }
 
+  // Tombol "Tambah tugas personal": paling atas di semua tampilan, tepat di atas banner check-in
+  const addTaskTop = (
+    <AddTaskForm
+      projectOptions={data.projectOptions}
+      defaultTiming="daily"
+      onAdd={async (item) => {
+        const ok = await addPersonalTask(item)
+        if (ok !== false) setTabJump({ timing: item.timing || 'other', n: Date.now() })
+        return ok
+      }}
+    />
+  )
+
   // OWNER VIEW: task sendiri (editable) + monitoring tim (read-only)
   if (data.mode === 'owner') {
     const myItems        = data.myItems || []
@@ -1963,6 +1973,7 @@ function MyTasksPageBody() {
             )}
           </div>
 
+          {addTaskTop}
           <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={ownerAllTasksDone} />
           <MeetingRow showFinance={hasFinanceMeeting} checkIn={checkIn} briefingLog={briefingLog} />
 
@@ -2009,7 +2020,7 @@ function MyTasksPageBody() {
           {/* Task project yang di-assign ke OWNER */}
           <MyProjectTaskList items={myProjectTasks} onSave={saveProgress} title="Task Project Saya" />
 
-          <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
+          <PersonalTaskTabs tasks={myPersonalTasks} onSave={saveProgress} onDelete={removePersonalTask} jump={tabJump} />
 
           {/* Monitoring tim — read-only, selalu tampil */}
           <div>
@@ -2140,6 +2151,7 @@ function MyTasksPageBody() {
             )}
           </div>
 
+          {addTaskTop}
           <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={teamLeadAllTasksDone} />
           <MeetingRow showFinance={hasFinanceMeeting} checkIn={checkIn} briefingLog={briefingLog} />
 
@@ -2188,7 +2200,7 @@ function MyTasksPageBody() {
           <MyProjectTaskList items={myProjectTasks} onSave={saveProgress} title="Task Project Saya" />
 
           {/* Personal tasks — team_lead */}
-          <PersonalTaskTabs tasks={myPersonalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
+          <PersonalTaskTabs tasks={myPersonalTasks} onSave={saveProgress} onDelete={removePersonalTask} jump={tabJump} />
 
           {data.groups.length > 0 && (
             <div>
@@ -2268,6 +2280,7 @@ function MyTasksPageBody() {
           )}
         </div>
 
+        {addTaskTop}
         {/* Check-in + Briefing */}
         <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={personalAllTasksDone} />
         {/* Morning Briefing + Finance Meeting Mingguan */}
@@ -2322,7 +2335,7 @@ function MyTasksPageBody() {
         <MyProjectTaskList items={projectTasks} onSave={saveProgress} />
 
         {/* Personal tasks — personal mode */}
-        <PersonalTaskTabs tasks={personalTasks} projectOptions={data.projectOptions} onSave={saveProgress} onDelete={removePersonalTask} onAdd={addPersonalTask} />
+        <PersonalTaskTabs tasks={personalTasks} onSave={saveProgress} onDelete={removePersonalTask} jump={tabJump} />
 
         {sharingSessions.filter(s => s.status === 'UPCOMING').length > 0 && (
           <CollapsibleSection title="Jadwal Sharing Session" count={sharingSessions.filter(s => s.status === 'UPCOMING').length}>
