@@ -102,7 +102,7 @@ function ProgressRing({ done, total }) {
 
 // ReadOnlyTaskCard (monitoring — dengan panel komentar)
 
-function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false }) {
+function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tint = '' }) {
   const lastStatus = STATUS_MAP[item.latestUpdate?.status]
   const savedAtStr = item.latestUpdate?.savedAt
     ? new Date(item.latestUpdate.savedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB'
@@ -143,70 +143,50 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false }) {
     setSending(false)
   }
 
-  return (
-    <div className={`rounded-xl border transition-colors ${item.hasTodayUpdate ? 'bg-white border-green-100' : 'bg-white border-gray-100'}`}>
-      <div className="flex items-start gap-3 px-3 py-3">
-        <div className="flex-1 min-w-0">
-          {item.assignee && !hideAssignee && (
-            <p className={`text-xs font-semibold mb-0.5 ${roleStyle(item.assignee.role)?.text || 'text-brand-600'}`}>{item.assignee.name}</p>
-          )}
-          <p className="text-sm font-medium text-gray-900 leading-tight">{item.title}</p>
-          <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-            {item.project && !hideProject && (
-              <Link href={`/projects/${item.project.id}`} className="text-xs text-brand-500 hover:underline">
-                {item.project.code} · {item.project.name}
-              </Link>
-            )}
-            {item.timing && (() => {
-              const t = { daily: 'Harian', weekly: 'Mingguan', monthly: 'Bulanan', yearly: 'Tahunan', periodic: 'Berkala' }[item.timing]
-              return t ? <span className="text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-200 px-1.5 py-0.5 rounded-md">{t}</span> : null
-            })()}
-          </div>
-          {savedAtStr && <p className="text-xs text-gray-400 mt-0.5">Update: {savedAtStr}</p>}
-        </div>
-        {lastStatus ? (
-          <div className="flex flex-col items-end gap-1 shrink-0">
-            <span className={`text-xs px-2 py-1 rounded-lg font-semibold ${lastStatus.bg} ${lastStatus.text} border ${lastStatus.border}`}>
-              {lastStatus.label}
-            </span>
-            {item.latestUpdate?.note && (
-              <p className="text-xs text-gray-400 max-w-[120px] text-right line-clamp-2">{item.latestUpdate.note}</p>
-            )}
-            {(() => {
-              if (!item.dueDate) return null
-              const overdueDays = Math.floor((Date.now() - new Date(item.dueDate)) / 86400000)
-              return overdueDays > 0 ? (
-                <span className="text-xs font-semibold text-red-500">⚠ Terlambat {overdueDays} hari</span>
-              ) : null
-            })()}
-          </div>
-        ) : (
-          <div className="flex flex-col items-end gap-0.5 shrink-0">
-            <span className="text-xs px-2 py-1 rounded-lg font-semibold bg-gray-100 text-gray-400">Belum update</span>
-            {(() => {
-              if (item.dueDate) {
-                const overdueDays = Math.floor((Date.now() - new Date(item.dueDate)) / 86400000)
-                if (overdueDays > 0) return (
-                  <span className="text-xs font-semibold text-red-500">⚠ Terlambat {overdueDays} hari</span>
-                )
-              }
-              const ref = item.latestUpdate?.savedAt || item.createdAt
-              if (!ref) return null
-              const days = Math.floor((Date.now() - new Date(ref)) / 86400000)
-              return days > 0 ? (
-                <span className="text-xs text-red-600">{days === 1 ? '1 hari lalu' : `${days} hari lalu`}</span>
-              ) : null
-            })()}
-          </div>
-        )}
-      </div>
+  const timingLabel = { daily: 'Harian', weekly: 'Mingguan', monthly: 'Bulanan', yearly: 'Tahunan', periodic: 'Berkala' }[item.timing]
+  const lateText = (() => {
+    if (item.dueDate) {
+      const overdueDays = Math.floor((Date.now() - new Date(item.dueDate)) / 86400000)
+      if (overdueDays > 0) return `Terlambat ${overdueDays} hari`
+    }
+    if (lastStatus) return null
+    const ref = item.latestUpdate?.savedAt || item.createdAt
+    if (!ref) return null
+    const days = Math.floor((Date.now() - new Date(ref)) / 86400000)
+    return days > 0 ? `${days} hari lalu` : null
+  })()
+  const role = !hideAssignee && item.assignee ? roleStyle(item.assignee.role) : null
+  const sep = <span className="text-gray-300">|</span>
 
-      <button
-        onClick={toggleComments}
-        className="w-full flex items-center gap-1.5 px-3 py-1.5 border-t border-gray-50 text-xs text-gray-400 hover:text-brand-500 hover:bg-gray-50 transition-colors rounded-b-xl"
-      >
-        <span>{showComments ? 'Tutup komentar' : `Komentar${comments?.length ? ` (${comments.length})` : ''}`}</span>
-      </button>
+  // Satu baris: [nama] Judul | Harian | Project | Update 06.47 WIB | Komentar ... status
+  return (
+    <div className={`rounded-xl border transition-colors ${tint || (role ? role.card : 'bg-white border-gray-100')}`}>
+      <div className="flex items-center gap-2 px-3 py-2">
+        <div className="flex-1 min-w-0 flex items-center gap-x-2 gap-y-0.5 flex-wrap text-xs">
+          {item.assignee && !hideAssignee && (
+            <span className={`font-semibold ${role?.text || 'text-brand-600'}`}>{item.assignee.name}</span>
+          )}
+          <span className="text-sm font-medium text-gray-900">{item.title}</span>
+          {timingLabel && <>{sep}<span className="font-semibold text-orange-600">{timingLabel}</span></>}
+          {item.project && !hideProject && (
+            <>{sep}<Link href={`/projects/${item.project.id}`} className="text-brand-500 hover:underline">{item.project.code} · {item.project.name}</Link></>
+          )}
+          {savedAtStr && <>{sep}<span className="text-gray-500">Update {savedAtStr}</span></>}
+          {sep}
+          <button onClick={toggleComments} className="text-gray-500 hover:text-brand-600 underline-offset-2 hover:underline">
+            {showComments ? 'Tutup komentar' : `Komentar${comments?.length ? ` (${comments.length})` : ''}`}
+          </button>
+          {item.latestUpdate?.note && <>{sep}<span className="text-gray-500 italic truncate max-w-[220px]">{item.latestUpdate.note}</span></>}
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {lateText && <span className="text-xs font-semibold text-red-600 whitespace-nowrap">{lateText}</span>}
+          {lastStatus ? (
+            <span className={`text-xs px-2 py-0.5 rounded-lg font-semibold ${lastStatus.bg} ${lastStatus.text} border ${lastStatus.border}`}>{lastStatus.label}</span>
+          ) : (
+            <span className="text-xs px-2 py-0.5 rounded-lg font-semibold bg-white/70 text-gray-500 border border-gray-200">Belum update</span>
+          )}
+        </div>
+      </div>
 
       {showComments && (
         <div className="border-t border-gray-100 px-3 pt-2 pb-3 space-y-2 bg-gray-50/50 rounded-b-xl">
@@ -1316,7 +1296,7 @@ function ProjectSubGroup({ projectKey, items, onSave }) {
         </div>
       </button>
       {open && (
-        <div className="divide-y divide-gray-50">
+        <div className="space-y-1 p-1.5">
           {sortByHierarchy(items, i => i.assignee || {}).map(item => (
             <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideProject />
           ))}
@@ -1364,8 +1344,8 @@ function MemberPersonalTaskTabs({ name, tasks }) {
   const allDoneAll = tasks.length > 0 && tasks.every(i => i.hasTodayUpdate)
 
   return (
-    <div className="rounded-xl border border-gray-100 overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-2 bg-gray-50 border-b border-gray-100">
+    <div className={`rounded-xl border overflow-hidden ${role?.card || 'bg-white border-gray-100'}`}>
+      <div className={`flex items-center justify-between px-3 py-2 border-b border-black/5 ${role?.head || 'bg-gray-50'}`}>
         <div className="flex items-center gap-1.5 min-w-0">
           <span className={`text-xs font-bold ${role?.text || 'text-gray-700'}`}>{name}</span>
           {role && <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${role.chip}`}>{role.label}</span>}
@@ -1373,7 +1353,7 @@ function MemberPersonalTaskTabs({ name, tasks }) {
         {allDoneAll && <span className="text-xs font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">✓ Semua selesai</span>}
       </div>
       {tabDefs.length > 0 && (
-        <div className="flex overflow-x-auto border-b border-gray-100 bg-white">
+        <div className="flex overflow-x-auto border-b border-black/5 bg-white/60">
           {tabDefs.map(tab => {
             const isActive = tab.key === resolvedTab
             const count = groups[tab.key].length
@@ -1392,24 +1372,24 @@ function MemberPersonalTaskTabs({ name, tasks }) {
           })}
         </div>
       )}
-      <div className="divide-y divide-gray-50">
+      <div className="divide-y divide-black/5">
         {items.length === 0
           ? <p className="text-xs text-gray-400 text-center py-4">Belum ada tugas di kategori ini</p>
           : resolvedTab === 'project'
             ? groupByProject(items).map(({ key, project, items: pItems }) => (
                 <div key={key}>
-                  <div className="flex items-center justify-between gap-2 px-3 py-2 bg-gray-50/70">
+                  <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-white/50">
                     <Link href={`/projects/${project.id}`} className="text-xs font-bold text-gray-700 hover:underline truncate">
                       {project.code} · {project.name}
                     </Link>
                     <span className="text-xs text-gray-400 shrink-0">{pItems.filter(i => i.hasTodayUpdate).length}/{pItems.length}</span>
                   </div>
                   <div className="divide-y divide-gray-50">
-                    {pItems.map(item => <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideAssignee hideProject />)}
+                    {pItems.map(item => <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideAssignee hideProject tint="bg-transparent border-transparent" />)}
                   </div>
                 </div>
               ))
-            : items.map(item => <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideAssignee />)
+            : items.map(item => <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideAssignee tint="bg-transparent border-transparent" />)
         }
       </div>
     </div>
