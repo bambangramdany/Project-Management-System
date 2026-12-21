@@ -10,7 +10,7 @@ import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import DisciplineFloating from '@/components/DisciplineFloating'
 import BriefingInAppCard from '@/components/BriefingInAppCard'
 import { BanknotesIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
-import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
+import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB, hourWIBOf } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 import { sortByHierarchy, roleStyle } from '@/lib/teamGroups'
@@ -552,6 +552,19 @@ function hourWIBNow() {
   return wib.getUTCHours() + wib.getUTCMinutes() / 60
 }
 
+// Status hadir briefing untuk ditampilkan di ubin Morning Briefing.
+// Mengembalikan { kind: 'ok' | 'late' | 'izin', time: '07.54' | null }, atau null bila belum ada.
+function briefingStatusOf(checkIn, briefingLog) {
+  if (!checkIn?.morningAckAt) return null
+  if (checkIn.isWorkDay === false || [0, 6].includes(new Date().getDay())) return null
+  const time = new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+  if (briefingLog?.status === 'HADIR') {
+    return { kind: hourWIBOf(checkIn.morningAckAt) <= MORNING_DEADLINE_HOUR_WIB ? 'ok' : 'late', time }
+  }
+  if (briefingLog?.status === 'IZIN_PROJECT') return { kind: 'izin', time: null }
+  return { kind: checkIn.morningLate ? 'late' : 'ok', time }
+}
+
 function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, session, allTasksDone }) {
   const [eveningNote, setEveningNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -610,22 +623,9 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
     }
   }
 
-  // Briefing status label
-  let briefingStatus = null
-  if (briefingLog) {
-    if (briefingLog.status === 'HADIR') {
-      const ackTime = checkIn?.morningAckAt
-        ? new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
-        : null
-      const onTime = checkIn?.morningAckAt
-        ? (new Date(checkIn.morningAckAt).getTime() + 7 * 3600 * 1000)
-          && (() => { const w = new Date(new Date(checkIn.morningAckAt).getTime() + 7*3600000); return w.getUTCHours() + w.getUTCMinutes()/60 <= MORNING_DEADLINE_HOUR_WIB })()
-        : false
-      briefingStatus = { ok: true, late: !onTime, time: ackTime }
-    } else if (briefingLog.status === 'IZIN_PROJECT') {
-      briefingStatus = { izin: true }
-    }
-  }
+  // Status dari log briefing (HADIR / IZIN_PROJECT) tampil di ubin Morning Briefing.
+  // Tanpa log briefing (check-in lama), keterlambatan masih bisa diberi alasan di sini.
+  const hasBriefingLog = briefingLog?.status === 'HADIR' || briefingLog?.status === 'IZIN_PROJECT'
 
   async function submitEvening(e) {
     e?.preventDefault()
@@ -702,31 +702,11 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
           ) : null
         ) : (
           <>
-            {briefingStatus ? (
-              <div className={`rounded-2xl px-4 py-2.5 flex items-center gap-2 ${
-                briefingStatus.izin ? 'bg-blue-50 border border-blue-200'
-                : briefingStatus.late ? 'bg-amber-50 border border-amber-200'
-                : 'bg-green-50 border border-green-200'
-              }`}>
-                <div className={`w-2 h-2 rounded-full shrink-0 ${briefingStatus.izin ? 'bg-blue-500' : briefingStatus.late ? 'bg-amber-500' : 'bg-green-500'}`} />
-                <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-semibold ${briefingStatus.izin ? 'text-blue-700' : briefingStatus.late ? 'text-amber-700' : 'text-green-700'}`}>
-                    {briefingStatus.izin ? 'Izin project, tercatat'
-                    : briefingStatus.late ? `⚠ Hadir briefing (telat)${briefingStatus.time ? ` · ${briefingStatus.time} WIB` : ''}`
-                    : `Hadir briefing tepat waktu${briefingStatus.time ? ` · ${briefingStatus.time} WIB` : ''}`}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className={`rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 ${morningLate ? 'bg-amber-50 border border-amber-200' : 'bg-green-50 border border-green-200'}`}>
+            {!hasBriefingLog && (morningLate || excuseStatus.morning) && (
+              <div className="rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 bg-amber-50 border border-amber-200">
                 <div className="flex items-center gap-2">
-                  <div className={`w-2 h-2 rounded-full shrink-0 ${morningLate ? 'bg-amber-500' : 'bg-green-500'}`} />
-                  <p className={`text-sm font-semibold ${morningLate ? 'text-amber-700' : 'text-green-700'}`}>
-                    {morningLate
-                      ? `⚠ Check-in pagi tercatat (terlambat) · ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
-                      : `Check-in pagi tercatat · ${new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB`
-                    }
-                  </p>
+                  <div className="w-2 h-2 rounded-full shrink-0 bg-amber-500" />
+                  <p className="text-sm font-semibold text-amber-700">Check-in pagi terlambat</p>
                 </div>
                 {morningLate && !excuseStatus.morning && (
                   <button onClick={() => setShowMorningExcuse(v => !v)}
@@ -1071,7 +1051,7 @@ function getFriday(offset = 0) {
 
 // Baris ubin meeting di halaman Tugas: Morning Briefing (navy) dan Finance Meeting Mingguan
 // (hijau) sebaris. Isi Finance Meeting terbuka di bawah baris, selebar penuh.
-function MeetingRow({ showFinance, onSaved }) {
+function MeetingRow({ showFinance, onSaved, checkIn, briefingLog }) {
   const thisWeek = getFriday(0)
   const [open, setOpen] = useState(false)
   const [meetingData, setMeetingData] = useState(null)
@@ -1132,7 +1112,7 @@ function MeetingRow({ showFinance, onSaved }) {
   return (
     <div className="space-y-2">
       <div className={showFinance ? 'grid grid-cols-2 gap-2' : ''}>
-        <BriefingInAppCard />
+        <BriefingInAppCard status={briefingStatusOf(checkIn, briefingLog)} />
         {showFinance && (
           <button type="button" onClick={handleOpen} aria-expanded={open}
             className={`flex min-h-[64px] items-center gap-3 rounded-2xl border px-3 py-3 text-left transition-colors ${open ? 'border-emerald-300 bg-emerald-100' : 'border-emerald-200 bg-emerald-50 hover:bg-emerald-100'}`}>
@@ -1984,7 +1964,7 @@ function MyTasksPageBody() {
           </div>
 
           <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={ownerAllTasksDone} />
-          <MeetingRow showFinance={hasFinanceMeeting} />
+          <MeetingRow showFinance={hasFinanceMeeting} checkIn={checkIn} briefingLog={briefingLog} />
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
             <PersonalStatsWidget />
@@ -2161,7 +2141,7 @@ function MyTasksPageBody() {
           </div>
 
           <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={teamLeadAllTasksDone} />
-          <MeetingRow showFinance={hasFinanceMeeting} />
+          <MeetingRow showFinance={hasFinanceMeeting} checkIn={checkIn} briefingLog={briefingLog} />
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
             <PersonalStatsWidget />
@@ -2291,7 +2271,7 @@ function MyTasksPageBody() {
         {/* Check-in + Briefing */}
         <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={personalAllTasksDone} />
         {/* Morning Briefing + Finance Meeting Mingguan */}
-        <MeetingRow showFinance={hasFinanceMeeting} />
+        <MeetingRow showFinance={hasFinanceMeeting} checkIn={checkIn} briefingLog={briefingLog} />
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
           <PersonalStatsWidget />
