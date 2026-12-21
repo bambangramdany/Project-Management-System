@@ -101,6 +101,163 @@ function ProgressRing({ done, total }) {
   )
 }
 
+// Komentar kartu tugas (dipakai kartu tim dan kartu tugas sendiri)
+
+// Notifikasi komentar membuka /my-tasks?komentar=<kind>-<id>. Lonceng mengirim event
+// 'wm:komentar' setelah pindah URL karena halaman tidak dimuat ulang; push HP membuka
+// halaman baru sehingga cukup dibaca saat mount.
+const itemKey = i => `${i.kind}-${i.id}`
+function useKomentarTarget() {
+  const [target, setTarget] = useState(null)
+  useEffect(() => {
+    const update = () => {
+      const key = new URLSearchParams(window.location.search).get('komentar')
+      setTarget(key ? { key, at: Date.now() } : null)
+    }
+    update()
+    window.addEventListener('wm:komentar', update)
+    window.addEventListener('popstate', update)
+    return () => {
+      window.removeEventListener('wm:komentar', update)
+      window.removeEventListener('popstate', update)
+    }
+  }, [])
+  return target
+}
+
+// Buka tab / bagian yang memuat kartu tujuan
+function useRevealTarget(items, reveal) {
+  const target = useKomentarTarget()
+  useEffect(() => {
+    if (!target) return
+    const it = items.find(i => itemKey(i) === target.key)
+    if (it) reveal(it)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target])
+}
+
+const scrolledFor = new Set()
+
+function commentTime(d) {
+  const t = new Date(d)
+  const day = x => x.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' })
+  const time = t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB'
+  if (day(t) === day(new Date())) return time
+  return `${t.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })}, ${time}`
+}
+
+function useTaskComments(item) {
+  const [showComments, setShowComments] = useState(false)
+  const [comments, setComments] = useState(null) // null = belum dimuat
+  const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
+  const cardRef = useRef(null)
+  const inputRef = useRef(null)
+  const url = `/api/tasks/${item.id}/comments${item.kind === 'personal' ? '?kind=personal' : ''}`
+
+  async function load() {
+    const res = await fetch(url)
+    if (res.ok) setComments(await res.json())
+    else setComments(c => c || [])
+  }
+
+  function toggleComments() {
+    const next = !showComments
+    setShowComments(next)
+    if (next) load()
+  }
+
+  // Dibuka dari notifikasi: panel kartu ini langsung terbuka dan kartunya digulir ke tengah
+  const target = useKomentarTarget()
+  useEffect(() => {
+    if (!target || target.key !== itemKey(item)) return
+    setShowComments(true)
+    load()
+    // Kartu yang sama bisa tampil dua kali (Task Project + tab anggota): gulir ke yang pertama saja
+    if (scrolledFor.has(target.at)) return
+    scrolledFor.add(target.at)
+    setTimeout(() => cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target])
+
+  async function send(e) {
+    e.preventDefault()
+    if (!text.trim() || sending) return
+    setSending(true)
+    setError('')
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: text.trim() }),
+      })
+      if (res.ok) {
+        const c = await res.json()
+        setComments(prev => [...(prev || []), c])
+        setText('')
+      } else {
+        const err = await res.json().catch(() => ({}))
+        setError(err.error || 'Komentar gagal dikirim, coba lagi.')
+      }
+    } catch {
+      setError('Komentar gagal dikirim, cek koneksi lalu coba lagi.')
+    }
+    setSending(false)
+  }
+
+  const count = comments ? comments.length : (item.commentCount || 0)
+  return { showComments, toggleComments, comments, count, text, setText, sending, error, setError, send, cardRef, inputRef }
+}
+
+function CommentsPanel({ cm, className = '' }) {
+  const { comments, text, setText, sending, error, setError, send, inputRef } = cm
+  return (
+    <div className={`border-t border-gray-100 px-3 pt-2 pb-3 space-y-2 bg-gray-50/50 ${className}`}>
+      {comments === null ? (
+        <p className="text-xs text-gray-400 py-1">Memuat...</p>
+      ) : comments.length === 0 ? (
+        <p className="text-xs text-gray-400 py-1 italic">Belum ada komentar</p>
+      ) : (
+        <div className="space-y-2">
+          {comments.map(c => (
+            <div key={c.id} className="flex gap-2">
+              <div className="w-5 h-5 rounded-full bg-brand-100 flex items-center justify-center shrink-0 mt-0.5">
+                <span className="text-xs font-bold text-brand-600">{(c.author?.name || '?').charAt(0)}</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold text-gray-700">{c.author?.name}
+                  <span className="font-normal text-gray-400 ml-1">{commentTime(c.createdAt)}</span>
+                </p>
+                <p className="text-[13px] text-gray-700 leading-snug whitespace-pre-wrap break-words">{c.content}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <form onSubmit={send} className="flex gap-2 pt-1">
+        <input
+          ref={inputRef}
+          type="text"
+          value={text}
+          onChange={e => { setText(e.target.value); if (error) setError('') }}
+          placeholder={comments?.length ? 'Tulis balasan...' : 'Tulis komentar...'}
+          enterKeyHint="send"
+          className="flex-1 min-w-0 text-base sm:text-[13px] px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-brand-300"
+        />
+        <button
+          type="submit"
+          disabled={sending || !text.trim()}
+          className="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold disabled:opacity-40 hover:bg-brand-700 transition-colors shrink-0"
+        >
+          {sending ? '...' : 'Kirim'}
+        </button>
+      </form>
+      {error && <p className="text-xs text-red-600">{error}</p>}
+    </div>
+  )
+}
+
 // ReadOnlyTaskCard (monitoring — dengan panel komentar)
 
 function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tint = '' }) {
@@ -109,51 +266,8 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
     ? new Date(item.latestUpdate.savedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB'
     : null
 
-  const [showComments, setShowComments] = useState(false)
-  const [comments, setComments] = useState(null) // null = belum dimuat
-  const [commentText, setCommentText] = useState('')
-  const [sending, setSending] = useState(false)
-  const [commentError, setCommentError] = useState('')
-  const commentsUrl = `/api/tasks/${item.id}/comments${item.kind === 'personal' ? '?kind=personal' : ''}`
-
-  async function loadComments() {
-    if (comments !== null) return
-    const res = await fetch(commentsUrl)
-    if (res.ok) setComments(await res.json())
-    else setComments([])
-  }
-
-  function toggleComments() {
-    const next = !showComments
-    setShowComments(next)
-    if (next) loadComments()
-  }
-
-  async function sendComment(e) {
-    e.preventDefault()
-    if (!commentText.trim()) return
-    if (sending) return
-    setSending(true)
-    setCommentError('')
-    try {
-      const res = await fetch(commentsUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: commentText.trim() }),
-      })
-      if (res.ok) {
-        const c = await res.json()
-        setComments(prev => [...(prev || []), c])
-        setCommentText('')
-      } else {
-        const err = await res.json().catch(() => ({}))
-        setCommentError(err.error || 'Komentar gagal dikirim, coba lagi.')
-      }
-    } catch {
-      setCommentError('Komentar gagal dikirim, cek koneksi lalu coba lagi.')
-    }
-    setSending(false)
-  }
+  const cm = useTaskComments(item)
+  const { showComments, toggleComments } = cm
 
   const timingLabel = { daily: 'Harian', weekly: 'Mingguan', monthly: 'Bulanan', yearly: 'Tahunan', periodic: 'Berkala' }[item.timing]
   const lateText = (() => {
@@ -185,7 +299,7 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
     ),
     savedAtStr && <span key="u" className="text-gray-500 whitespace-nowrap">Update {savedAtStr}</span>,
     <button key="k" onClick={toggleComments} className="text-gray-500 hover:text-brand-600 underline-offset-2 hover:underline whitespace-nowrap">
-      {showComments ? 'Tutup komentar' : `Komentar${comments?.length ? ` (${comments.length})` : ''}`}
+      {showComments ? 'Tutup komentar' : `Komentar${cm.count ? ` (${cm.count})` : ''}`}
     </button>,
     item.latestUpdate?.note && <span key="n" className="text-gray-500 italic truncate max-w-[220px]">{item.latestUpdate.note}</span>,
   ].filter(Boolean)
@@ -193,7 +307,7 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
   // Desktop: satu baris [nama] Judul | Harian | Project | Update | Komentar ... status.
   // HP: judul selebar kartu (maks 2 baris), di bawahnya baris info + status di kanan.
   return (
-    <div className={`rounded-xl border transition-colors ${tint || (role ? role.card : 'bg-white border-gray-100')}`}>
+    <div ref={cm.cardRef} className={`rounded-xl border transition-colors ${tint || (role ? role.card : 'bg-white border-gray-100')}`}>
       <div className="flex items-center gap-2 px-3 py-2">
         <div className="flex-1 min-w-0 sm:flex sm:items-center sm:gap-x-2 sm:gap-y-0.5 sm:flex-wrap">
           <p className="text-sm font-medium text-gray-900 leading-snug line-clamp-2 sm:line-clamp-none break-words">
@@ -216,51 +330,7 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
         </div>
       </div>
 
-      {showComments && (
-        <div className="border-t border-gray-100 px-3 pt-2 pb-3 space-y-2 bg-gray-50/50 rounded-b-xl">
-          {comments === null ? (
-            <p className="text-xs text-gray-400 py-1">Memuat...</p>
-          ) : comments.length === 0 ? (
-            <p className="text-xs text-gray-400 py-1 italic">Belum ada komentar</p>
-          ) : (
-            <div className="space-y-2">
-              {comments.map(c => (
-                <div key={c.id} className="flex gap-2">
-                  <div className="w-5 h-5 rounded-full bg-brand-100 flex items-center justify-center shrink-0 mt-0.5">
-                    <span className="text-xs font-bold text-brand-600">{c.author.name.charAt(0)}</span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-gray-700">{c.author.name}
-                      <span className="font-normal text-gray-400 ml-1">
-                        {new Date(c.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB
-                      </span>
-                    </p>
-                    <p className="text-[12px] text-gray-700 leading-snug">{c.content}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          <form onSubmit={sendComment} className="flex gap-2 pt-1">
-            <input
-              type="text"
-              value={commentText}
-              onChange={e => { setCommentText(e.target.value); if (commentError) setCommentError('') }}
-              placeholder="Tulis komentar..."
-              enterKeyHint="send"
-              className="flex-1 text-[12px] px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-brand-300"
-            />
-            <button
-              type="submit"
-              disabled={sending || !commentText.trim()}
-              className="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold disabled:opacity-40 hover:bg-brand-700 transition-colors shrink-0"
-            >
-              {sending ? '...' : 'Kirim'}
-            </button>
-          </form>
-          {commentError && <p className="text-xs text-red-600">{commentError}</p>}
-        </div>
-      )}
+      {showComments && <CommentsPanel cm={cm} className="rounded-b-xl" />}
     </div>
   )
 }
@@ -282,6 +352,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
   const [confirmDel, setConfirmDel] = useState(false)
+  const cm = useTaskComments(item)
 
   const currentStatus = STATUS_MAP[statusVal]
   const lastStatus    = STATUS_MAP[item.latestUpdate?.status]
@@ -326,7 +397,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
   }
 
   return (
-    <div className={`rounded-2xl border-2 overflow-hidden transition-all duration-300 ${
+    <div ref={cm.cardRef} className={`rounded-2xl border-2 overflow-hidden transition-all duration-300 ${
       saved ? 'border-green-400 bg-green-50/30' :
       item.hasTodayUpdate ? 'border-green-200 bg-white' :
       dateInfo?.urgent ? 'border-red-200 bg-red-50/20' :
@@ -443,6 +514,10 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
               Catatan
             </button>
           )}
+          <button type="button" onClick={cm.toggleComments}
+            className={`text-xs ${cm.count ? 'font-semibold text-brand-600' : 'text-gray-400 hover:text-gray-600'}`}>
+            {cm.showComments ? 'Tutup komentar' : `Komentar${cm.count ? ` (${cm.count})` : ''}`}
+          </button>
           {item.latestUpdate?.savedAt && (
             <span className="text-xs text-gray-400">
               {new Date(item.latestUpdate.savedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB
@@ -464,6 +539,7 @@ function TaskCard({ item, onSave, readOnly = false, onDelete }) {
           {saving ? 'Menyimpan...' : 'Simpan'}
         </button>
       </div>
+      {cm.showComments && <CommentsPanel cm={cm} className="px-4" />}
     </div>
   )
 }
@@ -1312,6 +1388,7 @@ function FilterSort({ items, children }) {
 
 function ProjectSubGroup({ projectKey, items, onSave }) {
   const [open, setOpen] = useState(false)
+  useRevealTarget(items, () => setOpen(true))
   const doneCount = items.filter(i => i.hasTodayUpdate).length
   // projectKey: "Midea - Strategic Town Hall" (klien - project) atau "(Tanpa Project)"
   return (
@@ -1368,6 +1445,7 @@ function MemberPersonalTaskTabs({ name, tasks }) {
   }
   const tabDefs = [PROJECT_TAB_DEF, ...TIMING_TAB_DEFS].filter(t => groups[t.key].length > 0)
   const [activeTab, setActiveTab] = useState(tabDefs[0]?.key || 'other')
+  useRevealTarget(tasks, it => setActiveTab(isProjectItem(it) ? 'project' : (it.timing || 'other')))
   const resolvedTab = tabDefs.find(t => t.key === activeTab) ? activeTab : tabDefs[0]?.key
   const items = groups[resolvedTab] || []
   const allDoneAll = tasks.length > 0 && tasks.every(i => i.hasTodayUpdate)
@@ -1429,6 +1507,7 @@ function DivisionGroup({ group, onSave }) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all') // all | updated | pending
+  useRevealTarget(group.items, () => { setOpen(true); setSearch(''); setStatusFilter('all') })
   const style = DIV_STYLE[group.divisi] || DIV_STYLE.EVENT
   const doneCount  = group.items.filter(i => i.hasTodayUpdate).length
   const totalCount = group.items.length
@@ -1543,8 +1622,9 @@ function DivisionGroup({ group, onSave }) {
   )
 }
 
-function CollapsibleSection({ title, count, defaultOpen = false, accent, children }) {
+function CollapsibleSection({ title, count, defaultOpen = false, accent, children, revealItems }) {
   const [open, setOpen] = useState(defaultOpen)
+  useRevealTarget(revealItems || [], () => setOpen(true))
   const headerCls = accent
     ? `w-full flex items-center justify-between px-4 py-3 text-left transition-colors ${accent}`
     : 'w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50/60 transition-colors'
@@ -1604,7 +1684,7 @@ function MyProjectTaskList({ items, onSave, title }) {
                   </div>
                 )}
                 {fUpdated.length > 0 && (
-                  <CollapsibleSection title="Sudah Di-update Hari Ini" count={fUpdated.length} defaultOpen={false}>
+                  <CollapsibleSection title="Sudah Di-update Hari Ini" count={fUpdated.length} defaultOpen={false} revealItems={fUpdated}>
                     <div className="space-y-2">{fUpdated.map(item => <TaskCard key={item.id} item={item} onSave={onSave} />)}</div>
                   </CollapsibleSection>
                 )}
@@ -1648,6 +1728,7 @@ function PersonalTaskTabs({ tasks, projectOptions, onSave, onDelete, onAdd }) {
   }
   const tabDefs = TIMING_TAB_DEFS.filter(t => groups[t.key].length > 0)
   const [activeTab, setActiveTab] = useState(tabDefs[0]?.key || 'other')
+  useRevealTarget(tasks, it => setActiveTab(it.timing || 'other'))
 
   // If the active tab becomes empty (e.g. task deleted), fall back
   const resolvedTab = tabDefs.find(t => t.key === activeTab) ? activeTab : tabDefs[0]?.key

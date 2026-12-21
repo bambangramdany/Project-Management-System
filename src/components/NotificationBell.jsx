@@ -36,7 +36,11 @@ export default function NotificationBell() {
       mutate(items.map(i => i.id === n.id ? { ...i, read: true } : i), false)
     }
     setOpen(false)
-    if (n.link) router.push(n.link)
+    if (n.link) {
+      router.push(n.link)
+      // Komentar tugas: halaman Tugas Saya tidak dimuat ulang, jadi beri tahu kartunya untuk membuka panel
+      if (n.link.includes('komentar=')) [150, 700].forEach(ms => setTimeout(() => window.dispatchEvent(new Event('wm:komentar')), ms))
+    }
   }
 
   return (

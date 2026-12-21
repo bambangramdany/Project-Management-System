@@ -55,3 +55,38 @@ async function withAuthors(rows) {
   const byId = Object.fromEntries(users.map(u => [u.id, u]))
   return rows.map(r => ({ ...r, author: byId[r.authorId] || { id: r.authorId, name: '—' } }))
 }
+
+// Jumlah komentar per kartu (task project + tugas personal), ditempel ke item.commentCount.
+// Gagal hitung tidak boleh menggagalkan halaman Tugas Saya.
+export async function addCommentCounts(items) {
+  try {
+    const taskIds = items.filter(i => i.kind === 'task').map(i => i.id)
+    const personalIds = items.filter(i => i.kind === 'personal').map(i => i.id)
+    const [tc, pc] = await Promise.all([
+      taskIds.length
+        ? prisma.taskComment.groupBy({ by: ['taskId'], where: { taskId: { in: taskIds } }, _count: { _all: true } })
+        : [],
+      personalIds.length
+        ? ensurePersonalTaskCommentTable().then(() => prisma.personalTaskComment.groupBy({ by: ['personalTaskId'], where: { personalTaskId: { in: personalIds } }, _count: { _all: true } }))
+        : [],
+    ])
+    const counts = new Map()
+    for (const r of tc) counts.set(`task-${r.taskId}`, r._count._all)
+    for (const r of pc) counts.set(`personal-${r.personalTaskId}`, r._count._all)
+    for (const i of items) i.commentCount = counts.get(`${i.kind}-${i.id}`) || 0
+  } catch (e) {
+    console.error('[komentar] gagal hitung', e)
+  }
+  return items
+}
+
+// Orang yang pernah berkomentar di kartu ini (untuk notifikasi balasan).
+export async function commentAuthorIds(kind, id) {
+  if (kind === 'personal') {
+    await ensurePersonalTaskCommentTable()
+    const rows = await prisma.personalTaskComment.findMany({ where: { personalTaskId: id }, select: { authorId: true }, distinct: ['authorId'] })
+    return rows.map(r => r.authorId)
+  }
+  const rows = await prisma.taskComment.findMany({ where: { taskId: id }, select: { authorId: true }, distinct: ['authorId'] })
+  return rows.map(r => r.authorId)
+}
