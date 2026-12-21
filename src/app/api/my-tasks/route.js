@@ -39,6 +39,18 @@ function startOfTodayUTC() {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
 }
 
+// Daftar tugas tim: tugas yang belum selesai, ditambah tugas yang ditandai
+// Selesai hari ini (WIB). Tanpa ini, tugas yang staf isi lalu langsung
+// tandai Selesai hilang dari tampilan atasan dan tidak terhitung update hari ini.
+function startOfTodayWIB() {
+  const wib = new Date(Date.now() + 7 * 3600000)
+  return new Date(Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), wib.getUTCDate()) - 7 * 3600000)
+}
+
+function openOrDoneToday() {
+  return { OR: [{ status: { not: 'DONE' } }, { completedAt: { gte: startOfTodayWIB() } }] }
+}
+
 function isPastDeadlineWIB() {
   const now = new Date()
   return now.getUTCHours() >= EVENING_DEADLINE_HOUR_UTC
@@ -106,7 +118,7 @@ export async function GET() {
       }),
       // Task tim (exclude OWNER) — assignee.divisi sudah termasuk, tidak perlu allUsers
       prisma.task.findMany({
-        where: { status: { not: 'DONE' }, assigneeId: { not: userId }, assignee: { email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } } },
+        where: { ...openOrDoneToday(), assigneeId: { not: userId }, assignee: { email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } } },
         select: {
           id: true, title: true, description: true, dueDate: true, status: true, createdAt: true, assigneeId: true,
           project: { select: { id: true, code: true, name: true, status: true, division: true, client: { select: { name: true } } } },
@@ -117,7 +129,7 @@ export async function GET() {
       }),
       // Personal task tim (exclude OWNER dan dirinya sendiri)
       prisma.personalTask.findMany({
-        where: { status: { not: 'DONE' }, userId: { not: userId }, user: { email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } } },
+        where: { ...openOrDoneToday(), userId: { not: userId }, user: { email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } } },
         select: {
           id: true, title: true, description: true, dueDate: true, status: true, createdAt: true, userId: true,
           timing: true, clientName: true, projectName: true,
@@ -194,7 +206,7 @@ export async function GET() {
       // Task tim — assignee.divisi sudah termasuk, tidak perlu allUsers
       prisma.task.findMany({
         where: {
-          status: { not: 'DONE' },
+          ...openOrDoneToday(),
           assigneeId: { not: userId },
           assignee: { divisi: { in: teamDivisions }, email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } },
         },
@@ -207,7 +219,7 @@ export async function GET() {
       }),
       prisma.personalTask.findMany({
         where: {
-          status: { not: 'DONE' },
+          ...openOrDoneToday(),
           userId: { not: userId },
           user: { divisi: { in: teamDivisions }, email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } },
         },
