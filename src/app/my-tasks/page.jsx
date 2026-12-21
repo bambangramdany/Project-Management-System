@@ -1296,7 +1296,7 @@ function ProjectSubGroup({ projectKey, items, onSave }) {
         </div>
       </button>
       {open && (
-        <div className="space-y-1 p-1.5">
+        <div className="space-y-1 py-1.5 pr-1.5 pl-6">
           {sortByHierarchy(items, i => i.assignee || {}).map(item => (
             <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideProject />
           ))}
@@ -1384,7 +1384,7 @@ function MemberPersonalTaskTabs({ name, tasks }) {
                     </Link>
                     <span className="text-xs text-gray-400 shrink-0">{pItems.filter(i => i.hasTodayUpdate).length}/{pItems.length}</span>
                   </div>
-                  <div className="divide-y divide-gray-50">
+                  <div className="divide-y divide-black/5 pl-6">
                     {pItems.map(item => <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideAssignee hideProject tint="bg-transparent border-transparent" />)}
                   </div>
                 </div>
