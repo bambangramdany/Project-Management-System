@@ -99,7 +99,7 @@ export async function PATCH(req, { params }) {
   const updated = await prisma.receivable.update({
     where: { id: params.id },
     data,
-    include: { project: { select: { id: true, code: true, name: true, client: { select: { name: true } } } } },
+    include: { project: { select: { id: true, name: true, client: { select: { name: true } } } } },
   })
 
   // Revisi tanggal terbit / jatuh tempo ikut ke invoice-nya agar PDF & halaman detail invoice sama.

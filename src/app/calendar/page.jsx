@@ -211,7 +211,7 @@ function YearView({ year, events, prospectMonth, today, onPickMonth }) {
               const on = mo.list.filter(e => e.start <= d.ymd && e.end >= d.ymd)
               const kinds = [...new Map(on.map(e => [`${e.division}|${e.isProspect ? 'r' : e.isPitching ? 'p' : 'w'}`, e])).values()].slice(0, 3)
               return (
-                <span key={d.ymd} title={on.map(e => `${e.clientName || e.code} · ${eventTitle(e)}${e.isProspect ? ' (potensi)' : e.isPitching ? ' (pitching)' : ''}`).join('\n') || undefined} className="flex flex-col items-center justify-center min-h-[2rem] sm:min-h-[1.25rem] overflow-hidden">
+                <span key={d.ymd} title={on.map(e => `${e.clientName ? `${e.clientName} - ` : ''}${eventTitle(e)}${e.isProspect ? ' (potensi)' : e.isPitching ? ' (pitching)' : ''}`).join('\n') || undefined} className="flex flex-col items-center justify-center min-h-[2rem] sm:min-h-[1.25rem] overflow-hidden">
                   <span className={`text-[13px] sm:text-[10px] leading-none px-1 py-0.5 sm:py-0 rounded ${d.ymd === today ? 'bg-brand text-white font-bold' : i % 7 === 0 ? 'text-red-600' : 'text-gray-700'}`}>{d.day}</span>
                   <span className="flex flex-col gap-px w-full px-0.5 mt-px">
                     {kinds.map(e => {
@@ -257,7 +257,7 @@ function MobileEventCard({ ev, onProspect }) {
         <span className="shrink-0" style={{ borderLeft: barBorder(ev) }} />
         <div className="flex-1 min-w-0 px-3 py-2">
           <div className="flex items-center gap-1.5 text-xs text-gray-500">
-            <span className="truncate">{ev.clientName || ev.code}{ev.start !== ev.end && ` · ${fmtRange(ev.start, ev.end)}`}</span>
+            <span className="truncate">{[ev.clientName, ev.start !== ev.end && fmtRange(ev.start, ev.end)].filter(Boolean).join(' · ')}</span>
             <span className="ml-auto"><Tags ev={ev} mobile /></span>
           </div>
           <div className="text-[15px] font-semibold leading-snug text-gray-900">{eventTitle(ev)}</div>
@@ -329,7 +329,7 @@ function MobileMonth({ grid, events, today, onProspect }) {
                 <EventLink key={ev.id} ev={ev} onProspect={onProspect} fill={false}>
                   <div className="flex items-center gap-2 px-3 py-2 text-[13px]">
                     <span className="self-stretch shrink-0" style={{ borderLeft: barBorder(ev).replace('4px', '3px') }} />
-                    <span className="flex-1 min-w-0 truncate"><b className="font-semibold text-gray-900">{eventTitle(ev)}</b> <span className="text-gray-500">· {ev.clientName || ev.code}</span></span>
+                    <span className="flex-1 min-w-0 truncate"><b className="font-semibold text-gray-900">{eventTitle(ev)}</b> {ev.clientName && <span className="text-gray-500">· {ev.clientName}</span>}</span>
                     <span className="shrink-0 text-xs text-gray-400">{fmtRange(ev.start, ev.end)}</span>
                   </div>
                 </EventLink>
@@ -565,7 +565,7 @@ export default function CalendarPage() {
                   <div key={b.ev.id + wi} className="px-0.5 min-w-0 min-h-0" style={{ gridColumn: `${b.startCol + 1} / ${b.endCol + 2}`, gridRow: b.lane + 1 }}>
                     <EventBox ev={b.ev} onProspect={onProspect} className={`h-full px-1.5 overflow-hidden flex items-center gap-1 ${b.contL ? 'rounded-l-none' : ''} ${b.contR ? 'rounded-r-none' : ''}`}>
                       <div className={`${barText} leading-none truncate flex-1 min-w-0`}>
-                        {b.contL && '‹ '}<b className="uppercase">{b.ev.clientName || b.ev.code}</b> · {eventTitle(b.ev)}{b.contR && ' ›'}
+                        {b.contL && '‹ '}{b.ev.clientName && <><b className="uppercase">{b.ev.clientName}</b> · </>}{eventTitle(b.ev)}{b.contR && ' ›'}
                       </div>
                       {b.endCol > b.startCol && <Tags ev={b.ev} small />}
                     </EventBox>

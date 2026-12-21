@@ -35,7 +35,7 @@ Gunakan menu di bagian atas (navbar) untuk pindah ke halaman lain: **Projects, W
    - Tanggal-tanggal penting: brief date, submit date, tanggal event/produksi.
    - Budget tier & kompleksitas event.
 4. Klik **Simpan**.
-5. Project baru otomatis muncul di daftar **Projects** dengan kode unik (misal P-034).
+5. Project baru otomatis muncul di daftar **Projects** dengan nama berformat **nama klien - nama project**.
 
 ---
 

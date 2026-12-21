@@ -561,7 +561,6 @@ Di halaman Projects, setiap project punya indikator kesehatan:
 
 Di halaman Projects, fitur search bisa cari berdasarkan:
 - **Nama project**
-- **Kode project** (cth: EO037, PH001)
 - **Nama klien**
 
 ### 📱 Akses dari HP

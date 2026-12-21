@@ -28,7 +28,7 @@ export async function GET(req) {
         contacts: { orderBy: { createdAt: 'asc' } },
         projects: {
           select: {
-            id: true, code: true, name: true, status: true,
+            id: true, name: true, status: true,
             projectValue: true, startDate: true, endDate: true,
             category: true, division: true,
           },

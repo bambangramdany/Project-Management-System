@@ -12,6 +12,7 @@ import { HEALTH_LABEL, HEALTH_DOT } from '@/lib/health'
 import Link from 'next/link'
 import LoadError from '@/components/LoadError'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { projectLabel } from '@/lib/projectLabel'
 import TeamChipsGrouped from '@/components/TeamChipsGrouped'
 import { AdjustmentsHorizontalIcon, XMarkIcon, PencilSquareIcon, TrashIcon, ArrowRightIcon, ArrowUpTrayIcon, PlusIcon } from '@heroicons/react/24/outline'
 
@@ -267,19 +268,19 @@ function ProjectsContent() {
     const XLSX = await import('xlsx')
 
     const headers = [
-      'Kode', 'Nama Project', 'Client', 'Divisi', 'Kategori', 'PIC (email)',
+      'Nama Project', 'Client', 'Divisi', 'Kategori', 'PIC (email)',
       'Status', 'Hasil Pitch', 'Nilai Project', 'No. Quotation', 'No. Invoice',
       'Tanggal Brief', 'Tanggal Submit', 'Tanggal Mulai', 'Tanggal Selesai',
       'Alasan Menang/Kalah', 'Vendor Pemenang', 'Catatan',
     ]
 
     const exampleEvent = [
-      'EVT-021', 'Annual Gathering PT Maju Jaya', 'PT Maju Jaya', 'EVENT', 'INCENTIVE_GATHERING',
+      'Annual Gathering PT Maju Jaya', 'PT Maju Jaya', 'EVENT', 'INCENTIVE_GATHERING',
       'wulan@watermark.co.id', 'DONE', 'WIN', 250000000, 'WTM/EVENT/QUOT/2026/021', 'WTM/EVENT/INV/2026/021/25',
       '2026-01-05', '2026-01-10', '2026-02-14', '2026-02-14', '', '', 'Contoh data project Event',
     ]
     const examplePh = [
-      'PH-011', 'Company Profile Video PT Sejahtera', 'PT Sejahtera', 'PH', 'ACTIVATION',
+      'Company Profile Video PT Sejahtera', 'PT Sejahtera', 'PH', 'ACTIVATION',
       'bastya@watermark.co.id', 'DONE', 'WIN', 75000000, 'WTM/PH/QUOT/2026/011', 'WTM/PH/INV/2026/011/26',
       '2026-01-08', '2026-01-12', '2026-02-20', '2026-02-22', '', '', 'Contoh data project Production House',
     ]
@@ -292,7 +293,6 @@ function ProjectsContent() {
       ['Petunjuk Pengisian Template Project'],
       [''],
       ['Kolom', 'Keterangan'],
-      ['Kode', 'Kode internal project (boleh dikosongkan, sistem akan membuat otomatis)'],
       ['Nama Project', 'Wajib diisi'],
       ['Client', 'Nama client/perusahaan'],
       ['Divisi', 'EVENT (untuk tim EO) atau PH (untuk Production House)'],
@@ -731,7 +731,7 @@ function ProjectsContent() {
                   className="flex-1 min-w-0 block hover:-translate-y-0.5 transition-transform"
                 >
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-xs text-gray-400 font-mono">{p.code} · {CATEGORY_LABEL[p.category] || p.category?.replace(/_/g, ' ')}</span>
+                    <span className="text-xs text-gray-400 font-mono">{CATEGORY_LABEL[p.category] || p.category?.replace(/_/g, ' ')}</span>
                     {p.recommendation === 'PRIORITIZE' && <span className="text-xs font-semibold text-red-700">Prioritas</span>}
                     {p.recommendation === 'EVALUATE' && <span className="text-xs">⚠</span>}
                     {p.health && p.health.level !== 'gray' && p.health.level !== 'green' && (
@@ -744,10 +744,8 @@ function ProjectsContent() {
                       </span>
                     )}
                   </div>
-                  <p className="text-sm font-semibold text-gray-900 truncate">{p.name}</p>
+                  <p className="text-sm font-semibold text-gray-900 truncate">{projectLabel(p)}</p>
                   <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 flex-wrap">
-                    <span>{p.client?.name || 'No client'}</span>
-                    <span>·</span>
                     <span>PIC: {p.pic?.name || '-'}</span>
                     <span>· {p.division === 'PH' ? 'PH' : 'EO'}</span>
                     {p.startDate && <span>· {new Date(p.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>}

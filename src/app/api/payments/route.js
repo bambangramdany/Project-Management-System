@@ -39,7 +39,7 @@ export async function GET(req) {
   const payments = await prisma.paymentRequest.findMany({
     where,
     include: {
-      project: { select: { id: true, code: true, name: true, division: true, picId: true } },
+      project: { select: { id: true, name: true, division: true, picId: true, client: { select: { name: true } } } },
       requestedBy: { select: { id: true, name: true } },
       owner: { select: { id: true, name: true } },
       director: { select: { id: true, name: true } },
@@ -137,7 +137,7 @@ export async function POST(req) {
       status: initialStatus,
     },
     include: {
-      project: { select: { id: true, code: true, name: true, division: true } },
+      project: { select: { id: true, name: true, division: true, client: { select: { name: true } } } },
       requestedBy: { select: { id: true, name: true } },
     },
   })

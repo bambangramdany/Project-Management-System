@@ -9,6 +9,7 @@ import { validateCoverage } from '@/lib/quotationBilling'
 import { logAudit } from '@/lib/audit'
 import { createPaymentKas } from '@/lib/receivableKas'
 import { resolveClientForReceivable } from '@/lib/clientResolve'
+import { projectLabel } from '@/lib/projectLabel'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,7 +73,7 @@ export async function POST(req) {
   if (!body.projectId) return bad('projectId wajib')
   const project = await prisma.project.findUnique({
     where: { id: body.projectId },
-    select: { id: true, code: true, name: true, client: { select: { name: true } } },
+    select: { id: true, name: true, client: { select: { name: true } } },
   })
   if (!project) return bad('Project tidak ditemukan', 404)
 
@@ -149,7 +150,7 @@ export async function POST(req) {
       const rp = n => `Rp ${Math.round(n).toLocaleString('id-ID')}`
       await logAudit({
         userId: session.user.id, action: 'RECEIVABLE_CREATE', entity: 'Receivable', entityId: receivable.id,
-        summary: `${session.user.name} mencatat invoice luar aplikasi ${invoiceNumber || ''} untuk ${project.code || project.name} (${clientName}) sebesar ${rp(amount)}`
+        summary: `${session.user.name} mencatat invoice luar aplikasi ${invoiceNumber || ''} untuk ${projectLabel(project, clientName)} sebesar ${rp(amount)}`
           + (isPaid ? ` · lunas ${rp(paidAmount)}${recordKas ? ', dicatat ke Kas Masuk' : ', kas dicatat terpisah'}` : ' · belum lunas'),
       })
       await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e))

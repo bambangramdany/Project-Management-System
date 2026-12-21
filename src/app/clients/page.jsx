@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import { CATEGORY_LABEL, DIVISION_LABEL } from '@/lib/constants'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { projectLabel } from '@/lib/projectLabel'
 
 const fmtRp = n => n == null || n === 0 ? '–' : `Rp ${(n / 1_000_000).toFixed(0)} jt`
 const fmtDate = d => d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'
@@ -247,8 +248,7 @@ export default function ClientsPage() {
                                   {c.projects.map(p => (
                                     <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50">
                                       <td className="py-2 pr-3">
-                                        <Link href={`/projects/${p.id}`} className="font-semibold text-brand-700 hover:underline">{p.code}</Link>
-                                        <p className="text-gray-600 truncate max-w-[200px]">{p.name}</p>
+                                        <Link href={`/projects/${p.id}`} className="font-semibold text-brand-700 hover:underline">{projectLabel(p, c.name)}</Link>
                                       </td>
                                       <td className="py-2 pr-3">
                                         <span className={`px-1.5 py-0.5 rounded-full font-semibold ${STATUS_COLOR[p.status] || 'bg-gray-100 text-gray-500'}`}>

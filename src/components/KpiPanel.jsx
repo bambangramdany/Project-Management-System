@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { KPI_BY_ROLE, KPI_SCORE_LABEL, KPI_DEADLINE_DAY, KPI_GROUPS, MASUKAN_PREFIX, resolveKpiPeriod, getKpiByRole } from '@/lib/constants'
 import { canScoreKpi as canScoreKpiClient } from '@/lib/rbac'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
+import { projectLabel } from '@/lib/projectLabel'
 
 export { canScoreKpiClient }
 
@@ -150,7 +151,7 @@ export default function KpiPanel({ user, session, defaultOpen = false, period: p
               <p className="text-xs font-semibold text-gray-600 mb-1">Project terlibat di periode {period}:</p>
               <ul className="text-xs text-gray-500 space-y-0.5 list-disc list-inside">
                 {involvedProjects.map(p => (
-                  <li key={p.id}>{p.code ? `${p.code} ` : ''}{p.name}{p.picId === user.id ? ' (PIC)' : ''}</li>
+                  <li key={p.id}>{projectLabel(p)}{p.picId === user.id ? ' (PIC)' : ''}</li>
                 ))}
               </ul>
             </div>

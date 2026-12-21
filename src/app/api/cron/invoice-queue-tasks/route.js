@@ -33,7 +33,7 @@ export async function GET(req) {
       },
     },
     include: {
-      project: { select: { id: true, code: true, name: true, endDate: true, startDate: true } },
+      project: { select: { id: true, name: true, endDate: true, startDate: true } },
     },
   })
 

@@ -76,7 +76,7 @@ export async function GET() {
     prisma.scoreCriterion.findMany({ where: { active: true }, orderBy: { order: 'asc' } }),
     prisma.projectScore.findMany({
       where: { userId: me.id },
-      include: { project: { select: { id: true, code: true, name: true } } },
+      include: { project: { select: { id: true, name: true, client: { select: { name: true } } } } },
     }),
     (me.role === 'DIRECTOR' || me.role === 'OWNER')
       ? prisma.directorNote.findMany({
@@ -103,7 +103,7 @@ export async function GET() {
     const [allScores, allKpi, monthUpdates] = await Promise.all([
       prisma.projectScore.findMany({
         where: { userId: { in: userIds } },
-        include: { project: { select: { id: true, code: true, name: true } } },
+        include: { project: { select: { id: true, name: true, client: { select: { name: true } } } } },
       }),
       prisma.kpiAssessment.findMany({
         where: { userId: { in: userIds }, NOT: { kpiKey: { startsWith: '_masukan_' } } },

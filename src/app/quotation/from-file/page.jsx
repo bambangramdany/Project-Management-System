@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import FileDrop from '@/components/FileDrop'
+import { projectLabel } from '@/lib/projectLabel'
 
 const COMPANIES = [
   { code: 'WATERMARK', label: 'Watermark', sub: 'PT Sinematik Anak Bangsa' },
@@ -205,7 +206,7 @@ export default function QuotationFromFilePage() {
               <label className="block text-xs font-medium text-gray-600 mb-1">Project *</label>
               <select aria-label="Project" className="input w-full" value={projectId} onChange={e => setProjectId(e.target.value)}>
                 <option value="">pilih project</option>
-                {projects.map(p => <option key={p.id} value={p.id}>{p.code ? `${p.code} ` : ''}{p.name}</option>)}
+                {projects.map(p => <option key={p.id} value={p.id}>{projectLabel(p)}</option>)}
               </select>
               {wonQuots.length > 0 && (
                 <p className="text-xs text-amber-700 mt-1">Project ini sudah punya quotation WON ({wonQuots.map(q => q.quotationNumber).join(', ')}). Quotation baru akan dicatat sebagai <strong>Add Cost</strong>.</p>

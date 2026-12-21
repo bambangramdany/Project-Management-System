@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar'
 import { isFinanceDirector } from '@/lib/rbac'
 import { OPEX_CATEGORIES, ASSET_CATEGORY_LABEL, ASSET_CONDITION_LABEL } from '@/lib/constants'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { projectLabel } from '@/lib/projectLabel'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 const fmtDate = (d) => new Date(d).toLocaleDateString('id-ID', { dateStyle: 'medium' })
@@ -258,7 +259,7 @@ function KasTab() {
             <div className="flex-1 min-w-0">
               <p className="text-sm text-gray-800">
                 {tx.description}
-                {tx.paymentRequest && <span className="text-xs text-gray-400"> · {tx.paymentRequest.project.code}</span>}
+                {tx.paymentRequest && <span className="text-xs text-gray-400"> · {projectLabel(tx.paymentRequest.project)}</span>}
               </p>
               <p className="text-xs text-gray-400 mt-0.5">
                 {new Date(tx.date).toLocaleDateString('id-ID', { dateStyle: 'medium' })}

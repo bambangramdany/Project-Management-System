@@ -14,6 +14,7 @@ import KpiGapSummary from '@/components/KpiGapSummary'
 import clsx from 'clsx'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
+import { projectLabel } from '@/lib/projectLabel'
 
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 const RATER_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER', 'PRODUCTION', 'MEMBER']
@@ -424,13 +425,13 @@ export default function ScoresPage() {
                 <select className="select" value={scoreProjectId} onChange={e => setScoreProjectId(e.target.value)}>
                   <option value="">Pilih project...</option>
                   {myProjects.map(p => (
-                    <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
+                    <option key={p.id} value={p.id}>{projectLabel(p)}</option>
                   ))}
                 </select>
                 {scoreProject && (
                   <div className="mt-3">
                     <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1">
-                      {scoreProject.code} · {scoreProject.name}
+                      {projectLabel(scoreProject)}
                     </div>
                     <ProjectBonusTab project={scoreProject} session={session} />
                   </div>
@@ -591,7 +592,7 @@ export default function ScoresPage() {
                           {summary.byProject.map(bp => (
                             <div key={bp.project?.id || Math.random()} className="bg-gray-50 rounded-lg p-2">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-gray-700 font-medium truncate">{bp.project ? `${bp.project.code} · ${bp.project.name}` : 'Tanpa project'}</span>
+                                <span className="text-gray-700 font-medium truncate">{bp.project ? projectLabel(bp.project) : 'Tanpa project'}</span>
                                 <span className="font-semibold text-brand-700 shrink-0">{fmt(bp.overall)}</span>
                               </div>
                             </div>
@@ -647,7 +648,7 @@ export default function ScoresPage() {
                                 {summary.byProject.map(bp => (
                                   <div key={bp.project?.id || Math.random()} className="bg-gray-50 rounded-lg p-2">
                                     <div className="flex items-center justify-between gap-2">
-                                      <span className="text-gray-700 font-medium truncate">{bp.project ? `${bp.project.code} · ${bp.project.name}` : 'Tanpa project'}</span>
+                                      <span className="text-gray-700 font-medium truncate">{bp.project ? projectLabel(bp.project) : 'Tanpa project'}</span>
                                       <span className="font-semibold text-brand-700 shrink-0">{fmt(bp.overall)}</span>
                                     </div>
                                   </div>

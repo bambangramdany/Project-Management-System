@@ -23,7 +23,7 @@ export async function GET(req) {
       updatedAt: { gte: start, lt: end },
     },
     select: {
-      id: true, code: true, name: true, division: true,
+      id: true, name: true, division: true,
       client: { select: { name: true } },
       pic: { select: { id: true, name: true, divisi: true } },
       members: { select: { user: { select: { id: true, name: true, divisi: true } } } },
@@ -41,7 +41,7 @@ export async function GET(req) {
       }
     }
     return {
-      id: p.id, code: p.code, name: p.name,
+      id: p.id, name: p.name,
       clientName: p.client?.name || '',
       division: p.division,
       people,

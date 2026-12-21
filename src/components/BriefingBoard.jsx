@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { STATUS_LABEL } from '@/lib/constants'
+import { projectLabel } from '@/lib/projectLabel'
 
 // Papan alur project untuk Mode Presentasi di halaman Briefing.
 // Pemimpin (Direksi/PM/Producer) memilih tahap dan project; peserta lain mengikuti dan tidak bisa mengubah.
@@ -98,12 +99,12 @@ export default function BriefingBoard({ state, projects, canControl, iAmPresente
                 aria-disabled={!canControl}
                 onClick={() => select({ projectId: selected ? null : p.id })}
                 className={`block w-full px-4 py-2.5 text-left ${selected ? 'bg-brand-50 ring-2 ring-inset ring-brand-600' : ''} ${canControl ? 'hover:bg-gray-50' : 'pointer-events-none'}`}>
-                <p className="text-sm font-semibold text-gray-900">{p.name}</p>
+                <p className="text-sm font-semibold text-gray-900">{projectLabel(p, p.client)}</p>
                 {p.info && (
                   <p className={`mt-1 inline-block rounded-md px-2 py-0.5 text-xs font-bold ${INFO_TONE[p.info.tone] || INFO_TONE.strong}`}>{p.info.text}</p>
                 )}
                 <p className="mt-0.5 text-xs text-gray-600">
-                  {[p.code, p.client, p.pic ? `PIC ${p.pic}` : null, dates.length ? dates.join(' – ') : null].filter(Boolean).join(' · ')}
+                  {[p.pic ? `PIC ${p.pic}` : null, dates.length ? dates.join(' – ') : null].filter(Boolean).join(' · ')}
                 </p>
               </button>
             </li>

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import ClientPicker from '@/components/ClientPicker'
 import FileDrop from '@/components/FileDrop'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { projectLabel } from '@/lib/projectLabel'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 // Tanggal disimpan sebagai tengah malam UTC / timestamp → tampilkan sebagai tanggal WIB
@@ -83,7 +84,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
   }
 
   const unskip = async (p) => {
-    if (!confirm(`Kembalikan "${p.name}" ke daftar belum ada invoice?`)) return
+    if (!confirm(`Kembalikan "${projectLabel(p, p.client)}" ke daftar belum ada invoice?`)) return
     const res = await fetch('/api/invoice-tracking', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'unskip', projectId: p.id }),
@@ -152,7 +153,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                 return (
                   <tr key={r.id} className="align-top">
                     <td className="py-2 pr-3">
-                      <p className="font-medium text-gray-800">{r.project?.name || r.financeProjectName || '–'}</p>
+                      <p className="font-medium text-gray-800">{r.project ? projectLabel(r.project) : (r.financeProjectName || '–')}</p>
                       <p className="text-gray-500">{r.clientName}</p>
                       {r.invoiceNumber && <p className="font-mono text-xs text-gray-400">{r.invoiceNumber}</p>}
                       <AttachmentCell r={r} canEdit={canEdit} onChanged={changed} onError={setMsg} />
@@ -165,7 +166,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                         <td key={c.key} className="py-2 pr-3 whitespace-nowrap">
                           {canEdit && r.stage < 6 ? (
                             <input type="date" defaultValue={v} disabled={busy}
-                              aria-label={`${c.label} · ${r.project?.name || r.clientName}`}
+                              aria-label={`${c.label} · ${r.project ? projectLabel(r.project) : r.clientName}`}
                               onChange={e => { if (completeDate(e.target.value)) saveSoon(r, c.key, e.target.value) }}
                               onBlur={e => save(r, c.key, e.target.value)}
                               className={`border rounded px-1.5 py-1 text-xs ${v ? 'border-gray-200 text-gray-800' : 'border-dashed border-brand-300 bg-brand-50/40 text-gray-400'} ${busy ? 'opacity-50' : ''}`} />
@@ -212,11 +213,11 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
               <li key={p.id} className="py-2 flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-gray-800">
-                    {p.name}
+                    {projectLabel(p, p.client)}
                     {p.addCostOnly && <span className="ml-1.5 align-middle text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">Add Cost belum ditagih</span>}
                   </p>
                   <p className="text-xs text-gray-500">
-                    {[p.code, DIV[p.division] || p.division, p.client, p.pic && `PIC: ${p.pic}`].filter(Boolean).join(' · ')}
+                    {[DIV[p.division] || p.division, p.pic && `PIC: ${p.pic}`].filter(Boolean).join(' · ')}
                   </p>
                   <p className="text-xs text-gray-500">
                     Selesai {fmtYmd(p.end)} · <span className={`font-semibold ${p.daysSinceEnd > 7 ? 'text-red-600' : 'text-amber-600'}`}>H+{p.daysSinceEnd}</span>
@@ -261,7 +262,7 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
                 {skipped.map(p => (
                   <li key={p.id} className="flex items-start justify-between gap-3 text-xs">
                     <div className="min-w-0">
-                      <p className="text-gray-700">{p.name} <span className="text-gray-400">({[p.code, p.client].filter(Boolean).join(' · ')})</span></p>
+                      <p className="text-gray-700">{projectLabel(p, p.client)}</p>
                       <p className="text-gray-400">
                         {[p.by && `oleh ${p.by}`, p.at && fmtYmd(ymd(p.at))].filter(Boolean).join(' · ')}
                         {p.note && ` · ${p.note}`}
@@ -387,7 +388,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   }
 
   return (
-    <Modal title={p.addCostOnly ? 'Catat invoice Add Cost' : 'Catat invoice'} subtitle={`${p.name}${p.client ? ' - ' + p.client : ''}`} onClose={onClose}>
+    <Modal title={p.addCostOnly ? 'Catat invoice Add Cost' : 'Catat invoice'} subtitle={projectLabel(p, p.client)} onClose={onClose}>
       {quots.length > 0 ? (
         <div className="space-y-1.5">
           {[
@@ -495,7 +496,7 @@ function AttachmentCell({ r, canEdit, onChanged, onError }) {
       {canEdit && (
         <div className="flex items-center gap-2 mt-0.5">
           <input ref={inputRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden"
-            aria-label={`Lampiran · ${r.project?.name || r.clientName}`}
+            aria-label={`Lampiran · ${r.project ? projectLabel(r.project) : r.clientName}`}
             onChange={e => { upload(e.target.files?.[0] || null); e.target.value = '' }} />
           {busy ? <span className="text-gray-400">Memproses…</span> : confirmDel ? (
             <>
@@ -633,7 +634,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
 
   const paidNet = moneyValue(form.paidAmount) || Math.max(0, moneyValue(form.amount) - moneyValue(form.pphAmount))
   return (
-    <Modal title="Sudah ditagih di luar aplikasi" subtitle={`${p.name}${p.client ? ' - ' + p.client : ''}`} onClose={onClose}>
+    <Modal title="Sudah ditagih di luar aplikasi" subtitle={projectLabel(p, p.client)} onClose={onClose}>
       <div className="grid grid-cols-2 gap-2">
         {[['data', 'Catat data invoice', 'masuk piutang'], ['skip', 'Tandai saja', 'tanpa data']].map(([k, l, d]) => (
           <button key={k} type="button" onClick={() => setMode(k)}

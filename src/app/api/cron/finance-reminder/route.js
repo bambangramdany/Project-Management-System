@@ -2,6 +2,7 @@ export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { projectLabel } from '@/lib/projectLabel'
 
 // Daily cron: ingatkan PM/Producer yang punya project aktif belum isi Finance
 // (projectValue & estimasiBudget masih null) setelah grace period 3 hari.
@@ -34,8 +35,8 @@ export async function GET(req) {
     },
     select: {
       id: true,
-      code: true,
       name: true,
+      client: { select: { name: true } },
       picId: true,
       pic: { select: { id: true, name: true, role: true } },
       members: { select: { user: { select: { id: true, name: true, role: true } } } },
@@ -67,7 +68,7 @@ export async function GET(req) {
       if (!userProjects.has(user.id)) {
         userProjects.set(user.id, { name: user.name, projects: [] })
       }
-      userProjects.get(user.id).projects.push(`${p.code} – ${p.name}`)
+      userProjects.get(user.id).projects.push(projectLabel(p))
     }
   }
 

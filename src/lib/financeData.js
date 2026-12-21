@@ -21,7 +21,7 @@ export async function getCashflowForecast(user) {
     },
     select: {
       id: true, label: true, quotedAmount: true, actualAmount: true, neededDate: true,
-      project: { select: { id: true, code: true, name: true, division: true, status: true } },
+      project: { select: { id: true, name: true, division: true, status: true, client: { select: { name: true } } } },
     },
     orderBy: { neededDate: 'asc' },
   })
@@ -66,7 +66,8 @@ export async function getMarginReport(user) {
   const projects = await prisma.project.findMany({
     where,
     select: {
-      id: true, code: true, name: true, division: true, status: true, projectValue: true,
+      id: true, name: true, division: true, status: true, projectValue: true,
+      client: { select: { name: true } },
       budgetItems: { select: { id: true, quotedAmount: true, actualAmount: true, isTitipan: true } },
       directExpenses: { select: { amount: true } },
     },
@@ -87,7 +88,7 @@ export async function getMarginReport(user) {
     const directTotal = p.directExpenses.reduce((s, e) => s + e.amount, 0)
     const actualCost = budgetActual + directTotal
     return {
-      id: p.id, code: p.code, name: p.name, division: p.division, status: p.status,
+      id: p.id, name: p.name, clientName: p.client?.name || null, division: p.division, status: p.status,
       projectValue: p.projectValue,
       revenueRiil,
       titipanTotal,
@@ -130,7 +131,7 @@ export async function getProfitability() {
   const projects = await prisma.project.findMany({
     where,
     select: {
-      id: true, code: true, name: true, category: true, projectValue: true, division: true,
+      id: true, name: true, category: true, projectValue: true, division: true,
       client: { select: { id: true, name: true } },
       // Budget items: used for forecast + fallback actual if no real payments
       budgetItems: {
@@ -187,7 +188,6 @@ export async function getProfitability() {
 
     return {
       projectId: p.id,
-      projectCode: p.code,
       projectName: p.name,
       clientId: p.client?.id || 'unknown',
       clientName: p.client?.name || 'Tanpa Klien',
@@ -239,7 +239,7 @@ export async function getReceivables(status) {
 
   const receivables = await prisma.receivable.findMany({
     where,
-    include: { project: { select: { id: true, code: true, name: true } } },
+    include: { project: { select: { id: true, name: true, client: { select: { name: true } } } } },
     orderBy: [{ status: 'asc' }, { dueDate: 'asc' }],
   })
 

@@ -16,7 +16,7 @@ export async function GET() {
       prisma.task.count({ where: { assigneeId: userId, status: 'DONE' } }),
       prisma.task.findMany({
         where: { assigneeId: userId, status: { not: 'DONE' } },
-        select: { id: true, title: true, status: true, dueDate: true, project: { select: { code: true, name: true } } },
+        select: { id: true, title: true, status: true, dueDate: true, project: { select: { name: true } } },
         orderBy: { createdAt: 'desc' },
         take: 20,
       }),
