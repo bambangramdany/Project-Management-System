@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import {
   VENDOR_TYPES, VENDOR_SUBCATEGORIES, VENDOR_STATUSES,
@@ -7,6 +7,7 @@ import {
   SCORECARD_DIMENSIONS,
 } from '@/lib/constants'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { VENDOR_FILE_MAX_BYTES, VENDOR_FILE_MAX_COUNT, VENDOR_FILE_TYPES } from '@/lib/vendorFiles'
 
 // helpers
 const fmt = n => n == null ? '–' : `${(n / 1_000_000).toFixed(0)} jt`
@@ -78,6 +79,11 @@ function VendorCard({ vendor, onEdit, onRate }) {
           </span>
           {vendor.totalProjectsUsed > 0 && (
             <span className="text-xs text-gray-400">{vendor.totalProjectsUsed}× pakai</span>
+          )}
+          {vendorFiles(vendor).length > 0 && (
+            <button onClick={() => onEdit(vendor)} className="text-xs text-brand-600 hover:underline">
+              {vendorFiles(vendor).length} lampiran
+            </button>
           )}
         </div>
       </div>
@@ -322,6 +328,109 @@ function RatingModal({ vendor, onClose, onSaved }) {
   )
 }
 
+// Lampiran vendor (gambar & PDF)
+const isPdfFile = f => (f.type || '').includes('pdf') || /\.pdf($|\?)/i.test(f.url || f.name || '')
+const fmtSize = b => !b ? '' : b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`
+const vendorFiles = v => (Array.isArray(v?.photos) ? v.photos : [])
+
+// Upload satu file: minta signed URL, kirim file langsung ke storage, lalu catat ke vendor.
+async function uploadVendorFile(vendorId, file) {
+  const meta = { name: file.name, type: file.type, size: file.size }
+  const signRes = await fetch(`/api/vendors/${vendorId}/photos`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'sign', ...meta }),
+  })
+  const sign = await signRes.json().catch(() => ({}))
+  if (!signRes.ok) throw new Error(sign.error || `${file.name}: gagal menyiapkan upload`)
+
+  const body = new FormData()
+  body.append('cacheControl', '3600')
+  body.append('', file)
+  const put = await fetch(sign.signedUrl, { method: 'PUT', headers: { 'x-upsert': 'false' }, body })
+  if (!put.ok) throw new Error(`${file.name}: upload gagal (${put.status})`)
+
+  const confirmRes = await fetch(`/api/vendors/${vendorId}/photos`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'confirm', path: sign.path, ...meta }),
+  })
+  const done = await confirmRes.json().catch(() => ({}))
+  if (!confirmRes.ok) throw new Error(done.error || `${file.name}: gagal menyimpan lampiran`)
+}
+
+function FileTile({ name, href, preview, pdf, size, isNew, onRemove }) {
+  return (
+    <div className="relative rounded-xl border border-gray-200 bg-white overflow-hidden">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="block" title={name}>
+        {pdf ? (
+          <div className="h-24 flex items-center justify-center bg-red-50">
+            <span className="text-sm font-bold text-red-600">PDF</span>
+          </div>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={preview || href} alt={name} className="h-24 w-full object-cover bg-gray-100" />
+        )}
+        <div className="px-2 py-1.5">
+          <p className="text-xs text-gray-800 truncate">{name}</p>
+          <p className="text-[11px] text-gray-400">{isNew ? 'Baru, diupload saat simpan' : fmtSize(size)}</p>
+        </div>
+      </a>
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Hapus ${name}`}
+        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-white/90 border border-gray-200 text-gray-500 hover:text-red-600 text-xs"
+      >
+        ✕
+      </button>
+    </div>
+  )
+}
+
+function VendorAttachments({ existing, removed, pending, onRemoveExisting, onAdd, onRemovePending }) {
+  const kept = existing.filter(f => !removed.includes(f.url))
+  const total = kept.length + pending.length
+  const canAdd = total < VENDOR_FILE_MAX_COUNT
+
+  function handlePick(e) {
+    const picked = Array.from(e.target.files || [])
+    e.target.value = ''
+    const ok = []
+    const rejected = []
+    for (const f of picked) {
+      if (!VENDOR_FILE_TYPES.includes(f.type)) rejected.push(`${f.name}: hanya gambar (JPG, PNG, WEBP) atau PDF`)
+      else if (f.size > VENDOR_FILE_MAX_BYTES) rejected.push(`${f.name}: lebih dari ${VENDOR_FILE_MAX_BYTES / 1024 / 1024} MB`)
+      else ok.push(f)
+    }
+    const room = VENDOR_FILE_MAX_COUNT - total
+    if (ok.length > room) rejected.push(`Maksimal ${VENDOR_FILE_MAX_COUNT} lampiran per vendor`)
+    if (rejected.length) alert(rejected.join('\n'))
+    if (ok.length && room > 0) onAdd(ok.slice(0, room))
+  }
+
+  return (
+    <div className="col-span-2">
+      <label className="label">Lampiran (company profile, pricelist, foto)</label>
+      {total > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+          {kept.map(f => (
+            <FileTile key={f.url} name={f.name || 'File'} href={f.url} pdf={isPdfFile(f)} size={f.size} onRemove={() => onRemoveExisting(f.url)} />
+          ))}
+          {pending.map(p => (
+            <FileTile key={p.key} name={p.file.name} href={p.preview} preview={p.preview} pdf={isPdfFile(p.file)} isNew onRemove={() => onRemovePending(p.key)} />
+          ))}
+        </div>
+      )}
+      {canAdd && (
+        <label className="flex items-center justify-center gap-2 border border-dashed border-brand-300 rounded-xl px-3 py-3 text-sm text-brand-700 cursor-pointer hover:bg-brand-50">
+          <input type="file" multiple accept={VENDOR_FILE_TYPES.join(',')} className="sr-only" onChange={handlePick} />
+          + Tambah gambar / PDF
+        </label>
+      )}
+      <p className="text-[11px] text-gray-400 mt-1">JPG, PNG, WEBP atau PDF, maksimal {VENDOR_FILE_MAX_BYTES / 1024 / 1024} MB per file, {VENDOR_FILE_MAX_COUNT} file per vendor.</p>
+    </div>
+  )
+}
+
 // Vendor form field helper (must be outside VendorFormModal to avoid remount on every keystroke)
 function VendorField({ label, k, type = 'text', placeholder = '', form, set }) {
   return (
@@ -346,7 +455,29 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
   const isEdit = !!vendor
   const [form, setForm] = useState(isEdit ? { ...EMPTY_FORM, ...vendor, qualityTier: vendor.qualityTier || '' } : EMPTY_FORM)
   const [saving, setSaving] = useState(false)
+  const [savingLabel, setSavingLabel] = useState('')
+  const [pendingFiles, setPendingFiles] = useState([])   // [{ key, file, preview }]
+  const [removedUrls, setRemovedUrls] = useState([])
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }))
+
+  // Bersihkan preview lokal saat modal ditutup
+  const pendingRef = useRef(pendingFiles)
+  pendingRef.current = pendingFiles
+  useEffect(() => () => pendingRef.current.forEach(p => URL.revokeObjectURL(p.preview)), [])
+
+  function addFiles(files) {
+    setPendingFiles(prev => [
+      ...prev,
+      ...files.map(file => ({ key: `${file.name}-${file.size}-${Math.random()}`, file, preview: URL.createObjectURL(file) })),
+    ])
+  }
+  function removePending(key) {
+    setPendingFiles(prev => {
+      const hit = prev.find(p => p.key === key)
+      if (hit) URL.revokeObjectURL(hit.preview)
+      return prev.filter(p => p.key !== key)
+    })
+  }
 
   const subCats = form.vendorType ? (VENDOR_SUBCATEGORIES[form.vendorType] || []) : []
 
@@ -354,17 +485,42 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
     if (!form.name.trim()) { alert('Nama vendor wajib diisi'); return }
     if (!form.vendorType) { alert('Jenis vendor wajib dipilih'); return }
     setSaving(true)
+    setSavingLabel('Menyimpan...')
     try {
       const url = isEdit ? `/api/vendors/${vendor.id}` : '/api/vendors'
       const method = isEdit ? 'PATCH' : 'POST'
+      const fields = { ...form }
+      delete fields.photos
+      delete fields.enteredBy
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, qualityTier: form.qualityTier || null }),
+        body: JSON.stringify({ ...fields, qualityTier: form.qualityTier || null }),
       })
-      if (!res.ok) { const e = await res.json(); alert(e.error || 'Gagal'); return }
+      if (!res.ok) { const e = await res.json().catch(() => ({})); alert(e.error || 'Gagal'); return }
+      const saved = await res.json().catch(() => null)
+      const vendorId = isEdit ? vendor.id : saved?.id
+
+      // Lampiran: hapus yang ditandai, lalu upload file baru satu per satu
+      const failed = []
+      if (vendorId) {
+        for (const fileUrl of removedUrls) {
+          const r = await fetch(`/api/vendors/${vendorId}/photos`, {
+            method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: fileUrl }),
+          })
+          if (!r.ok) failed.push('Gagal menghapus satu lampiran')
+        }
+        for (let i = 0; i < pendingFiles.length; i++) {
+          setSavingLabel(`Upload ${i + 1}/${pendingFiles.length}...`)
+          try { await uploadVendorFile(vendorId, pendingFiles[i].file) }
+          catch (err) { failed.push(err.message) }
+        }
+      } else if (pendingFiles.length) {
+        failed.push('Vendor tersimpan, tapi lampiran belum terupload. Buka Edit untuk upload ulang.')
+      }
+      if (failed.length) alert(`Data vendor tersimpan, tapi ada lampiran yang gagal:\n${failed.join('\n')}`)
       onSaved()
-    } finally { setSaving(false) }
+    } finally { setSaving(false); setSavingLabel('') }
   }
 
   return (
@@ -425,6 +581,15 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
             <textarea aria-label="Catatan Umum" className="input resize-none" rows={3} value={form.notes} onChange={e => set('notes', e.target.value)} />
           </div>
 
+          <VendorAttachments
+            existing={vendorFiles(vendor)}
+            removed={removedUrls}
+            pending={pendingFiles}
+            onRemoveExisting={fileUrl => setRemovedUrls(prev => [...prev, fileUrl])}
+            onAdd={addFiles}
+            onRemovePending={removePending}
+          />
+
           <div className="col-span-2 border-t border-gray-100 pt-3">
             <p className="text-xs font-bold text-gray-500 mb-2">Info Rekening</p>
           </div>
@@ -435,7 +600,7 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
         </div>
         <div className="px-5 pb-5 flex gap-2 border-t border-gray-100 pt-3">
           <button onClick={onClose} className="btn-secondary flex-1">Batal</button>
-          <button onClick={handleSave} disabled={saving} className="btn-primary flex-1">{saving ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Tambah Vendor')}</button>
+          <button onClick={handleSave} disabled={saving} className="btn-primary flex-1">{saving ? (savingLabel || 'Menyimpan...') : (isEdit ? 'Simpan Perubahan' : 'Tambah Vendor')}</button>
         </div>
       </div>
     </div>
@@ -639,7 +804,12 @@ export default function VendorsPage() {
                 )}
                 {filtered.map(v => (
                   <tr key={v.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2.5 font-medium text-gray-900 max-w-[180px] truncate">{v.name}</td>
+                    <td className="px-3 py-2.5 font-medium text-gray-900 max-w-[180px] truncate">
+                      {v.name}
+                      {vendorFiles(v).length > 0 && (
+                        <span className="block text-xs font-normal text-brand-600">{vendorFiles(v).length} lampiran</span>
+                      )}
+                    </td>
                     <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{v.vendorType}</td>
                     <td className="px-3 py-2.5 text-gray-500">{v.subCategory || '–'}</td>
                     <td className="px-3 py-2.5"><TierBadge tier={v.qualityTier} /></td>
