@@ -2,6 +2,7 @@ import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { isWorkDay } from '@/lib/holidays'
+import { isFinanceDirector } from '@/lib/rbac'
 
 // Meeting Morning Briefing di dalam app, lewat JaaS (Jitsi as a Service dari 8x8).
 // Kunci JaaS diisi di Vercel env: JAAS_APP_ID, JAAS_KEY_ID, JAAS_PRIVATE_KEY.
@@ -208,8 +209,9 @@ export const EXCUSE_STATUSES = ['EVENT', 'SHOOTING', 'SAKIT', 'IZIN', 'LAINNYA']
 export const EXCUSE_LABEL = { EVENT: 'Event', SHOOTING: 'Shooting', SAKIT: 'Sakit', IZIN: 'Izin', LAINNYA: 'Lainnya' }
 
 /** HRD (akses HRD) dan Owner yang bisa mengubah status karyawan yang tidak hadir. */
+// Yang boleh mengisi keterangan tidak hadir: Owner, HRD, dan Direktur Finance & HRGA.
 export function canEditBriefingExcuse(user) {
-  return !user?.impersonating && (user?.role === 'OWNER' || !!user?.canHrdEvaluate)
+  return !user?.impersonating && (user?.role === 'OWNER' || !!user?.canHrdEvaluate || isFinanceDirector(user))
 }
 
 /** Simpan atau hapus (status null) keterangan. Ditolak bila karyawan tercatat hadir di tanggal itu. */
