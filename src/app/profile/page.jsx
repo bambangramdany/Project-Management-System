@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Navbar from '@/components/Navbar'
+import PushPrompt from '@/components/PushPrompt'
 
 const GENDER_OPTIONS = [{ value: 'L', label: 'Laki-laki' }, { value: 'P', label: 'Perempuan' }]
 const MARITAL_OPTIONS = [
@@ -460,6 +461,8 @@ export default function ProfilePage() {
           )}
           <button className="btn-primary w-full" disabled={pwdSaving}>{pwdSaving ? 'Menyimpan...' : 'Simpan Password Baru'}</button>
         </form>
+        <PushPrompt session={session} mode="settings" />
+
       </main>
     </div>
   )

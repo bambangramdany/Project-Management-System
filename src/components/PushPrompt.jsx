@@ -77,7 +77,9 @@ function reportError(step, e) {
   }).catch(() => {})
 }
 
-export default function PushPrompt({ session }) {
+// mode 'settings' (halaman Profil): baris selalu tampil, termasuk saat sudah aktif, dengan Kirim tes.
+export default function PushPrompt({ session, mode = 'banner' }) {
+  const settings = mode === 'settings'
   // null = tidak tampil; 'off' | 'busy' | 'on' | 'denied' | 'ios-install' | 'ios-old' | 'error'
   const [state, setState] = useState(null)
   const [testMsg, setTestMsg] = useState('')
@@ -87,7 +89,7 @@ export default function PushPrompt({ session }) {
 
   useEffect(() => {
     if (!session?.user || session.user.impersonating) return
-    const hidden = Date.now() < Number(localStorage.getItem(HIDE_KEY) || 0)
+    const hidden = !settings && Date.now() < Number(localStorage.getItem(HIDE_KEY) || 0)
     const ua = navigator.userAgent
     const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
@@ -112,7 +114,11 @@ export default function PushPrompt({ session }) {
       // Sudah berlangganan dengan kunci yang sama: simpan ulang ke server, baris tidak tampil.
       // Pendaftaran baru hanya dari ketukan (Safari iPhone menolak tanpa ketukan).
       if (Notification.permission === 'granted' && sub && sameKey(sub, keyRef.current)) {
-        try { await saveToServer(sub); return } catch { /* lanjut tampilkan tombol */ }
+        try {
+          await saveToServer(sub)
+          if (settings && !cancelled) setState('on')
+          return
+        } catch { /* lanjut tampilkan tombol */ }
       }
       if (!cancelled && !hidden) setState('off')
     })().catch(() => {})
@@ -239,7 +245,7 @@ export default function PushPrompt({ session }) {
             {view.action.label}
           </button>
         )}
-        {(state === 'off' || view.close) && (
+        {!settings && (state === 'off' || view.close) && (
           <button type="button" onClick={hide}
             className="shrink-0 text-xs text-gray-500 px-2 py-2 rounded-lg hover:bg-gray-50 active:bg-gray-100">
             {state === 'off' ? 'Nanti' : 'Tutup'}
