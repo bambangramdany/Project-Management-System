@@ -1,18 +1,14 @@
 'use client'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
-import { DIVISION_LABEL } from '@/lib/constants'
+import MeetingPeoplePicker from '@/components/MeetingPeoplePicker'
 
 export const dynamic = 'force-dynamic'
 
 const DURATIONS = [30, 60, 90, 120]
-const DIVISI_OPTIONS = [
-  ['EVENT', 'Event'], ['PH', 'Production House'], ['CREATIVE', 'Creative'], ['FINANCE_HRGA', 'Finance / HR / GA'], ['MARKETING', 'Marketing'],
-]
-
 function todayWIB() {
   return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10)
 }
@@ -105,33 +101,13 @@ export default function MeetingPage() {
 }
 
 function CreateForm({ onCancel, onCreated }) {
-  const [team, setTeam] = useState([])
   const [title, setTitle] = useState('')
   const [date, setDate] = useState(todayWIB())
   const [time, setTime] = useState('')
   const [durationMin, setDurationMin] = useState(60)
-  const [divisi, setDivisi] = useState([])
-  const [userIds, setUserIds] = useState([])
-  const [query, setQuery] = useState('')
+  const [people, setPeople] = useState({ userIds: [], divisi: [] })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    fetch('/api/team').then(r => (r.ok ? r.json() : [])).then(list => setTeam(Array.isArray(list) ? list : [])).catch(() => {})
-  }, [])
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return q ? team.filter(u => (u.name || '').toLowerCase().includes(q)) : team
-  }, [team, query])
-
-  const toggle = (list, setList, v) => setList(list.includes(v) ? list.filter(x => x !== v) : [...list, v])
-
-  const coveredByDivisi = id => {
-    const u = team.find(x => x.id === id)
-    return u?.divisi && divisi.includes(u.divisi)
-  }
-  const count = new Set([...userIds, ...team.filter(u => u.divisi && divisi.includes(u.divisi)).map(u => u.id)]).size
 
   async function submit(e) {
     e.preventDefault()
@@ -141,7 +117,7 @@ function CreateForm({ onCancel, onCreated }) {
     try {
       const r = await fetch('/api/meetings', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, date, time, durationMin, userIds, divisi }),
+        body: JSON.stringify({ title, date, time, durationMin, ...people }),
       })
       const d = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(d.error || 'Gagal membuat meeting.')
@@ -176,39 +152,7 @@ function CreateForm({ onCancel, onCreated }) {
         </div>
       </div>
 
-      <div>
-        <p className="label">Undang satu divisi</p>
-        <div className="flex flex-wrap gap-1.5">
-          {DIVISI_OPTIONS.map(([key, label]) => (
-            <button key={key} type="button" onClick={() => toggle(divisi, setDivisi, key)}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold ${divisi.includes(key) ? 'border-brand-700 bg-brand-700 text-white' : 'border-gray-300 bg-white text-gray-700'}`}>
-              {DIVISION_LABEL[key] || label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <p className="label">Atau pilih orang</p>
-        <input className="input" value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari nama" aria-label="Cari nama" />
-        <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-gray-200">
-          {filtered.map(u => {
-            const viaDivisi = coveredByDivisi(u.id)
-            const checked = viaDivisi || userIds.includes(u.id)
-            return (
-              <label key={u.id} className="flex cursor-pointer items-center gap-3 border-b border-gray-100 px-3 py-2 last:border-b-0">
-                <input type="checkbox" checked={checked} disabled={viaDivisi} onChange={() => toggle(userIds, setUserIds, u.id)} className="h-4 w-4" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-gray-900">{u.name}</span>
-                  <span className="block truncate text-xs text-gray-500">{u.jobTitle || DIVISION_LABEL[u.divisi] || ''}</span>
-                </span>
-              </label>
-            )
-          })}
-          {filtered.length === 0 && <p className="px-3 py-2 text-sm text-gray-500">Tidak ada nama yang cocok.</p>}
-        </div>
-        <p className="mt-1.5 text-xs text-gray-500">{count} orang diundang, ditambah kamu.</p>
-      </div>
+      <MeetingPeoplePicker value={people} onChange={setPeople} />
 
       {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <div className="flex gap-2">
