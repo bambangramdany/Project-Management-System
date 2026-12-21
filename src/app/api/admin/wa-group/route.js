@@ -1,0 +1,62 @@
+export const dynamic = 'force-dynamic'
+export const maxDuration = 30
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { NextResponse } from 'next/server'
+import { listWaGroups, fonnteDeviceInfo, isWaGroupId } from '@/lib/whatsapp'
+import { getDailyGroup, setDailyGroup, clearDailyGroup, sendToDailyGroup } from '@/lib/waGroup'
+
+// Grup WA untuk pengingat harian 08.00 & 17.00. Hanya Direksi (OWNER/DIRECTOR).
+async function direksi() {
+  const session = await getServerSession(authOptions)
+  if (!session) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) }
+  if (session.user.impersonating) return { error: NextResponse.json({ error: 'Nonaktif di mode pengawasan' }, { status: 403 }) }
+  if (!['OWNER', 'DIRECTOR'].includes(session.user.role)) return { error: NextResponse.json({ error: 'Hanya Direksi' }, { status: 403 }) }
+  return { session }
+}
+
+// GET: grup yang sedang dipilih
+export async function GET() {
+  const { error } = await direksi()
+  if (error) return error
+  return NextResponse.json({ selected: await getDailyGroup() })
+}
+
+// POST { action: 'list' | 'select' | 'clear' | 'test', id?, name? }
+export async function POST(req) {
+  const { session, error } = await direksi()
+  if (error) return error
+  let body = {}
+  try { body = await req.json() } catch { /* kosong */ }
+  try {
+    if (body.action === 'list') {
+      const [list, device] = await Promise.all([listWaGroups(), fonnteDeviceInfo()])
+      return NextResponse.json({ ...list, device })
+    }
+    if (body.action === 'select') {
+      if (!isWaGroupId(body.id)) return NextResponse.json({ error: 'Grup tidak valid' }, { status: 400 })
+      // Pastikan grup memang ada di daftar grup nomor Fonnte
+      const list = await listWaGroups()
+      const found = list.groups.find(g => g.id === body.id)
+      if (!found) return NextResponse.json({ error: 'Grup tidak ada di daftar Fonnte. Muat ulang daftar grup.' }, { status: 400 })
+      await setDailyGroup(found, session.user.id)
+      return NextResponse.json({ selected: await getDailyGroup() })
+    }
+    if (body.action === 'clear') {
+      await clearDailyGroup()
+      return NextResponse.json({ selected: null })
+    }
+    if (body.action === 'test') {
+      const r = await sendToDailyGroup({
+        type: 'WA_GROUP_TEST',
+        title: 'Tes grup WA',
+        message: '*Tes dari Watermark PM*\n\nPengingat Morning Briefing jam 08.00 dan update progres jam 17.00 akan dikirim ke grup ini setiap hari kerja.',
+      })
+      return NextResponse.json(r)
+    }
+    return NextResponse.json({ error: 'Aksi tidak dikenal' }, { status: 400 })
+  } catch (e) {
+    console.error('wa-group', e)
+    return NextResponse.json({ error: 'Gagal memproses' }, { status: 500 })
+  }
+}
