@@ -5,25 +5,19 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import BriefingBoard from '@/components/BriefingBoard'
+import JitsiChatToast from '@/components/JitsiChatToast'
+import { useJitsiExtras } from '@/components/useJitsiExtras'
+import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript } from '@/lib/jitsiEmbed'
 
 export const dynamic = 'force-dynamic'
 
 const PING_MS = 60 * 1000
 const PRESENTASI_POLL_MS = 3000
-
-// Script Jitsi dari JaaS dimuat sekali per halaman
-function loadJitsiScript(appId) {
-  if (typeof window === 'undefined') return Promise.reject(new Error('no window'))
-  if (window.JitsiMeetExternalAPI) return Promise.resolve()
-  const src = `https://8x8.vc/${appId}/external_api.js`
-  const existing = document.querySelector(`script[src="${src}"]`)
-  return new Promise((resolve, reject) => {
-    const s = existing || document.createElement('script')
-    s.addEventListener('load', () => resolve())
-    s.addEventListener('error', () => reject(new Error('Script meeting gagal dimuat')))
-    if (!existing) { s.src = src; s.async = true; document.body.appendChild(s) }
-  })
-}
+// Gulir papan presentasi: posisi pemimpin dikirim ke peserta lewat jalur data ruang meeting,
+// dan disimpan juga di server sebagai cadangan (dibaca tiap PRESENTASI_POLL_MS).
+const BOARD_SCROLL_MSG = 'wtm-board-scroll'
+const SCROLL_MSG_MS = 200
+const SCROLL_SAVE_MS = 1500
 
 function postAttendance(payload, { beacon = false } = {}) {
   const body = JSON.stringify(payload)
@@ -55,6 +49,12 @@ export default function BriefingPage() {
   const [canPresentState, setCanPresent] = useState(false)
   const [boardProjects, setBoardProjects] = useState([])
   const [hideBoard, setHideBoard] = useState(false)
+  const wrapperRef = useRef(null)
+  const extras = useJitsiExtras(wrapperRef)
+  const boardScrollRef = useRef(null)
+  const iAmPresenterRef = useRef(false)
+  const lastScrollAtRef = useRef(0)
+  const scrollSendRef = useRef({ lastMsg: 0, lastSave: 0, msgTimer: null, saveTimer: null, ratio: 0, at: 0 })
 
   useEffect(() => {
     if (authStatus === 'unauthenticated') router.push('/login')
@@ -142,23 +142,18 @@ export default function BriefingPage() {
       width: '100%',
       height: '100%',
       lang: 'id',
-      configOverwrite: {
-        startWithAudioMuted: true,
-        startWithVideoMuted: true,
-        prejoinConfig: { enabled: false },
-        disableDeepLinking: true,
-        subject: 'Morning Briefing WTM',
-        readOnlyName: true,
-        disableInviteFunctions: true,
-        toolbarButtons: ['microphone', 'camera', 'desktop', 'chat', 'raisehand', 'participants-pane', 'tileview', 'settings', 'hangup'],
-      },
-      interfaceConfigOverwrite: {
-        MOBILE_APP_PROMO: false,
-        SHOW_JITSI_WATERMARK: false,
-      },
+      configOverwrite: jitsiConfigOverwrite('Morning Briefing WTM'),
+      interfaceConfigOverwrite: JITSI_INTERFACE,
       userInfo: { displayName: session?.user?.name || '' },
     })
     apiRef.current = api
+    extras.attach(api)
+    // Gulir papan presentasi dari pemimpin, lewat jalur data ruang meeting (cepat)
+    api.addListener('endpointTextMessageReceived', e => {
+      let m = null
+      try { m = JSON.parse(e?.data?.eventData?.text || '') } catch {}
+      if (m?.t === BOARD_SCROLL_MSG) applyBoardScroll(m.r, m.at)
+    })
 
     api.addListener('videoConferenceJoined', async () => {
       if (attendanceIdRef.current) return // sambung ulang: tetap baris kehadiran yang sama
@@ -244,6 +239,72 @@ export default function BriefingPage() {
     return () => { clearInterval(poll); clearInterval(boardRefresh) }
   }, [phase, loadBoard, applyPresentasi])
 
+  // ── Gulir papan ikut pemimpin ──
+  // Peserta tetap boleh menggulir sendiri; gerakan pemimpin berikutnya menarik layarnya lagi.
+  function applyBoardScroll(ratio, at) {
+    if (iAmPresenterRef.current) return
+    const r = Number(ratio)
+    const t = Number(at)
+    if (!Number.isFinite(r) || !Number.isFinite(t) || t <= lastScrollAtRef.current) return
+    lastScrollAtRef.current = t
+    const el = boardScrollRef.current
+    if (!el) return
+    const max = el.scrollHeight - el.clientHeight
+    if (max <= 0) return
+    el.scrollTo({ top: Math.round(Math.min(1, Math.max(0, r)) * max), behavior: 'smooth' })
+  }
+
+  async function saveBoardScroll(ratio, at) {
+    try {
+      const r = await fetch('/api/briefing/presentasi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'scroll', ratio, at }) })
+      const d = await r.json().catch(() => ({}))
+      if (d.state) applyPresentasi(d.state)
+    } catch {}
+  }
+
+  function sendBoardScroll() {
+    const el = boardScrollRef.current
+    if (!el || !iAmPresenterRef.current) return
+    const s = scrollSendRef.current
+    const max = el.scrollHeight - el.clientHeight
+    s.ratio = max > 0 ? el.scrollTop / max : 0
+    s.at = Date.now()
+    try { apiRef.current?.executeCommand('sendEndpointTextMessage', '', JSON.stringify({ t: BOARD_SCROLL_MSG, r: s.ratio, at: s.at })) } catch {}
+    const wait = SCROLL_SAVE_MS - (s.at - s.lastSave)
+    if (wait <= 0) {
+      s.lastSave = s.at
+      saveBoardScroll(s.ratio, s.at)
+    } else if (!s.saveTimer) {
+      s.saveTimer = setTimeout(() => { s.saveTimer = null; s.lastSave = Date.now(); saveBoardScroll(s.ratio, s.at) }, wait)
+    }
+  }
+
+  function onBoardScroll() {
+    if (!iAmPresenterRef.current) return
+    const s = scrollSendRef.current
+    const wait = SCROLL_MSG_MS - (Date.now() - s.lastMsg)
+    if (wait <= 0) {
+      s.lastMsg = Date.now()
+      sendBoardScroll()
+    } else if (!s.msgTimer) {
+      s.msgTimer = setTimeout(() => { s.msgTimer = null; s.lastMsg = Date.now(); sendBoardScroll() }, wait)
+    }
+  }
+
+  const iAmPresenterNow = !!pres?.active && pres?.presenterId === session?.user?.id
+  useEffect(() => { iAmPresenterRef.current = iAmPresenterNow }, [iAmPresenterNow])
+  // Pemimpin berganti atau presentasi baru: hitung ulang dari awal (jam tiap HP bisa beda)
+  useEffect(() => { lastScrollAtRef.current = 0 }, [pres?.presenterId, pres?.active])
+  // Cadangan dari server, untuk yang baru masuk atau saat jalur data ruang putus
+  useEffect(() => {
+    if (pres?.active && pres?.scrollAt) applyBoardScroll(pres.scroll, pres.scrollAt)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pres?.scrollAt])
+  useEffect(() => () => {
+    clearTimeout(scrollSendRef.current.msgTimer)
+    clearTimeout(scrollSendRef.current.saveTimer)
+  }, [])
+
   async function sendPresentasi(body) {
     // Tampilan pemimpin langsung berubah, lalu disimpan untuk peserta lain
     if (body.action === 'set') {
@@ -263,9 +324,9 @@ export default function BriefingPage() {
     const presActive = !!pres?.active
     const iAmPresenter = presActive && pres?.presenterId === session?.user?.id
     const isDireksiUser = ['OWNER', 'DIRECTOR'].includes(session?.user?.role)
-    const boardVisible = presActive && !hideBoard
+    const boardVisible = presActive && !hideBoard && !extras.big
     return (
-      <div className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
+      <div ref={wrapperRef} className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
         <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-white">
           <p className="mr-auto min-w-0 truncate text-sm font-semibold">Morning Briefing WTM</p>
           <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -286,6 +347,10 @@ export default function BriefingPage() {
                 {hideBoard ? 'Tampilkan papan' : 'Sembunyikan papan'}
               </button>
             ))}
+            <button type="button" onClick={extras.toggleBig} disabled={phase !== 'meeting'}
+              className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50">
+              {extras.big ? 'Kecilkan layar' : 'Layar penuh'}
+            </button>
             <button type="button" onClick={reconnectAudio} disabled={reconnecting || phase !== 'meeting'}
               className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50">
               {reconnecting ? 'Menyambung…' : 'Sambung ulang suara'}
@@ -297,7 +362,7 @@ export default function BriefingPage() {
           </div>
         </div>
         {boardVisible && (
-          <div className="max-h-[45vh] shrink-0 overflow-y-auto border-y border-white/10">
+          <div ref={boardScrollRef} onScroll={onBoardScroll} className="max-h-[45vh] shrink-0 overflow-y-auto border-y border-white/10">
             <BriefingBoard
               state={pres}
               projects={boardProjects}
@@ -311,6 +376,7 @@ export default function BriefingPage() {
           {phase === 'joining' && (
             <div className="absolute inset-0 flex items-center justify-center text-sm text-white/80">Menyambungkan ke ruang briefing…</div>
           )}
+          <JitsiChatToast toast={extras.toast} onOpen={extras.openChat} onClose={extras.dismissToast} />
         </div>
       </div>
     )

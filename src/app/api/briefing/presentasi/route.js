@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { NextResponse } from 'next/server'
-import { todayWIB, getPresentasi, savePresentasi, getBoardProjects, canPresent, isDireksi, BOARD_STAGES, BOARD_DIVISIONS, defaultBoardDivision } from '@/lib/briefing'
+import { todayWIB, getPresentasi, savePresentasi, savePresentasiScroll, getBoardProjects, canPresent, isDireksi, BOARD_STAGES, BOARD_DIVISIONS, defaultBoardDivision } from '@/lib/briefing'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +23,7 @@ export async function GET(req) {
   }
 }
 
-// POST { action: 'start' | 'stop' | 'set', division?, stage?, projectId? } → hanya Direksi, PM, Producer.
+// POST { action: 'start' | 'stop' | 'set' | 'scroll', division?, stage?, projectId?, ratio?, at? } → hanya Direksi, PM, Producer.
 // Saat presentasi berjalan hanya pemimpinnya yang bisa 'set'; 'stop' oleh pemimpin atau Direksi.
 export async function POST(req) {
   const session = await getServerSession(authOptions)
@@ -48,7 +48,16 @@ export async function POST(req) {
     if (body.action === 'start') {
       const division = defaultBoardDivision(session.user)
       const stage = division === 'EVENT' && cur.stage === 'POST_PRODUCTION' ? 'HOLD' : cur.stage
-      next = { ...cur, active: true, presenterId: session.user.id, presenterName: session.user.name || 'Pemimpin', division, stage, projectId: null, version: (cur.version || 0) + 1 }
+      next = { ...cur, active: true, presenterId: session.user.id, presenterName: session.user.name || 'Pemimpin', division, stage, projectId: null, scroll: 0, scrollAt: 0, version: (cur.version || 0) + 1 }
+    } else if (body.action === 'scroll') {
+      // Posisi gulir papan pemimpin (0 = atas, 1 = bawah). at = jam HP pemimpin, dipakai peserta untuk urutan.
+      if (!mine) return NextResponse.json({ state: cur })
+      const ratio = Number(body.ratio)
+      const at = Number(body.at)
+      if (!Number.isFinite(ratio) || !Number.isFinite(at)) return NextResponse.json({ error: 'Posisi tidak valid' }, { status: 400 })
+      const pos = { scroll: Math.min(1, Math.max(0, ratio)), scrollAt: at }
+      await savePresentasiScroll(date, pos)
+      return NextResponse.json({ state: { ...cur, ...pos } })
     } else if (body.action === 'stop') {
       next = { ...cur, active: false, version: (cur.version || 0) + 1 }
     } else if (body.action === 'set') {
@@ -61,6 +70,7 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Permintaan tidak dikenal' }, { status: 400 })
     }
     await savePresentasi(date, next)
+    if (body.action === 'start') await savePresentasiScroll(date, { scroll: 0, scrollAt: 0 })
     return NextResponse.json({ state: next })
   } catch (e) {
     console.error('briefing presentasi POST', e)

@@ -5,24 +5,13 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import MeetingPeoplePicker from '@/components/MeetingPeoplePicker'
+import JitsiChatToast from '@/components/JitsiChatToast'
+import { useJitsiExtras } from '@/components/useJitsiExtras'
+import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript } from '@/lib/jitsiEmbed'
 
 export const dynamic = 'force-dynamic'
 
 const PING_MS = 60 * 1000
-
-// Script Jitsi dari JaaS dimuat sekali per halaman
-function loadJitsiScript(appId) {
-  if (typeof window === 'undefined') return Promise.reject(new Error('no window'))
-  if (window.JitsiMeetExternalAPI) return Promise.resolve()
-  const src = `https://8x8.vc/${appId}/external_api.js`
-  const existing = document.querySelector(`script[src="${src}"]`)
-  return new Promise((resolve, reject) => {
-    const s = existing || document.createElement('script')
-    s.addEventListener('load', () => resolve())
-    s.addEventListener('error', () => reject(new Error('Script meeting gagal dimuat')))
-    if (!existing) { s.src = src; s.async = true; document.body.appendChild(s) }
-  })
-}
 
 function formatWhen(iso) {
   const d = new Date(iso)
@@ -58,6 +47,8 @@ export default function MeetingRoomPage() {
   const tokenRef = useRef(null)
   const reconnectingRef = useRef(false)
   const [reconnecting, setReconnecting] = useState(false)
+  const wrapperRef = useRef(null)
+  const extras = useJitsiExtras(wrapperRef)
 
   useEffect(() => {
     if (authStatus === 'unauthenticated') router.push('/login')
@@ -136,20 +127,12 @@ export default function MeetingRoomPage() {
       width: '100%',
       height: '100%',
       lang: 'id',
-      configOverwrite: {
-        startWithAudioMuted: true,
-        startWithVideoMuted: true,
-        prejoinConfig: { enabled: false },
-        disableDeepLinking: true,
-        subject: data.title,
-        readOnlyName: true,
-        disableInviteFunctions: true,
-        toolbarButtons: ['microphone', 'camera', 'desktop', 'chat', 'raisehand', 'participants-pane', 'tileview', 'settings', 'hangup'],
-      },
-      interfaceConfigOverwrite: { MOBILE_APP_PROMO: false, SHOW_JITSI_WATERMARK: false },
+      configOverwrite: jitsiConfigOverwrite(data.title),
+      interfaceConfigOverwrite: JITSI_INTERFACE,
       userInfo: { displayName: session?.user?.name || '' },
     })
     apiRef.current = api
+    extras.attach(api)
     api.addListener('videoConferenceJoined', async () => {
       if (attendanceIdRef.current) return
       const res = await postAttendance({ action: 'join' })
@@ -244,9 +227,13 @@ export default function MeetingRoomPage() {
 
   if (inMeeting) {
     return (
-      <div className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
+      <div ref={wrapperRef} className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
         <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-white">
           <p className="mr-auto min-w-0 truncate text-sm font-semibold">{meeting?.title || 'Meeting'}</p>
+          <button type="button" onClick={extras.toggleBig} disabled={phase !== 'meeting'}
+            className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50">
+            {extras.big ? 'Kecilkan layar' : 'Layar penuh'}
+          </button>
           <button type="button" onClick={reconnectAudio} disabled={reconnecting || phase !== 'meeting'}
             className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50">
             {reconnecting ? 'Menyambung…' : 'Sambung ulang suara'}
@@ -256,8 +243,9 @@ export default function MeetingRoomPage() {
             Keluar
           </button>
         </div>
-        <div ref={containerRef} className="min-h-0 flex-1">
+        <div ref={containerRef} className="relative min-h-0 flex-1">
           {phase === 'joining' && <p className="p-6 text-center text-sm text-white/70">Menyiapkan ruang meeting…</p>}
+          <JitsiChatToast toast={extras.toast} onOpen={extras.openChat} onClose={extras.dismissToast} />
         </div>
       </div>
     )

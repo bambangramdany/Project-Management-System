@@ -444,20 +444,43 @@ export function defaultBoardDivision(user) {
   return user?.divisi === 'EVENT' || user?.divisi === 'PH' ? user.divisi : 'ALL'
 }
 
+// Posisi gulir papan pemimpin disimpan di kunci terpisah, supaya simpan gulir tidak
+// menimpa pilihan tahap/project yang disimpan bersamaan.
+function presentasiScrollKey(date) {
+  return `briefing_presentasi_scroll_${date}`
+}
+
+function parseJson(value) {
+  try { return JSON.parse(value) || {} } catch { return {} }
+}
+
 export async function getPresentasi(date) {
-  const row = await prisma.appSetting.findUnique({ where: { key: presentasiKey(date) } })
-  if (!row) return { ...EMPTY_PRESENTASI }
-  try { return { ...EMPTY_PRESENTASI, ...JSON.parse(row.value) } } catch { return { ...EMPTY_PRESENTASI } }
+  const rows = await prisma.appSetting.findMany({ where: { key: { in: [presentasiKey(date), presentasiScrollKey(date)] } } })
+  const main = rows.find(r => r.key === presentasiKey(date))
+  const sc = rows.find(r => r.key === presentasiScrollKey(date))
+  const state = { ...EMPTY_PRESENTASI, ...(main ? parseJson(main.value) : {}) }
+  const scroll = sc ? parseJson(sc.value) : {}
+  return { ...state, scroll: Number(scroll.scroll) || 0, scrollAt: Number(scroll.scrollAt) || 0 }
 }
 
 export async function savePresentasi(date, next) {
-  const value = JSON.stringify(next)
+  const { scroll, scrollAt, ...rest } = next
+  const value = JSON.stringify(rest)
   await prisma.appSetting.upsert({
     where: { key: presentasiKey(date) },
     create: { key: presentasiKey(date), value },
     update: { value },
   })
   return next
+}
+
+export async function savePresentasiScroll(date, { scroll, scrollAt }) {
+  const value = JSON.stringify({ scroll, scrollAt })
+  await prisma.appSetting.upsert({
+    where: { key: presentasiScrollKey(date) },
+    create: { key: presentasiScrollKey(date), value },
+    update: { value },
+  })
 }
 
 // ── Info tanggal per tahap di papan presentasi ──
