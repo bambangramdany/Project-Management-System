@@ -21,6 +21,20 @@ export function jitsiConfigOverwrite(subject) {
 
 export const JITSI_INTERFACE = { MOBILE_APP_PROMO: false, SHOW_JITSI_WATERMARK: false }
 
+// Penanda perangkat untuk perkiraan kuota JaaS (lib/jaasUsage.js). Disimpan di browser ini saja.
+export function meetingDeviceId() {
+  try {
+    let id = window.localStorage.getItem('wtm_meeting_device')
+    if (!id) {
+      id = window.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+      window.localStorage.setItem('wtm_meeting_device', id)
+    }
+    return id
+  } catch {
+    return null
+  }
+}
+
 export function loadJitsiScript(appId) {
   if (typeof window === 'undefined') return Promise.reject(new Error('no window'))
   if (window.JitsiMeetExternalAPI) return Promise.resolve()
