@@ -82,25 +82,25 @@ export function sortByHierarchy(list = [], get = x => x) {
 // Warna per jabatan untuk nama/label di daftar tugas tim.
 // Kelas Tailwind ditulis lengkap supaya ikut ter-build.
 const ROLE_STYLE = {
-  OWNER:            { label: 'Direktur Utama',   text: 'text-slate-800',   chip: 'bg-slate-100 text-slate-800 border-slate-300' },
-  DIRECTOR:         { label: 'Direktur',         text: 'text-slate-800',   chip: 'bg-slate-100 text-slate-800 border-slate-300' },
-  PROJECT_MANAGER:  { label: 'Project Manager',  text: 'text-red-600',     chip: 'bg-red-50 text-red-700 border-red-200' },
-  PROJECT_OFFICER:  { label: 'Project Officer',  text: 'text-blue-600',    chip: 'bg-blue-50 text-blue-700 border-blue-200' },
-  PRODUCER:         { label: 'Producer',         text: 'text-purple-600',  chip: 'bg-purple-50 text-purple-700 border-purple-200' },
-  PRODUCTION:       { label: 'Production',       text: 'text-green-600',   chip: 'bg-green-50 text-green-700 border-green-200' },
-  CREATIVE_LEAD:    { label: 'Creative Lead',    text: 'text-pink-600',    chip: 'bg-pink-50 text-pink-700 border-pink-200' },
-  GRAPHIC_DESIGNER: { label: 'Graphic Designer', text: 'text-orange-600',  chip: 'bg-orange-50 text-orange-700 border-orange-200' },
-  STAGE_DESIGNER:   { label: 'Stage Designer',   text: 'text-amber-600',   chip: 'bg-amber-50 text-amber-700 border-amber-200' },
-  MOTION_GRAPHICS:  { label: 'Motion Graphics',  text: 'text-cyan-600',    chip: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
-  CONTENT_CREATOR:  { label: 'Content Creator',  text: 'text-rose-600',    chip: 'bg-rose-50 text-rose-700 border-rose-200' },
-  EDITOR:           { label: 'Editor',           text: 'text-indigo-600',  chip: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  FINANCE:          { label: 'Finance',          text: 'text-teal-600',    chip: 'bg-teal-50 text-teal-700 border-teal-200' },
-  FINANCE_STAFF:    { label: 'Finance',          text: 'text-teal-600',    chip: 'bg-teal-50 text-teal-700 border-teal-200' },
-  INTERNSHIP:       { label: 'Internship',       text: 'text-gray-500',    chip: 'bg-gray-100 text-gray-600 border-gray-200' },
-  MEMBER:           { label: 'Staf',             text: 'text-stone-600',   chip: 'bg-stone-50 text-stone-700 border-stone-200' },
+  OWNER:            { label: 'Direktur Utama',   text: 'text-slate-800',   chip: 'bg-slate-100 text-slate-800 border-slate-300', card: 'bg-slate-50 border-slate-300', head: 'bg-slate-100' },
+  DIRECTOR:         { label: 'Direktur',         text: 'text-slate-800',   chip: 'bg-slate-100 text-slate-800 border-slate-300', card: 'bg-slate-50 border-slate-300', head: 'bg-slate-100' },
+  PROJECT_MANAGER:  { label: 'Project Manager',  text: 'text-red-600',     chip: 'bg-red-50 text-red-700 border-red-200', card: 'bg-red-50 border-red-200', head: 'bg-red-100' },
+  PROJECT_OFFICER:  { label: 'Project Officer',  text: 'text-blue-600',    chip: 'bg-blue-50 text-blue-700 border-blue-200', card: 'bg-blue-50 border-blue-200', head: 'bg-blue-100' },
+  PRODUCER:         { label: 'Producer',         text: 'text-purple-600',  chip: 'bg-purple-50 text-purple-700 border-purple-200', card: 'bg-purple-50 border-purple-200', head: 'bg-purple-100' },
+  PRODUCTION:       { label: 'Production',       text: 'text-green-600',   chip: 'bg-green-50 text-green-700 border-green-200', card: 'bg-green-50 border-green-200', head: 'bg-green-100' },
+  CREATIVE_LEAD:    { label: 'Creative Lead',    text: 'text-pink-600',    chip: 'bg-pink-50 text-pink-700 border-pink-200', card: 'bg-pink-50 border-pink-200', head: 'bg-pink-100' },
+  GRAPHIC_DESIGNER: { label: 'Graphic Designer', text: 'text-orange-600',  chip: 'bg-orange-50 text-orange-700 border-orange-200', card: 'bg-orange-50 border-orange-200', head: 'bg-orange-100' },
+  STAGE_DESIGNER:   { label: 'Stage Designer',   text: 'text-amber-600',   chip: 'bg-amber-50 text-amber-700 border-amber-200', card: 'bg-amber-50 border-amber-200', head: 'bg-amber-100' },
+  MOTION_GRAPHICS:  { label: 'Motion Graphics',  text: 'text-cyan-600',    chip: 'bg-cyan-50 text-cyan-700 border-cyan-200', card: 'bg-cyan-50 border-cyan-200', head: 'bg-cyan-100' },
+  CONTENT_CREATOR:  { label: 'Content Creator',  text: 'text-rose-600',    chip: 'bg-rose-50 text-rose-700 border-rose-200', card: 'bg-rose-50 border-rose-200', head: 'bg-rose-100' },
+  EDITOR:           { label: 'Editor',           text: 'text-indigo-600',  chip: 'bg-indigo-50 text-indigo-700 border-indigo-200', card: 'bg-indigo-50 border-indigo-200', head: 'bg-indigo-100' },
+  FINANCE:          { label: 'Finance',          text: 'text-teal-600',    chip: 'bg-teal-50 text-teal-700 border-teal-200', card: 'bg-teal-50 border-teal-200', head: 'bg-teal-100' },
+  FINANCE_STAFF:    { label: 'Finance',          text: 'text-teal-600',    chip: 'bg-teal-50 text-teal-700 border-teal-200', card: 'bg-teal-50 border-teal-200', head: 'bg-teal-100' },
+  INTERNSHIP:       { label: 'Internship',       text: 'text-gray-500',    chip: 'bg-gray-100 text-gray-600 border-gray-200', card: 'bg-gray-50 border-gray-200', head: 'bg-gray-100' },
+  MEMBER:           { label: 'Staf',             text: 'text-stone-600',   chip: 'bg-stone-50 text-stone-700 border-stone-200', card: 'bg-stone-50 border-stone-200', head: 'bg-stone-100' },
 }
 
-/** { label, text, chip } untuk satu jabatan; null bila role tidak dikenal. */
+/** { label, text, chip, card, head } untuk satu jabatan; null bila role tidak dikenal. */
 export function roleStyle(role) {
   return ROLE_STYLE[role] || null
 }
