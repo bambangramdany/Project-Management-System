@@ -1,0 +1,307 @@
+'use client'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSession } from 'next-auth/react'
+import { useParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
+import Navbar from '@/components/Navbar'
+
+export const dynamic = 'force-dynamic'
+
+const PING_MS = 60 * 1000
+
+// Script Jitsi dari JaaS dimuat sekali per halaman
+function loadJitsiScript(appId) {
+  if (typeof window === 'undefined') return Promise.reject(new Error('no window'))
+  if (window.JitsiMeetExternalAPI) return Promise.resolve()
+  const src = `https://8x8.vc/${appId}/external_api.js`
+  const existing = document.querySelector(`script[src="${src}"]`)
+  return new Promise((resolve, reject) => {
+    const s = existing || document.createElement('script')
+    s.addEventListener('load', () => resolve())
+    s.addEventListener('error', () => reject(new Error('Script meeting gagal dimuat')))
+    if (!existing) { s.src = src; s.async = true; document.body.appendChild(s) }
+  })
+}
+
+function formatWhen(iso) {
+  const d = new Date(iso)
+  const day = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' })
+  const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+  return `${day}, ${time} WIB`
+}
+
+function timeWIB(iso) {
+  return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+}
+
+export default function MeetingRoomPage() {
+  const { id } = useParams()
+  const { data: session, status: authStatus } = useSession()
+  const router = useRouter()
+  const [meeting, setMeeting] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [phase, setPhase] = useState('lobby') // lobby | joining | meeting
+  const [joinError, setJoinError] = useState('')
+  const [canceling, setCanceling] = useState(false)
+  const [confirmCancel, setConfirmCancel] = useState(false)
+
+  const containerRef = useRef(null)
+  const apiRef = useRef(null)
+  const attendanceIdRef = useRef(null)
+  const pingRef = useRef(null)
+  const tokenRef = useRef(null)
+  const reconnectingRef = useRef(false)
+  const [reconnecting, setReconnecting] = useState(false)
+
+  useEffect(() => {
+    if (authStatus === 'unauthenticated') router.push('/login')
+  }, [authStatus, router])
+
+  const load = useCallback(async () => {
+    setLoadError('')
+    try {
+      const r = await fetch(`/api/meetings/${id}`)
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(d.error || 'Meeting gagal dimuat.')
+      setMeeting(d.meeting)
+    } catch (e) {
+      setLoadError(e.message)
+    }
+  }, [id])
+
+  useEffect(() => { if (authStatus === 'authenticated') load() }, [authStatus, load])
+
+  const postAttendance = useCallback((payload, { beacon = false } = {}) => {
+    const url = `/api/meetings/${id}/attendance`
+    const body = JSON.stringify(payload)
+    if (beacon && navigator.sendBeacon) {
+      navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))
+      return Promise.resolve(null)
+    }
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true })
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null)
+  }, [id])
+
+  const stopPing = () => { if (pingRef.current) { clearInterval(pingRef.current); pingRef.current = null } }
+
+  const leaveMeeting = useCallback(({ beacon = false } = {}) => {
+    stopPing()
+    const aid = attendanceIdRef.current
+    attendanceIdRef.current = null
+    if (aid) postAttendance({ action: 'leave', id: aid }, { beacon })
+    if (apiRef.current) { try { apiRef.current.dispose() } catch {} apiRef.current = null }
+  }, [postAttendance])
+
+  const exitMeeting = useCallback(() => {
+    leaveMeeting()
+    tokenRef.current = null
+    setPhase('lobby')
+    load()
+  }, [leaveMeeting, load])
+
+  useEffect(() => {
+    const onHide = () => { if (attendanceIdRef.current) leaveMeeting({ beacon: true }) }
+    window.addEventListener('pagehide', onHide)
+    return () => { window.removeEventListener('pagehide', onHide); onHide() }
+  }, [leaveMeeting])
+
+  // Swipe dari tepi kiri di iPhone = "kembali". Selama di ruang meeting, tahan dulu dan tanya.
+  const inMeeting = phase === 'meeting' || phase === 'joining'
+  useEffect(() => {
+    if (!inMeeting) return
+    window.history.pushState({ wtmMeeting: true }, '')
+    const onPop = () => {
+      if (window.confirm('Keluar dari meeting?')) exitMeeting()
+      else window.history.pushState({ wtmMeeting: true }, '')
+    }
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      if (window.history.state?.wtmMeeting) window.history.back()
+    }
+  }, [inMeeting, exitMeeting])
+
+  function mountJitsi(data) {
+    const api = new window.JitsiMeetExternalAPI(data.domain, {
+      roomName: data.roomName,
+      jwt: data.jwt,
+      parentNode: containerRef.current,
+      width: '100%',
+      height: '100%',
+      lang: 'id',
+      configOverwrite: {
+        startWithAudioMuted: true,
+        startWithVideoMuted: true,
+        prejoinConfig: { enabled: false },
+        disableDeepLinking: true,
+        subject: data.title,
+        readOnlyName: true,
+        disableInviteFunctions: true,
+        toolbarButtons: ['microphone', 'camera', 'desktop', 'chat', 'raisehand', 'participants-pane', 'tileview', 'settings', 'hangup'],
+      },
+      interfaceConfigOverwrite: { MOBILE_APP_PROMO: false, SHOW_JITSI_WATERMARK: false },
+      userInfo: { displayName: session?.user?.name || '' },
+    })
+    apiRef.current = api
+    api.addListener('videoConferenceJoined', async () => {
+      if (attendanceIdRef.current) return
+      const res = await postAttendance({ action: 'join' })
+      if (res?.id) {
+        attendanceIdRef.current = res.id
+        stopPing()
+        pingRef.current = setInterval(() => {
+          if (attendanceIdRef.current) postAttendance({ action: 'ping', id: attendanceIdRef.current })
+        }, PING_MS)
+      }
+    })
+    const close = () => { if (!reconnectingRef.current) exitMeeting() }
+    api.addListener('videoConferenceLeft', close)
+    api.addListener('readyToClose', close)
+  }
+
+  async function join() {
+    setJoinError('')
+    setPhase('joining')
+    try {
+      const r = await fetch(`/api/meetings/${id}/token`, { method: 'POST' })
+      const data = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(data.error || 'Belum bisa masuk meeting.')
+      await loadJitsiScript(data.appId)
+      tokenRef.current = data
+      setPhase('meeting')
+      await new Promise(res => requestAnimationFrame(() => res()))
+      mountJitsi(data)
+    } catch (e) {
+      leaveMeeting()
+      setPhase('lobby')
+      setJoinError(e.message || 'Belum bisa masuk meeting.')
+    }
+  }
+
+  // Safari di iPhone kadang menahan suara. Pasang ulang ruangnya tanpa keluar halaman.
+  async function reconnectAudio() {
+    if (!tokenRef.current || reconnectingRef.current) return
+    reconnectingRef.current = true
+    setReconnecting(true)
+    try {
+      if (apiRef.current) { try { apiRef.current.dispose() } catch {} apiRef.current = null }
+      if (containerRef.current) containerRef.current.querySelectorAll('iframe').forEach(f => f.remove())
+      let data = tokenRef.current
+      const r = await fetch(`/api/meetings/${id}/token`, { method: 'POST' })
+      if (r.ok) { data = await r.json(); tokenRef.current = data }
+      mountJitsi(data)
+    } finally {
+      setTimeout(() => { reconnectingRef.current = false; setReconnecting(false) }, 1500)
+    }
+  }
+
+  async function cancelMeeting() {
+    if (canceling) return
+    setCanceling(true)
+    try {
+      const r = await fetch(`/api/meetings/${id}`, { method: 'DELETE' })
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({}))
+        throw new Error(d.error || 'Gagal membatalkan meeting.')
+      }
+      router.push('/meeting')
+    } catch (e) {
+      setJoinError(e.message)
+      setCanceling(false)
+      setConfirmCancel(false)
+    }
+  }
+
+  if (authStatus !== 'authenticated') return null
+
+  if (inMeeting) {
+    return (
+      <div className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-white">
+          <p className="mr-auto min-w-0 truncate text-sm font-semibold">{meeting?.title || 'Meeting'}</p>
+          <button type="button" onClick={reconnectAudio} disabled={reconnecting || phase !== 'meeting'}
+            className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50">
+            {reconnecting ? 'Menyambung…' : 'Sambung ulang suara'}
+          </button>
+          <button type="button" onClick={exitMeeting}
+            className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
+            Keluar
+          </button>
+        </div>
+        <div ref={containerRef} className="min-h-0 flex-1">
+          {phase === 'joining' && <p className="p-6 text-center text-sm text-white/70">Menyiapkan ruang meeting…</p>}
+        </div>
+      </div>
+    )
+  }
+
+  const attended = meeting?.participants.filter(p => p.joinedAt) || []
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+      <main className="mx-auto max-w-2xl space-y-4 px-4 py-4">
+        <Link href="/meeting" className="text-sm font-semibold text-brand-700 hover:underline">‹ Semua meeting</Link>
+
+        {loadError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</p>}
+        {!meeting && !loadError && <p className="text-center text-sm text-gray-500">Memuat…</p>}
+
+        {meeting && (
+          <>
+            <div className="rounded-2xl bg-brand-700 p-5 text-white">
+              <h1 className="text-lg font-bold">{meeting.title}</h1>
+              <p className="mt-1 text-sm text-brand-100">{formatWhen(meeting.startAt)} · {meeting.durationMin} menit</p>
+              <p className="mt-0.5 text-sm text-brand-100">Dibuat {meeting.isCreator ? 'kamu' : meeting.createdByName}</p>
+            </div>
+
+            {joinError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{joinError}</p>}
+
+            <div>
+              <button type="button" onClick={join} disabled={!meeting.open}
+                className="block w-full rounded-xl bg-brand-600 py-3 text-center text-sm font-bold text-white hover:bg-brand-700 disabled:bg-gray-300 disabled:text-gray-600">
+                {meeting.open ? 'Masuk Meeting' : meeting.ended ? 'Meeting sudah selesai' : 'Ruang dibuka 15 menit sebelum mulai'}
+              </button>
+            </div>
+
+            <div className="card p-4">
+              <p className="text-sm font-semibold text-gray-800">Peserta ({meeting.participants.length}) · {attended.length} sudah masuk</p>
+              <ul className="mt-2 divide-y divide-gray-100">
+                {meeting.participants.map(p => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm text-gray-900">{p.name}</span>
+                      {p.jobTitle && <span className="block truncate text-xs text-gray-500">{p.jobTitle}</span>}
+                    </span>
+                    <span className={`shrink-0 text-xs font-semibold ${p.joinedAt ? 'text-green-700' : 'text-gray-400'}`}>
+                      {p.joinedAt ? `Masuk ${timeWIB(p.joinedAt)}` : 'Belum masuk'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {meeting.canManage && !meeting.ended && (
+              confirmCancel ? (
+                <div className="card space-y-2 p-4">
+                  <p className="text-sm font-semibold text-gray-900">Batalkan meeting ini?</p>
+                  <p className="text-sm text-gray-600">Meeting hilang dari daftar semua peserta.</p>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={cancelMeeting} disabled={canceling} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
+                      {canceling ? 'Membatalkan…' : 'Ya, batalkan'}
+                    </button>
+                    <button type="button" onClick={() => setConfirmCancel(false)} disabled={canceling} className="btn-secondary">Tidak</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmCancel(true)} className="block w-full text-center text-sm font-semibold text-red-700 hover:underline">
+                  Batalkan meeting
+                </button>
+              )
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  )
+}

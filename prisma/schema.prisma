@@ -172,6 +172,42 @@ model BriefingLog {
 }
 
 // Kehadiran Morning Briefing lewat meeting di dalam app (JaaS). Satu baris = satu kali masuk ruang.
+// Meeting selain Morning Briefing (menu Meeting). Tabel dibuat otomatis oleh lib/meeting.js.
+model Meeting {
+  id          String    @id @default(cuid())
+  title       String
+  startAt     DateTime
+  durationMin Int       @default(60)
+  createdById String
+  canceledAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([startAt])
+}
+
+model MeetingParticipant {
+  id        String   @id @default(cuid())
+  meetingId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([meetingId, userId])
+  @@index([userId])
+}
+
+model MeetingAttendance {
+  id         String    @id @default(cuid())
+  meetingId  String
+  userId     String
+  joinedAt   DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  leftAt     DateTime?
+  seconds    Int       @default(0)
+  device     String?
+
+  @@index([meetingId])
+}
+
 // Tabel dibuat otomatis oleh lib/briefing.js (ensureBriefingTable) bila belum ada.
 // Keterangan karyawan yang tidak hadir briefing (Event, Shooting, Sakit, Izin, Lainnya), diisi HRD
 model BriefingExcuse {

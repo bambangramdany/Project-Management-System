@@ -57,7 +57,7 @@ const NAV_ITEMS = [
   // Referensi: semua role
   { href: '/peraturan', label: 'SOP & Peraturan', short: 'SOP', icon: BookOpenIcon, group: 'Lainnya' },
   { href: '/hr',        label: 'HR', icon: IdentificationIcon, group: 'Lainnya' },
-  { href: '/briefing',  label: 'Morning Briefing WTM', short: 'Briefing', icon: VideoCameraIcon, group: 'Lainnya' },
+  { href: '/meeting',   label: 'Meeting', short: 'Meeting', icon: VideoCameraIcon, group: 'Lainnya', also: ['/briefing'] },
 
   // Admin
   { href: '/settings', label: 'Pengaturan', icon: Cog6ToothIcon, group: 'Lainnya', settingsOnly: true },
@@ -82,7 +82,8 @@ export default function Navbar() {
     return !item.roles || item.roles.includes(session?.user.role)
   })
 
-  const isActive = href => pathname === href || pathname.startsWith(href + '/')
+  const matches = href => pathname === href || pathname.startsWith(href + '/')
+  const isActive = href => matches(href) || (NAV_ITEMS.find(i => i.href === href)?.also || []).some(matches)
 
   // Menu yang punya group digabung ke satu dropdown; group yang tersisa satu menu tampil sebagai link biasa.
   const navEntries = []
