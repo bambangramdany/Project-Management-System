@@ -109,14 +109,10 @@ export default function PushPrompt({ session }) {
       keyRef.current = keyRes?.publicKey || null
       if (!keyRef.current) return
       const sub = await reg.pushManager.getSubscription()
-      if (Notification.permission === 'granted') {
-        try {
-          let s = sub
-          if (s && !sameKey(s, keyRef.current)) { await s.unsubscribe(); s = null }
-          if (!s) s = await subscribe(reg, keyRef.current)
-          await saveToServer(s) // jaga data di server tetap terbaru
-          return // sudah aktif: baris tidak perlu tampil
-        } catch { /* lanjut tampilkan tombol */ }
+      // Sudah berlangganan dengan kunci yang sama: simpan ulang ke server, baris tidak tampil.
+      // Pendaftaran baru hanya dari ketukan (Safari iPhone menolak tanpa ketukan).
+      if (Notification.permission === 'granted' && sub && sameKey(sub, keyRef.current)) {
+        try { await saveToServer(sub); return } catch { /* lanjut tampilkan tombol */ }
       }
       if (!cancelled && !hidden) setState('off')
     })().catch(() => {})
@@ -128,18 +124,65 @@ export default function PushPrompt({ session }) {
     setState(null)
   }
 
-  async function enable() {
+  // Safari iPhone: pushManager.subscribe harus dipanggil langsung dari ketukan, tanpa await
+  // sebelumnya, supaya izin dari ketukan itu tidak habis. Safari sendiri yang menampilkan
+  // pertanyaan izin bila belum diizinkan. Service worker dan kunci sudah disiapkan saat Beranda dibuka.
+  function enable() {
     setState('busy')
+    const reg = regRef.current
+    const key = keyRef.current
+    if (reg?.active && key) {
+      let pending
+      try {
+        pending = reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToUint8Array(key) })
+      } catch (e) {
+        pending = Promise.reject(e)
+      }
+      finishEnable(pending, reg, key)
+      return
+    }
+    slowEnable()
+  }
+
+  async function finishEnable(pending, reg, key) {
+    let step = 'subscribe'
+    try {
+      let sub
+      try {
+        sub = await pending
+      } catch (e) {
+        // Langganan lama dengan kunci lain: hapus lalu daftar ulang (izin sudah ada)
+        if (e?.name !== 'InvalidStateError') throw e
+        const old = await reg.pushManager.getSubscription()
+        if (old) await old.unsubscribe()
+        sub = await subscribe(reg, key)
+      }
+      step = 'server'
+      await saveToServer(sub)
+      localStorage.removeItem(HIDE_KEY)
+      setState('on')
+    } catch (e) {
+      if ('Notification' in window && Notification.permission === 'denied') { setState('denied'); return }
+      console.error('push enable', step, e)
+      reportError(step, e)
+      setErrMsg(explain(e, e?.step || step))
+      setState('error')
+    }
+  }
+
+  // Jalur cadangan bila service worker atau kunci belum siap saat diketuk
+  async function slowEnable() {
     let step = 'permission'
     try {
-      // Minta izin dulu, langsung dari ketukan (syarat Safari iPhone)
       const permission = await Notification.requestPermission()
       if (permission !== 'granted') { setState(permission === 'denied' ? 'denied' : 'off'); return }
       step = 'sw'
       const reg = await readyRegistration()
+      regRef.current = reg
       step = 'key'
       const publicKey = keyRef.current || (await fetch('/api/push').then(r => r.json())).publicKey
       if (!publicKey) throw new Error('kunci kosong')
+      keyRef.current = publicKey
       step = 'subscribe'
       let sub = await reg.pushManager.getSubscription()
       if (sub && !sameKey(sub, publicKey)) { await sub.unsubscribe(); sub = null }
