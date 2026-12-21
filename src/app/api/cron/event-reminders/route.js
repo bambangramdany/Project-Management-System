@@ -8,6 +8,7 @@ export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { projectLabel } from '@/lib/projectLabel'
 
 function daysBetween(a, b) {
   return Math.round((b - a) / 86400000)
@@ -32,7 +33,7 @@ export async function GET(req) {
       endDate: { gte: todayStart, lte: horizon },
     },
     select: {
-      id: true, code: true, name: true, division: true, endDate: true,
+      id: true, name: true, division: true, endDate: true, client: { select: { name: true } },
       pic: { select: { id: true } },
       members: { select: { userId: true } },
     },
@@ -66,8 +67,8 @@ export async function GET(req) {
       await notifyUser({
         userId,
         type: 'EVENT_REMINDER',
-        title: `⚡ Event ${label}: ${p.name}`,
-        message: `Project ${p.code} berlangsung ${label}. Pastikan semua persiapan sudah selesai.`,
+        title: `⚡ Event ${label}: ${projectLabel(p)}`,
+        message: `Project berlangsung ${label}. Pastikan semua persiapan sudah selesai.`,
         link: `/projects/${p.id}`,
       })
       notifCount++
@@ -83,7 +84,7 @@ export async function GET(req) {
     include: {
       project: {
         select: {
-          id: true, code: true, name: true,
+          id: true, name: true, client: { select: { name: true } },
           pic: { select: { id: true } },
           members: { select: { userId: true } },
         },
@@ -111,7 +112,7 @@ export async function GET(req) {
         userId,
         type: 'MILESTONE_REMINDER',
         title: `📌 Milestone ${label}: ${m.title}`,
-        message: `${p.name}, milestone "${m.title}" jatuh tempo ${label}.`,
+        message: `${projectLabel(p)}, milestone "${m.title}" jatuh tempo ${label}.`,
         link: `/projects/${p.id}`,
       })
       notifCount++

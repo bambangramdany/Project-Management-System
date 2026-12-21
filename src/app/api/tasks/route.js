@@ -7,6 +7,7 @@ import { parseCategoryInput, requiresCategory } from '@/lib/taskCategories'
 import { isLimitedProjectViewer, isCreativeCoordinator } from '@/lib/projectAccess'
 import { canEditProject } from '@/lib/rbac'
 import { notifyCreativeTaskAssigned } from '@/lib/creativeNotify'
+import { projectLabel } from '@/lib/projectLabel'
 
 export async function POST(req) {
   const session = await getServerSession(authOptions)
@@ -27,7 +28,7 @@ export async function POST(req) {
       : null
 
     // Direktur di project divisi lain: hanya Koordinator Creative, dan hanya untuk anggota Creative
-    const project = await prisma.project.findUnique({ where: { id: body.projectId }, select: { id: true, code: true, name: true, division: true, picId: true } })
+    const project = await prisma.project.findUnique({ where: { id: body.projectId }, select: { id: true, name: true, division: true, picId: true, client: { select: { name: true } } } })
     if (!project) return NextResponse.json({ error: 'Project tidak ditemukan' }, { status: 404 })
     if (session.user.role === 'DIRECTOR' && !canEditProject(session.user, project)) {
       if (!isCreativeCoordinator(session.user) || assignee?.divisi !== 'CREATIVE') {
@@ -77,12 +78,12 @@ export async function POST(req) {
 
     // Notify assignee of new task
     if (task.assigneeId && task.assigneeId !== session.user.id) {
-      const project = await prisma.project.findUnique({ where: { id: body.projectId }, select: { code: true, name: true } })
+      const project = await prisma.project.findUnique({ where: { id: body.projectId }, select: { name: true, client: { select: { name: true } } } })
       await notifyUser({
         userId: task.assigneeId,
         type: 'TASK_ASSIGNED',
         title: 'Task baru ditugaskan untukmu',
-        message: `${task.title} · ${project?.code} ${project?.name}`,
+        message: `${task.title} · ${project ? projectLabel(project) : ''}`,
         link: `/projects/${body.projectId}`,
       }).catch(() => {})
     }

@@ -7,6 +7,7 @@ import {
   SCORECARD_DIMENSIONS,
 } from '@/lib/constants'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { projectLabel } from '@/lib/projectLabel'
 import { VENDOR_FILE_MAX_BYTES, VENDOR_FILE_MAX_COUNT, VENDOR_FILE_TYPES } from '@/lib/vendorFiles'
 
 // helpers
@@ -188,7 +189,7 @@ function SubCategorySection({ subCat, vendorType, vendors, onEdit, onRate, isOpe
 // Rating modal (5-dimension scorecard)
 function RatingModal({ vendor, onClose, onSaved }) {
   const [dims, setDims] = useState({ ratingQuality: 3, ratingTimeliness: 3, ratingCommunication: 3, ratingValue: 3, ratingFlexibility: 3 })
-  const [selectedProject, setSelectedProject] = useState(null) // { id, name, code }
+  const [selectedProject, setSelectedProject] = useState(null) // { id, name }
   const [projects, setProjects] = useState([])
   const [projectSearch, setProjectSearch] = useState('')
   const [showProjectDrop, setShowProjectDrop] = useState(false)
@@ -206,7 +207,7 @@ function RatingModal({ vendor, onClose, onSaved }) {
   const filteredProjects = useMemo(() => {
     const q = projectSearch.toLowerCase()
     return projects.filter(p =>
-      !q || p.name?.toLowerCase().includes(q) || p.code?.toLowerCase().includes(q) || p.clientName?.toLowerCase().includes(q)
+      !q || projectLabel(p).toLowerCase().includes(q)
     ).slice(0, 30)
   }, [projects, projectSearch])
 
@@ -254,7 +255,6 @@ function RatingModal({ vendor, onClose, onSaved }) {
             <label className="label">Project <span className="text-gray-400 font-normal">(opsional)</span></label>
             {selectedProject ? (
               <div className="flex items-center gap-2 p-2.5 border border-brand-300 bg-brand-50 rounded-lg">
-                <span className="text-xs font-mono text-brand-600 bg-brand-100 px-1.5 py-0.5 rounded">{selectedProject.code}</span>
                 <span className="text-sm font-medium text-gray-800 flex-1 truncate">{selectedProject.name}</span>
                 <button aria-label="Hapus pilihan project" onClick={() => { setSelectedProject(null); setProjectSearch('') }} className="text-gray-400 hover:text-red-500 text-xs">✕</button>
               </div>
@@ -266,18 +266,17 @@ function RatingModal({ vendor, onClose, onSaved }) {
                   onChange={e => { setProjectSearch(e.target.value); setShowProjectDrop(true) }}
                   onFocus={() => setShowProjectDrop(true)}
                   onBlur={() => setTimeout(() => setShowProjectDrop(false), 150)}
-                  placeholder="Cari nama / kode project..."
+                  placeholder="Cari klien / nama project..."
                 />
                 {showProjectDrop && filteredProjects.length > 0 && (
                   <div className="absolute z-10 top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
                     {filteredProjects.map(p => (
                       <button
                         key={p.id}
-                        onMouseDown={() => { setSelectedProject({ id: p.id, name: p.name, code: p.code }); setProjectSearch(''); setShowProjectDrop(false) }}
+                        onMouseDown={() => { setSelectedProject({ id: p.id, name: projectLabel(p) }); setProjectSearch(''); setShowProjectDrop(false) }}
                         className="w-full text-left px-3 py-2 hover:bg-brand-50 flex items-center gap-2 border-b border-gray-50 last:border-0"
                       >
-                        <span className="text-xs font-mono text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded shrink-0">{p.code}</span>
-                        <span className="text-sm text-gray-800 truncate">{p.name}</span>
+                        <span className="text-sm text-gray-800 truncate">{projectLabel(p)}</span>
                       </button>
                     ))}
                   </div>

@@ -20,7 +20,7 @@ export async function GET(req) {
   const transactions = await prisma.cashTransaction.findMany({
     include: {
       recordedBy: { select: { id: true, name: true } },
-      paymentRequest: { select: { id: true, vendor: true, project: { select: { code: true, name: true } } } },
+      paymentRequest: { select: { id: true, vendor: true, project: { select: { name: true, client: { select: { name: true } } } } } },
     },
     orderBy: { date: 'desc' },
     take: limit,

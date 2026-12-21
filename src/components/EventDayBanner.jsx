@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { projectLabel } from '@/lib/projectLabel'
 
 const URGENCY = {
   LOW:      { label: 'Rendah',  color: 'bg-green-100 text-green-700 border-green-200' },
@@ -58,7 +59,7 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
         <DialogKeyboard onClose={onClose} />
         <div className="bg-orange-700 rounded-t-2xl px-5 py-4">
           <p className="font-bold text-white">Laporan Masalah</p>
-          <p className="text-xs text-red-100">{project.name}</p>
+          <p className="text-xs text-red-100">{projectLabel(project, project.clientName)}</p>
         </div>
         {done ? (
           <div className="p-8 text-center">
@@ -179,9 +180,8 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
                       <span className="text-xs font-bold bg-white/20 text-white rounded-full px-2 py-0.5">
                         Hari Event
                       </span>
-                      <span className="text-xs text-amber-100">{event.code}</span>
                     </div>
-                    <p className="font-bold text-white text-base leading-tight mt-0.5">{event.name}</p>
+                    <p className="font-bold text-white text-base leading-tight mt-0.5">{projectLabel(event, event.clientName)}</p>
                   </div>
                 </div>
                 <button onClick={() => setExpanded(v => !v)}

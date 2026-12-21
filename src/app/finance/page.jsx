@@ -13,6 +13,7 @@ import {
 import { isFinanceDirector } from '@/lib/rbac'
 import ClientPicker from '@/components/ClientPicker'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { projectLabel } from '@/lib/projectLabel'
 
 const FINANCE_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINANCE']
 
@@ -807,7 +808,6 @@ export default function FinancePage() {
       r.clientName?.toLowerCase().includes(q) ||
       r.financeProjectName?.toLowerCase().includes(q) ||
       r.project?.name?.toLowerCase().includes(q) ||
-      r.project?.code?.toLowerCase().includes(q) ||
       r.invoiceNumber?.toLowerCase().includes(q) ||
       r.poNumber?.toLowerCase().includes(q) ||
       r.taxInvoiceNumber?.toLowerCase().includes(q) ||
@@ -917,7 +917,7 @@ export default function FinancePage() {
                 <select aria-label="Project" className="select" value={form.projectId} onChange={e => onFormProjectChange(e.target.value)} required>
                   <option value="">Pilih project</option>
                   {myProjects.map(p => (
-                    <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
+                    <option key={p.id} value={p.id}>{projectLabel(p)}</option>
                   ))}
                 </select>
               </div>
@@ -1016,7 +1016,7 @@ export default function FinancePage() {
               {payments.length > 0 && (
                 <button
                   onClick={() => exportCsv('riwayat-pembayaran.csv', payments.map(p => ({
-                    Project: `${p.project?.code} - ${p.project?.name}`,
+                    Project: p.project ? projectLabel(p.project) : '',
                     Kategori: EXPENSE_CATEGORY_LABEL[p.category],
                     Vendor: p.vendor || '',
                     Nominal: p.amount,
@@ -1110,7 +1110,7 @@ export default function FinancePage() {
                 <div key={p.id} className={`border rounded-lg p-3 space-y-2 hover:shadow-sm transition-all ${isUrgentForMe ? 'border-amber-200 bg-amber-50/30 hover:border-amber-300' : 'border-gray-100 hover:border-brand-200'}`}>
                   <div className="flex items-start justify-between gap-3 flex-wrap">
                     <div>
-                      <p className="text-sm font-semibold text-gray-900">{p.project?.code} · {p.project?.name}</p>
+                      <p className="text-sm font-semibold text-gray-900">{p.project ? projectLabel(p.project) : '-'}</p>
                       <p className="text-xs text-gray-500 mt-0.5">{EXPENSE_CATEGORY_LABEL[p.category]} · {p.vendor || '-'}</p>
                     </div>
                     <span className={`text-xs px-2 py-1 rounded-full font-medium shrink-0 ${PAYMENT_STATUS_COLOR[p.status]}`}>
@@ -1144,7 +1144,7 @@ export default function FinancePage() {
                           id: p.id,
                           amount: p.amount,
                           vendor: p.vendor,
-                          projectName: p.project?.name,
+                          projectName: p.project ? projectLabel(p.project) : undefined,
                           paidAmount: String(Math.round(p.amount)),
                           paidAt: new Date().toISOString().slice(0, 10),
                           note: '',
@@ -1306,7 +1306,6 @@ export default function FinancePage() {
                           </div>
                           <p className="text-xs text-gray-500 mt-0.5">
                             {r.financeProjectName || r.project?.name}
-                            {r.project && <span className="text-gray-400"> · {r.project.code}</span>}
                           </p>
                           <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
                             {r.invoiceNumber && <span className="text-xs text-gray-500">Invoice: <span className="font-medium">{r.invoiceNumber}</span></span>}
@@ -1375,7 +1374,7 @@ export default function FinancePage() {
                 <span className="text-sm font-bold text-gray-900">Total: {formatRupiah(cashflow.grandTotal)}</span>
                 <button
                   onClick={() => exportCsv('cashflow-forecast.csv', cashflow.months.flatMap(m => m.items.map(it => ({
-                    Bulan: m.month, Tanggal: it.neededDate?.slice(0, 10), Project: it.project.code,
+                    Bulan: m.month, Tanggal: it.neededDate?.slice(0, 10), Project: projectLabel(it.project),
                     Komponen: it.label, Jumlah: it.amount, Status: it.isActual ? 'Aktual' : 'Forecast',
                   }))))}
                   className="text-xs text-brand-600 hover:text-brand-700 font-medium underline-offset-2 hover:underline"
@@ -1395,7 +1394,7 @@ export default function FinancePage() {
                   {m.items.map(it => (
                     <div key={it.id} className="flex items-center justify-between text-xs text-gray-600">
                       <span>
-                        {new Date(it.neededDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} · {it.project.code} · {it.project.name} · {it.label}
+                        {new Date(it.neededDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} · {projectLabel(it.project)} · {it.label}
                         {it.isActual && <span className="ml-1 text-emerald-600">(aktual)</span>}
                       </span>
                       <span className="font-medium text-gray-800">{formatRupiah(it.amount)}</span>
@@ -1420,7 +1419,7 @@ export default function FinancePage() {
               </h2>
               <button
                 onClick={() => exportCsv('laporan-margin.csv', marginReport.divisions.flatMap(d => d.projects.map(p => ({
-                  Divisi: DIVISION_LABEL[d.division] || d.division, Kode: p.code, Project: p.name, Status: p.status,
+                  Divisi: DIVISION_LABEL[d.division] || d.division, Project: projectLabel(p, p.clientName), Status: p.status,
                   NilaiProject: p.projectValue, ForecastBiaya: p.forecastCost, AktualBiaya: p.actualCost,
                   MarginForecast: p.marginForecast, MarginAktual: p.marginActual,
                 }))))}
@@ -1445,7 +1444,7 @@ export default function FinancePage() {
                     <div className="mt-2 space-y-1.5">
                       {d.projects.map(p => (
                         <div key={p.id} className="flex items-center justify-between bg-white/60 rounded-lg px-2 py-1.5">
-                          <span className="text-gray-700">{p.code} · {p.name}</span>
+                          <span className="text-gray-700">{projectLabel(p, p.clientName)}</span>
                           <span className={clsx('font-semibold', p.marginActual >= 0 ? 'text-emerald-600' : 'text-red-500')}>{formatRupiah(p.marginActual)}</span>
                         </div>
                       ))}
@@ -1499,7 +1498,7 @@ export default function FinancePage() {
           <select className="select" value={budgetProjectId} onChange={e => loadBudget(e.target.value)}>
             <option value="">Pilih project...</option>
             {myProjects.map(p => (
-              <option key={p.id} value={p.id}>{p.code} · {p.name}</option>
+              <option key={p.id} value={p.id}>{projectLabel(p)}</option>
             ))}
           </select>
 
@@ -2687,7 +2686,6 @@ function ProfitabilityByProjectCard({ rows }) {
                 <tr key={r.projectId} className="border-b border-gray-100 hover:bg-brand-50/30 transition-colors">
                   <td className="py-3 px-4">
                     <Link href={`/projects/${r.projectId}`} className="hover:text-brand-700 transition-colors">
-                      <span className="text-xs font-bold text-brand-500 bg-brand-50 rounded px-1.5 py-0.5 mr-1.5 font-mono">{r.projectCode}</span>
                       <span className="text-sm font-semibold text-gray-800">{r.projectName}</span>
                     </Link>
                   </td>

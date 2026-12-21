@@ -11,6 +11,7 @@ import { isFinanceDirector } from '@/lib/rbac'
 import { isWorkDay } from '@/lib/holidays'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
+import { projectLabel } from '@/lib/projectLabel'
 import { ChartBarIcon, UsersIcon, WalletIcon, BanknotesIcon, VideoCameraIcon, CalendarDaysIcon, ChevronDownIcon, ChevronRightIcon, ExclamationTriangleIcon, LockClosedIcon } from '@heroicons/react/24/outline'
 const RevenueTrendCharts = dynamic(() => import('@/components/RevenueTrendChart'), { ssr: false })
 
@@ -582,7 +583,7 @@ export default function DashboardPage() {
                             <Link key={p.id} href={`/projects/${p.id}`}
                               className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300 hover:text-brand-700 transition-colors">
                               <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${p.health?.level === 'red' ? 'bg-red-400' : p.health?.level === 'yellow' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
-                              <span className="truncate max-w-[160px]">{p.name}</span>
+                              <span className="truncate max-w-[160px]">{projectLabel(p)}</span>
                             </Link>
                           ))}
                           {myActive.length > 5 && (
@@ -673,7 +674,7 @@ export default function DashboardPage() {
                       <p className="text-xs leading-tight">{lead.small}</p>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{p.name}</p>
+                      <p className="text-sm font-medium text-gray-900 truncate">{projectLabel(p)}</p>
                       <p className="text-xs text-gray-500 truncate">{attentionDetail(p)}</p>
                     </div>
                     <ChevronRightIcon className="w-4 h-4 text-gray-300 shrink-0" aria-hidden="true" />
@@ -1026,7 +1027,7 @@ function CashPositionBody({ data }) {
             {data.upcoming.map(item => (
               <Link key={item.id} href={`/projects/${item.project.id}`} className="flex items-center gap-3 px-3 py-2 rounded-lg border border-gray-100 hover:bg-gray-50 hover:shadow-sm transition-all duration-200">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-gray-800 truncate">{item.label} <span className="text-gray-400">{item.project.name}</span></p>
+                  <p className="text-sm text-gray-800 truncate">{item.label} <span className="text-gray-400">{projectLabel(item.project)}</span></p>
                   <p className="text-xs text-gray-400">{new Date(item.neededDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                 </div>
                 <div className="text-right shrink-0">

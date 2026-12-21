@@ -7,6 +7,7 @@ import { parseCategoryInput } from '@/lib/taskCategories'
 import { isLimitedProjectViewer, isCreativeCoordinator } from '@/lib/projectAccess'
 import { canEditProject } from '@/lib/rbac'
 import { notifyCreativeTaskAssigned } from '@/lib/creativeNotify'
+import { projectLabel } from '@/lib/projectLabel'
 
 // Direktur di project divisi lain hanya boleh mengurus task anggota Creative (Koordinator Creative)
 async function directorTaskGuard(user, task, newAssigneeId) {
@@ -27,7 +28,7 @@ export async function PATCH(req, { params }) {
   const body = await req.json()
   const { status } = body
 
-  const existing = await prisma.task.findUnique({ where: { id: params.id }, select: { assigneeId: true, projectId: true, title: true, status: true, project: { select: { id: true, code: true, name: true, division: true, picId: true } } } })
+  const existing = await prisma.task.findUnique({ where: { id: params.id }, select: { assigneeId: true, projectId: true, title: true, status: true, project: { select: { id: true, name: true, division: true, picId: true, client: { select: { name: true } } } } } })
   if (!existing) return NextResponse.json({ error: 'Task tidak ditemukan' }, { status: 404 })
   // (mengisi kategori tugas milik sendiri selalu boleh)
   const ownCategoryOnly = existing.assigneeId === session.user.id &&
@@ -89,12 +90,12 @@ export async function PATCH(req, { params }) {
 
   // Notify newly assigned person
   if (body.assigneeId !== undefined && body.assigneeId && body.assigneeId !== existing?.assigneeId && body.assigneeId !== session.user.id) {
-    const project = await prisma.project.findUnique({ where: { id: existing.projectId }, select: { code: true, name: true } })
+    const project = await prisma.project.findUnique({ where: { id: existing.projectId }, select: { name: true, client: { select: { name: true } } } })
     await notifyUser({
       userId: body.assigneeId,
       type: 'TASK_ASSIGNED',
       title: 'Task baru ditugaskan untukmu',
-      message: `${task.title} · ${project?.code} ${project?.name}`,
+      message: `${task.title} · ${project ? projectLabel(project) : ''}`,
       link: `/projects/${existing.projectId}`,
     })
   }

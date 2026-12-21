@@ -22,6 +22,7 @@ export async function GET() {
       ],
     },
     include: {
+      client: { select: { name: true } },
       pic: { select: { id: true, name: true } },
       members: {
         include: { user: { select: { id: true, name: true, role: true, divisi: true } } },
@@ -60,8 +61,8 @@ export async function GET() {
 
     return {
       id: p.id,
-      code: p.code,
       name: p.name,
+      clientName: p.client?.name || null,
       startDate: p.startDate,
       endDate: p.endDate,
       pic: p.pic,

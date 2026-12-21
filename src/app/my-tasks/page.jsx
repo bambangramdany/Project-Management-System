@@ -1404,7 +1404,7 @@ function groupByProject(items) {
   const byKey = {}
   for (const item of items) {
     const key = item.project?.id || 'none'
-    if (!byKey[key]) { byKey[key] = { key, project: item.project || { id: '', code: '-', name: 'Tanpa project' }, items: [] }; out.push(byKey[key]) }
+    if (!byKey[key]) { byKey[key] = { key, project: item.project || { id: '', name: 'Tanpa project' }, items: [] }; out.push(byKey[key]) }
     byKey[key].items.push(item)
   }
   return out
@@ -1467,7 +1467,7 @@ function MemberPersonalTaskTabs({ name, tasks }) {
                 <div key={key}>
                   <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-white/50">
                     <Link href={`/projects/${project.id}`} className="text-xs font-bold text-gray-700 hover:underline truncate">
-                      {project.code === '-' ? project.name : projectLabel(project)}
+                      {project.id ? projectLabel(project) : project.name}
                     </Link>
                     <span className="text-xs text-gray-400 shrink-0">{pItems.filter(i => i.hasTodayUpdate).length}/{pItems.length}</span>
                   </div>
@@ -1499,7 +1499,7 @@ function DivisionGroup({ group, onSave }) {
   const filtered = projectItems.filter(i => {
     const q = search.toLowerCase()
     const matchName = !q || i.title.toLowerCase().includes(q) || (i.assignee?.name || '').toLowerCase().includes(q)
-      || (i.project?.name || '').toLowerCase().includes(q) || (i.project?.code || '').toLowerCase().includes(q)
+      || (i.project?.name || '').toLowerCase().includes(q)
       || (i.project?.client?.name || '').toLowerCase().includes(q)
     const matchStatus = statusFilter === 'all' || (statusFilter === 'updated' ? i.hasTodayUpdate : !i.hasTodayUpdate)
     return matchName && matchStatus

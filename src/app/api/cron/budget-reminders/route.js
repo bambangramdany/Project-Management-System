@@ -3,6 +3,7 @@ export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { projectLabel } from '@/lib/projectLabel'
 
 // Daily job: notify PM, Finance, and Direksi (same division) about upcoming vendor
 // payment needs (ProjectBudgetItem.neededDate) so funds can be prepared in advance.
@@ -33,7 +34,7 @@ export async function GET(req) {
     include: {
       project: {
         select: {
-          id: true, code: true, name: true, division: true, picId: true,
+          id: true, name: true, division: true, picId: true, client: { select: { name: true } },
           pic: { select: { id: true } },
         },
       },
@@ -54,7 +55,7 @@ export async function GET(req) {
     const isToday = item.neededDate < new Date(todayStart.getTime() + 86400000)
     const when = isToday ? 'HARI INI' : '3 hari lagi'
     const title = `Kebutuhan dana vendor ${when}`
-    const message = `${item.project.code} · ${item.project.name}: "${item.label}" sebesar Rp ${Math.round(item.quotedAmount).toLocaleString('id-ID')} dibutuhkan ${when.toLowerCase()}.`
+    const message = `${projectLabel(item.project)}: "${item.label}" sebesar Rp ${Math.round(item.quotedAmount).toLocaleString('id-ID')} dibutuhkan ${when.toLowerCase()}.`
     const link = `/finance`
 
     const recipients = new Set()

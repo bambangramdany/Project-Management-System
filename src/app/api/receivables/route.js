@@ -45,7 +45,7 @@ export async function GET(req) {
   const existing = await prisma.receivable.findMany({
     where,
     include: {
-      project: { select: { id: true, code: true, name: true, client: { select: { name: true } } } },
+      project: { select: { id: true, name: true, client: { select: { name: true } } } },
     },
     orderBy: { createdAt: 'desc' },
   })
@@ -60,7 +60,7 @@ export async function GET(req) {
       id: { notIn: [...linkedProjectIds] },
     },
     select: {
-      id: true, code: true, name: true,
+      id: true, name: true,
       projectValue: true,
       client: { select: { name: true } },
     },
@@ -86,7 +86,7 @@ export async function GET(req) {
     paidAmount:        null,
     pphAmount:         0,
     notes:             null,
-    project: { id: p.id, code: p.code, name: p.name, client: p.client },
+    project: { id: p.id, name: p.name, client: p.client },
     createdAt:         null,
   }))
 
@@ -150,7 +150,7 @@ export async function POST(req) {
       notes:     body.notes     || null,
       isDraft:   false,
     },
-    include: { project: { select: { id: true, code: true, name: true, client: { select: { name: true } } } } },
+    include: { project: { select: { id: true, name: true, client: { select: { name: true } } } } },
   })
 
   if (coverIds.length) {

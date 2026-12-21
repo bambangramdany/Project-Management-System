@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import BackButton from '@/components/BackButton'
+import { projectLabel } from '@/lib/projectLabel'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 const fmtK = (n) => {
@@ -179,9 +180,7 @@ function BonusProjectPanel({ period }) {
                 {projects.map(p=>(
                   <div key={p.id} className="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs font-mono text-gray-500">{p.code}</span>
-                      <span className="text-sm font-semibold text-gray-800 line-clamp-1 flex-1">{p.name}</span>
-                      <span className="text-xs text-gray-400 shrink-0">{p.clientName}</span>
+                      <span className="text-sm font-semibold text-gray-800 line-clamp-1 flex-1">{projectLabel(p)}</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {p.people.map(person=>(

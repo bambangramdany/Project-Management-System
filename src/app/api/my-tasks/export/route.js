@@ -40,7 +40,7 @@ export async function GET() {
     prisma.task.findMany({
       where: { status: { not: 'DONE' }, assignee: { email: { notIn: HIDDEN_EMAILS } } },
       include: {
-        project: { select: { code: true, name: true, client: { select: { name: true } } } },
+        project: { select: { name: true, client: { select: { name: true } } } },
         assignee: { select: { id: true, name: true, divisi: true, role: true } },
         progressUpdates: { orderBy: { date: 'desc' }, take: 1 },
       },
@@ -49,7 +49,7 @@ export async function GET() {
     prisma.personalTask.findMany({
       where: { status: { not: 'DONE' }, user: { email: { notIn: HIDDEN_EMAILS } } },
       include: {
-        project: { select: { code: true, name: true, client: { select: { name: true } } } },
+        project: { select: { name: true, client: { select: { name: true } } } },
         user: { select: { id: true, name: true, divisi: true, role: true } },
         progressUpdates: { orderBy: { date: 'desc' }, take: 1 },
       },

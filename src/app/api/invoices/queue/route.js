@@ -49,7 +49,7 @@ export async function GET() {
       },
     },
     include: {
-      project: { select: { id: true, code: true, name: true, startDate: true, endDate: true } },
+      project: { select: { id: true, name: true, startDate: true, endDate: true } },
       sections: {
         orderBy: { order: 'asc' },
         include: { items: { orderBy: { order: 'asc' } } },
@@ -73,7 +73,6 @@ export async function GET() {
       eventDate: q.eventDate,
       division: q.division,
       projectId: q.project?.id || null,
-      projectCode: q.project?.code || null,
       projectName: q.project?.name || null,
       execDate,
       draftInvoiceId: draftInvoice?.id || null,

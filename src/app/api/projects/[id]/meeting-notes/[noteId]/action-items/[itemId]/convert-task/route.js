@@ -31,7 +31,7 @@ export async function POST(req, { params }) {
   if (task.assigneeId) {
     const [assignee, project] = await Promise.all([
       prisma.user.findUnique({ where: { id: task.assigneeId }, select: { id: true, name: true, divisi: true } }),
-      prisma.project.findUnique({ where: { id: params.id }, select: { id: true, code: true, name: true } }),
+      prisma.project.findUnique({ where: { id: params.id }, select: { id: true, name: true, client: { select: { name: true } } } }),
     ])
     await notifyCreativeTaskAssigned({ taskTitle: task.title, assignee, actor: session.user, project }).catch(() => {})
   }
