@@ -1,7 +1,7 @@
 import webpush from 'web-push'
 import { prisma } from '@/lib/prisma'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
-import { ensureBriefingTable, isBriefingExempt, DIREKSI_ROLES } from '@/lib/briefing'
+import { ensureBriefingTable, isBriefingExempt } from '@/lib/briefing'
 
 // Web Push dari PWA (tanpa layanan pihak ketiga). Kunci VAPID dibuat otomatis sekali dan
 // disimpan di AppSetting, kecuali VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY diisi di Vercel env.
@@ -128,10 +128,10 @@ export const DAILY_PUSH = {
   },
 }
 
-/** Penerima: staf aktif selain Direksi dan yang tidak wajib briefing/isi tugas (Office Boy). */
+/** Penerima: semua karyawan aktif termasuk Direksi, kecuali yang tidak wajib briefing/isi tugas (Office Boy). */
 export async function dailyPushRecipients(slot, date) {
   const users = await prisma.user.findMany({
-    where: { employeeStatus: 'ACTIVE', role: { notIn: DIREKSI_ROLES }, email: { notIn: HIDDEN_EMAILS } },
+    where: { employeeStatus: 'ACTIVE', email: { notIn: HIDDEN_EMAILS } },
     select: { id: true, name: true, email: true },
   })
   const staff = users.filter(u => !isBriefingExempt(u))
