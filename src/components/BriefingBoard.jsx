@@ -42,7 +42,7 @@ export default function BriefingBoard({ state, projects, canControl, iAmPresente
     if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [selectedId, stage])
 
-  // Peserta tidak bisa mengetuk apa pun di papan (pointer-events-none); daftar tetap bisa digeser
+  // Peserta tidak bisa mengetuk apa pun di papan (pointer-events-none); gulir papan dikunci dan ikut pemimpin
   const select = (next) => { if (canControl) onSelect({ division, stage, projectId: null, ...next }) }
 
   return (

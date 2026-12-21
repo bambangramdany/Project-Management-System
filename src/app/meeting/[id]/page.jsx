@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar'
 import MeetingPeoplePicker from '@/components/MeetingPeoplePicker'
 import BriefingBoard from '@/components/BriefingBoard'
 import { usePresentasi } from '@/components/usePresentasi'
+import { useLockPageScroll } from '@/components/useLockPageScroll'
 import JitsiChatToast from '@/components/JitsiChatToast'
 import { useJitsiExtras } from '@/components/useJitsiExtras'
 import { jitsiInterfaceConfig, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
@@ -108,6 +109,7 @@ export default function MeetingRoomPage() {
 
   // Swipe dari tepi kiri di iPhone = "kembali". Selama di ruang meeting, tahan dulu dan tanya.
   const inMeeting = phase === 'meeting' || phase === 'joining'
+  useLockPageScroll(inMeeting)
   useEffect(() => {
     if (!inMeeting) return
     window.history.pushState({ wtmMeeting: true }, '')
@@ -271,7 +273,7 @@ export default function MeetingRoomPage() {
           </button>
         </div>
         {boardVisible && (
-          <div ref={boardScrollRef} onScroll={onBoardScroll} className="max-h-[45vh] shrink-0 overflow-y-auto border-y border-white/10">
+          <div ref={boardScrollRef} onScroll={onBoardScroll} className={`max-h-[45vh] shrink-0 overscroll-contain border-y border-white/10 ${iAmPresenter ? 'overflow-y-auto' : 'overflow-y-hidden'}`} style={iAmPresenter ? undefined : { touchAction: 'none' }}>
             <BriefingBoard
               state={pres}
               projects={boardProjects}
