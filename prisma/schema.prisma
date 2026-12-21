@@ -1048,6 +1048,18 @@ model TaskComment {
   @@index([taskId])
 }
 
+// Komentar di tugas personal (kartu tugas tim di Tugas Saya). Tabel dibuat otomatis
+// (lihat src/lib/personalTaskComments.js), tanpa relasi supaya tidak perlu migrate.
+model PersonalTaskComment {
+  id             String   @id @default(cuid())
+  personalTaskId String
+  authorId       String
+  content        String
+  createdAt      DateTime @default(now())
+
+  @@index([personalTaskId])
+}
+
 enum TaskStatus {
   TODO
   BLOCKED

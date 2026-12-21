@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 import { projectLabel, sortProjectsByDate } from '@/lib/projectLabel'
+import { getTeamDivisions } from '@/lib/teamView'
 import { isInvoiceTask, requiresCategory, parseCategoryInput, timingTakesCategory } from '@/lib/taskCategories'
 
 export const dynamic = 'force-dynamic'
@@ -15,24 +16,6 @@ const DIV_LABEL = {
   CREATIVE:     'Tim Creative',
   PH:           'Tim Production House (PH)',
   FINANCE_HRGA: 'Tim Finance / HR & GA',
-}
-
-// Kembalikan divisi tim yang ditampilkan, dalam urutan yang benar per role.
-// null  = OWNER (lihat semua divisi)
-// []    = user biasa (tidak ada tim)
-// [...] = urutan divisi yang ditampilkan sebagai grup tim
-function getTeamDivisions(user) {
-  const { role, divisi } = user
-  if (role === 'OWNER') return null
-  if (role === 'DIRECTOR' || role === 'PROJECT_MANAGER' || role === 'PRODUCER') {
-    if (divisi === 'EVENT')        return ['EVENT', 'CREATIVE']
-    if (divisi === 'CREATIVE')     return ['CREATIVE']
-    if (divisi === 'PH')           return ['PH']
-    if (divisi === 'FINANCE_HRGA') return ['FINANCE_HRGA', 'EVENT', 'CREATIVE', 'PH']
-  }
-  // Bima: FINANCE_STAFF FINANCE_HRGA → lihat semua tim operasional
-  if (role === 'FINANCE_STAFF' && divisi === 'FINANCE_HRGA') return ['EVENT', 'CREATIVE', 'PH']
-  return []
 }
 
 function startOfTodayUTC() {

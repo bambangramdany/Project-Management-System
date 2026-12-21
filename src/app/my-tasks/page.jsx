@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useCallback, createContext, useContext, useMemo, useRef } from 'react'
+import { useEffect, useState, useCallback, createContext, useContext, useMemo, useRef, Fragment } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
@@ -113,10 +113,12 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
   const [comments, setComments] = useState(null) // null = belum dimuat
   const [commentText, setCommentText] = useState('')
   const [sending, setSending] = useState(false)
+  const [commentError, setCommentError] = useState('')
+  const commentsUrl = `/api/tasks/${item.id}/comments${item.kind === 'personal' ? '?kind=personal' : ''}`
 
   async function loadComments() {
     if (comments !== null) return
-    const res = await fetch(`/api/tasks/${item.id}/comments`)
+    const res = await fetch(commentsUrl)
     if (res.ok) setComments(await res.json())
     else setComments([])
   }
@@ -130,16 +132,25 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
   async function sendComment(e) {
     e.preventDefault()
     if (!commentText.trim()) return
+    if (sending) return
     setSending(true)
-    const res = await fetch(`/api/tasks/${item.id}/comments`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content: commentText.trim() }),
-    })
-    if (res.ok) {
-      const c = await res.json()
-      setComments(prev => [...(prev || []), c])
-      setCommentText('')
+    setCommentError('')
+    try {
+      const res = await fetch(commentsUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: commentText.trim() }),
+      })
+      if (res.ok) {
+        const c = await res.json()
+        setComments(prev => [...(prev || []), c])
+        setCommentText('')
+      } else {
+        const err = await res.json().catch(() => ({}))
+        setCommentError(err.error || 'Komentar gagal dikirim, coba lagi.')
+      }
+    } catch {
+      setCommentError('Komentar gagal dikirim, cek koneksi lalu coba lagi.')
     }
     setSending(false)
   }
@@ -159,33 +170,49 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
   const role = !hideAssignee && item.assignee ? roleStyle(item.assignee.role) : null
   const sep = <span className="text-gray-300">|</span>
 
-  // Satu baris: [nama] Judul | Harian | Project | Update 06.47 WIB | Komentar ... status
+  const statusPill = lastStatus ? (
+    <span className={`text-xs px-2 py-0.5 rounded-lg font-semibold whitespace-nowrap ${lastStatus.bg} ${lastStatus.text} border ${lastStatus.border}`}>{lastStatus.label}</span>
+  ) : (
+    <span className="text-xs px-2 py-0.5 rounded-lg font-semibold whitespace-nowrap bg-white/70 text-gray-500 border border-gray-200">Belum update</span>
+  )
+  const lateEl = lateText && <span className="text-xs font-semibold text-red-600 whitespace-nowrap">{lateText}</span>
+
+  // Info di belakang judul; pemisah "|" hanya di antara isi, tidak pernah di depan.
+  const meta = [
+    timingLabel && <span key="t" className="font-semibold text-orange-600">{timingLabel}</span>,
+    item.project && !hideProject && (
+      <Link key="p" href={`/projects/${item.project.id}`} className="text-brand-500 hover:underline">{projectLabel(item.project, item.clientName)}</Link>
+    ),
+    savedAtStr && <span key="u" className="text-gray-500 whitespace-nowrap">Update {savedAtStr}</span>,
+    <button key="k" onClick={toggleComments} className="text-gray-500 hover:text-brand-600 underline-offset-2 hover:underline whitespace-nowrap">
+      {showComments ? 'Tutup komentar' : `Komentar${comments?.length ? ` (${comments.length})` : ''}`}
+    </button>,
+    item.latestUpdate?.note && <span key="n" className="text-gray-500 italic truncate max-w-[220px]">{item.latestUpdate.note}</span>,
+  ].filter(Boolean)
+
+  // Desktop: satu baris [nama] Judul | Harian | Project | Update | Komentar ... status.
+  // HP: judul selebar kartu (maks 2 baris), di bawahnya baris info + status di kanan.
   return (
     <div className={`rounded-xl border transition-colors ${tint || (role ? role.card : 'bg-white border-gray-100')}`}>
       <div className="flex items-center gap-2 px-3 py-2">
-        <div className="flex-1 min-w-0 flex items-center gap-x-2 gap-y-0.5 flex-wrap text-xs">
-          {item.assignee && !hideAssignee && (
-            <span className={`font-semibold ${role?.text || 'text-brand-600'}`}>{item.assignee.name}</span>
-          )}
-          <span className="text-sm font-medium text-gray-900">{item.title}</span>
-          {timingLabel && <>{sep}<span className="font-semibold text-orange-600">{timingLabel}</span></>}
-          {item.project && !hideProject && (
-            <>{sep}<Link href={`/projects/${item.project.id}`} className="text-brand-500 hover:underline">{projectLabel(item.project, item.clientName)}</Link></>
-          )}
-          {savedAtStr && <>{sep}<span className="text-gray-500">Update {savedAtStr}</span></>}
-          {sep}
-          <button onClick={toggleComments} className="text-gray-500 hover:text-brand-600 underline-offset-2 hover:underline">
-            {showComments ? 'Tutup komentar' : `Komentar${comments?.length ? ` (${comments.length})` : ''}`}
-          </button>
-          {item.latestUpdate?.note && <>{sep}<span className="text-gray-500 italic truncate max-w-[220px]">{item.latestUpdate.note}</span></>}
+        <div className="flex-1 min-w-0 sm:flex sm:items-center sm:gap-x-2 sm:gap-y-0.5 sm:flex-wrap">
+          <p className="text-sm font-medium text-gray-900 leading-snug line-clamp-2 sm:line-clamp-none break-words">
+            {item.assignee && !hideAssignee && (
+              <span className={`text-xs font-semibold mr-1.5 ${role?.text || 'text-brand-600'}`}>{item.assignee.name}</span>
+            )}
+            {item.title}
+          </p>
+          <div className="mt-1 sm:mt-0 flex items-center gap-x-2 gap-y-1 flex-wrap text-xs">
+            <span className="hidden sm:inline text-gray-300">|</span>
+            {meta.map((m, i) => (
+              <Fragment key={i}>{i > 0 && sep}{m}</Fragment>
+            ))}
+            <span className="sm:hidden ml-auto flex items-center gap-2">{lateEl}{statusPill}</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {lateText && <span className="text-xs font-semibold text-red-600 whitespace-nowrap">{lateText}</span>}
-          {lastStatus ? (
-            <span className={`text-xs px-2 py-0.5 rounded-lg font-semibold ${lastStatus.bg} ${lastStatus.text} border ${lastStatus.border}`}>{lastStatus.label}</span>
-          ) : (
-            <span className="text-xs px-2 py-0.5 rounded-lg font-semibold bg-white/70 text-gray-500 border border-gray-200">Belum update</span>
-          )}
+        <div className="hidden sm:flex items-center gap-2 shrink-0">
+          {lateEl}
+          {statusPill}
         </div>
       </div>
 
@@ -218,8 +245,9 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
             <input
               type="text"
               value={commentText}
-              onChange={e => setCommentText(e.target.value)}
+              onChange={e => { setCommentText(e.target.value); if (commentError) setCommentError('') }}
               placeholder="Tulis komentar..."
+              enterKeyHint="send"
               className="flex-1 text-[12px] px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-brand-300"
             />
             <button
@@ -230,6 +258,7 @@ function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false, tin
               {sending ? '...' : 'Kirim'}
             </button>
           </form>
+          {commentError && <p className="text-xs text-red-600">{commentError}</p>}
         </div>
       )}
     </div>
