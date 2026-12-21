@@ -5,6 +5,7 @@ import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 import { projectLabel, sortProjectsByDate } from '@/lib/projectLabel'
 import { getTeamDivisions } from '@/lib/teamView'
+import { addCommentCounts } from '@/lib/personalTaskComments'
 import { isInvoiceTask, requiresCategory, parseCategoryInput, timingTakesCategory } from '@/lib/taskCategories'
 
 export const dynamic = 'force-dynamic'
@@ -152,6 +153,7 @@ export async function GET() {
       label: DIV_LABEL[div] || div,
       items: allTeamItems.filter(i => i._divisi === div),
     })).filter(g => g.items.length > 0)
+    await addCommentCounts([...myItems, ...allTeamItems])
 
     return NextResponse.json(
       {
@@ -249,6 +251,7 @@ export async function GET() {
       label: DIV_LABEL[div] || div,
       items: allTeamItems.filter(i => i._divisi === div),
     }))
+    await addCommentCounts([...myItems, ...allTeamItems])
 
     return NextResponse.json(
       {
@@ -298,6 +301,7 @@ export async function GET() {
     ...tasks.map(t => shapeItem(t, 'task', today, userId)),
     ...personalTasks.map(t => shapeItem(t, 'personal', today, userId)),
   ]
+  await addCommentCounts(items)
 
   return NextResponse.json(
     {
