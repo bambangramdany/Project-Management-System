@@ -13,7 +13,7 @@ import { BanknotesIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
 import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
-import { sortByHierarchy } from '@/lib/teamGroups'
+import { sortByHierarchy, roleStyle } from '@/lib/teamGroups'
 
 // Kategori tugas: context untuk semua TaskCard di halaman ini
 const CategoryCtx = createContext({ categoryKey: null, recent: [], saveCategory: async () => ({ ok: false }) })
@@ -102,7 +102,7 @@ function ProgressRing({ done, total }) {
 
 // ReadOnlyTaskCard (monitoring — dengan panel komentar)
 
-function ReadOnlyTaskCard({ item }) {
+function ReadOnlyTaskCard({ item, hideAssignee = false, hideProject = false }) {
   const lastStatus = STATUS_MAP[item.latestUpdate?.status]
   const savedAtStr = item.latestUpdate?.savedAt
     ? new Date(item.latestUpdate.savedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB'
@@ -147,10 +147,12 @@ function ReadOnlyTaskCard({ item }) {
     <div className={`rounded-xl border transition-colors ${item.hasTodayUpdate ? 'bg-white border-green-100' : 'bg-white border-gray-100'}`}>
       <div className="flex items-start gap-3 px-3 py-3">
         <div className="flex-1 min-w-0">
-          {item.assignee && <p className="text-xs font-semibold text-brand-600 mb-0.5">{item.assignee.name}</p>}
+          {item.assignee && !hideAssignee && (
+            <p className={`text-xs font-semibold mb-0.5 ${roleStyle(item.assignee.role)?.text || 'text-brand-600'}`}>{item.assignee.name}</p>
+          )}
           <p className="text-sm font-medium text-gray-900 leading-tight">{item.title}</p>
           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-            {item.project && (
+            {item.project && !hideProject && (
               <Link href={`/projects/${item.project.id}`} className="text-xs text-brand-500 hover:underline">
                 {item.project.code} · {item.project.name}
               </Link>
@@ -1315,8 +1317,8 @@ function ProjectSubGroup({ projectKey, items, onSave }) {
       </button>
       {open && (
         <div className="divide-y divide-gray-50">
-          {items.map(item => (
-            <TaskCard key={`${item.kind}-${item.id}`} item={item} onSave={onSave} readOnly={true} />
+          {sortByHierarchy(items, i => i.assignee || {}).map(item => (
+            <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideProject />
           ))}
         </div>
       )}
@@ -1330,7 +1332,20 @@ const PROJECT_TAB_DEF = { key: 'project', label: 'Project',
   active: 'border-brand-500 text-brand-700 bg-brand-50',
   badge:  'bg-brand-100 text-brand-700' }
 
+// Kelompokkan tugas per project, urut sesuai kemunculan pertama
+function groupByProject(items) {
+  const out = []
+  const byKey = {}
+  for (const item of items) {
+    const key = item.project?.id || 'none'
+    if (!byKey[key]) { byKey[key] = { key, project: item.project || { id: '', code: '-', name: 'Tanpa project' }, items: [] }; out.push(byKey[key]) }
+    byKey[key].items.push(item)
+  }
+  return out
+}
+
 function MemberPersonalTaskTabs({ name, tasks }) {
+  const role = roleStyle(tasks[0]?.assignee?.role)
   const isProjectItem = i => i.kind === 'task' || !!i.project
   const routine = tasks.filter(i => !isProjectItem(i))
   const groups = {
@@ -1351,7 +1366,10 @@ function MemberPersonalTaskTabs({ name, tasks }) {
   return (
     <div className="rounded-xl border border-gray-100 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 bg-gray-50 border-b border-gray-100">
-        <span className="text-xs font-bold text-gray-700">{name}</span>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className={`text-xs font-bold ${role?.text || 'text-gray-700'}`}>{name}</span>
+          {role && <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${role.chip}`}>{role.label}</span>}
+        </div>
         {allDoneAll && <span className="text-xs font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">✓ Semua selesai</span>}
       </div>
       {tabDefs.length > 0 && (
@@ -1375,9 +1393,23 @@ function MemberPersonalTaskTabs({ name, tasks }) {
         </div>
       )}
       <div className="divide-y divide-gray-50">
-        {items.length > 0
-          ? items.map(item => <ReadOnlyTaskCard key={item.id} item={item} />)
-          : <p className="text-xs text-gray-400 text-center py-4">Belum ada tugas di kategori ini</p>
+        {items.length === 0
+          ? <p className="text-xs text-gray-400 text-center py-4">Belum ada tugas di kategori ini</p>
+          : resolvedTab === 'project'
+            ? groupByProject(items).map(({ key, project, items: pItems }) => (
+                <div key={key}>
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 bg-gray-50/70">
+                    <Link href={`/projects/${project.id}`} className="text-xs font-bold text-gray-700 hover:underline truncate">
+                      {project.code} · {project.name}
+                    </Link>
+                    <span className="text-xs text-gray-400 shrink-0">{pItems.filter(i => i.hasTodayUpdate).length}/{pItems.length}</span>
+                  </div>
+                  <div className="divide-y divide-gray-50">
+                    {pItems.map(item => <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideAssignee hideProject />)}
+                  </div>
+                </div>
+              ))
+            : items.map(item => <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideAssignee />)
         }
       </div>
     </div>
