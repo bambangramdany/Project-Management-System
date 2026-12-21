@@ -151,6 +151,8 @@ export async function checkBriefingGate(user) {
   const todayTasks = await countTodayTasks(user.id)
   if (!configured) return { allowed: false, reason: 'NOT_CONFIGURED', todayTasks, direksi, configured }
   if (cfg.error) return { allowed: false, reason: 'KEY_FORMAT', todayTasks, direksi, configured }
+  // Hari kerja: ruang baru dibuka 07.30 WIB, untuk semua termasuk Direksi.
+  if (isBriefingNotOpen()) return { allowed: false, reason: 'NOT_OPEN', todayTasks, direksi, configured }
   // 08.30 WIB briefing selesai: tombol masuk mati untuk semua, termasuk Direksi.
   // Yang masih di ruang tetap bisa sambung ulang.
   if (isBriefingEnded() && !(await inRoomNow(user.id))) {
@@ -167,6 +169,16 @@ export async function checkBriefingGate(user) {
 // Hari kerja pukul 08.00 WIB; ruang ditutup 08.10 WIB untuk yang belum masuk hari itu
 // (Direksi tetap bisa masuk; yang sudah masuk tetap bisa masuk lagi, misalnya sambung ulang suara).
 export const BRIEFING_START = '08.00'
+export const BRIEFING_OPEN = '07.30'
+const OPEN_MINUTES = 7 * 60 + 30
+
+/** true bila sekarang hari kerja dan belum 07.30 WIB (ruang belum dibuka). */
+export function isBriefingNotOpen(now = Date.now()) {
+  const wib = new Date(now + 7 * 3600 * 1000)
+  const ymd = wib.toISOString().slice(0, 10)
+  if (!isWorkDay(ymd)) return false
+  return wib.getUTCHours() * 60 + wib.getUTCMinutes() < OPEN_MINUTES
+}
 export const BRIEFING_CLOSE = '08.10'
 const CLOSE_MINUTES = 8 * 60 + 10
 
