@@ -10,13 +10,14 @@ export function isPhoneScreen() {
 }
 
 // Di HP share layar tidak jalan dengan baik, jadi tombolnya tidak ditampilkan.
-// Tombol utama di bawah diatur sendiri supaya "Tampilan ubin" tetap kelihatan, sisanya
-// (Bagikan video, Angkat tangan, Pengaturan) ada di menu titik tiga.
-const PHONE_TOOLBAR = JITSI_TOOLBAR.filter(b => b !== 'desktop')
+// Emoji (dengan suara) punya tombol sendiri di toolbar bawah, tidak di menu titik tiga:
+// kalau di menu titik tiga, baris emoji menutupi pilihan lain saat papan presentasi terbuka.
+// Sisanya (Tampilan ubin, Bagikan video, Angkat tangan, Pengaturan) ada di menu titik tiga.
+const PHONE_TOOLBAR = [...JITSI_TOOLBAR.filter(b => b !== 'desktop'), 'reactions']
 const PHONE_MAIN_BUTTONS = [
-  ['microphone', 'camera', 'chat', 'participants-pane', 'tileview', 'raisehand'],
-  ['microphone', 'camera', 'chat', 'participants-pane', 'tileview'],
-  ['microphone', 'camera', 'chat', 'participants-pane'],
+  ['microphone', 'camera', 'chat', 'reactions', 'participants-pane', 'tileview'],
+  ['microphone', 'camera', 'chat', 'reactions', 'participants-pane'],
+  ['microphone', 'camera', 'chat', 'reactions'],
   ['microphone', 'camera', 'chat'],
 ]
 
@@ -37,13 +38,7 @@ export function jitsiConfigOverwrite(subject) {
     transcription: { enabled: false, disableClosedCaptions: true },
     // Pop up chat bawaan Jitsi besar dan bertumpuk. Diganti pop up kecil milik kita (JitsiChatToast).
     disabledNotifications: ['notify.chatMessages'],
-    ...(phone ? {
-      mainToolbarButtons: PHONE_MAIN_BUTTONS,
-      // Baris emoji di menu titik tiga memakan hampir seluruh tinggi menu saat papan presentasi terbuka
-      // (area video jadi pendek), sehingga pilihan lain tidak kelihatan. Di HP emoji dimatikan;
-      // Angkat tangan tetap ada sebagai pilihan biasa.
-      disableReactions: true,
-    } : {}),
+    ...(phone ? { mainToolbarButtons: PHONE_MAIN_BUTTONS } : {}),
   }
 }
 
