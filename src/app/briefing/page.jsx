@@ -7,7 +7,7 @@ import Navbar from '@/components/Navbar'
 import BriefingBoard from '@/components/BriefingBoard'
 import JitsiChatToast from '@/components/JitsiChatToast'
 import { useJitsiExtras } from '@/components/useJitsiExtras'
-import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript } from '@/lib/jitsiEmbed'
+import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
 
 export const dynamic = 'force-dynamic'
 
@@ -157,7 +157,7 @@ export default function BriefingPage() {
 
     api.addListener('videoConferenceJoined', async () => {
       if (attendanceIdRef.current) return // sambung ulang: tetap baris kehadiran yang sama
-      const res = await postAttendance({ action: 'join' })
+      const res = await postAttendance({ action: 'join', deviceId: meetingDeviceId() })
       if (res?.id) {
         attendanceIdRef.current = res.id
         stopPing()

@@ -25,6 +25,37 @@ function groupByDivisi(rows = []) {
   return groups
 }
 
+// Perkiraan kuota JaaS paket gratis (25 perangkat per bulan), dari lib/jaasUsage.js
+function JaasQuota({ q }) {
+  const over = q.devices >= q.limit
+  const near = !over && q.devices >= q.limit - 5
+  const pct = Math.min(100, Math.round((q.devices / q.limit) * 100))
+  const [y, m] = q.month.split('-').map(Number)
+  const monthLabel = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const since = q.since ? new Date(q.since).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }) : null
+  const bar = over ? 'bg-red-600' : near ? 'bg-amber-500' : 'bg-brand-600'
+  return (
+    <section className="card p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-sm font-semibold text-gray-800">Perkiraan kuota meeting · {monthLabel}</p>
+        <p className="text-sm text-gray-700">
+          <span className={`text-lg font-bold tabular-nums ${over ? 'text-red-700' : near ? 'text-amber-700' : 'text-gray-900'}`}>{q.devices} / {q.limit}</span> perangkat
+          <span className="text-gray-500"> · {q.people} orang</span>
+        </p>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-valuemin={0} aria-valuemax={q.limit} aria-valuenow={q.devices}>
+        <div className={`h-full ${bar}`} style={{ width: `${pct}%` }} />
+      </div>
+      {over && <p className="mt-2 text-sm font-semibold text-red-700">Sudah mencapai batas 25 perangkat paket gratis JaaS bulan ini. Cek angka resminya di console JaaS.</p>}
+      {near && <p className="mt-2 text-sm font-semibold text-amber-800">Sudah dekat batas 25 perangkat paket gratis JaaS bulan ini.</p>}
+      <p className="mt-2 text-xs text-gray-500">
+        Dihitung dari perangkat yang masuk Morning Briefing atau Meeting lain bulan ini. Satu orang terhitung lebih dari 1 kalau masuk dari HP dan laptop, atau dari browser berbeda.
+        {' '}Angka resmi ada di console JaaS, menu Activity.{since ? ` Perkiraan ini mulai dicatat ${since}.` : ''}
+      </p>
+    </section>
+  )
+}
+
 const EXCUSE_OPTIONS = [
   { value: '', label: 'Mangkir' },
   { value: 'EVENT', label: 'Event' },
@@ -170,6 +201,8 @@ export default function BriefingRekapPage() {
             Unduh Excel
           </a>
         </div>
+
+        {data?.jaas && <JaasQuota q={data.jaas} />}
 
         {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
         {loading && <p className="text-center text-sm text-gray-500">Memuat…</p>}

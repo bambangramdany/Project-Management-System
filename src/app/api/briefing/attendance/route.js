@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { ensureBriefingTable, touchAttendance, deviceLabel, todayWIB } from '@/lib/briefing'
+import { recordJaasDevice } from '@/lib/jaasUsage'
 import { MORNING_DEADLINE_HOUR_WIB, hourWIBOf } from '@/lib/checkinTime'
 
 export const dynamic = 'force-dynamic'
@@ -24,10 +25,12 @@ export async function POST(req) {
     await ensureBriefingTable()
     if (body.action === 'join') {
       const date = todayWIB()
+      const device = deviceLabel(req.headers.get('user-agent') || '')
       const row = await prisma.briefingAttendance.create({
-        data: { userId, date, device: deviceLabel(req.headers.get('user-agent') || '') },
+        data: { userId, date, device },
         select: { id: true },
       })
+      await recordJaasDevice(userId, body.deviceId, device)
       // Masuk ruang briefing = check-in pagi + hadir briefing. Gagal di sini tidak membatalkan masuk ruang.
       await recordMorningCheckIn(userId, date).catch(e => console.error('briefing check-in pagi', e))
       return NextResponse.json({ id: row.id })

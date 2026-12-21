@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { deviceLabel } from '@/lib/briefing'
+import { recordJaasDevice } from '@/lib/jaasUsage'
 import { checkMeetingGate, touchMeetingAttendance } from '@/lib/meeting'
 
 export const dynamic = 'force-dynamic'
@@ -20,10 +21,12 @@ export async function POST(req, { params }) {
     if (body.action === 'join') {
       const gate = await checkMeetingGate(session.user, params.id)
       if (!gate.allowed) return NextResponse.json({ error: gate.reason }, { status: gate.status || 403 })
+      const device = deviceLabel(req.headers.get('user-agent') || '')
       const row = await prisma.meetingAttendance.create({
-        data: { meetingId: params.id, userId, device: deviceLabel(req.headers.get('user-agent') || '') },
+        data: { meetingId: params.id, userId, device },
         select: { id: true },
       })
+      await recordJaasDevice(userId, body.deviceId, device)
       return NextResponse.json({ id: row.id })
     }
     if ((body.action === 'ping' || body.action === 'leave') && typeof body.id === 'string') {

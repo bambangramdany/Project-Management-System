@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { BRIEFING_TABLE_SQL } from '@/lib/briefing'
 import { MEETING_TABLE_SQL } from '@/lib/meeting'
+import { JAAS_TABLE_SQL } from '@/lib/jaasUsage'
 
 /**
  * Migrasi database tambahan (kolom baru nullable + tabel baru): Kategori Tugas, tanggal submit
@@ -72,6 +73,7 @@ const TABLES = [
   ['BriefingAttendance', ...BRIEFING_TABLE_SQL],
   ['BriefingExcuse'],
   ['Meeting', ...MEETING_TABLE_SQL],
+  ['JaasDevice', ...JAAS_TABLE_SQL],
 ]
 
 function authorized(req) {
@@ -82,7 +84,7 @@ function authorized(req) {
 async function status() {
   const rows = await prisma.$queryRaw`
     SELECT table_name, column_name FROM information_schema.columns
-    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable', 'InvoiceSkip', 'Invoice', 'Quotation', 'EventProspect', 'BriefingAttendance', 'BriefingExcuse', 'Meeting')`
+    WHERE table_schema = current_schema() AND table_name IN ('Task', 'PersonalTask', 'ProgressUpdate', 'Project', 'WaLog', 'Receivable', 'InvoiceSkip', 'Invoice', 'Quotation', 'EventProspect', 'BriefingAttendance', 'BriefingExcuse', 'Meeting', 'JaasDevice')`
   const have = new Set(rows.map(r => `${r.table_name}.${r.column_name}`))
   const haveTable = new Set(rows.map(r => r.table_name))
   return [
