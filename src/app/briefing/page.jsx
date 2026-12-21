@@ -10,6 +10,7 @@ import { useJitsiExtras } from '@/components/useJitsiExtras'
 import { usePresentasi } from '@/components/usePresentasi'
 import { useLockPageScroll } from '@/components/useLockPageScroll'
 import { jitsiInterfaceConfig, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
+import MeetingBarButton from '@/components/MeetingBarButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -212,39 +213,19 @@ export default function BriefingPage() {
     const boardVisible = presActive && !hideBoard && !extras.big
     return (
       <div ref={wrapperRef} className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
-        <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-white">
-          <p className="mr-auto min-w-0 truncate text-sm font-semibold">Morning Briefing WTM</p>
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
-            {canPresentState && !presActive && (
-              <button type="button" onClick={() => sendPresentasi({ action: 'start' })}
-                className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
-                Mulai presentasi
-              </button>
-            )}
-            {presActive && ((iAmPresenter || isDireksiUser) ? (
-              <button type="button" onClick={() => sendPresentasi({ action: 'stop' })}
-                className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
-                Akhiri presentasi
-              </button>
-            ) : (
-              <button type="button" onClick={() => setHideBoard(v => !v)}
-                className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
-                {hideBoard ? 'Tampilkan papan' : 'Sembunyikan papan'}
-              </button>
-            ))}
-            <button type="button" onClick={extras.toggleBig} disabled={phase !== 'meeting'}
-              className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50">
-              {extras.big ? 'Kecilkan layar' : 'Layar penuh'}
-            </button>
-            <button type="button" onClick={reconnectAudio} disabled={reconnecting || phase !== 'meeting'}
-              className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20 disabled:opacity-50">
-              {reconnecting ? 'Menyambung…' : 'Sambung ulang suara'}
-            </button>
-            <button type="button" onClick={exitMeeting}
-              className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/20">
-              Keluar
-            </button>
-          </div>
+        <div className="flex flex-nowrap items-center gap-1.5 px-3 py-2 text-white sm:gap-2">
+          <p className="mr-auto min-w-0 truncate text-[13px] font-semibold sm:text-sm">Morning Briefing WTM</p>
+          {canPresentState && !presActive && (
+            <MeetingBarButton label="Mulai presentasi" short="Presentasi" onClick={() => sendPresentasi({ action: 'start' })} />
+          )}
+          {presActive && ((iAmPresenter || isDireksiUser) ? (
+            <MeetingBarButton label="Akhiri presentasi" short="Akhiri" onClick={() => sendPresentasi({ action: 'stop' })} />
+          ) : (
+            <MeetingBarButton label={hideBoard ? 'Tampilkan papan' : 'Sembunyikan papan'} short={hideBoard ? 'Buka papan' : 'Tutup papan'} onClick={() => setHideBoard(v => !v)} />
+          ))}
+          <MeetingBarButton label={extras.big ? 'Kecilkan layar' : 'Layar penuh'} short={extras.big ? 'Kecil' : 'Penuh'} onClick={extras.toggleBig} disabled={phase !== 'meeting'} />
+          <MeetingBarButton label={reconnecting ? 'Menyambung…' : 'Sambung ulang suara'} short={reconnecting ? 'Menyambung…' : 'Ulang suara'} onClick={reconnectAudio} disabled={reconnecting || phase !== 'meeting'} />
+          <MeetingBarButton label="Keluar" onClick={exitMeeting} />
         </div>
         {boardVisible && (
           <div ref={boardScrollRef} onScroll={onBoardScroll} className={`max-h-[45vh] shrink-0 overscroll-contain border-y border-white/10 ${iAmPresenter ? 'overflow-y-auto' : 'overflow-y-hidden'}`} style={iAmPresenter ? undefined : { touchAction: 'none' }}>
