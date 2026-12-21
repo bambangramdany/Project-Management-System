@@ -8,24 +8,89 @@ import { sendWhatsappGroup, isWaGroupId } from '@/lib/whatsapp'
 const SETTING_KEY = 'wa_group_daily'
 const APP_URL = 'https://team.watermark.co.id'
 
+// Judul dan link tetap; kalimat isi berganti: per hari dalam seminggu (Senin–Jumat), dan
+// tiga versi per hari yang bergilir tiap minggu. Tanpa data tersimpan, hasil ditentukan tanggal.
+// Setiap versi pagi wajib menyebut isi to-do list dan ruang ditutup 08.10; versi sore wajib
+// menyebut update progres di halaman Tugas.
 export const DAILY_GROUP_TEXT = {
   morning: {
     title: 'Morning Briefing WTM mulai 08.00',
-    body: 'Jangan lupa isi to-do list hari ini dulu, lalu masuk briefing. Ruang ditutup 08.10.',
     linkLabel: 'Masuk briefing',
     link: '/briefing',
+    bodies: {
+      1: [
+        'Selamat pagi, awal pekan baru! Isi to-do list hari ini dulu, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Senin pagi. Tentukan prioritas pekan ini di to-do list, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Mulai pekan dengan rapi: isi to-do list hari ini, lalu gabung briefing. Ruang ditutup 08.10.',
+      ],
+      2: [
+        'Selasa pagi. Isi to-do list hari ini dulu, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Pekerjaan pekan ini sudah jalan. Update to-do list hari ini, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Pagi, tim! To-do list hari ini diisi dulu ya, setelah itu masuk briefing. Ruang ditutup 08.10.',
+      ],
+      3: [
+        'Rabu, tengah pekan. Cek dan isi to-do list hari ini, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Pagi! Sudah separuh pekan. Isi to-do list hari ini dulu, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Rabu pagi. Pastikan to-do list hari ini terisi sebelum masuk briefing. Ruang ditutup 08.10.',
+      ],
+      4: [
+        'Kamis pagi. Isi to-do list hari ini dulu, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Tinggal hari ini dan besok di pekan ini. Isi to-do list hari ini, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Pagi, tim! Susun to-do list hari ini, lalu masuk briefing. Ruang ditutup 08.10.',
+      ],
+      5: [
+        'Jumat pagi! Isi to-do list hari ini dulu, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Hari terakhir pekan ini. Isi to-do list hari ini, lalu masuk briefing. Ruang ditutup 08.10.',
+        'Jumat, saatnya tuntaskan pekerjaan pekan ini. Isi to-do list hari ini dulu, lalu masuk briefing. Ruang ditutup 08.10.',
+      ],
+    },
   },
   evening: {
     title: 'Update progres hari ini',
-    body: 'Sudah jam 5 sore. Update progres to-do list hari ini di halaman Tugas.',
     linkLabel: 'Buka Tugas',
     link: '/my-tasks',
+    bodies: {
+      1: [
+        'Sudah jam 5 sore. Update progres to-do list hari ini di halaman Tugas.',
+        'Senin sore. Sempatkan update progres to-do list hari ini di halaman Tugas.',
+        'Jam 5 sore, waktunya update progres to-do list hari ini di halaman Tugas.',
+      ],
+      2: [
+        'Sudah jam 5 sore. Update progres to-do list hari ini di halaman Tugas.',
+        'Selasa sore. Catat progres hari ini di halaman Tugas sebelum pulang.',
+        'Jam 5 sore. Jangan lupa update progres to-do list hari ini di halaman Tugas.',
+      ],
+      3: [
+        'Rabu sore, sudah separuh pekan. Update progres to-do list hari ini di halaman Tugas.',
+        'Jam 5 sore. Update progres to-do list hari ini di halaman Tugas ya.',
+        'Sudah jam 5 sore. Catat progres hari ini di halaman Tugas.',
+      ],
+      4: [
+        'Kamis sore. Update progres to-do list hari ini di halaman Tugas.',
+        'Sudah jam 5 sore. Besok hari terakhir pekan ini, update progres hari ini di halaman Tugas dulu.',
+        'Jam 5 sore. Update progres to-do list hari ini di halaman Tugas sebelum pulang.',
+      ],
+      5: [
+        'Jumat sore! Update progres to-do list hari ini di halaman Tugas sebelum menutup pekan.',
+        'Sudah jam 5 sore. Rapikan dan update progres to-do list hari ini di halaman Tugas.',
+        'Akhir pekan sudah dekat. Update progres to-do list hari ini di halaman Tugas dulu ya.',
+      ],
+    },
   },
 }
 
-export function dailyGroupMessage(slot) {
+/** Isi pesan untuk tanggal WIB `ymd`: hari dalam seminggu menentukan kelompok, nomor pekan memilih versinya. */
+export function dailyGroupBody(slot, ymd) {
   const t = DAILY_GROUP_TEXT[slot]
-  return `*${t.title}*\n\n${t.body}\n\n${t.linkLabel}:\n${APP_URL}${t.link}`
+  const day = new Date(`${ymd}T00:00:00Z`)
+  const list = t.bodies[day.getUTCDay()] || t.bodies[1]
+  const week = Math.floor(day.getTime() / (7 * 86400000))
+  return list[week % list.length]
+}
+
+export function dailyGroupMessage(slot, ymd) {
+  const t = DAILY_GROUP_TEXT[slot]
+  return `*${t.title}*\n\n${dailyGroupBody(slot, ymd)}\n\n${t.linkLabel}:\n${APP_URL}${t.link}`
 }
 
 export async function getDailyGroup() {

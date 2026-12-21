@@ -182,7 +182,7 @@ export async function runDailyPush(slot, { now = Date.now(), dryRun = false } = 
   // Push ke HP dan pesan ke grup WA (bila grup sudah dipilih di Pengaturan) berjalan bersamaan
   const [push, group] = await Promise.all([
     sendPushToUsers(recipients, { title: cfg.title, body: cfg.body, url: cfg.url, tag: `daily-${slot}` }, { ttl: cfg.ttl }),
-    sendToDailyGroup({ type: `WA_GROUP_DAILY_${slot.toUpperCase()}`, title: cfg.title, message: dailyGroupMessage(slot) })
+    sendToDailyGroup({ type: `WA_GROUP_DAILY_${slot.toUpperCase()}`, title: cfg.title, message: dailyGroupMessage(slot, date) })
       .catch(e => ({ ok: false, detail: String(e?.message || e) })),
   ])
   return { slot, date, ...push, group }
