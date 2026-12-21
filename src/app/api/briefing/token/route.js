@@ -10,6 +10,7 @@ const REASON_MESSAGE = {
   NOT_CONFIGURED: 'Meeting belum bisa dipakai: kunci JaaS belum dipasang di Vercel.',
   IMPERSONATING: 'Tidak bisa masuk briefing di mode pengawasan.',
   CLOSED: 'Ruang briefing sudah ditutup pukul 08.10 WIB. Bila berhalangan, kabari HRD.',
+  ENDED: 'Morning Briefing hari ini sudah selesai. Ruang ditutup untuk semua pukul 08.30 WIB.',
   KEY_FORMAT: 'Private key JaaS di Vercel tidak terbaca. Salin ulang seluruh isi file dari baris BEGIN sampai END.',
 }
 

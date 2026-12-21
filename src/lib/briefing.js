@@ -150,6 +150,11 @@ export async function checkBriefingGate(user) {
   const todayTasks = await countTodayTasks(user.id)
   if (!configured) return { allowed: false, reason: 'NOT_CONFIGURED', todayTasks, direksi, configured }
   if (cfg.error) return { allowed: false, reason: 'KEY_FORMAT', todayTasks, direksi, configured }
+  // 08.30 WIB briefing selesai: tombol masuk mati untuk semua, termasuk Direksi.
+  // Yang masih di ruang tetap bisa sambung ulang.
+  if (isBriefingEnded() && !(await inRoomNow(user.id))) {
+    return { allowed: false, reason: 'ENDED', todayTasks, direksi, configured }
+  }
   if (!direksi && isBriefingClosed() && !(await joinedToday(user.id))) {
     return { allowed: false, reason: 'CLOSED', todayTasks, direksi, configured }
   }
@@ -170,6 +175,26 @@ export function isBriefingClosed(now = Date.now()) {
   const ymd = wib.toISOString().slice(0, 10)
   if (!isWorkDay(ymd)) return false
   return wib.getUTCHours() * 60 + wib.getUTCMinutes() >= CLOSE_MINUTES
+}
+
+export const BRIEFING_END = '08.30'
+const END_MINUTES = 8 * 60 + 30
+
+/** true bila sekarang hari kerja dan sudah lewat 08.30 WIB (briefing selesai). */
+export function isBriefingEnded(now = Date.now()) {
+  const wib = new Date(now + 7 * 3600 * 1000)
+  const ymd = wib.toISOString().slice(0, 10)
+  if (!isWorkDay(ymd)) return false
+  return wib.getUTCHours() * 60 + wib.getUTCMinutes() >= END_MINUTES
+}
+
+async function inRoomNow(userId) {
+  await ensureBriefingTable()
+  const row = await prisma.briefingAttendance.findFirst({
+    where: { userId, date: todayWIB(), leftAt: null, lastSeenAt: { gte: new Date(Date.now() - ONLINE_WINDOW_MS) } },
+    select: { id: true },
+  })
+  return !!row
 }
 
 async function joinedToday(userId) {
