@@ -1325,16 +1325,24 @@ function ProjectSubGroup({ projectKey, items, onSave }) {
 }
 
 // Read-only tab view for one member's personal tasks (used in monitoring)
+// Tab "Project" untuk tugas yang terhubung ke project, di depan tab rutin
+const PROJECT_TAB_DEF = { key: 'project', label: 'Project',
+  active: 'border-brand-500 text-brand-700 bg-brand-50',
+  badge:  'bg-brand-100 text-brand-700' }
+
 function MemberPersonalTaskTabs({ name, tasks }) {
+  const isProjectItem = i => i.kind === 'task' || !!i.project
+  const routine = tasks.filter(i => !isProjectItem(i))
   const groups = {
-    daily:    tasks.filter(i => i.timing === 'daily'),
-    weekly:   tasks.filter(i => i.timing === 'weekly'),
-    monthly:  tasks.filter(i => i.timing === 'monthly'),
-    yearly:   tasks.filter(i => i.timing === 'yearly'),
-    periodic: tasks.filter(i => i.timing === 'periodic'),
-    other:    tasks.filter(i => !i.timing),
+    project:  tasks.filter(isProjectItem),
+    daily:    routine.filter(i => i.timing === 'daily'),
+    weekly:   routine.filter(i => i.timing === 'weekly'),
+    monthly:  routine.filter(i => i.timing === 'monthly'),
+    yearly:   routine.filter(i => i.timing === 'yearly'),
+    periodic: routine.filter(i => i.timing === 'periodic'),
+    other:    routine.filter(i => !i.timing),
   }
-  const tabDefs = TIMING_TAB_DEFS.filter(t => groups[t.key].length > 0)
+  const tabDefs = [PROJECT_TAB_DEF, ...TIMING_TAB_DEFS].filter(t => groups[t.key].length > 0)
   const [activeTab, setActiveTab] = useState(tabDefs[0]?.key || 'other')
   const resolvedTab = tabDefs.find(t => t.key === activeTab) ? activeTab : tabDefs[0]?.key
   const items = groups[resolvedTab] || []
@@ -1385,9 +1393,7 @@ function DivisionGroup({ group, onSave }) {
   const totalCount = group.items.length
   const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0
 
-  // Pisahkan: personal tasks (tanpa project) → tampil per orang dengan timing tabs
-  // Project tasks (task biasa + personal task dengan project) → tampil per project
-  const personalOnlyItems = group.items.filter(i => i.kind === 'personal' && !i.project)
+  // Task Project: task biasa + personal task dengan project, dikelompokkan per project
   const projectItems      = group.items.filter(i => i.kind === 'task' || (i.kind === 'personal' && i.project))
 
   const filtered = projectItems.filter(i => {
@@ -1411,7 +1417,8 @@ function DivisionGroup({ group, onSave }) {
   // Urut sesuai struktur: PM, Project Officer, Producer, Production, ..., Internship
   const memberMap = {}
   const memberUser = {}
-  for (const item of personalOnlyItems) {
+  // Semua tugas per orang (rutin + project), supaya tugas satu orang terlihat di satu tempat
+  for (const item of group.items) {
     const name = item.assignee?.name || 'Anggota'
     if (!memberMap[name]) { memberMap[name] = []; memberUser[name] = item.assignee || {} }
     memberMap[name].push(item)
@@ -1471,7 +1478,7 @@ function DivisionGroup({ group, onSave }) {
             </div>
           )}
 
-          {/* Tugas rutin per anggota (personal tasks dengan timing) */}
+          {/* Semua tugas per anggota: tab Project + tab rutin */}
           {memberNames.length > 0 && (
             <div>
               <p className="text-xs font-bold text-gray-400 mb-2 mt-1">Tugas Individu Anggota</p>
