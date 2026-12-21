@@ -18,7 +18,7 @@ export function startWaPacing({ gapMs = WA_GAP_MS, minGapMs = 300, budgetMs = 45
   return () => { if (pacer === p) pacer = null }
 }
 
-function paced(fn) {
+export function paced(fn) {
   const p = pacer
   if (!p) return fn()
   const run = p.chain.then(async () => {
@@ -42,6 +42,12 @@ async function logWa({ response, ...data }) {
   }
 }
 
+/** Teks WA sebuah notifikasi (juga dipakai untuk pesan ke grup agar tampilannya sama). */
+export function waText({ title, waTitle, message, link }) {
+  return (waTitle ? [waTitle, message].filter(Boolean).join('\n\n') : [title, message].filter(Boolean).join('\n')) +
+    (link ? `\n\nKlik link aplikasi Watermark PM di bawah ini:\nhttps://team.watermark.co.id${link}` : '')
+}
+
 // whatsapp=false: hanya notifikasi di aplikasi (untuk info yang tidak mendesak)
 // waTitle: judul khusus untuk WA (mis. huruf tebal *JUDUL*); judul di aplikasi tetap `title`
 export async function notifyUser({ userId, type, title, message, link, whatsapp = true, waTitle }) {
@@ -55,8 +61,7 @@ export async function notifyUser({ userId, type, title, message, link, whatsapp 
     ])
 
     if (whatsapp && user?.phone) {
-      const waMessage = (waTitle ? [waTitle, message].filter(Boolean).join('\n\n') : [title, message].filter(Boolean).join('\n')) +
-        (link ? `\n\nKlik link aplikasi Watermark PM di bawah ini:\nhttps://team.watermark.co.id${link}` : '')
+      const waMessage = waText({ title, waTitle, message, link })
       // Ditunggu (bukan fire-and-forget): di Vercel, proses bisa dibekukan setelah
       // response dikirim sehingga pesan WA yang belum selesai terkirim akan hilang.
       // Bila Fonnte menolak, dicoba sekali lagi (setelah 3 detik / giliran antrean). Hasil dicatat.
