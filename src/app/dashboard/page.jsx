@@ -804,10 +804,10 @@ function FinanceHero({ data, range, setRange, role }) {
   const costsMissing = data.totalOmset > 0 && data.aktualNettProfit === data.totalOmset
 
   const secondary = [
-    { key: 'opex', label: 'Opex', value: data.totalOpex, sub: 'biaya operasional', href: '/opex' },
-    { key: 'pitchgagal', label: 'Pitch gagal', value: data.pitchGagal.value, sub: `profit hilang ${formatCompactRupiah(data.pitchGagal.lostProfit)}`, href: '/projects?pitchResult=LOSE' },
-    { key: 'aset', label: 'Aset', value: data.totalNilaiAset.value, sub: `${data.totalNilaiAset.count} aset tercatat`, href: '/assets' },
-    ...(showDebt ? [{ key: 'hutang', label: 'Hutang', value: data.totalHutangAktif.value, sub: `bunga/bln ${formatCompactRupiah(data.totalHutangAktif.monthlyInterest)}`, href: '/debts' }] : []),
+    { key: 'opex', label: 'Opex', value: data.totalOpex, sub: 'biaya operasional', zeroSub: 'belum ada opex tercatat', href: '/opex' },
+    { key: 'pitchgagal', label: 'Pitch gagal', value: data.pitchGagal.value, sub: `profit hilang ${formatCompactRupiah(data.pitchGagal.lostProfit)}`, zeroSub: data.pitchGagal.count ? `${data.pitchGagal.count} pitch kalah, nilai belum diisi` : 'tidak ada pitch kalah', href: '/projects?pitchResult=LOSE' },
+    { key: 'aset', label: 'Aset', value: data.totalNilaiAset.value, sub: `${data.totalNilaiAset.count} aset tercatat`, zeroSub: data.totalNilaiAset.count ? `${data.totalNilaiAset.count} aset tercatat` : 'belum ada aset tercatat', href: '/assets' },
+    ...(showDebt ? [{ key: 'hutang', label: 'Hutang', value: data.totalHutangAktif.value, sub: `bunga/bln ${formatCompactRupiah(data.totalHutangAktif.monthlyInterest)}`, zeroSub: data.totalHutangAktif.count ? `bunga/bln ${formatCompactRupiah(data.totalHutangAktif.monthlyInterest)}` : 'tidak ada hutang aktif', href: '/debts' }] : []),
   ]
   const zero = secondary.filter(c => !c.value)
   const shown = showAll ? secondary : secondary.filter(c => c.value)
@@ -839,9 +839,10 @@ function FinanceHero({ data, range, setRange, role }) {
         </div>
       )}
 
-      <div className="lg:grid lg:grid-cols-3 lg:gap-4 space-y-3 lg:space-y-0">
-        <div className="lg:col-span-2 space-y-3">
-          <div className="rounded-2xl bg-ink text-white p-4 sm:p-6">
+      {/* Desktop: satu blok navy selebar layar, Opex sampai Hutang jadi pita di bawahnya. HP: daftar terpisah seperti biasa. */}
+      <div className="space-y-3">
+        <div>
+          <div className="rounded-2xl bg-ink text-white p-4 sm:p-6 overflow-hidden">
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 sm:gap-y-4">
               <Link href="/finance" className="col-span-2 lg:col-span-1 pb-3 sm:pb-4 lg:pb-0 border-b lg:border-b-0 lg:border-r border-white/10 group max-sm:flex max-sm:items-baseline max-sm:justify-between">
                 <p className="text-xs text-brand-200">Omset</p>
@@ -865,10 +866,19 @@ function FinanceHero({ data, range, setRange, role }) {
                 <span className="hidden sm:inline">Biaya project dan opex belum diisi, jadi profit sama dengan omset.</span>
               </p>
             )}
+            <div className={`hidden lg:grid ${secondary.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} -mx-6 -mb-6 mt-5 bg-ink-700 divide-x divide-white/[0.08]`}>
+              {secondary.map(c => (
+                <Link key={c.key} href={c.href} className="group px-6 py-4 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-200 transition-colors duration-150">
+                  <p className="text-xs text-brand-200">{c.label}</p>
+                  <p className={`text-base font-semibold tabular-nums mt-0.5 transition-colors duration-150 ${c.value ? 'text-white group-hover:text-brand-100' : 'text-brand-300'}`}>{formatCompactRupiah(c.value)}</p>
+                  <p className="text-xs text-brand-300 mt-0.5 truncate">{c.value ? c.sub : c.zeroSub}</p>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="card overflow-hidden self-start divide-y divide-gray-100">
+        <div className="card overflow-hidden lg:hidden divide-y divide-gray-100">
           {shown.map(c => (
             <Link key={c.key} href={c.href} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 active:bg-gray-100 transition-colors duration-150">
               <div className="flex-1 min-w-0">
