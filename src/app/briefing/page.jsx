@@ -358,6 +358,11 @@ export default function BriefingPage() {
         <p className="text-sm font-bold text-red-800">Private key JaaS tidak terbaca</p>
         <p className="mt-1 text-sm text-red-800">Isi JAAS_PRIVATE_KEY di Vercel belum lengkap atau rusak. Salin ulang seluruh isi file private key, dari baris BEGIN sampai END, lalu deploy ulang.</p>
       </div>
+    ) : info.reason === 'ENDED' ? (
+      <div className="rounded-2xl border border-gray-300 bg-white p-4">
+        <p className="text-sm font-bold text-gray-800">Morning Briefing hari ini sudah selesai</p>
+        <p className="mt-1 text-sm text-gray-600">Ruang ditutup untuk semua pukul 08.30 WIB, termasuk Direksi. Sampai besok pukul 08.00 WIB.</p>
+      </div>
     ) : info.reason === 'CLOSED' ? (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
         <p className="text-sm font-bold text-red-800">Ruang briefing sudah ditutup</p>
@@ -391,6 +396,7 @@ export default function BriefingPage() {
             <li>Diadakan setiap hari kerja pukul 08.00 WIB.</li>
             <li>Masuk ruang otomatis tercatat sebagai check-in pagi.</li>
             <li>Ruang ditutup pukul 08.10 WIB. Karyawan yang belum masuk dicatat mangkir.</li>
+            <li>Briefing selesai pukul 08.30 WIB. Setelah itu ruang ditutup untuk semua.</li>
             <li>Berhalangan hadir? Kabari HRD sebelum 08.00 WIB.</li>
           </ul>
         </div>
