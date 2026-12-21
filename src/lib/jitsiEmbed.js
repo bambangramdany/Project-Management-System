@@ -1,0 +1,35 @@
+// Pengaturan ruang Jitsi (JaaS) yang dipakai Morning Briefing dan menu Meeting.
+
+// 'sharedvideo' = putar video YouTube bareng: tiap peserta memutar videonya sendiri (dengan suara),
+// waktunya diselaraskan. Ini jalan di HP juga, beda dengan share layar + suara tab.
+export const JITSI_TOOLBAR = ['microphone', 'camera', 'desktop', 'sharedvideo', 'chat', 'raisehand', 'participants-pane', 'tileview', 'settings', 'hangup']
+
+export function jitsiConfigOverwrite(subject) {
+  return {
+    startWithAudioMuted: true,
+    startWithVideoMuted: true,
+    prejoinConfig: { enabled: false },
+    disableDeepLinking: true,
+    subject,
+    readOnlyName: true,
+    disableInviteFunctions: true,
+    toolbarButtons: JITSI_TOOLBAR,
+    // Pop up chat bawaan Jitsi besar dan bertumpuk. Diganti pop up kecil milik kita (JitsiChatToast).
+    disabledNotifications: ['notify.chatMessages'],
+  }
+}
+
+export const JITSI_INTERFACE = { MOBILE_APP_PROMO: false, SHOW_JITSI_WATERMARK: false }
+
+export function loadJitsiScript(appId) {
+  if (typeof window === 'undefined') return Promise.reject(new Error('no window'))
+  if (window.JitsiMeetExternalAPI) return Promise.resolve()
+  const src = `https://8x8.vc/${appId}/external_api.js`
+  const existing = document.querySelector(`script[src="${src}"]`)
+  return new Promise((resolve, reject) => {
+    const s = existing || document.createElement('script')
+    s.addEventListener('load', () => resolve())
+    s.addEventListener('error', () => reject(new Error('Script meeting gagal dimuat')))
+    if (!existing) { s.src = src; s.async = true; document.body.appendChild(s) }
+  })
+}

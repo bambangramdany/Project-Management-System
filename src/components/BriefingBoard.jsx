@@ -49,7 +49,7 @@ export default function BriefingBoard({ state, projects, canControl, iAmPresente
     <div className="bg-white text-gray-900">
       <div className="sticky top-0 z-10 bg-white">
         <p className="px-3 pt-2 text-xs text-gray-600">
-          {iAmPresenter ? 'Kamu memimpin papan ini. Peserta lain ikut melihat pilihanmu.' : `Tampilan dikunci, mengikuti ${state?.presenterName || 'pemimpin briefing'}`}
+          {iAmPresenter ? 'Kamu memimpin papan ini. Peserta lain ikut melihat pilihan dan gulir layarmu.' : `Tampilan dan gulir layar mengikuti ${state?.presenterName || 'pemimpin briefing'}`}
         </p>
         <div className="flex gap-1.5 px-3 pt-2" role="tablist" aria-label="Divisi">
           {DIVISIONS.map(d => {
