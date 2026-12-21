@@ -4,6 +4,15 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { checkProjectRead } from '@/lib/projectAccessServer'
+import { personalTaskAccess, listPersonalTaskComments, addPersonalTaskComment } from '@/lib/personalTaskComments'
+
+// Tugas personal (Tugas Saya) memakai rute yang sama dengan ?kind=personal.
+// Tanpa kind, id yang bukan task project dicoba sebagai tugas personal.
+async function isPersonal(req, id) {
+  if (new URL(req.url).searchParams.get('kind') === 'personal') return true
+  const t = await prisma.task.findUnique({ where: { id }, select: { id: true } })
+  return !t
+}
 
 async function taskReadAccess(user, taskId) {
   const t = await prisma.task.findUnique({ where: { id: taskId }, select: { projectId: true } })
@@ -14,6 +23,13 @@ async function taskReadAccess(user, taskId) {
 export async function GET(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  if (await isPersonal(req, params.id)) {
+    const pa = await personalTaskAccess(session.user, params.id)
+    if (!pa.ok) return NextResponse.json({ error: pa.error }, { status: pa.status })
+    return NextResponse.json(await listPersonalTaskComments(params.id))
+  }
+
   const access = await taskReadAccess(session.user, params.id)
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
 
@@ -29,11 +45,27 @@ export async function POST(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  const { content } = await req.json().catch(() => ({}))
+  if (!content?.trim()) return NextResponse.json({ error: 'Komentar tidak boleh kosong' }, { status: 400 })
+
+  if (await isPersonal(req, params.id)) {
+    const pa = await personalTaskAccess(session.user, params.id)
+    if (!pa.ok) return NextResponse.json({ error: pa.error }, { status: pa.status })
+    const comment = await addPersonalTaskComment(params.id, session.user.id, content.trim())
+    if (pa.task.userId !== session.user.id) {
+      await notifyUser({
+        userId: pa.task.userId,
+        type: 'TASK_COMMENT',
+        title: `Komentar baru di tugas "${pa.task.title}"`,
+        message: `${session.user.name}: ${content.trim().slice(0, 200)}`,
+        link: '/my-tasks',
+      })
+    }
+    return NextResponse.json(comment)
+  }
+
   const access = await taskReadAccess(session.user, params.id)
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status })
-
-  const { content } = await req.json()
-  if (!content?.trim()) return NextResponse.json({ error: 'Komentar tidak boleh kosong' }, { status: 400 })
 
   const task = await prisma.task.findUnique({
     where: { id: params.id },

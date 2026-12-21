@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { parseCategoryInput } from '@/lib/taskCategories'
+import { deletePersonalTaskComments } from '@/lib/personalTaskComments'
 
 export async function PATCH(req, { params }) {
   const session = await getServerSession(authOptions)
@@ -44,5 +45,7 @@ export async function DELETE(req, { params }) {
   if (!item || item.userId !== session.user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   await prisma.personalTask.delete({ where: { id: params.id } })
+  // Bersihkan komentarnya; gagal di sini tidak membatalkan hapus tugas.
+  try { await deletePersonalTaskComments({ personalTaskId: params.id }) } catch {}
   return NextResponse.json({ ok: true })
 }
