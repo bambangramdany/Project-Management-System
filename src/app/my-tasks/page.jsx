@@ -1132,7 +1132,7 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
 
   if (!open) return (
     <button onClick={() => setOpen(true)}
-      className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl border-2 border-dashed border-brand-200 text-brand-500 hover:bg-brand-50 hover:border-brand-400 transition-all font-medium text-sm">
+      className="add-task-blink w-full flex items-center gap-3 px-4 py-3 rounded-2xl border-2 border-dashed text-brand-500 font-medium text-sm">
       <span className="w-7 h-7 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 font-bold text-lg leading-none">+</span>
       Tambah tugas personal
     </button>
