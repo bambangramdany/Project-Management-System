@@ -37,7 +37,6 @@ export default function PushPrompt({ session }) {
   const [testMsg, setTestMsg] = useState('')
   const regRef = useRef(null)
   const keyRef = useRef(null)
-  const isDireksi = ['OWNER', 'DIRECTOR'].includes(session?.user?.role)
 
   useEffect(() => {
     if (!session?.user || session.user.impersonating) return
@@ -114,9 +113,7 @@ export default function PushPrompt({ session }) {
 
   if (!state) return null
 
-  const reminderLine = isDireksi
-    ? 'Direksi tidak dapat pengingat 08.00 dan 17.00. Pakai Kirim tes untuk cek.'
-    : 'Pengingat Morning Briefing 08.00 dan update progres 17.00 di hari kerja.'
+  const reminderLine = 'Pengingat Morning Briefing 08.00 dan update progres 17.00 di hari kerja.'
 
   const view = {
     off: { title: 'Nyalakan notifikasi', sub: reminderLine, action: { label: 'Nyalakan', onClick: enable } },
