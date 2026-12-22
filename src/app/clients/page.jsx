@@ -6,7 +6,11 @@ import { CATEGORY_LABEL, DIVISION_LABEL } from '@/lib/constants'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
 
-const fmtRp = n => n == null || n === 0 ? '–' : `Rp ${(n / 1_000_000).toFixed(0)} jt`
+const fmtRp = n => {
+  if (!n) return '–'
+  if (n >= 1_000_000_000) return `Rp ${(n / 1_000_000_000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} M`
+  return `Rp ${(n / 1_000_000).toFixed(0)} jt`
+}
 const fmtDate = d => d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'
 
 const STATUS_COLOR = {
@@ -23,6 +27,22 @@ const STATUS_COLOR = {
 }
 const STATUS_LABEL = { HOLD: 'Hold', PITCHING: 'Pitching', WAITING_PITCH_RESULT: 'Waiting', PREPARATION: 'Preparation', EVENT_DAY: 'Event Day', REPORTING: 'Reporting', INVOICING: 'Invoicing', DONE: 'Done', FAILED: 'Failed', CANCELED: 'Canceled' }
 
+const FILTERS = [
+  { key: 'all', label: 'Semua', test: () => true },
+  { key: 'deal', label: 'Punya deal', test: c => c.wonProjects > 0 },
+  { key: 'repeat', label: 'Repeat', test: c => c.repeatOrder },
+  { key: 'empty', label: 'Belum ada project', test: c => !c.projectCount },
+]
+const COLUMNS = [
+  { key: 'name', label: 'Klien' },
+  { key: 'projectCount', label: 'Project' },
+  { key: 'wonProjects', label: 'Deal' },
+  { key: 'lastDate', label: 'Terakhir' },
+  { key: 'totalRevenue', label: 'Revenue' },
+]
+// Kolom daftar klien; di HP hanya nama, revenue, dan panah.
+const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_auto_1rem] md:grid-cols-[minmax(0,1fr)_5rem_5rem_8rem_8rem_1rem] items-center gap-3 px-4'
+
 const EMPTY = { name: '', industry: '', contact: '', phone: '', email: '', website: '', address: '', npwp: '', notes: '' }
 const EMPTY_CONTACT = { name: '', jobTitle: '', email: '', phone: '', address: '', religion: '', notes: '' }
 
@@ -30,6 +50,8 @@ export default function ClientsPage() {
   const [clients, setClients] = useState([])
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [sort, setSort] = useState({ key: 'totalRevenue', dir: 'desc' })
   const [showForm, setShowForm] = useState(false)
   const [editClient, setEditClient] = useState(null)
   const [form, setForm] = useState(EMPTY)
@@ -47,16 +69,37 @@ export default function ClientsPage() {
 
   useEffect(() => { load() }, [])
 
+  const rows = useMemo(() => clients.map(c => ({
+    ...c,
+    projectCount: c._count?.projects ?? c.projects?.length ?? 0,
+    // startDate berformat ISO, jadi urutan teks sama dengan urutan tanggal
+    lastDate: c.projects?.reduce((max, p) => (p.startDate && p.startDate > max ? p.startDate : max), '') || '',
+  })), [clients])
+
   const filtered = useMemo(() => {
-    if (!q) return clients
     const lq = q.toLowerCase()
-    return clients.filter(c =>
-      c.name.toLowerCase().includes(lq) ||
-      (c.industry ?? '').toLowerCase().includes(lq) ||
-      (c.contact ?? '').toLowerCase().includes(lq) ||
-      (c.phone ?? '').toLowerCase().includes(lq)
-    )
-  }, [clients, q])
+    const { test } = FILTERS.find(f => f.key === filter)
+    const { key, dir } = sort
+    const sign = dir === 'asc' ? 1 : -1
+    return rows
+      .filter(c => test(c) && (!q ||
+        c.name.toLowerCase().includes(lq) ||
+        (c.industry ?? '').toLowerCase().includes(lq) ||
+        (c.contact ?? '').toLowerCase().includes(lq) ||
+        (c.phone ?? '').toLowerCase().includes(lq)
+      ))
+      .sort((a, b) => {
+        const byName = a.name.localeCompare(b.name, 'id')
+        if (key === 'name') return sign * byName
+        // Nilai kosong selalu di bawah, apa pun arah urutannya
+        if (!a[key] || !b[key]) return (!a[key]) - (!b[key]) || byName
+        return sign * (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) || byName
+      })
+  }, [rows, q, filter, sort])
+
+  const toggleSort = key => setSort(s => s.key === key
+    ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' }
+    : { key, dir: key === 'name' ? 'asc' : 'desc' })
 
   function openAdd() { setEditClient(null); setForm(EMPTY); setShowForm(true) }
   function openEdit(c) {
@@ -107,41 +150,49 @@ export default function ClientsPage() {
   // Summary stats
   const totalRevenue = clients.reduce((s, c) => s + (c.totalRevenue || 0), 0)
   const repeatClients = clients.filter(c => c.repeatOrder).length
+  const earningClients = clients.filter(c => c.totalRevenue > 0).length
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="max-w-screen-xl mx-auto px-4 py-6">
-        <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
-          <Link href="/" className="hover:text-brand-600">← Dashboard</Link>
-          <span>/</span>
-          <span className="text-gray-700 font-medium">Client Database</span>
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <h1 className="text-2xl font-bold text-gray-900">Client Database</h1>
+          <button onClick={openAdd} className="btn-primary whitespace-nowrap">+ Tambah Klien</button>
         </div>
 
-        <div className="flex items-start justify-between gap-3 mb-5">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Client Database</h1>
-            <p className="text-sm text-gray-500 mt-0.5">Riwayat klien, revenue, dan kontak PIC</p>
-          </div>
-          <button onClick={openAdd} className="btn-primary">+ Tambah Klien</button>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+        <dl className="flex flex-wrap gap-x-10 gap-y-3 mb-5">
           {[
-            { label: 'Total Klien', value: clients.length },
-            { label: 'Repeat Order', value: repeatClients },
-            { label: 'Total Revenue', value: fmtRp(totalRevenue) },
-            { label: 'Avg. Revenue/Klien', value: clients.filter(c=>c.totalRevenue>0).length > 0 ? fmtRp(totalRevenue / clients.filter(c=>c.totalRevenue>0).length) : '–' },
+            { label: 'Total klien', value: clients.length },
+            { label: 'Total revenue', value: fmtRp(totalRevenue) },
+            { label: 'Repeat order', value: repeatClients },
+            { label: 'Rata-rata per klien aktif', value: earningClients ? fmtRp(totalRevenue / earningClients) : '–' },
           ].map(s => (
-            <div key={s.label} className="card p-3">
-              <p className="text-xs text-gray-500">{s.label}</p>
-              <p className="text-lg font-bold text-gray-900 mt-0.5">{s.value}</p>
+            <div key={s.label}>
+              <dt className="text-xs text-gray-500">{s.label}</dt>
+              <dd className="text-xl font-bold text-gray-900 tabular-nums">{s.value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
 
-        <div className="card p-3 mb-4">
-          <input className="input w-full sm:w-80" placeholder="Cari nama klien, industri, PIC…" value={q} onChange={e => setQ(e.target.value)} />
+        <div className="flex flex-wrap items-center gap-3 mb-3">
+          <input aria-label="Cari klien" className="input w-full sm:w-80" placeholder="Cari nama klien, industri, PIC…" value={q} onChange={e => setQ(e.target.value)} />
+          <div className="flex flex-wrap gap-1.5">
+            {FILTERS.map(f => (
+              <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key}
+                className={`text-xs font-semibold px-3 py-2 rounded-full border transition-colors ${filter === f.key ? 'bg-brand border-brand text-white' : 'bg-white border-gray-200 text-gray-500 hover:border-brand-300'}`}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <select aria-label="Urutkan klien" className="select md:hidden" value={`${sort.key}:${sort.dir}`}
+            onChange={e => { const [key, dir] = e.target.value.split(':'); setSort({ key, dir }) }}>
+            <option value="totalRevenue:desc">Revenue terbesar</option>
+            <option value="name:asc">Nama A–Z</option>
+            <option value="lastDate:desc">Project terbaru</option>
+            <option value="wonProjects:desc">Deal terbanyak</option>
+            <option value="projectCount:desc">Project terbanyak</option>
+          </select>
         </div>
 
         {loading ? (
@@ -149,42 +200,46 @@ export default function ClientsPage() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-16 text-gray-400">Tidak ada klien ditemukan.</div>
         ) : (
-          <div className="space-y-3">
+          <div className="card overflow-hidden">
+            <div className={`${ROW_GRID} hidden md:grid py-2.5 bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500`}>
+              {COLUMNS.map(col => (
+                <button key={col.key} onClick={() => toggleSort(col.key)}
+                  aria-label={`Urutkan menurut ${col.label}`}
+                  className={`hover:text-gray-900 ${col.key === 'name' ? 'text-left' : 'text-right'} ${sort.key === col.key ? 'text-gray-900' : ''}`}>
+                  {col.label}{sort.key === col.key && (sort.dir === 'asc' ? ' ↑' : ' ↓')}
+                </button>
+              ))}
+            </div>
             {filtered.map(c => {
               const isOpen = !!expanded[c.id]
               const tab = activeTab[c.id] || 'info'
               const wonProjects = c.projects?.filter(p => ['PREPARATION','EVENT_DAY','POST_PRODUCTION','REPORTING','INVOICING','DONE'].includes(p.status)) || []
 
               return (
-                <div key={c.id} className="card overflow-hidden">
+                <div key={c.id} className="border-b border-gray-100 last:border-b-0">
                   <button
                     onClick={() => setExpanded(p => ({ ...p, [c.id]: !p[c.id] }))}
-                    className="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-50 transition-colors text-left"
+                    aria-expanded={isOpen}
+                    className={`${ROW_GRID} w-full min-h-[44px] py-2 text-left text-sm transition-colors ${isOpen ? 'bg-brand-50' : 'hover:bg-gray-50'}`}
                   >
-                    <div className="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm shrink-0">
-                      {c.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-gray-900">{c.name}</span>
-                        {c.repeatOrder && <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-bold">Repeat</span>}
-                        {c.industry && <span className="text-xs text-gray-500">{c.industry}</span>}
-                      </div>
-                      <div className="flex gap-3 mt-0.5 text-xs text-gray-400 flex-wrap">
-                        <span>{c._count?.projects ?? c.projects?.length ?? 0} project</span>
-                        {c.wonProjects > 0 && <span className="text-green-600">{c.wonProjects} deal</span>}
-                        {c.totalRevenue > 0 && <span className="text-brand-600 font-semibold">{fmtRp(c.totalRevenue)}</span>}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button onClick={e => { e.stopPropagation(); openEdit(c) }} className="text-xs px-2 py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50">Edit</button>
-                      <svg className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg>
-                    </div>
+                    <span className="min-w-0 break-words">
+                      <span className="font-semibold text-gray-900">{c.name}</span>
+                      {c.repeatOrder && <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded-md bg-brand-100 text-brand-700">Repeat</span>}
+                      <span className="block md:inline md:ml-2.5 text-xs text-gray-400">
+                        {c.industry}
+                        <span className="md:hidden">{c.industry ? ' · ' : ''}{c.projectCount} project · {c.wonProjects} deal</span>
+                      </span>
+                    </span>
+                    <span className="hidden md:block text-right tabular-nums">{c.projectCount || <Dash />}</span>
+                    <span className="hidden md:block text-right tabular-nums">{c.wonProjects || <Dash />}</span>
+                    <span className="hidden md:block text-right whitespace-nowrap">{c.lastDate ? fmtDate(c.lastDate) : <Dash />}</span>
+                    <span className="text-right font-bold text-gray-900 tabular-nums whitespace-nowrap">{c.totalRevenue > 0 ? fmtRp(c.totalRevenue) : <Dash />}</span>
+                    <svg aria-hidden="true" className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 6l6 6-6 6"/></svg>
                   </button>
 
                   {isOpen && (
                     <div className="border-t border-gray-100">
-                      <div className="flex border-b border-gray-100 px-4 bg-gray-50">
+                      <div className="flex border-b border-gray-100 px-1">
                         {['info', 'projects', 'contacts'].map(t => (
                           <button key={t} onClick={() => setActiveTab(p => ({ ...p, [c.id]: t }))}
                             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${tab === t ? 'border-brand-500 text-brand-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
@@ -381,6 +436,10 @@ export default function ClientsPage() {
       )}
     </div>
   )
+}
+
+function Dash() {
+  return <span className="font-normal text-gray-300">–</span>
 }
 
 function ContactFormBlock({ form, setForm, onSave, onCancel, saving }) {
