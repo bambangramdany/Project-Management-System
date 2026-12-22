@@ -36,6 +36,21 @@ function TierBadge({ tier }) {
 const statusStyle = st => st === 'Active' ? 'bg-green-100 text-green-700' : st === 'Blacklist' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-500'
 const actionBtn = 'min-h-[36px] rounded-lg border border-brand-200 px-3 text-xs font-semibold text-brand-700 hover:bg-brand-50 transition-[background-color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500'
 
+// Anggota tim yang menginput vendor (beda dengan PIC vendor). Data import lama hanya punya nama teks.
+const uploaderName = v => (v?.enteredBy?.name || v?.enteredByName || '').trim()
+const initialsOf = name => name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()
+
+function UploaderBadge({ vendor }) {
+  const name = uploaderName(vendor)
+  if (!name) return null
+  return (
+    <span role="img" aria-label={`Diinput oleh ${name}`} title={`Diinput oleh ${name}`}
+      className="inline-flex shrink-0 items-center justify-center w-6 h-6 rounded-full bg-brand-100 text-[10px] font-bold text-brand-800">
+      {initialsOf(name)}
+    </span>
+  )
+}
+
 // Meter slot AVL: satu kotak per slot minimum, hijau kalau tier sudah memenuhi minimum.
 function SlotMeter({ tier, filled }) {
   const ok = filled >= VENDOR_TIER_MIN_SLOTS
@@ -62,9 +77,12 @@ function VendorCard({ vendor, onEdit, onRate }) {
           <span className="shrink-0 text-xs font-bold tabular-nums text-gray-700">{star(vendor.scorecardAvg)}</span>
         )}
       </div>
-      <p className="mt-0.5 text-xs text-gray-500 break-words">
-        {[vendor.city, vendor.picContact].filter(Boolean).join(' · ') || 'Kota dan PIC belum diisi'}
-      </p>
+      <div className="mt-0.5 flex items-end justify-between gap-2">
+        <p className="min-w-0 text-xs text-gray-500 break-words">
+          {[vendor.city, vendor.picContact].filter(Boolean).join(' · ') || 'Kota dan PIC belum diisi'}
+        </p>
+        <UploaderBadge vendor={vendor} />
+      </div>
       {(vendor.status !== 'Active' || vendor.totalProjectsUsed > 0 || files > 0) && (
         <div className="mt-2 flex items-center gap-2 flex-wrap text-xs">
           {vendor.status !== 'Active' && <span className={`px-1.5 py-0.5 rounded-full font-semibold ${statusStyle(vendor.status)}`}>{vendor.status}</span>}
@@ -499,7 +517,10 @@ function VendorFormModal({ vendor, preset, onClose, onSaved }) {
       <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
         <DialogKeyboard onClose={onClose} />
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-          <p className="font-bold text-gray-900 text-lg">{isEdit ? 'Edit Vendor' : 'Tambah Vendor Baru'}</p>
+          <div>
+            <p className="font-bold text-gray-900 text-lg">{isEdit ? 'Edit Vendor' : 'Tambah Vendor Baru'}</p>
+            {uploaderName(vendor) && <p className="text-xs text-gray-500">Diinput oleh {uploaderName(vendor)}</p>}
+          </div>
           <button aria-label="Tutup" onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
         </div>
         <div className="px-5 py-4 grid grid-cols-2 gap-3">
@@ -794,7 +815,7 @@ export default function VendorsPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-left">
-                  {['Vendor', 'Jenis', 'Tier', 'Nilai', 'Kota', 'PIC', 'Status'].map(h => (
+                  {['Vendor', 'Jenis', 'Tier', 'Nilai', 'Kota', 'PIC Vendor', 'Diinput', 'Status'].map(h => (
                     <th key={h} className="px-4 py-3 text-xs font-semibold text-gray-500">{h}</th>
                   ))}
                   <th className="px-4 py-3"><span className="sr-only">Aksi</span></th>
@@ -815,6 +836,7 @@ export default function VendorsPage() {
                     <td className="px-4 py-3 font-semibold tabular-nums text-gray-900 whitespace-nowrap">{star(v.scorecardAvg)}</td>
                     <td className="px-4 py-3 text-gray-600">{v.city || '–'}</td>
                     <td className="px-4 py-3 text-gray-600">{v.picContact || '–'}</td>
+                    <td className="px-4 py-3">{uploaderName(v) ? <UploaderBadge vendor={v} /> : <span className="text-gray-500">–</span>}</td>
                     <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${statusStyle(v.status)}`}>{v.status}</span></td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
