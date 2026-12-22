@@ -93,6 +93,12 @@ export async function PATCH(req, { params }) {
     }
   }
 
+  // Project dengan Tanggal Pelaksanaan: tanggal utama mengikuti jadwal, tidak bisa diubah sendiri.
+  if (('startDate' in data || 'endDate' in data) && await prisma.projectDate.count({ where: { projectId: params.id } })) {
+    delete data.startDate
+    delete data.endDate
+  }
+
   // Auto-sinkronisasi pitchResult ↔ status
   // Jika pitchResult diubah, sesuaikan status secara otomatis
   if ('pitchResult' in fields) {
