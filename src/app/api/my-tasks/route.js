@@ -10,6 +10,13 @@ import { isInvoiceTask, requiresCategory, parseCategoryInput, timingTakesCategor
 
 export const dynamic = 'force-dynamic'
 
+// Project yang sudah kalah pitch tidak boleh muncul di dropdown project "Tugas Baru".
+// pitchResult nullable, jadi { not: 'LOSE' } saja akan ikut membuang project yang pitchResult-nya null.
+const NOT_LOST = [
+  { status: { not: 'FAILED' } },
+  { OR: [{ pitchResult: null }, { pitchResult: { not: 'LOSE' } }] },
+]
+
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 
 const DIV_LABEL = {
@@ -126,7 +133,7 @@ export async function GET() {
       }),
       // Untuk OWNER: ambil 50 project aktif terbaru (hindari DONE/CANCELED/FAILED)
       prisma.project.findMany({
-        where: { status: { notIn: ['DONE', 'CANCELED', 'FAILED'] } },
+        where: { status: { notIn: ['DONE', 'CANCELED', 'FAILED'] }, AND: NOT_LOST },
         select: { id: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
         orderBy: { updatedAt: 'desc' },
         take: 50,
@@ -223,6 +230,7 @@ export async function GET() {
             { members: { some: { userId } } },
             { tasks: { some: { assigneeId: userId } } },
           ],
+          AND: NOT_LOST,
         },
         select: { id: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
         orderBy: { updatedAt: 'desc' },
@@ -291,6 +299,7 @@ export async function GET() {
           { members: { some: { userId } } },
           { tasks: { some: { assigneeId: userId } } },
         ],
+        AND: NOT_LOST,
       },
       select: { id: true, name: true, startDate: true, endDate: true, client: { select: { name: true } } },
       orderBy: { updatedAt: 'desc' },
