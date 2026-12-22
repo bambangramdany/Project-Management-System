@@ -1,10 +1,13 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { CATEGORY_LABEL, DIVISION_LABEL } from '@/lib/constants'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
+import { canViewClients, canViewRevenue } from '@/lib/rbac'
 
 const fmtRp = n => {
   if (!n) return '–'
@@ -40,18 +43,28 @@ const COLUMNS = [
   { key: 'lastDate', label: 'Terakhir' },
   { key: 'totalRevenue', label: 'Revenue' },
 ]
-// Kolom daftar klien; di HP hanya nama, revenue, dan panah.
+// Kolom daftar klien; di HP hanya nama, revenue (bila boleh dilihat), dan panah.
 const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_auto_1rem] md:grid-cols-[minmax(0,1fr)_5rem_5rem_8rem_8rem_1rem] items-center gap-3 px-4'
+const ROW_GRID_NO_REVENUE = 'grid grid-cols-[minmax(0,1fr)_1rem] md:grid-cols-[minmax(0,1fr)_5rem_5rem_8rem_1rem] items-center gap-3 px-4'
+
+const REVENUE_SORT = { key: 'totalRevenue', dir: 'desc' }
+const LATEST_SORT = { key: 'lastDate', dir: 'desc' }
 
 const EMPTY = { name: '', industry: '', contact: '', phone: '', email: '', website: '', address: '', npwp: '', notes: '' }
 const EMPTY_CONTACT = { name: '', jobTitle: '', email: '', phone: '', address: '', religion: '', notes: '' }
 
 export default function ClientsPage() {
+  const { data: session, status } = useSession()
+  const router = useRouter()
+  const allowed = canViewClients(session?.user)
+  const showRevenue = canViewRevenue(session?.user)
+  const rowGrid = showRevenue ? ROW_GRID : ROW_GRID_NO_REVENUE
   const [clients, setClients] = useState([])
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState('all')
-  const [sort, setSort] = useState({ key: 'totalRevenue', dir: 'desc' })
+  const [pickedSort, setSort] = useState(null)
+  const sort = pickedSort || (showRevenue ? REVENUE_SORT : LATEST_SORT)
   const [showForm, setShowForm] = useState(false)
   const [editClient, setEditClient] = useState(null)
   const [form, setForm] = useState(EMPTY)
@@ -67,7 +80,12 @@ export default function ClientsPage() {
     setLoading(false)
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    if (status === 'unauthenticated') router.push('/login')
+    if (status !== 'authenticated') return
+    if (allowed) load()
+    else router.push('/dashboard')
+  }, [status, allowed, router])
 
   const rows = useMemo(() => clients.map(c => ({
     ...c,
@@ -97,8 +115,8 @@ export default function ClientsPage() {
       })
   }, [rows, q, filter, sort])
 
-  const toggleSort = key => setSort(s => s.key === key
-    ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' }
+  const toggleSort = key => setSort(sort.key === key
+    ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' }
     : { key, dir: key === 'name' ? 'asc' : 'desc' })
 
   function openAdd() { setEditClient(null); setForm(EMPTY); setShowForm(true) }
@@ -152,6 +170,8 @@ export default function ClientsPage() {
   const repeatClients = clients.filter(c => c.repeatOrder).length
   const earningClients = clients.filter(c => c.totalRevenue > 0).length
 
+  if (!allowed) return null
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -164,10 +184,10 @@ export default function ClientsPage() {
         <dl className="flex flex-wrap gap-x-10 gap-y-3 mb-5">
           {[
             { label: 'Total klien', value: clients.length },
-            { label: 'Total revenue', value: fmtRp(totalRevenue) },
+            showRevenue && { label: 'Total revenue', value: fmtRp(totalRevenue) },
             { label: 'Repeat order', value: repeatClients },
-            { label: 'Rata-rata per klien aktif', value: earningClients ? fmtRp(totalRevenue / earningClients) : '–' },
-          ].map(s => (
+            showRevenue && { label: 'Rata-rata per klien aktif', value: earningClients ? fmtRp(totalRevenue / earningClients) : '–' },
+          ].filter(Boolean).map(s => (
             <div key={s.label}>
               <dt className="text-xs text-gray-500">{s.label}</dt>
               <dd className="text-xl font-bold text-gray-900 tabular-nums">{s.value}</dd>
@@ -187,7 +207,7 @@ export default function ClientsPage() {
           </div>
           <select aria-label="Urutkan klien" className="select md:hidden" value={`${sort.key}:${sort.dir}`}
             onChange={e => { const [key, dir] = e.target.value.split(':'); setSort({ key, dir }) }}>
-            <option value="totalRevenue:desc">Revenue terbesar</option>
+            {showRevenue && <option value="totalRevenue:desc">Revenue terbesar</option>}
             <option value="name:asc">Nama A–Z</option>
             <option value="lastDate:desc">Project terbaru</option>
             <option value="wonProjects:desc">Deal terbanyak</option>
@@ -201,8 +221,8 @@ export default function ClientsPage() {
           <div className="text-center py-16 text-gray-400">Tidak ada klien ditemukan.</div>
         ) : (
           <div className="card overflow-hidden">
-            <div className={`${ROW_GRID} hidden md:grid py-2.5 bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500`}>
-              {COLUMNS.map(col => (
+            <div className={`${rowGrid} hidden md:grid py-2.5 bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500`}>
+              {COLUMNS.filter(col => showRevenue || col.key !== 'totalRevenue').map(col => (
                 <button key={col.key} onClick={() => toggleSort(col.key)}
                   aria-label={`Urutkan menurut ${col.label}`}
                   className={`hover:text-gray-900 ${col.key === 'name' ? 'text-left' : 'text-right'} ${sort.key === col.key ? 'text-gray-900' : ''}`}>
@@ -220,7 +240,7 @@ export default function ClientsPage() {
                   <button
                     onClick={() => setExpanded(p => ({ ...p, [c.id]: !p[c.id] }))}
                     aria-expanded={isOpen}
-                    className={`${ROW_GRID} w-full min-h-[44px] py-2 text-left text-sm transition-colors ${isOpen ? 'bg-brand-50' : 'hover:bg-gray-50'}`}
+                    className={`${rowGrid} w-full min-h-[44px] py-2 text-left text-sm transition-colors ${isOpen ? 'bg-brand-50' : 'hover:bg-gray-50'}`}
                   >
                     <span className="min-w-0 break-words">
                       <span className="font-semibold text-gray-900">{c.name}</span>
@@ -233,7 +253,7 @@ export default function ClientsPage() {
                     <span className="hidden md:block text-right tabular-nums">{c.projectCount || <Dash />}</span>
                     <span className="hidden md:block text-right tabular-nums">{c.wonProjects || <Dash />}</span>
                     <span className="hidden md:block text-right whitespace-nowrap">{c.lastDate ? fmtDate(c.lastDate) : <Dash />}</span>
-                    <span className="text-right font-bold text-gray-900 tabular-nums whitespace-nowrap">{c.totalRevenue > 0 ? fmtRp(c.totalRevenue) : <Dash />}</span>
+                    {showRevenue && <span className="text-right font-bold text-gray-900 tabular-nums whitespace-nowrap">{c.totalRevenue > 0 ? fmtRp(c.totalRevenue) : <Dash />}</span>}
                     <svg aria-hidden="true" className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 6l6 6-6 6"/></svg>
                   </button>
 
@@ -296,7 +316,7 @@ export default function ClientsPage() {
                                     <th className="py-2 text-left font-semibold">Project</th>
                                     <th className="py-2 text-left font-semibold">Status</th>
                                     <th className="py-2 text-left font-semibold">Tanggal</th>
-                                    <th className="py-2 text-right font-semibold">Nilai</th>
+                                    {showRevenue && <th className="py-2 text-right font-semibold">Nilai</th>}
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -313,13 +333,15 @@ export default function ClientsPage() {
                                       <td className="py-2 pr-3 text-gray-500 whitespace-nowrap">
                                         {p.startDate ? fmtDate(p.startDate) : '–'}
                                       </td>
-                                      <td className="py-2 text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap">
-                                        {fmtRp(p.projectValue)}
-                                      </td>
+                                      {showRevenue && (
+                                        <td className="py-2 text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap">
+                                          {fmtRp(p.projectValue)}
+                                        </td>
+                                      )}
                                     </tr>
                                   ))}
                                 </tbody>
-                                {wonProjects.length > 0 && (
+                                {showRevenue && wonProjects.length > 0 && (
                                   <tfoot>
                                     <tr className="border-t-2 border-gray-200">
                                       <td colSpan={3} className="py-2 text-gray-500 font-semibold">Total Revenue (Won)</td>
