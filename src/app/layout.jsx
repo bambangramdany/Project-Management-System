@@ -1,5 +1,9 @@
 import './globals.css'
+import { Plus_Jakarta_Sans } from 'next/font/google'
 import Providers from '@/components/Providers'
+
+// Font diunduh saat build dan disajikan dari domain sendiri; dipakai lewat fontFamily.sans di tailwind.config.js.
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' })
 
 export const metadata = {
   title: 'Watermark PM',
@@ -30,7 +34,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id">
+    <html lang="id" className={jakarta.variable}>
       <body className="bg-surface text-gray-900 antialiased">
         <Providers>{children}</Providers>
       </body>
