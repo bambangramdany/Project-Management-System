@@ -11,14 +11,15 @@ export async function GET(req) {
   const { searchParams } = new URL(req.url)
   const simple = searchParams.get('simple') === '1'
 
+  // Jangan di-cache browser: klien yang baru ditambah harus langsung muncul di dropdown.
+  const headers = { 'Cache-Control': 'no-store' }
+
   if (simple) {
     const clients = await prisma.client.findMany({
       select: { id: true, name: true },
       orderBy: { name: 'asc' },
     })
-    return NextResponse.json(clients, {
-      headers: { 'Cache-Control': 'private, max-age=120, stale-while-revalidate=600' },
-    })
+    return NextResponse.json(clients, { headers })
   }
 
   const [clients, revAgg] = await Promise.all([
@@ -57,9 +58,7 @@ export async function GET(req) {
     repeatOrder: (revMap[c.id]?.wonProjects ?? 0) > 1,
   }))
 
-  return NextResponse.json(enriched, {
-    headers: { 'Cache-Control': 'private, max-age=60, stale-while-revalidate=300' },
-  })
+  return NextResponse.json(enriched, { headers })
 }
 
 export async function POST(req) {
