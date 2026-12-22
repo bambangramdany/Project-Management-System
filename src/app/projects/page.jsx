@@ -13,6 +13,8 @@ import Link from 'next/link'
 import LoadError from '@/components/LoadError'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
+import { picOptions, canBePic } from '@/lib/projectPic'
+import { followEndDate } from '@/lib/followEndDate'
 import TeamChipsGrouped from '@/components/TeamChipsGrouped'
 import { AdjustmentsHorizontalIcon, XMarkIcon, PencilSquareIcon, TrashIcon, ArrowRightIcon, ArrowUpTrayIcon, PlusIcon } from '@heroicons/react/24/outline'
 
@@ -418,6 +420,16 @@ function ProjectsContent() {
     scrollCardIntoView(p.id)
   }
 
+  // PIC mengikuti divisi: yang tidak cocok dengan divisi baru dikosongkan. Kembali ke divisi semula
+  // mengembalikan PIC yang tersimpan.
+  const changeEditDivision = (division, p) => {
+    setEditForm(f => {
+      const keep = canBePic(allUsers.find(u => u.id === f.picId), division)
+      const savedPicId = division === (p.division || 'EVENT') ? (p.picId || '') : ''
+      return { ...f, division, picId: keep ? f.picId : savedPicId }
+    })
+  }
+
   const toggleEditMember = (userId) => {
     setEditForm(f => {
       const has = f.memberIds.includes(userId)
@@ -817,7 +829,7 @@ function ProjectsContent() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="label">Divisi</label>
-                      <select aria-label="Divisi" className="select text-sm" value={editForm.division} onChange={e => setEditForm(f => ({ ...f, division: e.target.value }))}>
+                      <select aria-label="Divisi" className="select text-sm" value={editForm.division} onChange={e => changeEditDivision(e.target.value, p)}>
                         <option value="EVENT">EO (Event)</option>
                         <option value="PH">PH (Production House)</option>
                       </select>
@@ -837,11 +849,11 @@ function ProjectsContent() {
                     </div>
                     <div>
                       <label className="label">Tgl Mulai</label>
-                      <input aria-label="Tgl Mulai" type="date" className="input text-sm disabled:bg-gray-100 disabled:text-gray-500" disabled={p._count?.projectDates > 0} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
+                      <input aria-label="Tgl Mulai" type="date" className="input text-sm disabled:bg-gray-100 disabled:text-gray-500" disabled={p._count?.projectDates > 0} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
                     </div>
                     <div>
                       <label className="label">Tgl Selesai</label>
-                      <input aria-label="Tgl Selesai" type="date" className="input text-sm disabled:bg-gray-100 disabled:text-gray-500" disabled={p._count?.projectDates > 0} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
+                      <input aria-label="Tgl Selesai" type="date" className="input text-sm disabled:bg-gray-100 disabled:text-gray-500" disabled={p._count?.projectDates > 0} min={editForm.startDate || undefined} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
                     </div>
                     {p._count?.projectDates > 0 && (
                       <p className="col-span-2 sm:col-span-3 -mt-1 text-xs text-gray-500">
@@ -855,7 +867,7 @@ function ProjectsContent() {
                     <label className="label">PIC / Project Manager</label>
                     <select aria-label="PIC / Project Manager" className="select text-sm" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
                       <option value="">Belum ada PIC</option>
-                      {allUsers.map(u => (
+                      {picOptions(allUsers, editForm.division, editForm.division === (p.division || 'EVENT') ? p.pic : null).map(u => (
                         <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>
                       ))}
                     </select>

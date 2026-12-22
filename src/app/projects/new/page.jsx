@@ -8,6 +8,8 @@ import { CATEGORY_LABEL, EO_CATEGORIES, PH_CATEGORIES } from '@/lib/constants'
 import Link from 'next/link'
 import { monthLabel } from '@/lib/eventCalendar'
 import { projectLabel } from '@/lib/projectLabel'
+import { picOptions, canBePic } from '@/lib/projectPic'
+import { followEndDate } from '@/lib/followEndDate'
 
 export default function NewProjectPage() {
   const { data: session, status } = useSession()
@@ -173,7 +175,7 @@ export default function NewProjectPage() {
               <label className="label">PIC</label>
               <select aria-label="PIC" className="select" value={form.picId} onChange={e => set('picId', e.target.value)}>
                 <option value="">Pilih PIC</option>
-                {team.filter(u => ['PROJECT_MANAGER', 'OWNER'].includes(u.role)).map(u => (
+                {picOptions(team, form.division).map(u => (
                   <option key={u.id} value={u.id}>{u.name}</option>
                 ))}
               </select>
@@ -187,7 +189,8 @@ export default function NewProjectPage() {
               const validCategories = division === 'EVENT' ? EO_CATEGORIES : division === 'PH' ? PH_CATEGORIES : EO_CATEGORIES
               const keepCat = validCategories.includes(form.category)
               setCustomCategory('')
-              setForm(f => ({ ...f, division, category: keepCat ? f.category : validCategories[0] }))
+              const keepPic = canBePic(team.find(u => u.id === form.picId), division)
+              setForm(f => ({ ...f, division, category: keepCat ? f.category : validCategories[0], picId: keepPic ? f.picId : '' }))
             }}>
               <option value="EVENT">Event (EO)</option>
               <option value="PH">Production House</option>
@@ -255,18 +258,18 @@ export default function NewProjectPage() {
 
           <div className="border border-gray-100 rounded-lg p-3 space-y-3">
             <label className="flex items-center gap-2 text-sm text-gray-700">
-              <input type="checkbox" checked={multiDay} onChange={e => { setMultiDay(e.target.checked); if (!e.target.checked) { set('endDate', ''); set('loadInDays', '') } }} />
+              <input type="checkbox" checked={multiDay} onChange={e => { setMultiDay(e.target.checked); if (e.target.checked) set('endDate', form.startDate); else { set('endDate', ''); set('loadInDays', '') } }} />
               Project / shooting berlangsung lebih dari 1 hari (termasuk loading & GR)
             </label>
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div className={multiDay ? 'min-w-0' : 'col-span-2 sm:col-span-1'}>
                 <label className="label">{multiDay ? 'Tanggal Mulai' : 'Tanggal Event'}</label>
-                <input aria-label={multiDay ? 'Tanggal Mulai' : 'Tanggal Event'} type="date" className="input" value={form.startDate} onChange={e => set('startDate', e.target.value)} />
+                <input aria-label={multiDay ? 'Tanggal Mulai' : 'Tanggal Event'} type="date" className="input" value={form.startDate} onChange={e => { const startDate = e.target.value; setForm(f => ({ ...f, startDate, endDate: multiDay ? followEndDate(f.startDate, startDate, f.endDate) : '' })) }} />
               </div>
               {multiDay && (
                 <div className="min-w-0">
                   <label className="label">Tanggal Selesai</label>
-                  <input aria-label="Tanggal Selesai" type="date" className="input" value={form.endDate} onChange={e => set('endDate', e.target.value)} />
+                  <input aria-label="Tanggal Selesai" type="date" className="input" min={form.startDate || undefined} value={form.endDate} onChange={e => set('endDate', e.target.value)} />
                 </div>
               )}
             </div>

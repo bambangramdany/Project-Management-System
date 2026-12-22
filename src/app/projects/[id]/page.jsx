@@ -20,6 +20,8 @@ import { taxonomyKeyFor, categoryLabel, isInvoiceTask } from '@/lib/taskCategori
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { PencilSquareIcon } from '@heroicons/react/24/outline'
 import { projectLabel } from '@/lib/projectLabel'
+import { picOptions } from '@/lib/projectPic'
+import { followEndDate } from '@/lib/followEndDate'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -534,7 +536,7 @@ export default function ProjectDetailPage() {
                   </span>
                   <span>
                     Event: <strong>{project.startDate ? new Date(project.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}</strong>
-                    {project.endDate && <> s/d <strong>{new Date(project.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></>}
+                    {project.endDate && project.endDate.slice(0, 10) !== project.startDate?.slice(0, 10) && <> s/d <strong>{new Date(project.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></>}
                   </span>
                   {project.budgetTier && <span>Budget: <strong>{project.budgetTier}</strong></span>}
                   {isManager && (
@@ -579,7 +581,7 @@ export default function ProjectDetailPage() {
                       <label className="label">PIC</label>
                       <select aria-label="PIC" className="select" value={picValue} onChange={e => setPicValue(e.target.value)}>
                         <option value="">Belum ada PIC</option>
-                        {team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+                        {picOptions(team, project.division, project.pic).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                       </select>
                     </div>
                     {/* Tgl Brief di baris sendiri; Submit Proposal sebaris; Mulai dan Selesai sebaris. */}
@@ -606,11 +608,11 @@ export default function ProjectDetailPage() {
                     <div className="sm:col-span-2 grid grid-cols-2 gap-3">
                       <div className="min-w-0">
                         <label className="label">Tgl Event / Mulai</label>
-                        <input aria-label="Tgl Event / Mulai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={projectDates.length > 0} value={projectDates.length > 0 ? (project.startDate?.slice(0, 10) || '') : datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value }))} />
+                        <input aria-label="Tgl Event / Mulai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={projectDates.length > 0} value={projectDates.length > 0 ? (project.startDate?.slice(0, 10) || '') : datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
                       </div>
                       <div className="min-w-0">
                         <label className="label">Tgl Selesai (opsional)</label>
-                        <input aria-label="Tgl Selesai (opsional)" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={projectDates.length > 0} value={projectDates.length > 0 ? (project.endDate?.slice(0, 10) || '') : datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
+                        <input aria-label="Tgl Selesai (opsional)" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={projectDates.length > 0} min={datesForm.startDate || undefined} value={projectDates.length > 0 ? (project.endDate?.slice(0, 10) || '') : datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
                       </div>
                     </div>
                     {projectDates.length > 0 && (
@@ -794,11 +796,11 @@ export default function ProjectDetailPage() {
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="label">Tanggal Mulai</label>
-                        <input aria-label="Tanggal Mulai" type="date" className="input text-sm" value={editDateForm.startDate || ''} onChange={e => setEditDateForm(f => ({ ...f, startDate: e.target.value }))} />
+                        <input aria-label="Tanggal Mulai" type="date" className="input text-sm" value={editDateForm.startDate || ''} onChange={e => setEditDateForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
                       </div>
                       <div>
                         <label className="label">Tanggal Selesai</label>
-                        <input aria-label="Tanggal Selesai" type="date" className="input text-sm" value={editDateForm.endDate || ''} onChange={e => setEditDateForm(f => ({ ...f, endDate: e.target.value }))} />
+                        <input aria-label="Tanggal Selesai" type="date" className="input text-sm" min={editDateForm.startDate || undefined} value={editDateForm.endDate || ''} onChange={e => setEditDateForm(f => ({ ...f, endDate: e.target.value }))} />
                       </div>
                     </div>
                     <div>
@@ -879,11 +881,11 @@ export default function ProjectDetailPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="label">Tanggal Mulai *</label>
-                  <input aria-label="Tanggal Mulai" type="date" className="input text-sm" value={newDateForm.startDate} onChange={e => setNewDateForm(f => ({ ...f, startDate: e.target.value }))} />
+                  <input aria-label="Tanggal Mulai" type="date" className="input text-sm" value={newDateForm.startDate} onChange={e => setNewDateForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
                 </div>
                 <div>
                   <label className="label">Tanggal Selesai</label>
-                  <input aria-label="Tanggal Selesai" type="date" className="input text-sm" value={newDateForm.endDate} onChange={e => setNewDateForm(f => ({ ...f, endDate: e.target.value }))} />
+                  <input aria-label="Tanggal Selesai" type="date" className="input text-sm" min={newDateForm.startDate || undefined} value={newDateForm.endDate} onChange={e => setNewDateForm(f => ({ ...f, endDate: e.target.value }))} />
                 </div>
               </div>
               <div>
