@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { KPI_BY_ROLE, KPI_SCORE_LABEL, KPI_GROUPS, MASUKAN_PREFIX, resolveKpiPeriod, getKpiByRole, kpiDeadline, kpiDeadlineText } from '@/lib/constants'
 import { canScoreKpi as canScoreKpiClient } from '@/lib/rbac'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
-import { projectLabel } from '@/lib/projectLabel'
+import KpiProjectInvolvement from '@/components/KpiProjectInvolvement'
 
 export { canScoreKpiClient }
 
@@ -17,7 +17,7 @@ const GROUP_COLORS = {
   auto:       { header: 'bg-teal-50 text-teal-700 border-teal-200',   badge: 'bg-teal-100 text-teal-700' },
 }
 
-export default function KpiPanel({ user, session, defaultOpen = false, period: periodProp, projects }) {
+export default function KpiPanel({ user, session, defaultOpen = false, period: periodProp, kpiProjects }) {
   const [open, setOpen] = useState(defaultOpen)
   const [items, setItems] = useState(getKpiByRole(user.role))
   const period = periodProp || resolveKpiPeriod()
@@ -96,19 +96,6 @@ export default function KpiPanel({ user, session, defaultOpen = false, period: p
     ? scoredItems.reduce((s, it) => s + (scores[it.key] || 0), 0) / scoredItems.length
     : null
 
-  // Projects in this period
-  const [periodYear, periodMonth] = period.split('-').map(Number)
-  const periodStart = new Date(periodYear, periodMonth - 1, 1)
-  const periodEnd   = new Date(periodYear, periodMonth, 0, 23, 59, 59)
-  const involvedProjects = (projects || []).filter(p => {
-    const isInvolved = p.picId === user.id || p.members?.some(m => m.user?.id === user.id || m.userId === user.id)
-    if (!isInvolved) return false
-    const start = p.startDate ? new Date(p.startDate) : null
-    const end = p.endDate ? new Date(p.endDate) : start
-    if (!start) return false
-    return start <= periodEnd && (end || start) >= periodStart
-  })
-
   // Group items by group property
   const grouped = {}
   items.forEach(it => {
@@ -143,16 +130,7 @@ export default function KpiPanel({ user, session, defaultOpen = false, period: p
         <div className="px-3 pb-3">
           <KpiCriteriaEditor role={user.role} division={user.divisi} session={session} onChange={setItems} />
 
-          {involvedProjects.length > 0 && (
-            <div className="mb-3 p-2.5 rounded-lg bg-white border border-brand-100">
-              <p className="text-xs font-semibold text-gray-600 mb-1">Project terlibat di periode {period}:</p>
-              <ul className="text-xs text-gray-500 space-y-0.5 list-disc list-inside">
-                {involvedProjects.map(p => (
-                  <li key={p.id}>{projectLabel(p)}{p.picId === user.id ? ' (PIC)' : ''}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {kpiProjects && <KpiProjectInvolvement userId={user.id} source={kpiProjects} className="mb-3" />}
 
           {canScore && isPastDeadline && (
             <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-2 py-1.5 mb-3">

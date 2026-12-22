@@ -81,7 +81,6 @@ export default function WorkloadPage() {
   const [recapMonth, setRecapMonth] = useState(currentMonthStr)
   const [kpiTeam, setKpiTeam] = useState([])
   const [kpiPeriod, setKpiPeriod] = useState(currentMonthStr)
-  const [allProjects, setAllProjects] = useState([])
   const [recap, setRecap] = useState(null)
   const [recapLoading, setRecapLoading] = useState(false)
 
@@ -204,7 +203,6 @@ export default function WorkloadPage() {
         .filter(m => seesAll || m.divisi === viewer?.divisi || canScoreKpi(viewer, m))
       setKpiTeam(sortByHierarchy(visible))
     })
-    fetch('/api/projects?light=1').then(r => r.json()).then(data => setAllProjects(Array.isArray(data) ? data : []))
     fetchWorkload(dateFrom, dateTo)
   }, [status])
 
@@ -473,7 +471,6 @@ export default function WorkloadPage() {
               session={session}
               period={kpiPeriod}
               onPeriodChange={setKpiPeriod}
-              projects={allProjects}
             />
           )
         )}
