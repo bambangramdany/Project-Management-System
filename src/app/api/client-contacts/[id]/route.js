@@ -1,11 +1,13 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { canViewClients } from '@/lib/rbac'
 import { NextResponse } from 'next/server'
 
 export async function PATCH(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!canViewClients(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json()
   const data = {}
@@ -27,6 +29,7 @@ export async function PATCH(req, { params }) {
 export async function DELETE(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!canViewClients(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   await prisma.clientContact.delete({ where: { id: params.id } })
   return NextResponse.json({ ok: true })
