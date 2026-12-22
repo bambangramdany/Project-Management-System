@@ -6,7 +6,7 @@ import Navbar from '@/components/Navbar'
 import { StatusBadge } from '@/components/StatusBadge'
 import Link from 'next/link'
 import clsx from 'clsx'
-import { KPI_BY_ROLE, KPI_SCORE_LABEL, KPI_DEADLINE_DAY, resolveKpiPeriod, STATUS_PIPELINE, STATUS_LABEL } from '@/lib/constants'
+import { KPI_BY_ROLE, KPI_SCORE_LABEL, resolveKpiPeriod, STATUS_PIPELINE, STATUS_LABEL } from '@/lib/constants'
 import { CROSS_TEAM_PM_EMAIL, canScoreKpi, isFinanceDirector } from '@/lib/rbac'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
@@ -79,7 +79,6 @@ export default function WorkloadPage() {
   const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   const [kpiTeam, setKpiTeam] = useState([])
   const [kpiPeriod, setKpiPeriod] = useState(currentMonthStr)
-  const [allProjects, setAllProjects] = useState([])
 
   const toDateStr = (d) => d.toISOString().slice(0, 10)
   const defaultTo = toDateStr(now)
@@ -155,7 +154,6 @@ export default function WorkloadPage() {
         .filter(m => seesAll || m.divisi === viewer?.divisi || canScoreKpi(viewer, m))
       setKpiTeam(sortByHierarchy(visible))
     })
-    fetch('/api/projects?light=1').then(r => r.json()).then(data => setAllProjects(Array.isArray(data) ? data : []))
     fetchWorkload(dateFrom, dateTo)
   }, [status])
 
@@ -322,7 +320,6 @@ export default function WorkloadPage() {
               session={session}
               period={kpiPeriod}
               onPeriodChange={setKpiPeriod}
-              projects={allProjects}
             />
           )
         )}

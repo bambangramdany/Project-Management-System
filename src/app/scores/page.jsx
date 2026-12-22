@@ -3,11 +3,12 @@ import React, { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
-import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, WON_STATUSES } from '@/lib/constants'
+import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, kpiDeadlineText, WON_STATUSES } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { seesAllDivisi } from '@/lib/rbac'
 import ProjectBonusTab from '@/components/ProjectBonusTab'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
+import { useKpiProjects } from '@/hooks/useKpiProjects'
 import KpiPanel, { canScoreKpiClient } from '@/components/KpiPanel'
 import KpiMyResultPanel from '@/components/KpiMyResultPanel'
 import KpiGapSummary from '@/components/KpiGapSummary'
@@ -93,7 +94,7 @@ export default function ScoresPage() {
   const [kpiCriteriaMap, setKpiCriteriaMap] = useState({})
   const [team, setTeam] = useState([])
   const [teamKpiPeriod, setTeamKpiPeriod] = useState(resolveKpiPeriod())
-  const [allProjects, setAllProjects] = useState([])
+  const kpiProjects = useKpiProjects(teamKpiPeriod, status === 'authenticated')
   const [reminding, setReminding] = useState(false)
   const [reminded, setReminded] = useState(null)
   const [myResultPeriod, setMyResultPeriod] = useState(resolveKpiPeriod())
@@ -143,7 +144,6 @@ export default function ScoresPage() {
     fetch('/api/projects?light=1').then(r => r.json()).then(data => {
       const projects = Array.isArray(data) ? data : []
       setMyProjects(projects.filter(isWonProject).sort((a, b) => eventTime(b) - eventTime(a)))
-      setAllProjects(projects)
     })
     if (!KPI_SUMMARY_ROLES.includes(session.user.role)) {
       fetch(`/api/kpi?userId=${session.user.id}`).then(r => r.json()).then(data => {
@@ -457,12 +457,12 @@ export default function ScoresPage() {
                 </div>
               </summary>
               <div className="p-4 pt-2 border-t border-gray-100">
-              <p className="text-xs text-gray-400 mb-3">Periode {teamKpiPeriod} · Batas pengisian: akhir bulan pukul 23.59</p>
+              <p className="text-xs text-gray-400 mb-3">Periode {teamKpiPeriod} · Batas pengisian: {teamKpiPeriod ? kpiDeadlineText(teamKpiPeriod) : 'pilih bulan'}</p>
               {/* Penilaian Diri — tampil paling atas */}
               {team.filter(m => m.id === session.user.id).map(m => (
                 <div key={m.id} className="rounded-xl border-2 border-brand-200 bg-brand-50/40 p-3 mb-1">
                   <p className="text-xs font-bold text-brand-600 mb-2">Penilaian Diri</p>
-                  <KpiPanel user={m} session={session} period={teamKpiPeriod} projects={allProjects} />
+                  <KpiPanel user={m} session={session} period={teamKpiPeriod} kpiProjects={kpiProjects} />
                 </div>
               ))}
 
@@ -470,7 +470,7 @@ export default function ScoresPage() {
                 <div className="space-y-3">
                   <p className="text-xs font-bold text-gray-400 pt-1">Penilaian Tim</p>
                   {team.filter(m => m.id !== session.user.id).map(m => (
-                    <KpiPanel key={m.id} user={m} session={session} period={teamKpiPeriod} projects={allProjects} />
+                    <KpiPanel key={m.id} user={m} session={session} period={teamKpiPeriod} kpiProjects={kpiProjects} />
                   ))}
                 </div>
               )}

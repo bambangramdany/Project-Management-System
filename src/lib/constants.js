@@ -418,12 +418,29 @@ export function getKpiByRole(role) {
 
 export const KPI_SCORE_LABEL = { 1: 'Kurang', 2: 'Cukup', 3: 'Baik', 4: 'Sangat Baik', 5: 'Istimewa' }
 
-// KPI assessment deadline = last day of each month at 23:59 WIB
-export function getKpiDeadlineDay(date = new Date()) {
-  return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+// Batas pengisian Penilaian Diri & KPI bulanan: tanggal 25 bulan periode, pukul 23.59 WIB.
+// Periode sebelum KPI_DEADLINE_25_FROM memakai aturan lama (hari terakhir bulan).
+export const KPI_DEADLINE_DAY = 25
+export const KPI_DEADLINE_25_FROM = '2027-01'
+
+export function kpiDeadlineDay(period) {
+  if (period >= KPI_DEADLINE_25_FROM) return KPI_DEADLINE_DAY
+  const [y, m] = period.split('-').map(Number)
+  return new Date(Date.UTC(y, m, 0)).getUTCDate()
 }
-// Keep for backward compat where a plain number is needed (returns last day of current month)
-export const KPI_DEADLINE_DAY = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate()
+
+/** Saat batas pengisian periode YYYY-MM (23.59 WIB = 16.59 UTC). */
+export function kpiDeadline(period) {
+  const [y, m] = period.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, kpiDeadlineDay(period), 16, 59, 59, 999))
+}
+
+/** Mis. "25 Januari pukul 23.59 WIB". */
+export function kpiDeadlineText(period) {
+  const [y, m] = period.split('-').map(Number)
+  const month = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('id-ID', { month: 'long', timeZone: 'UTC' })
+  return `${kpiDeadlineDay(period)} ${month} pukul 23.59 WIB`
+}
 
 export function resolveKpiPeriod(date = new Date()) {
   const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()

@@ -1,9 +1,10 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { KPI_SCORE_LABEL, KPI_GROUPS, MASUKAN_PREFIX, getKpiByRole } from '@/lib/constants'
+import { KPI_SCORE_LABEL, KPI_GROUPS, MASUKAN_PREFIX, getKpiByRole, kpiDeadline, kpiDeadlineDay, kpiDeadlineText } from '@/lib/constants'
 import { canScoreKpi } from '@/lib/rbac'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
-import { projectLabel } from '@/lib/projectLabel'
+import KpiProjectInvolvement from '@/components/KpiProjectInvolvement'
+import { useKpiProjects } from '@/hooks/useKpiProjects'
 
 const GROUP_ORDER = ['individu', 'tim', 'leadership', 'role', 'auto']
 const SCORES = [1, 2, 3, 4, 5]
@@ -17,16 +18,9 @@ function periodLabel(period) {
   return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
 }
 
-// Batas = hari terakhir bulan periode, pukul 23.59 WIB (16.59 UTC).
-function deadlineOf(period) {
-  const [y, m] = period.split('-').map(Number)
-  return new Date(Date.UTC(y, m, 0, 16, 59, 59))
-}
-
 function deadlineLabel(period) {
   const [y, m] = period.split('-').map(Number)
-  const last = new Date(y, m, 0).getDate()
-  return `${last} ${new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'short' })}, 23.59`
+  return `${kpiDeadlineDay(period)} ${new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'short' })}, 23.59`
 }
 
 function groupItems(items) {
@@ -39,7 +33,7 @@ function groupItems(items) {
   return grouped
 }
 
-export default function KpiTeamBoard({ team, session, period, onPeriodChange, projects }) {
+export default function KpiTeamBoard({ team, session, period, onPeriodChange }) {
   const myId = session?.user?.id
   const [existing, setExisting] = useState([])
   const [loadState, setLoadState] = useState('loading') // loading | ready | error
@@ -56,6 +50,7 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange, pr
   const [saveError, setSaveError] = useState(false)
   const [checkIns, setCheckIns] = useState({}) // `${userId}|${period}` -> data
   const detailRef = useRef(null)
+  const kpiProjects = useKpiProjects(period)
 
   const itemsFor = useCallback(
     (u) => criteriaMap[criteriaKey(u)] || getKpiByRole(u.role),
@@ -160,7 +155,7 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange, pr
     .sort((a, b) => a - b)
 
   const now = new Date()
-  const deadline = deadlineOf(period)
+  const deadline = kpiDeadline(period)
   const isPastDeadline = now > deadline
   const daysLeft = Math.max(0, Math.ceil((deadline - now) / 86400000))
 
@@ -235,19 +230,6 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange, pr
   }
 
   // ---- Render ----
-  const projectsOf = (u) => {
-    const [y, m] = period.split('-').map(Number)
-    const start = new Date(y, m - 1, 1)
-    const end = new Date(y, m, 0, 23, 59, 59)
-    return (projects || []).filter(p => {
-      const involved = p.picId === u.id || p.members?.some(mm => mm.user?.id === u.id || mm.userId === u.id)
-      if (!involved || !p.startDate) return false
-      const s = new Date(p.startDate)
-      const e = p.endDate ? new Date(p.endDate) : s
-      return s <= end && e >= start
-    })
-  }
-
   return (
     <div className="space-y-6">
       {/* Ringkasan periode: titik fokus halaman */}
@@ -361,7 +343,7 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange, pr
             masukan={masukan[selected.id] || {}}
             existing={existing}
             checkIn={checkIns[`${selected.id}|${period}`]}
-            projects={projectsOf(selected)}
+            kpiProjects={kpiProjects}
             isPastDeadline={isPastDeadline}
             activeGroup={activeGroup}
             setActiveGroup={setActiveGroup}
@@ -384,7 +366,7 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange, pr
 }
 
 function Detail({
-  detailRef, user, session, period, items, stat, scores, comments, masukan, existing, checkIn, projects,
+  detailRef, user, session, period, items, stat, scores, comments, masukan, existing, checkIn, kpiProjects,
   isPastDeadline, activeGroup, setActiveGroup, noteOpen, setNoteOpen,
   onScore, onComment, onMasukan, onCriteria, onSave, saving, saved, saveError, isDirty,
 }) {
@@ -427,7 +409,7 @@ function Detail({
 
       {canScore && isPastDeadline && (
         <p className="mx-5 mt-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700 sm:mx-7">
-          Sudah lewat batas akhir bulan ini pukul 23.59. Penilaian ini tercatat terlambat.
+          Sudah lewat batas pengisian ({kpiDeadlineText(period)}). Penilaian baru tercatat terlambat.
         </p>
       )}
 
@@ -546,16 +528,7 @@ function Detail({
         </div>
       )}
 
-      {projects.length > 0 && (
-        <details className="mx-5 mb-6 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm sm:mx-7">
-          <summary className="cursor-pointer font-semibold text-ink-800">Project terlibat di periode {period} ({projects.length})</summary>
-          <ul className="mt-2 list-inside list-disc space-y-0.5 text-gray-500">
-            {projects.map(p => (
-              <li key={p.id}>{projectLabel(p)}{p.picId === user.id ? ' (PIC)' : ''}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <KpiProjectInvolvement userId={user.id} source={kpiProjects} className="mx-5 mb-6 sm:mx-7" />
 
       {canScore && (
         <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-brand-100 bg-brand-50 px-5 py-4 sm:px-7">
