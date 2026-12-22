@@ -11,7 +11,7 @@ import {
 } from '@heroicons/react/24/outline'
 import NotificationBell from './NotificationBell'
 import MobileNav from './MobileNav'
-import { isFinanceDirector } from '@/lib/rbac'
+import { CLIENT_PAGE_ROLES, isFinanceDirector } from '@/lib/rbac'
 import { useProfile } from '@/hooks/useProfile'
 
 // Menu order: Daily → PM → Network → Commercial → Finance → Admin
@@ -44,7 +44,7 @@ const NAV_ITEMS = [
 
   // Network: Direksi + PM/Produser + Finance (Tim Ops tidak perlu Klien)
   { href: '/vendors', label: 'Vendor', icon: TruckIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'MEMBER', 'PRODUCTION', 'FINANCE', 'PROJECT_OFFICER', 'INTERNSHIP'] },
-  { href: '/clients', label: 'Klien',  icon: BuildingOfficeIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE'] },
+  { href: '/clients', label: 'Klien',  icon: BuildingOfficeIcon, group: 'Bisnis', roles: CLIENT_PAGE_ROLES },
 
   // Commercial
   // Fitur buat quotation dihentikan (dibuat di Excel/Google Sheets, lalu di-upload di halaman project)

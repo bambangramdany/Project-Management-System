@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { canViewClients, canViewRevenue } from '@/lib/rbac'
 import { NextResponse } from 'next/server'
 
 export async function GET(req) {
@@ -22,6 +23,10 @@ export async function GET(req) {
     return NextResponse.json(clients, { headers })
   }
 
+  if (!canViewClients(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  // PM & Producer melihat daftar klien tanpa angka rupiah
+  const showRevenue = canViewRevenue(session.user)
+
   const [clients, revAgg] = await Promise.all([
     prisma.client.findMany({
       include: {
@@ -30,7 +35,7 @@ export async function GET(req) {
         projects: {
           select: {
             id: true, name: true, status: true,
-            projectValue: true, startDate: true, endDate: true,
+            projectValue: showRevenue, startDate: true, endDate: true,
             category: true, division: true,
           },
           orderBy: { createdAt: 'desc' },
@@ -53,7 +58,7 @@ export async function GET(req) {
 
   const enriched = clients.map(c => ({
     ...c,
-    totalRevenue: revMap[c.id]?.totalRevenue ?? 0,
+    ...(showRevenue ? { totalRevenue: revMap[c.id]?.totalRevenue ?? 0 } : {}),
     wonProjects: revMap[c.id]?.wonProjects ?? 0,
     repeatOrder: (revMap[c.id]?.wonProjects ?? 0) > 1,
   }))

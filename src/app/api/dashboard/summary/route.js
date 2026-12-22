@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { canViewAllProjects, isFinanceDirector, CROSS_TEAM_PM_EMAIL } from '@/lib/rbac'
+import { sanitizeProjectFor } from '@/lib/projectAccess'
 import { computeProjectHealth } from '@/lib/health'
 import { getCashPosition, getCashSummary, getDebtSummary, getFinanceOverview } from '@/lib/dashboardData'
 import { NextResponse } from 'next/server'
@@ -84,7 +85,7 @@ export async function GET(req) {
 
   out.projects = out.projects.map(p => {
     const { tasks: _t, budgetItems: _b, ...rest } = p
-    return { ...rest, health: computeProjectHealth(p) }
+    return sanitizeProjectFor(session.user, { ...rest, health: computeProjectHealth(p) })
   })
 
   if (out.piutangAlerts) {

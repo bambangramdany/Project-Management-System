@@ -52,6 +52,18 @@ export function seesAllDivisi(user) {
   return user?.role === 'OWNER' || isFinanceDirector(user) || ['FINANCE', 'FINANCE_STAFF'].includes(user?.role)
 }
 
+// Halaman Klien (daftar, kontak, riwayat project)
+export const CLIENT_PAGE_ROLES = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE']
+
+export function canViewClients(user) {
+  return CLIENT_PAGE_ROLES.includes(user?.role)
+}
+
+// Angka revenue perusahaan (total per klien, target & realisasi per divisi): Direksi dan Finance saja
+export function canViewRevenue(user) {
+  return ['OWNER', 'DIRECTOR', 'FINANCE'].includes(user?.role)
+}
+
 // Can view a project's budget forecast & payment amounts
 export function canViewBudget(user, project) {
   if (!user || !project) return false

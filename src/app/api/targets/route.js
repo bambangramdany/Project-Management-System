@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { logAudit } from '@/lib/audit'
+import { canViewRevenue } from '@/lib/rbac'
 import { NextResponse } from 'next/server'
 
 const DIVISIONS = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
@@ -9,6 +10,7 @@ const DIVISIONS = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
 export async function GET(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!canViewRevenue(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { searchParams } = new URL(req.url)
   const year = parseInt(searchParams.get('year')) || new Date().getFullYear()
