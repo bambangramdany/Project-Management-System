@@ -64,6 +64,12 @@ const EXCUSE_OPTIONS = [
   { value: 'IZIN', label: 'Izin' },
   { value: 'LAINNYA', label: 'Lainnya' },
 ]
+// Untuk yang hadir briefing: tanda bebas batas laporan sore 21:00
+const AFTER_OPTIONS = [
+  { value: '', label: 'Tanpa event/shooting' },
+  { value: 'EVENT', label: 'Event hari ini' },
+  { value: 'SHOOTING', label: 'Shooting hari ini' },
+]
 const excuseLabel = v => EXCUSE_OPTIONS.find(o => o.value === (v || ''))?.label || 'Mangkir'
 
 function patchExcuse(data, date, userId, excuse) {
@@ -77,8 +83,9 @@ function patchExcuse(data, date, userId, excuse) {
   }
 }
 
-// Status karyawan yang tidak hadir. HRD dan Owner bisa mengganti Mangkir ke Event, Shooting, dll.
-function AbsenceCell({ row, date, canEdit, onSaved }) {
+// Status karyawan. Yang tidak hadir: HRD dan Owner bisa mengganti Mangkir ke Event, Shooting, dll.
+// Yang hadir: bisa ditandai Event/Shooting bila berangkat setelah briefing.
+function StatusCell({ row, date, canEdit, onSaved }) {
   const [status, setStatus] = useState(row.excuse?.status || '')
   const [note, setNote] = useState(row.excuse?.note || '')
   const [saving, setSaving] = useState(false)
@@ -103,7 +110,10 @@ function AbsenceCell({ row, date, canEdit, onSaved }) {
     }
   }
 
+  const options = row.present ? AFTER_OPTIONS : EXCUSE_OPTIONS
+
   if (!canEdit) {
+    if (row.present && !row.excuse) return null
     return row.excuse
       ? <p className="text-xs font-semibold text-gray-700">{excuseLabel(row.excuse.status)}{row.excuse.note ? <span className="font-normal text-gray-500"> · {row.excuse.note}</span> : null}</p>
       : <p className="text-xs font-semibold text-red-700">Mangkir</p>
@@ -112,12 +122,12 @@ function AbsenceCell({ row, date, canEdit, onSaved }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <select
-        aria-label={`Status ${row.name}`}
+        aria-label={row.present ? `Event atau shooting setelah briefing, ${row.name}` : `Status ${row.name}`}
         value={status}
         disabled={saving}
         onChange={e => { setStatus(e.target.value); save(e.target.value, note) }}
-        className={`rounded-lg border px-2 py-1 text-xs font-semibold ${status ? 'border-gray-300 text-gray-800' : 'border-red-200 text-red-700'}`}>
-        {EXCUSE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        className={`rounded-lg border px-2 py-1 text-xs font-semibold ${status ? 'border-gray-300 text-gray-800' : row.present ? 'border-gray-200 text-gray-500' : 'border-red-200 text-red-700'}`}>
+        {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
       {status && (
         <input
@@ -129,7 +139,7 @@ function AbsenceCell({ row, date, canEdit, onSaved }) {
           disabled={saving}
           onChange={e => setNote(e.target.value)}
           onBlur={() => { if (note !== (row.excuse?.note || '')) save(status, note) }}
-          className="min-w-0 flex-1 rounded-lg border border-gray-300 px-2 py-1 text-xs"
+          className={`${row.present ? 'w-full' : 'min-w-0 flex-1'} rounded-lg border border-gray-300 px-2 py-1 text-xs`}
         />
       )}
       {err && <p className="w-full text-xs text-red-700">{err}</p>}
@@ -241,6 +251,14 @@ export default function BriefingRekapPage() {
                           <td className="px-4 py-2">
                             <p className="font-medium text-gray-800">{r.name}</p>
                             {r.jobTitle && <p className="text-xs text-gray-500">{r.jobTitle}</p>}
+                            <div className="mt-1">
+                              <StatusCell
+                                row={r}
+                                date={day.date}
+                                canEdit={!!data.canEditExcuse}
+                                onSaved={excuse => setData(d => patchExcuse(d, day.date, r.userId, excuse))}
+                              />
+                            </div>
                           </td>
                           <td className="px-2 py-2 tabular-nums">{r.joinTime}</td>
                           <td className="px-2 py-2 tabular-nums">{r.leaveTime}</td>
@@ -254,7 +272,7 @@ export default function BriefingRekapPage() {
                             {r.jobTitle && <p className="text-xs text-gray-500">{r.jobTitle}</p>}
                           </td>
                           <td colSpan={4} className="px-2 py-2">
-                            <AbsenceCell
+                            <StatusCell
                               row={r}
                               date={day.date}
                               canEdit={!!data.canEditExcuse}

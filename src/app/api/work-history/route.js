@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { loadEventDays } from '@/lib/eventDay'
 import { NextResponse } from 'next/server'
 import { isFinanceDirector } from '@/lib/rbac'
 import { analyzeItem, summarize, summarizeByCategory, averageByCategory, sortForReview, wibDate } from '@/lib/workHistory'
@@ -93,9 +94,16 @@ export async function GET(req) {
     }),
   ])
 
+  // Hari event/syuting: update lewat 21:00 tidak dihitung telat
+  const eventDays = (await loadEventDays({ from: '0000-01-01', to: today, userIds: [target.id] })).get(target.id)
+  const withEventDays = t => ({
+    ...t,
+    progressUpdates: t.progressUpdates.map(u => (u.late && eventDays?.has(u.date.toISOString().slice(0, 10)) ? { ...u, late: false } : u)),
+  })
+
   const items = [
-    ...tasks.map(t => ({ ...t, kind: 'task', projectName: t.project ? projectLabel(t.project) : null })),
-    ...personal.map(t => ({ ...t, kind: 'personal', projectName: t.project?.name || t.projectName || null })),
+    ...tasks.map(withEventDays).map(t => ({ ...t, kind: 'task', projectName: t.project ? projectLabel(t.project) : null })),
+    ...personal.map(withEventDays).map(t => ({ ...t, kind: 'personal', projectName: t.project?.name || t.projectName || null })),
   ]
 
   const analyzed = items

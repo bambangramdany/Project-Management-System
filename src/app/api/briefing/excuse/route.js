@@ -6,7 +6,8 @@ import { canEditBriefingExcuse, setBriefingExcuse, EXCUSE_STATUSES } from '@/lib
 export const dynamic = 'force-dynamic'
 
 // POST { userId, date: 'YYYY-MM-DD', status: EVENT|SHOOTING|SAKIT|IZIN|LAINNYA|null, note? }
-// Hanya HRD dan Owner. Hanya untuk karyawan yang tidak hadir di tanggal itu; status null = kembali ke Mangkir.
+// Hanya HRD dan Owner. Yang tidak hadir: semua status, null = kembali ke Mangkir.
+// Yang hadir: hanya EVENT/SHOOTING (berangkat event/syuting setelah briefing), null = hapus tanda.
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -23,7 +24,7 @@ export async function POST(req) {
   try {
     const result = await setBriefingExcuse({ userId, date, status, note, setById: session.user.id })
     if (result.error === 'ATTENDED') {
-      return NextResponse.json({ error: 'Karyawan ini tercatat hadir, statusnya tidak bisa diubah' }, { status: 409 })
+      return NextResponse.json({ error: 'Karyawan ini tercatat hadir, hanya bisa ditandai Event atau Shooting' }, { status: 409 })
     }
     return NextResponse.json(result)
   } catch (e) {

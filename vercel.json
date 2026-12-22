@@ -20,6 +20,10 @@
       "schedule": "0 1 * * 1-5"
     },
     {
+      "path": "/api/cron/briefing-mangkir",
+      "schedule": "0 6 * * 1-5"
+    },
+    {
       "path": "/api/cron/push-evening",
       "schedule": "0 10 * * 1-5"
     }

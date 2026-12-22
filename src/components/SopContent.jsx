@@ -71,7 +71,7 @@ export default function SopContent() {
         <p>Seluruh aktivitas harian wajib dicatat di Watermark PM, sistem otomatis menghitung skor disiplin dari data ini:</p>
         <ul>
           <li><strong>Check-in Pagi</strong>, wajib paling lambat pukul <strong>08.10 WIB</strong>. Check-in tepat waktu mendapat nilai penuh; terlambat mendapat 50% nilai; tidak check-in mendapat 0.</li>
-          <li><strong>EOD Report / Check-out</strong>, wajib antara pukul <strong>17.00–21.00 WIB</strong>, disertai laporan progres singkat (tugas selesai, berjalan, kendala). Laporan di luar rentang waktu tersebut mendapat 50% nilai.</li>
+          <li><strong>EOD Report / Check-out</strong>, wajib antara pukul <strong>17.00–21.00 WIB</strong>, disertai laporan progres singkat (tugas selesai, berjalan, kendala). Laporan di luar rentang waktu tersebut mendapat 50% nilai. Pengecualian: karyawan yang berstatus <strong>Event</strong> atau <strong>Shooting</strong> di Rekap Morning Briefing hari itu (diisi HRD, termasuk bagi yang hadir briefing lalu berangkat) boleh melapor sampai pukul <strong>07.00 WIB</strong> keesokan harinya dengan nilai penuh.</li>
           <li>Skor disiplin dihitung otomatis: <em>(jumlah tepat waktu × 100 + jumlah terlambat × 50) ÷ total hari kerja</em>. Skor ≥90% = Istimewa, ≥75% = Sangat Baik, ≥55% = Baik.</li>
           <li>Tidak perlu laporan terpisah, cukup gunakan fitur Check-in & EOD di Watermark PM.</li>
         </ul>

@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { sendWhatsappGroup, isWaGroupId } from '@/lib/whatsapp'
 
 // Grup WhatsApp yang menerima pengingat harian 08.00 & 17.00 (selain push ke HP)
-// dan ringkasan laporan malam tim Event 21.00 (lihat eveningReport.js).
+// daftar status Mangkir 13.00 (lihat briefingMangkir.js), dan ringkasan laporan malam tim Event 21.00 (lihat eveningReport.js).
 // Dipilih Direksi di Pengaturan › Grup WA; disimpan di AppSetting.
 
 const SETTING_KEY = 'wa_group_daily'

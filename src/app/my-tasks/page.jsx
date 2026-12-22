@@ -10,7 +10,7 @@ import PersonalStatsWidget from '@/components/PersonalStatsWidget'
 import DisciplineFloating from '@/components/DisciplineFloating'
 import BriefingInAppCard from '@/components/BriefingInAppCard'
 import { BanknotesIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
-import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB, hourWIBOf } from '@/lib/checkinTime'
+import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB, EVENT_GRACE_HOUR_WIB, hourWIBOf } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 import { sortByHierarchy, roleStyle } from '@/lib/teamGroups'
@@ -552,10 +552,16 @@ function hourWIBNow() {
   return wib.getUTCHours() + wib.getUTCMinutes() / 60
 }
 
+// Keterangan batas laporan untuk yang berstatus Event/Shooting di Rekap Briefing (batas 21:00 tidak berlaku)
+function eventDayNote(checkIn) {
+  const kind = checkIn.eventDay === 'SHOOTING' ? 'syuting' : 'event'
+  return `Kamu tercatat sedang ${kind}, batas ${EVENING_DEADLINE_HOUR_WIB}:00 tidak berlaku. Paling lambat ${checkIn.afterMidnight ? 'pagi ini' : 'besok'} pukul 0${EVENT_GRACE_HOUR_WIB}:00 WIB.`
+}
+
 // Status hadir briefing untuk ditampilkan di ubin Morning Briefing.
 // Mengembalikan { kind: 'ok' | 'late' | 'izin', time: '07.54' | null }, atau null bila belum ada.
 function briefingStatusOf(checkIn, briefingLog) {
-  if (!checkIn?.morningAckAt) return null
+  if (!checkIn?.morningAckAt || checkIn.afterMidnight) return null
   if (checkIn.isWorkDay === false || [0, 6].includes(new Date().getDay())) return null
   const time = new Date(checkIn.morningAckAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
   if (briefingLog?.status === 'HADIR') {
@@ -581,7 +587,8 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
   const hasMorning = !!checkIn?.morningAckAt
   const hasEvening = !!checkIn?.eveningAt || submitted
   // Hari libur (Sabtu/Minggu, libur nasional, cuti bersama — dari API) tidak ada check-in pagi maupun sore
-  const isHoliday = checkIn?.isWorkDay === false || [0, 6].includes(new Date().getDay())
+  // Lewat tengah malam setelah event/syuting, kartu masih milik hari event walau sekarang sudah Sabtu
+  const isHoliday = checkIn?.isWorkDay === false || (!checkIn?.afterMidnight && [0, 6].includes(new Date().getDay()))
   // Kartu sore tampil di hari kerja: form bila belum konfirmasi, status + jam bila sudah (juga setelah halaman dimuat ulang).
   // Di hari libur hanya tampil bila ternyata sudah konfirmasi.
   const showEvening = !!checkIn && (!isHoliday || hasEvening)
@@ -599,7 +606,7 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
   const eveningOnce = useRef(false)  // cegah konfirmasi sore terkirim 2x
 
   const now = hourWIBNow()
-  const eveningOpen = now >= EVENING_START_HOUR_WIB // konfirmasi selesai kerja dibuka 17:00 WIB (sebelumnya dinilai 0)
+  const eveningOpen = !!checkIn?.afterMidnight || now >= EVENING_START_HOUR_WIB // konfirmasi selesai kerja dibuka 17:00 WIB (sebelumnya dinilai 0)
   const isAfterCutoff = now > MORNING_DEADLINE_HOUR_WIB              // lewat jam 08:10, dianggap terlambat
 
   async function submitExcuse(type) {
@@ -641,7 +648,7 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
 
   async function undoEvening() {
     if (impersonating) return
-    if (!window.confirm('Batalkan konfirmasi selesai kerja hari ini? Kamu perlu konfirmasi lagi nanti sebelum 21:00.')) return
+    if (!window.confirm('Batalkan konfirmasi selesai kerja hari ini? Kamu perlu konfirmasi lagi nanti' + (checkIn?.eventDay ? '.' : ' sebelum 21:00.'))) return
     setUndoing(true)
     const ok = await onEveningUndo()
     setUndoing(false)
@@ -763,14 +770,14 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
           <div className="space-y-2">
             <div className={`rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 ${
               checkIn?.eveningReasonStatus === 'APPROVED' ? 'bg-green-50 border border-green-200'
-              : checkIn?.eveningAt && (() => { const w = new Date(new Date(checkIn.eveningAt).getTime() + 7 * 3600000); return w.getUTCHours() + w.getUTCMinutes() / 60 > 21 })() ? 'bg-amber-50 border border-amber-200'
+              : !checkIn?.eventDay && checkIn?.eveningAt && (() => { const w = new Date(new Date(checkIn.eveningAt).getTime() + 7 * 3600000); return w.getUTCHours() + w.getUTCMinutes() / 60 > 21 })() ? 'bg-amber-50 border border-amber-200'
               : 'bg-blue-50 border border-blue-200'
             }`}>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
                 <p className="text-sm text-blue-700 font-semibold">✓ Sudah konfirmasi selesai kerja{eveningTime ? ` · ${eveningTime} WIB` : ''}</p>
               </div>
-              {!impersonating && !excuseStatus.evening && hourWIBNow() < EVENING_DEADLINE_HOUR_WIB && (
+              {!impersonating && !excuseStatus.evening && (checkIn?.eventDay || hourWIBNow() < EVENING_DEADLINE_HOUR_WIB) && (
                 <button type="button" onClick={undoEvening} disabled={undoing}
                   className="shrink-0 text-xs px-2 py-1 rounded-lg text-gray-500 hover:bg-white/70 underline">
                   {undoing ? 'Membatalkan…' : 'Salah tekan? Batalkan'}
@@ -803,7 +810,9 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
                   : 'Sudah selesai kerja hari ini?'}
                 </p>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  {!eveningOpen
+                  {checkIn.eventDay && allTasksDone
+                    ? eventDayNote(checkIn)
+                    : !eveningOpen
                     ? `Konfirmasi bisa dikirim pukul ${EVENING_START_HOUR_WIB}.00–${EVENING_DEADLINE_HOUR_WIB}.00 WIB. Sambil menunggu, pastikan semua task harian sudah diupdate.`
                     : allTasksDone
                     ? `Konfirmasi sebelum ${EVENING_DEADLINE_HOUR_WIB}.00 WIB agar tercatat tepat waktu`
@@ -1940,6 +1949,7 @@ function MyTasksPageBody() {
     const myPending      = myItems.filter(i => !i.hasTodayUpdate)
     const teamItems      = data.groups.flatMap(g => g.items)
     const teamDone       = teamItems.filter(i => i.hasTodayUpdate).length
+    const teamLate       = teamItems.filter(i => !i.hasTodayUpdate && !i.onEventDay).length // tanpa yang sedang event/syuting
     const mySharing      = sharingSessions.filter(s => s.userId === session?.user?.id)
     const dailyItems = myItems.filter(i => i.kind === 'task' || !i.timing || i.timing === 'daily')
     const ownerAllTasksDone = dailyItems.length === 0 || dailyItems.every(i => i.hasTodayUpdate)
@@ -2034,9 +2044,9 @@ function MyTasksPageBody() {
                 Export
               </button>
             </div>
-            {data.deadlinePassed && (teamItems.length - teamDone) > 0 && (
+            {data.deadlinePassed && teamLate > 0 && (
               <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3 mb-3">
-                <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00 · {teamItems.length - teamDone} anggota belum update</p>
+                <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00 · {teamLate} anggota belum update</p>
               </div>
             )}
             <div className="space-y-3">
@@ -2265,7 +2275,7 @@ function MyTasksPageBody() {
                 ) : (
                   <>
                     <p className="text-2xl font-black">{pendingCount} <span className="text-lg font-bold text-brand-200">tugas perlu update</span></p>
-                    <p className="text-xs text-brand-200 mt-0.5">Update sebelum pukul 21:00 WIB</p>
+                    <p className="text-xs text-brand-200 mt-0.5">{checkIn?.eventDay ? eventDayNote(checkIn) : 'Update sebelum pukul 21:00 WIB'}</p>
                   </>
                 )}
               </div>

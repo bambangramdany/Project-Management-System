@@ -30,6 +30,7 @@ export async function sendWhatsapp({ phone, message }) {
   try {
     const res = await fetch('https://api.fonnte.com/send', {
       method: 'POST',
+      cache: 'no-store', // tanpa ini Next.js menyimpan jawaban Fonnte: pesan yang isinya sama tidak terkirim lagi
       headers: {
         Authorization: token,
         'Content-Type': 'application/json',
@@ -61,6 +62,7 @@ async function fonntePost(path, body) {
   try {
     const res = await fetch(`https://api.fonnte.com/${path}`, {
       method: 'POST',
+      cache: 'no-store', // lihat sendWhatsapp
       headers: { Authorization: token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     })

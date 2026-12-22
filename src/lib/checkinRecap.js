@@ -8,6 +8,7 @@
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
+import { loadEventDays } from '@/lib/eventDay'
 import { EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
 
 const DIV_LABEL = { EVENT: 'Event', CREATIVE: 'Creative', PH: 'PH', FINANCE_HRGA: 'Finance & HRGA', MARKETING: 'Marketing' }
@@ -32,13 +33,15 @@ const KINDS = {
 
 const isDireksi = u => u.role === 'OWNER' || u.role === 'DIRECTOR'
 
-/** Map superiorId → [{ name, divisi }] untuk yang belum check-in / laporan. Direksi (Owner, Director) tidak wajib. */
+/** Map superiorId → [{ name, divisi }] untuk yang belum check-in / laporan. Direksi (Owner, Director) tidak wajib.
+ *  Laporan sore: yang sedang event/syuting tidak didaftar karena batas 21:00 tidak berlaku. */
 export async function missingBySuperior(kind, todayWIB) {
   const [allUsers, done] = await Promise.all([
     prisma.user.findMany({ where: { employeeStatus: 'ACTIVE' }, select: { id: true, name: true, role: true, divisi: true } }),
     prisma.dailyCheckIn.findMany({ where: { date: todayWIB, ...KINDS[kind].done }, select: { userId: true } }),
   ])
   const doneSet = new Set(done.map(c => c.userId))
+  if (kind === 'evening') for (const id of (await loadEventDays({ from: todayWIB })).keys()) doneSet.add(id)
   const map = new Map()
   for (const u of allUsers) {
     if (isDireksi(u) || doneSet.has(u.id)) continue

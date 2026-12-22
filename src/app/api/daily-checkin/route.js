@@ -1,7 +1,8 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB, eveningStatus } from '@/lib/checkinTime'
+import { loadEventDays, resolveEveningDay } from '@/lib/eventDay'
 import { NextResponse } from 'next/server'
 import { logAudit } from '@/lib/audit'
 import { isWorkDay, holidayName } from '@/lib/holidays'
@@ -27,7 +28,8 @@ export async function GET(req) {
   const { searchParams } = new URL(req.url)
   const userId = searchParams.get('userId') || session.user.id
   const period = searchParams.get('period') // YYYY-MM untuk ringkasan KPI
-  const date = todayWIB()
+  // Dini hari setelah event/syuting: kartu masih menampilkan hari event
+  const { date, eventDay, afterMidnight } = await resolveEveningDay(userId)
 
   // Check-in hari ini
   const today = await prisma.dailyCheckIn.findUnique({
@@ -80,20 +82,10 @@ export async function GET(req) {
       return true
     }).length
 
-    const eveningOnTime = records.filter(r => {
-      if (r.eveningReasonStatus === 'APPROVED') return true
-      if (!r.eveningAt) return false
-      const wib = new Date(r.eveningAt.getTime() + 7 * 60 * 60 * 1000)
-      const h = wib.getUTCHours() + wib.getUTCMinutes() / 60
-      return h >= EVENING_START_HOUR_WIB && h <= EVENING_DEADLINE_HOUR_WIB
-    }).length
-    const eveningLate = records.filter(r => {
-      if (r.eveningReasonStatus === 'APPROVED') return false
-      if (!r.eveningAt) return false
-      const wib = new Date(r.eveningAt.getTime() + 7 * 60 * 60 * 1000)
-      const h = wib.getUTCHours() + wib.getUTCMinutes() / 60
-      return h > EVENING_DEADLINE_HOUR_WIB && h < 24
-    }).length
+    const eventDays = (await loadEventDays({ from: startDate, to: date, userIds: [userId] })).get(userId)
+    const eveningKinds = records.map(r => eveningStatus(r, !!eventDays?.has(r.date)))
+    const eveningOnTime = eveningKinds.filter(k => k === 'onTime' || k === 'excused').length
+    const eveningLate = eveningKinds.filter(k => k === 'late').length
     const eveningMissed = workDays.filter(wd => {
       const past = wd < date
       if (!past) return false
@@ -125,11 +117,13 @@ export async function GET(req) {
     date,
     currentHour,
     morningLate,
+    eventDay,
+    afterMidnight,
     // Hari libur (Sabtu/Minggu, libur nasional, cuti bersama): kartu check-in tidak ditampilkan
     isWorkDay: workDay,
     holidayName: holidayName(date),
     showEveningForm: workDay && !today?.eveningAt,
-    eveningOverdue: workDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !today?.eveningAt,
+    eveningOverdue: workDay && !eventDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !today?.eveningAt,
     periodSummary,
   })
 }
@@ -171,12 +165,12 @@ export async function PATCH(req) {
   const body = await req.json().catch(() => ({}))
   const eveningNote = body.eveningNote || null
 
-  const date = todayWIB()
+  const { date, eventDay, afterMidnight } = await resolveEveningDay(session.user.id)
   const now = new Date()
 
-  // Batalkan konfirmasi hari ini (salah tekan) — hanya sebelum batas laporan sore
+  // Batalkan konfirmasi hari ini (salah tekan) — hanya sebelum batas laporan sore (hari event/syuting: tanpa batas 21:00)
   if (body.undo) {
-    if (hourWIB() >= EVENING_DEADLINE_HOUR_WIB) return NextResponse.json({ error: 'Sudah lewat batas laporan sore, konfirmasi tidak bisa dibatalkan' }, { status: 400 })
+    if (!eventDay && hourWIB() >= EVENING_DEADLINE_HOUR_WIB) return NextResponse.json({ error: 'Sudah lewat batas laporan sore, konfirmasi tidak bisa dibatalkan' }, { status: 400 })
     const cur = await prisma.dailyCheckIn.findUnique({ where: { userId_date: { userId: session.user.id, date } } })
     if (!cur?.eveningAt) return NextResponse.json(cur || {})
     if (cur.eveningReasonStatus) return NextResponse.json({ error: 'Sudah ada alasan laporan sore yang diajukan, tidak bisa dibatalkan' }, { status: 400 })
@@ -189,7 +183,7 @@ export async function PATCH(req) {
   }
 
   // Konfirmasi selesai kerja baru dibuka 17:00 WIB (sebelum itu dinilai 'terlalu awal' = 0)
-  if (hourWIB() < EVENING_START_HOUR_WIB) {
+  if (!afterMidnight && hourWIB() < EVENING_START_HOUR_WIB) {
     return NextResponse.json({ error: `Konfirmasi selesai kerja dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` }, { status: 400 })
   }
   // Sudah konfirmasi hari ini → jangan timpa jamnya (klik ganda / tab lain)

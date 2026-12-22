@@ -16,6 +16,8 @@ import {
   ZERO_NOTE, IDLE_CHECK_NOTE, listByPerson, activeUsers, groupByRole, groupByName, waBold, ymdWIB, sendInOrder,
 } from '@/lib/teamDigest'
 import { CREATIVE_GROUPS, creativeCoordinatorIds } from '@/lib/creativeNotify'
+import { loadEventDays } from '@/lib/eventDay'
+import { EVENT_GRACE_HOUR_WIB } from '@/lib/checkinTime'
 import { formatMissingSection, hhmmWIB } from '@/lib/checkinRecap'
 
 const fmtShort = ymd => new Date(ymd + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -103,7 +105,7 @@ export function formatEveningReport({ groups, items, todayWIB, nameOf, zeroNote 
  * Pengingat pribadi pukul 20:00 untuk staf yang belum laporan sore: rincian pekerjaannya
  * hari ini + permintaan update sebelum batas, karena ringkasannya dibagikan ke atasan.
  */
-export function formatPersonalReminder({ items, todayWIB, deadlineHour }) {
+export function formatPersonalReminder({ items, todayWIB, deadlineHour, eventDay = null }) {
   const mine = [...items].sort(byDue)
   const done = mine.filter(i => i.done)
   const blocked = mine.filter(isBlocked)
@@ -114,7 +116,9 @@ export function formatPersonalReminder({ items, todayWIB, deadlineHour }) {
     if (!d) return ''
     return d < todayWIB ? ` — telat, deadline ${fmtShort(d)}` : d === todayWIB ? ' — deadline hari ini' : ` — deadline ${fmtShort(d)}`
   }
-  const intro = `Kamu belum mengirim laporan progress sore hari ini. Mohon update progress pekerjaanmu dan kirim laporan *sebelum pukul ${deadlineHour}:00 WIB*, karena ringkasan pekerjaanmu akan dibagikan ke atasanmu.`
+  const intro = eventDay
+    ? `Kamu tercatat sedang ${eventDay === 'SHOOTING' ? 'syuting' : 'event'} hari ini, jadi batas ${deadlineHour}:00 WIB tidak berlaku. Update progress dan kirim laporan setelah selesai, *paling lambat besok pukul 0${EVENT_GRACE_HOUR_WIB}:00 WIB*.`
+    : `Kamu belum mengirim laporan progress sore hari ini. Mohon update progress pekerjaanmu dan kirim laporan *sebelum pukul ${deadlineHour}:00 WIB*, karena ringkasan pekerjaanmu akan dibagikan ke atasanmu.`
   if (!mine.length) return intro
   const parts = [
     done.length && `✅ *Selesai (${done.length}):*\n${capList(done, i => `• ${i.title}`, 8)}`,
@@ -194,14 +198,16 @@ export async function buildLeaderEveningMessages(todayWIB) {
   })).filter(t => t.leader && t.people.length)
   if (!teams.length) return []
   const ids = [...new Set(teams.flatMap(t => t.people.map(p => p.id)))]
-  const [items, reported] = await Promise.all([
+  const [items, reported, eventDays] = await Promise.all([
     loadDayItems(ids, todayWIB),
     prisma.dailyCheckIn.findMany({
       where: { date: todayWIB, userId: { in: ids }, OR: [{ eveningAt: { not: null } }, { eveningReasonStatus: 'APPROVED' }] },
       select: { userId: true },
     }),
+    loadEventDays({ from: todayWIB, userIds: ids }),
   ])
-  const done = new Set(reported.map(r => r.userId))
+  // Yang sedang event/syuting tidak didaftar "belum laporan sore"
+  const done = new Set([...reported.map(r => r.userId), ...eventDays.keys()])
   return teams.map(({ team, leader, people }) => {
     const title = `Laporan malam tim ${team.title}`
     const nameOf = Object.fromEntries(people.map(p => [p.id, p.name]))

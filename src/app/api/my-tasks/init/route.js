@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { resolveEveningDay } from '@/lib/eventDay'
 import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -17,7 +18,7 @@ function hourWIB() {
   return wib.getUTCHours() + wib.getUTCMinutes() / 60
 }
 
-function shapeCheckIn(record, date) {
+function shapeCheckIn(record, { date, eventDay = null, afterMidnight = false }) {
   const currentHour = hourWIB()
   const morningLate = record?.morningAckAt
     ? (() => { const wib = new Date(record.morningAckAt.getTime() + 7*3600000); return (wib.getUTCHours() + wib.getUTCMinutes()/60) > MORNING_DEADLINE_HOUR_WIB })()
@@ -27,8 +28,10 @@ function shapeCheckIn(record, date) {
     date,
     currentHour,
     morningLate,
+    eventDay,
+    afterMidnight,
     showEveningForm: !record?.eveningAt,
-    eveningOverdue: currentHour >= EVENING_DEADLINE_HOUR_WIB && !record?.eveningAt,
+    eveningOverdue: !eventDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !record?.eveningAt,
   }
 }
 
@@ -55,11 +58,12 @@ export async function GET() {
 
   userId = session.user.id
   const today = todayWIB()
+  const evening = await resolveEveningDay(userId) // dini hari setelah event/syuting: masih hari event
   const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0)
   const todayEnd = new Date(); todayEnd.setHours(23, 59, 59, 999)
 
   const [checkIn, briefingLog, sharingSessions, eventProjects] = await Promise.all([
-    prisma.dailyCheckIn.findUnique({ where: { userId_date: { userId, date: today } } }),
+    prisma.dailyCheckIn.findUnique({ where: { userId_date: { userId, date: evening.date } } }),
     prisma.briefingLog.findUnique({ where: { userId_date: { userId, date: today } } }),
     prisma.sharingSession.findMany({
       orderBy: { scheduledDate: 'asc' },
@@ -118,7 +122,7 @@ export async function GET() {
 
   return NextResponse.json(
     {
-      checkIn: shapeCheckIn(checkIn, today),
+      checkIn: shapeCheckIn(checkIn, evening),
       briefingLog: briefingLog ?? null,
       sharingSessions,
       todayEvents,
@@ -136,7 +140,7 @@ export async function GET() {
       if (userId) checkInRecord = await prisma.dailyCheckIn.findUnique({ where: { userId_date: { userId, date: today } } })
     } catch {}
     return NextResponse.json(
-      { checkIn: shapeCheckIn(checkInRecord, today), briefingLog: null, sharingSessions: [], todayEvents: [], hasFinanceMeeting: false },
+      { checkIn: shapeCheckIn(checkInRecord, { date: today }), briefingLog: null, sharingSessions: [], todayEvents: [], hasFinanceMeeting: false },
       { status: 200 }
     )
   }

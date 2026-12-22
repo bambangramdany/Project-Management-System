@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { loadEventDays } from '@/lib/eventDay'
 import { CROSS_TEAM_PM_EMAIL, canViewAllScores, canScoreKpi } from '@/lib/rbac'
 import { PROJECT_SCORE_CRITERIA } from '@/lib/constants'
 import { NextResponse } from 'next/server'
@@ -100,7 +101,7 @@ export async function GET() {
     const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
 
     // Round 2: team-level queries all in parallel
-    const [allScores, allKpi, monthUpdates] = await Promise.all([
+    const [allScores, allKpi, monthUpdates, eventDays] = await Promise.all([
       prisma.projectScore.findMany({
         where: { userId: { in: userIds } },
         include: { project: { select: { id: true, name: true, client: { select: { name: true } } } } },
@@ -112,6 +113,7 @@ export async function GET() {
         where: { userId: { in: userIds }, date: { gte: monthStart } },
         select: { userId: true, status: true, note: true, date: true, late: true },
       }),
+      loadEventDays({ from: monthStart.toISOString().slice(0, 10), to: new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10), userIds }),
     ])
 
     team = allUsers.map(u => {
@@ -138,7 +140,7 @@ export async function GET() {
 
       const userUpdates = monthUpdates.filter(m => m.userId === u.id)
       const delayedNotes = userUpdates.filter(m => ['DELAYED', 'HOLD', 'PROBLEM'].includes(m.status))
-      const lateCount = userUpdates.filter(m => m.late).length
+      const lateCount = userUpdates.filter(m => m.late && !eventDays.get(u.id)?.has(m.date.toISOString().slice(0, 10))).length // hari event/syuting: tidak dihitung telat
       const deduction = delayedNotes.length * 0.5 + lateCount * 1
       const combinedOverall = combinedOverallRaw != null ? Math.max(0, combinedOverallRaw - deduction) : combinedOverallRaw
 
