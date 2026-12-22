@@ -1,6 +1,6 @@
 // Gaya fase dan format tanggal yang dipakai tampilan laptop dan HP pada "Timeline Project".
 import { STATUS_LABEL } from '@/lib/constants'
-import { TIMELINE_PHASES } from '@/lib/workloadTimeline'
+import { TIMELINE_PHASES, addDays } from '@/lib/workloadTimeline'
 
 // Kelas Tailwind ditulis lengkap supaya ikut ter-build.
 // Pitching & Preparation: warna lembut + garis tebal di kiri. Project Day: solid, supaya paling menonjol.
@@ -14,3 +14,10 @@ export const phaseLabel = (p) => (p.phase === 'OTHER' ? STATUS_LABEL[p.status] |
 
 export const fmtShort = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 export const fmtFull = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+
+// `end` eksklusif, jadi hari terakhir = end - 1. Jadwal satu hari cukup ditulis satu tanggal.
+export const fmtRange = ({ start, end }) => {
+  const last = addDays(end, -1)
+  return last > start ? `${fmtShort(start)} – ${fmtShort(last)}` : fmtShort(start)
+}
+export const fmtRanges = (ranges) => ranges.map(fmtRange).join(', ')

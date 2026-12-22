@@ -5,9 +5,9 @@ import clsx from 'clsx'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { projectLabel } from '@/lib/projectLabel'
 import {
-  TIMELINE_PHASES, addDays, makeWindow, packLanes, visibleProjects, weeklyLoad,
+  TIMELINE_PHASES, addDays, makeWindow, packLanes, visibleProjects, weeklyLoad, groupByProject,
 } from '@/lib/workloadTimeline'
-import { PHASE_STYLE, phaseLabel, fmtShort, fmtFull } from './workloadTimelineShared'
+import { PHASE_STYLE, phaseLabel, fmtShort, fmtFull, fmtRanges } from './workloadTimelineShared'
 import { CapacityMobile, TimelineMobile, CellSheet, useIsPhone } from './WorkloadTimelineMobile'
 
 const DIVISI_GROUPS = [
@@ -43,7 +43,7 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
   const [offset, setOffset] = useState(0) // dalam minggu, relatif terhadap jendela awal
   const [showOther, setShowOther] = useState(false)
   const [hovered, setHovered] = useState(null)
-  const [selected, setSelected] = useState(null) // id project (Timeline)
+  const [selected, setSelected] = useState(null) // key bar project (Timeline)
   const [focusCell, setFocusCell] = useState(null) // { userId, week } (Kapasitas)
 
   const today = useMemo(() => new Date(), [])
@@ -96,12 +96,12 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
   const todayPct = ((today - win.start) / (win.end - win.start)) * 100
   const showToday = todayPct >= 0 && todayPct <= 100
 
-  const allProjectsById = useMemo(() => {
+  const barsByKey = useMemo(() => {
     const map = {}
-    for (const r of people) for (const p of r.projects) map[p.id] = p
+    for (const r of people) for (const p of r.projects) map[p.key] = p
     return map
   }, [people])
-  const selectedProject = selected ? allProjectsById[selected] : null
+  const selectedProject = selected ? barsByKey[selected] : null
 
   const focus = focusCell
     ? (() => {
@@ -171,6 +171,7 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
           sections={sections} win={win} weeks={weeks} weekHeads={weekHeads} monthSpans={monthSpans}
           showToday={showToday} todayPct={todayPct}
           hovered={hovered} setHovered={setHovered} selected={selected} setSelected={setSelected}
+          selectedId={selectedProject?.id}
         />
       )}
 
@@ -197,7 +198,7 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
                   <Link href={`/projects/${p.id}`} className="min-w-0 truncate text-gray-800 hover:underline">
                     {projectLabel(p, p.clientName)}
                   </Link>
-                  <span className="ml-auto text-xs text-gray-500 shrink-0">{fmtShort(p.start)} – {fmtShort(addDays(p.end, -1))}{p.isPic ? ' · PIC' : ''}</span>
+                  <span className="ml-auto text-xs text-gray-500 shrink-0">{fmtRanges(p.ranges)}{p.isPic ? ' · PIC' : ''}</span>
                 </li>
               ))}
             </ul>
@@ -261,7 +262,7 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
       </div>
       <p className="text-xs text-gray-400">
         Hanya fase Pitching, Preparation, dan Project Day yang dihitung. Project Done, Failed, dan Canceled tidak ditampilkan.
-        Project tanpa tanggal tidak muncul di sini.
+        Jadwal mengikuti Tanggal Pelaksanaan bila diisi, selain itu Tanggal Event. Project tanpa tanggal tidak muncul di sini.
       </p>
     </div>
   )
@@ -349,7 +350,7 @@ const LABEL_PX = 165
 const NARROW_PX = 90
 const MIN_TIMELINE_WIDTH = 760
 
-function TimelineView({ sections, win, weeks, weekHeads, monthSpans, showToday, todayPct, hovered, setHovered, selected, setSelected }) {
+function TimelineView({ sections, win, weeks, weekHeads, monthSpans, showToday, todayPct, hovered, setHovered, selected, setSelected, selectedId }) {
   const scrollRef = useRef(null)
   const [areaPx, setAreaPx] = useState(900)
   useEffect(() => {
@@ -383,17 +384,17 @@ function TimelineView({ sections, win, weeks, weekHeads, monthSpans, showToday, 
                     <div className={clsx(LABEL_COL, 'sticky left-0 z-20 bg-white pr-2 pt-1 min-w-0')}>
                       <p className="text-xs font-semibold text-gray-800 truncate">{r.user.name}</p>
                       <p className="text-xs text-gray-500 truncate">{r.user.jobTitle || r.user.role}</p>
-                      <p className="text-xs text-gray-400">{r.projects.length} project</p>
+                      <p className="text-xs text-gray-400">{groupByProject(r.projects).length} project</p>
                     </div>
                     <div className="flex-1 min-w-0 relative rounded bg-gray-50 border border-gray-100" style={{ ...gridBg, height: `${laneCount * 26 + 6}px` }}>
                       {showToday && <div className="absolute top-0 bottom-0 w-0.5 bg-red-500/70 pointer-events-none" style={{ left: `${todayPct}%` }} />}
                       {items.map(({ project: p, lane, left, width, clippedL, clippedR, narrow, labelLeft }) => {
-                        const isHot = hovered === p.id || selected === p.id
+                        const isHot = hovered === p.id || selectedId === p.id
                         return (
-                          <div key={p.id} className="absolute" style={{ left: `${left}%`, width: `${Math.max(width, 0.8)}%`, top: `${lane * 26 + 3}px`, height: '22px' }}>
+                          <div key={p.key} className="absolute" style={{ left: `${left}%`, width: `${Math.max(width, 0.8)}%`, top: `${lane * 26 + 3}px`, height: '22px' }}>
                             <button type="button"
                               onMouseEnter={() => setHovered(p.id)} onMouseLeave={() => setHovered(null)}
-                              onClick={() => setSelected(selected === p.id ? null : p.id)}
+                              onClick={() => setSelected(selected === p.key ? null : p.key)}
                               aria-label={`${projectLabel(p, p.clientName)}, ${phaseLabel(p)}, ${fmtShort(p.start)} sampai ${fmtShort(addDays(p.end, -1))}`}
                               title={`${projectLabel(p, p.clientName)}\n${fmtFull(p.start)} – ${fmtFull(addDays(p.end, -1))}\n${phaseLabel(p)}`}
                               className={clsx(
