@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth'
 import { NextResponse } from 'next/server'
 import { listWaGroups, fonnteDeviceInfo, isWaGroupId } from '@/lib/whatsapp'
 import { getDailyGroup, setDailyGroup, clearDailyGroup, sendToDailyGroup } from '@/lib/waGroup'
+import { groupSummaryNow } from '@/lib/eveningReport'
 
 // Grup WA untuk pengingat harian 08.00 & 17.00, daftar Mangkir 13.00, dan ringkasan laporan malam semua divisi 21.00. Hanya Direksi (OWNER/DIRECTOR).
 async function direksi() {
@@ -22,7 +23,7 @@ export async function GET() {
   return NextResponse.json({ selected: await getDailyGroup() })
 }
 
-// POST { action: 'list' | 'select' | 'clear' | 'test', id?, name? }
+// POST { action: 'list' | 'select' | 'clear' | 'test' | 'evening-preview' | 'evening-send', id?, name? }
 export async function POST(req) {
   const { session, error } = await direksi()
   if (error) return error
@@ -54,6 +55,9 @@ export async function POST(req) {
       })
       return NextResponse.json(r)
     }
+    // Laporan malam dengan data saat ini: hanya ke grup, WA pribadi atasan tidak dikirim ulang
+    if (body.action === 'evening-preview') return NextResponse.json(await groupSummaryNow())
+    if (body.action === 'evening-send') return NextResponse.json(await groupSummaryNow({ send: true }))
     return NextResponse.json({ error: 'Aksi tidak dikenal' }, { status: 400 })
   } catch (e) {
     console.error('wa-group', e)

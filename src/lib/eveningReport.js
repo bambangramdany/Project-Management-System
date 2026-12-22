@@ -18,8 +18,9 @@ import {
 import { CREATIVE_GROUPS, creativeCoordinatorIds } from '@/lib/creativeNotify'
 import { loadEventDays } from '@/lib/eventDay'
 import { EVENT_GRACE_HOUR_WIB } from '@/lib/checkinTime'
-import { formatMissingSection, hhmmWIB } from '@/lib/checkinRecap'
+import { formatMissingSection, hhmmWIB, missingBySuperior } from '@/lib/checkinRecap'
 import { isBriefingExempt } from '@/lib/briefing'
+import { todayWIBStr } from '@/lib/holidays'
 
 const fmtShort = ymd => new Date(ymd + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase()
@@ -269,6 +270,14 @@ async function sendSummaryToGroup(summary) {
     console.error('[evening-report] ringkasan ke grup WA gagal', e)
     return { ok: false, detail: String(e?.message || e) }
   }
+}
+
+/** Ringkasan grup dengan data saat ini, untuk kirim manual dari Pengaturan. `send` false = teksnya saja. */
+export async function groupSummaryNow({ send = false } = {}) {
+  const today = todayWIBStr()
+  const [teams, { people }] = await Promise.all([loadEveningTeams(today), missingBySuperior('evening', today)])
+  const summary = buildGroupEveningSummary({ teams, missing: people, hhmm: hhmmWIB() })
+  return send ? sendSummaryToGroup(summary) : { text: waText(summary) }
 }
 
 export async function sendEveningReports(todayWIB, { decorate = m => m, missing = null } = {}) {

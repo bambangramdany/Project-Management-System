@@ -8,6 +8,7 @@ export default function WaGroupPanel() {
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
   const [confirmTest, setConfirmTest] = useState(false)
+  const [evening, setEvening] = useState('') // pratinjau laporan malam
 
   useEffect(() => {
     fetch('/api/admin/wa-group').then(r => r.json()).then(d => setSelected(d.selected || null)).catch(() => setSelected(null))
@@ -49,6 +50,22 @@ export default function WaGroupPanel() {
     setBusy('')
   }
 
+  async function previewEvening() {
+    setBusy('evening-preview'); setMsg('')
+    try { setEvening((await post({ action: 'evening-preview' })).text) } catch (e) { setMsg(e.message) }
+    setBusy('')
+  }
+
+  async function sendEvening() {
+    setBusy('evening-send'); setMsg('')
+    try {
+      const d = await post({ action: 'evening-send' })
+      setEvening('')
+      setMsg(d.ok ? 'Laporan malam terkirim ke grup.' : `Belum terkirim: ${d.detail || d.skipped || 'gagal'}`)
+    } catch (e) { setMsg(e.message) }
+    setBusy('')
+  }
+
   return (
     <div className="space-y-4">
       <div className="card p-4 sm:p-5 space-y-3">
@@ -82,11 +99,25 @@ export default function WaGroupPanel() {
                 <button type="button" disabled={!!busy} onClick={() => setConfirmTest(true)} className="btn-secondary text-sm">
                   {busy === 'test' ? 'Mengirim...' : 'Kirim tes ke grup'}
                 </button>
+                <button type="button" disabled={!!busy} onClick={previewEvening} className="btn-secondary text-sm">
+                  {busy === 'evening-preview' ? 'Menyusun...' : 'Kirim laporan malam sekarang'}
+                </button>
                 <button type="button" disabled={!!busy} onClick={clear} className="text-sm text-red-600 px-2 py-2 hover:underline">
                   Matikan grup
                 </button>
               </>
             )}
+          </div>
+        )}
+
+        {selected && evening && (
+          <div className="space-y-3 border-t border-gray-100 pt-3">
+            <p className="text-sm text-gray-700">Kirim laporan ini ke grup &quot;{selected.name}&quot;? Datanya diperbarui lagi saat dikirim. WA pribadi atasan tidak dikirim ulang.</p>
+            <pre className="whitespace-pre-wrap break-words font-sans text-sm text-gray-800 bg-gray-50 rounded-xl p-3">{evening}</pre>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={!!busy} onClick={sendEvening} className="btn-primary text-sm">{busy === 'evening-send' ? 'Mengirim...' : 'Ya, kirim ke grup'}</button>
+              <button type="button" disabled={!!busy} onClick={() => setEvening('')} className="btn-secondary text-sm">Batal</button>
+            </div>
           </div>
         )}
       </div>
