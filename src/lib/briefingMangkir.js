@@ -21,7 +21,7 @@ export function mangkirMessage(people) {
   return [
     `*Status briefing hari ini masih Mangkir (${people.length} orang)*`,
     ...lists,
-    `Sedang event, shooting, sakit, atau izin? Kabari ${HRD_CONTACT} hari ini supaya statusnya diubah.`,
+    `Jika ada data yang belum benar, misalnya kamu sedang event, shooting, sakit, atau izin, silakan hubungi ${HRD_CONTACT} hari ini supaya statusnya diperbaiki.`,
     `Selama status belum Event atau Shooting, batas laporan sore tetap ${EVENING_DEADLINE_HOUR_WIB}.00 WIB.`,
   ].join('\n\n')
 }
