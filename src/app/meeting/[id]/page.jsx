@@ -18,26 +18,20 @@ import { useMeetingEmoji } from '@/components/useMeetingEmoji'
 import MeetingMicHelp from '@/components/MeetingMicHelp'
 import ShareViewSwitch from '@/components/ShareViewSwitch'
 import { checkMicrophone } from '@/lib/micCheck'
+import { ChevronLeftIcon } from '@heroicons/react/24/outline'
+import { Section } from '@/components/MyTasksLayout'
+import { useNow } from '@/components/useNow'
+import { clockWIB, dayTitle, dayWIB, endOf, meetingPhase, meetingWindow } from '@/lib/meetingTime'
 
 export const dynamic = 'force-dynamic'
 
 const PING_MS = 60 * 1000
 
-function formatWhen(iso) {
-  const d = new Date(iso)
-  const day = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' })
-  const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
-  return `${day}, ${time} WIB`
-}
-
-function timeWIB(iso) {
-  return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
-}
-
 export default function MeetingRoomPage() {
   const { id } = useParams()
   const { data: session, status: authStatus } = useSession()
   const router = useRouter()
+  const now = useNow()
   const [meeting, setMeeting] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [phase, setPhase] = useState('lobby') // lobby | joining | meeting
@@ -298,90 +292,122 @@ export default function MeetingRoomPage() {
     )
   }
 
+  const roomPhase = meeting ? meetingPhase(meeting, now) : null
+  const roomOpen = !!roomPhase && roomPhase !== 'soon' && roomPhase !== 'ended'
   const attended = meeting?.participants.filter(p => p.joinedAt) || []
+  const waiting = meeting?.participants.filter(p => !p.joinedAt) || []
+  const day = meeting && dayTitle(dayWIB(meeting.startAt), now)
+  const canEdit = !!meeting?.canManage && roomPhase !== 'ended'
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-      <main className="mx-auto max-w-2xl space-y-4 px-4 py-4">
-        <Link href="/meeting" className="text-sm font-semibold text-brand-700 hover:underline">‹ Semua meeting</Link>
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
+        <Link href="/meeting" className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-brand-600 hover:underline sm:min-h-0">
+          <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />Semua meeting
+        </Link>
 
-        {loadError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</p>}
-        {!meeting && !loadError && <p className="text-center text-sm text-gray-500">Memuat…</p>}
+        {loadError && <p role="alert" className="mt-4 text-sm font-medium text-red-700">{loadError}</p>}
+        {!meeting && !loadError && <p role="status" className="mt-4 text-sm text-gray-600">Memuat meeting…</p>}
 
         {meeting && (
           <>
-            <div className="rounded-2xl bg-brand-700 p-5 text-white">
-              <h1 className="text-lg font-bold">{meeting.title}</h1>
-              <p className="mt-1 text-sm text-brand-100">{formatWhen(meeting.startAt)} · {meeting.durationMin} menit</p>
-              <p className="mt-0.5 text-sm text-brand-100">Dibuat {meeting.isCreator ? 'kamu' : meeting.createdByName}</p>
-            </div>
+            <header className="mt-2">
+              <h1 className="break-words text-2xl font-extrabold tracking-tight text-ink sm:text-[28px] sm:leading-9">{meeting.title}</h1>
+              <p className="mt-1 text-sm leading-6 text-gray-600 sm:text-[15px]">
+                Dibuat {meeting.isCreator ? 'kamu' : meeting.createdByName}{meeting.presentasi ? ', dengan Mode Presentasi' : ''}
+              </p>
+            </header>
 
-            {joinError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{joinError}</p>}
+            <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
+              <aside className="min-w-0 lg:order-last">
+                <div className="card p-5">
+                  <p className="text-sm font-semibold text-ink">{day.name}, <span className="font-normal text-gray-600">{day.date}</span></p>
+                  <p className="mt-1 text-[32px] font-extrabold leading-10 tracking-tight tabular-nums text-ink">
+                    {clockWIB(meeting.startAt)}<span className="ml-2 text-sm font-normal tracking-normal text-gray-600">sampai {clockWIB(endOf(meeting))} WIB</span>
+                  </p>
+                  {roomOpen ? (
+                    <button type="button" onClick={join} className="btn-primary mt-4 min-h-[48px] w-full">Masuk ruang</button>
+                  ) : (
+                    <p className="mt-4 border-t border-gray-200 pt-4 text-sm leading-6 text-gray-600">
+                      {roomPhase === 'ended'
+                        ? 'Meeting ini sudah selesai dan ruangnya ditutup.'
+                        : <>Ruang dibuka pukul <strong className="font-semibold text-ink">{clockWIB(meetingWindow(meeting).opensAt)} WIB</strong>, 15 menit sebelum mulai. Tombol masuk muncul sendiri di sini.</>}
+                    </p>
+                  )}
+                  {roomOpen && <p className="mt-2.5 text-[13px] leading-5 text-gray-600">{ROOM_NOTE[roomPhase]}</p>}
+                  {joinError && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{joinError}</p>}
+                </div>
 
-            <div>
-              <button type="button" onClick={join} disabled={!meeting.open}
-                className="block w-full rounded-xl bg-brand-600 py-3 text-center text-sm font-bold text-white hover:bg-brand-700 disabled:bg-gray-300 disabled:text-gray-600">
-                {meeting.open ? 'Masuk Meeting' : meeting.ended ? 'Meeting sudah selesai' : 'Ruang dibuka 15 menit sebelum mulai'}
-              </button>
-            </div>
-
-            <div className="card p-4">
-              <p className="text-sm font-semibold text-gray-800">Peserta ({meeting.participants.length}) · {attended.length} sudah masuk</p>
-              <ul className="mt-2 divide-y divide-gray-100">
-                {meeting.participants.map(p => (
-                  <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm text-gray-900">{p.name}</span>
-                      {p.jobTitle && <span className="block truncate text-xs text-gray-500">{p.jobTitle}</span>}
-                    </span>
-                    <span className={`shrink-0 text-xs font-semibold ${p.joinedAt ? 'text-green-700' : 'text-gray-400'}`}>
-                      {p.joinedAt ? `Masuk ${timeWIB(p.joinedAt)}` : 'Belum masuk'}
-                    </span>
-                  </li>
+                {canEdit && (confirmCancel ? (
+                  <div className="mt-5">
+                    <p className="text-sm font-semibold text-ink">Batalkan meeting ini?</p>
+                    <p className="mt-0.5 text-sm text-gray-600">Meeting hilang dari daftar semua peserta.</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button type="button" onClick={cancelMeeting} disabled={canceling} className="min-h-[44px] rounded-xl bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+                        {canceling ? 'Membatalkan…' : 'Ya, batalkan'}
+                      </button>
+                      <button type="button" onClick={() => setConfirmCancel(false)} disabled={canceling} className="btn-secondary min-h-[44px]">Jangan batalkan</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setConfirmCancel(true)} className="mt-2 min-h-[44px] text-sm font-semibold text-red-700 hover:underline">
+                    Batalkan meeting
+                  </button>
                 ))}
-              </ul>
+              </aside>
+
+              <Section
+                title={`Peserta (${meeting.participants.length})`}
+                aside={canEdit && !adding && (
+                  <button type="button" onClick={() => { setAdding(true); setAddedNote('') }} className="btn-secondary min-h-[44px] sm:min-h-0">Tambah peserta</button>
+                )}
+              >
+                {addedNote && <p role="status" className="mb-3 text-sm font-semibold text-green-800">{addedNote}</p>}
+                {adding && (
+                  <div className="card mb-5 space-y-4 p-4 sm:p-5">
+                    <MeetingPeoplePicker value={newPeople} onChange={setNewPeople} exclude={meeting.participants.map(p => p.id)} />
+                    {addError && <p role="alert" className="text-sm font-medium text-red-700">{addError}</p>}
+                    <div className="flex gap-2">
+                      <button type="button" onClick={addPeople} disabled={addBusy} className="btn-primary min-h-[44px]">{addBusy ? 'Menyimpan…' : 'Undang'}</button>
+                      <button type="button" onClick={() => { setAdding(false); setAddError('') }} disabled={addBusy} className="btn-secondary min-h-[44px]">Batal</button>
+                    </div>
+                  </div>
+                )}
+                <div className="card divide-y divide-gray-200">
+                  {attended.length > 0 && <PeopleList title="Sudah masuk" people={attended} />}
+                  {waiting.length > 0 && <PeopleList title={attended.length > 0 ? 'Belum masuk' : 'Diundang'} people={waiting} />}
+                </div>
+              </Section>
             </div>
-
-            {addedNote && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">{addedNote}</p>}
-
-            {meeting.canManage && !meeting.ended && (
-              adding ? (
-                <div className="card space-y-3 p-4">
-                  <p className="text-sm font-semibold text-gray-900">Tambah peserta</p>
-                  <MeetingPeoplePicker value={newPeople} onChange={setNewPeople} exclude={meeting.participants.map(p => p.id)} />
-                  {addError && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{addError}</p>}
-                  <div className="flex gap-2">
-                    <button type="button" onClick={addPeople} disabled={addBusy} className="btn-primary">{addBusy ? 'Menyimpan…' : 'Undang'}</button>
-                    <button type="button" onClick={() => { setAdding(false); setAddError('') }} disabled={addBusy} className="btn-secondary">Batal</button>
-                  </div>
-                </div>
-              ) : (
-                <button type="button" onClick={() => { setAdding(true); setAddedNote('') }} className="btn-secondary w-full">Tambah peserta</button>
-              )
-            )}
-
-            {meeting.canManage && !meeting.ended && (
-              confirmCancel ? (
-                <div className="card space-y-2 p-4">
-                  <p className="text-sm font-semibold text-gray-900">Batalkan meeting ini?</p>
-                  <p className="text-sm text-gray-600">Meeting hilang dari daftar semua peserta.</p>
-                  <div className="flex gap-2">
-                    <button type="button" onClick={cancelMeeting} disabled={canceling} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
-                      {canceling ? 'Membatalkan…' : 'Ya, batalkan'}
-                    </button>
-                    <button type="button" onClick={() => setConfirmCancel(false)} disabled={canceling} className="btn-secondary">Tidak</button>
-                  </div>
-                </div>
-              ) : (
-                <button type="button" onClick={() => setConfirmCancel(true)} className="block w-full text-center text-sm font-semibold text-red-700 hover:underline">
-                  Batalkan meeting
-                </button>
-              )
-            )}
           </>
         )}
       </main>
     </div>
+  )
+}
+
+const ROOM_NOTE = {
+  ready: 'Ruang sudah dibuka. Meeting belum mulai.',
+  live: 'Meeting sedang berlangsung.',
+  over: 'Jadwalnya sudah lewat, ruang masih dibuka sebentar.',
+}
+
+function PeopleList({ title, people }) {
+  return (
+    <section className="px-4 py-4 sm:px-5">
+      <h3 className="text-sm font-bold text-ink">{title} <span className="font-normal text-gray-500">{people.length} orang</span></h3>
+      <ul className="mt-1.5 grid gap-x-10 sm:grid-cols-2">
+        {people.map(p => (
+          <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+            <span className="min-w-0">
+              <span className="block truncate text-[15px] font-medium leading-snug text-gray-900">{p.name}</span>
+              {p.jobTitle && <span className="block truncate text-[13px] leading-5 text-gray-500">{p.jobTitle}</span>}
+            </span>
+            {p.joinedAt && <span className="shrink-0 text-[13px] tabular-nums text-gray-600">{clockWIB(p.joinedAt)}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
