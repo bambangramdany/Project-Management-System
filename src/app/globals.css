@@ -138,3 +138,21 @@ body:not(:has([data-app-header])) {
     font-size: 16px !important;
   }
 }
+
+/* Emoji melayang di ruang meeting (MeetingEmoji.jsx). Durasi sama dengan FLOAT_MS di useMeetingEmoji.js. */
+.meeting-emoji {
+  animation: meeting-emoji-float 3.5s ease-out forwards;
+}
+@keyframes meeting-emoji-float {
+  0% { transform: translateY(20px) scale(0.5); opacity: 0; }
+  12% { transform: translateY(0) scale(1.15); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateY(-240px) scale(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meeting-emoji { animation-name: meeting-emoji-fade; }
+  @keyframes meeting-emoji-fade {
+    0%, 100% { opacity: 0; }
+    10%, 80% { opacity: 1; }
+  }
+}
