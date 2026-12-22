@@ -8,11 +8,12 @@ export const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni'
 export const DAYS_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 
 // Warna mengikuti garis warna divisi di aplikasi (Tugas Saya → Update Tim)
+// tint + ink = latar muda dan teks gelap di halaman kalender; fill = warna penuh di gambar unduhan dan penanda kecil
 export const DIVISION_STYLE = {
-  EVENT:    { label: 'Event (EO)',        fill: '#3b82f6', soft: '#eff6ff', text: '#1d4ed8' },
-  PH:       { label: 'Production House', fill: '#f59e0b', soft: '#fffbeb', text: '#b45309' },
-  CREATIVE: { label: 'Creative',          fill: '#8b5cf6', soft: '#f5f3ff', text: '#6d28d9' },
-  OTHER:    { label: 'Lainnya',           fill: '#6b7280', soft: '#f9fafb', text: '#374151' },
+  EVENT:    { label: 'Event (EO)',        fill: '#3b82f6', text: '#1d4ed8', tint: '#dbeafe', ink: '#1e3a8a' },
+  PH:       { label: 'Production House', fill: '#f59e0b', text: '#b45309', tint: '#fde9b3', ink: '#713f12' },
+  CREATIVE: { label: 'Creative',          fill: '#8b5cf6', text: '#6d28d9', tint: '#e4dcfd', ink: '#4c1d95' },
+  OTHER:    { label: 'Lainnya',           fill: '#6b7280', text: '#374151', tint: '#e5e7eb', ink: '#1f2937' },
 }
 export const divStyle = d => DIVISION_STYLE[d] || DIVISION_STYLE.OTHER
 
@@ -66,6 +67,11 @@ export function layoutWeeks(grid, events) {
     return { ...w, bars, laneCount: lanes.length }
   })
 }
+
+// Acara lebih dari 14 hari ditulis sekali di atas kalender supaya tidak menutupi setiap minggu
+const LONG_DAYS = 14
+export const daySpan = ev => Math.round((Date.parse(ev.end) - Date.parse(ev.start)) / 86400000) + 1
+export const isLongEvent = ev => daySpan(ev) > LONG_DAYS
 
 /** Teks acara: nama acara tanpa awalan nama klien ("Midea - Town Hall" → "Town Hall"). */
 export function eventTitle(ev) {
