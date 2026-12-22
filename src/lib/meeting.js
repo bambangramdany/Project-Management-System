@@ -2,15 +2,12 @@ import { prisma } from '@/lib/prisma'
 import { isDireksi, startOfTodayWIB } from '@/lib/briefing'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { sendPushToUsers } from '@/lib/push'
+import { DURATIONS, meetingWindow } from '@/lib/meetingTime'
 
 // Meeting selain Morning Briefing (menu Meeting). Ruang JaaS yang sama, satu ruang per meeting.
 // Hanya peserta yang diundang (dan pembuatnya) yang bisa masuk; Owner bisa masuk semua.
 
 export const MEETING_CREATOR_ROLES = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER']
-export const DURATIONS = [30, 60, 90, 120]
-// Ruang bisa dimasuki dari 15 menit sebelum mulai sampai 30 menit setelah jadwal selesai.
-const OPEN_BEFORE_MS = 15 * 60 * 1000
-const OPEN_AFTER_MS = 30 * 60 * 1000
 const MAX_PING_GAP_SECONDS = 90
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 
@@ -54,11 +51,6 @@ export async function ensureMeetingTables() {
 
 export function canCreateMeeting(user) {
   return !!user && !user.impersonating && MEETING_CREATOR_ROLES.includes(user.role)
-}
-
-export function meetingWindow(m) {
-  const start = new Date(m.startAt).getTime()
-  return { opensAt: start - OPEN_BEFORE_MS, closesAt: start + m.durationMin * 60 * 1000 + OPEN_AFTER_MS }
 }
 
 export function meetingRoomName(id) {
