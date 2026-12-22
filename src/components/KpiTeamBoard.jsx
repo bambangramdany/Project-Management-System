@@ -33,12 +33,12 @@ function groupItems(items) {
   return grouped
 }
 
-export default function KpiTeamBoard({ team, session, period, onPeriodChange }) {
+export default function KpiTeamBoard({ team, session, period, onPeriodChange, initialUserId = null }) {
   const myId = session?.user?.id
   const [existing, setExisting] = useState([])
   const [loadState, setLoadState] = useState('loading') // loading | ready | error
   const [criteriaMap, setCriteriaMap] = useState({})
-  const [selectedId, setSelectedId] = useState(null)
+  const [selectedId, setSelectedId] = useState(initialUserId)
   const [activeGroup, setActiveGroup] = useState('individu')
   const [scores, setScores] = useState({})     // userId -> { kpiKey: score }
   const [comments, setComments] = useState({}) // userId -> { kpiKey: text }
@@ -163,12 +163,12 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange }) 
     const order = []
     const map = {}
     team.forEach(u => {
-      const label = roleLabelOf(u)
+      const label = u.id === myId ? 'Penilaian Diri' : roleLabelOf(u)
       if (!map[label]) { map[label] = []; order.push(label) }
       map[label].push(u)
     })
     return order.map(label => ({ label, people: map[label] }))
-  }, [team])
+  }, [team, myId])
 
   // ---- Aksi ----
   function pick(id) {
@@ -261,7 +261,7 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange }) 
                 <span className="text-5xl leading-none font-extrabold tracking-tight">
                   {doneCount}<span className="text-2xl font-semibold text-brand-300">/{scorable.length}</span>
                 </span>
-                <span className="text-[15px] text-brand-200">anggota sudah dinilai</span>
+                <span className="text-[15px] text-brand-200">orang sudah dinilai</span>
               </div>
               <div className="flex gap-1.5" aria-hidden="true">
                 {barSegments.map((s, i) => (
@@ -284,7 +284,7 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange }) 
 
       <div className="flex flex-wrap items-start gap-6">
         {/* Daftar anggota */}
-        <nav aria-label="Anggota tim" className="flex-1 basis-[340px] lg:max-w-[420px] flex flex-col gap-5">
+        <nav aria-label="Orang yang dinilai" className="flex-1 basis-[340px] lg:max-w-[420px] flex flex-col gap-5">
           {groups.map(g => (
             <div key={g.label} className="flex flex-col gap-1">
               <h2 className="ml-3 mb-0.5 text-[13px] font-semibold text-gray-500">{g.label}</h2>

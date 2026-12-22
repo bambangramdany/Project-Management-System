@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { isScoredKpi } from '@/lib/constants'
 import { loadAbsences } from '@/lib/absence'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
@@ -112,7 +113,7 @@ export async function GET(req) {
   })
 
   const kpiMap = {}
-  kpiScores.forEach(k => {
+  kpiScores.filter(isScoredKpi).forEach(k => {
     if (!kpiMap[k.userId]) kpiMap[k.userId] = []
     kpiMap[k.userId].push(k)
   })

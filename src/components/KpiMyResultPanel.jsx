@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { getKpiByRole, KPI_GROUPS, KPI_SCORE_LABEL, MASUKAN_PREFIX, resolveKpiPeriod } from '@/lib/constants'
+import { getKpiByRole, KPI_GROUPS, KPI_SCORE_LABEL, MASUKAN_PREFIX, isScoredKpi, resolveKpiPeriod } from '@/lib/constants'
 import KpiEvaluationCard from '@/components/KpiEvaluationCard'
 
 const GROUP_ORDER = ['individu', 'tim', 'leadership', 'role']
@@ -79,7 +79,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
       <p className="text-sm font-medium">Belum ada penilaian untuk periode ini</p>
       {onSelfAssess
         ? <button onClick={onSelfAssess} className="text-xs text-brand-600 underline hover:text-brand-800">Isi self-assessment sekarang</button>
-        : <p className="text-xs">Isi self-assessment di tab "Nilai Tim" dan tunggu supervisor mengisi penilaian mereka.</p>
+        : <p className="text-xs">Isi self-assessment di tab "KPI Bulanan" dan tunggu supervisor mengisi penilaian mereka.</p>
       }
     </div>
   )
@@ -88,7 +88,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
 
   // Split by evaluator: self vs supervisors
   const selfRecords = assessments.filter(a => a.evaluatorId === session.user.id)
-  const supRecords  = assessments.filter(a => a.evaluatorId !== session.user.id && !a.kpiKey.startsWith(MASUKAN_PREFIX))
+  const supRecords  = assessments.filter(a => a.evaluatorId !== session.user.id && isScoredKpi(a))
   const masukanRecords = assessments.filter(a => a.kpiKey.startsWith(MASUKAN_PREFIX) && a.evaluatorId !== session.user.id)
 
   // Build score maps: key → score
