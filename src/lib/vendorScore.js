@@ -43,7 +43,7 @@ function withoutDuplicates(vendors) {
  * @param {{ users: {id, name, role}[], vendors: object[], ratings: {vendorId, createdById, createdAt}[], since?: Date|null }} q
  *   vendors harus berisi semua vendor (bukan hanya sejak `since`) supaya duplikat dikenali.
  * @returns semua `users` terurut dari skor tertinggi. Skor seri mendapat peringkat yang sama, skor 0 rank null.
- *   topScore = skor tertinggi, topCount = vendor terbanyak (semua yang seri ikut ditandai).
+ *   topScore = skor tertinggi, topCount = vendor terbanyak. Hanya ditandai kalau pemegangnya satu orang.
  */
 export function rankVendorContributors({ users, vendors, ratings, since = null }) {
   const inPeriod = d => !since || new Date(d) >= since
@@ -69,9 +69,11 @@ export function rankVendorContributors({ users, vendors, ratings, since = null }
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'id'))
 
   const maxCount = Math.max(0, ...list.map(r => r.vendorCount))
+  const soleTop = list.filter(r => r.score === list[0].score).length === 1
+  const soleCount = list.filter(r => r.vendorCount === maxCount).length === 1
   return list.map(r => {
     const rank = r.score > 0 ? list.findIndex(x => x.score === r.score) + 1 : null
-    return { ...r, rank, topScore: rank === 1, topCount: maxCount > 0 && r.vendorCount === maxCount }
+    return { ...r, rank, topScore: soleTop && rank === 1, topCount: soleCount && maxCount > 0 && r.vendorCount === maxCount }
   })
 }
 
