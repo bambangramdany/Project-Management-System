@@ -13,6 +13,8 @@ import { useJitsiExtras } from '@/components/useJitsiExtras'
 import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
 import { leaveJitsi, watchDuplicateSessions } from '@/lib/jitsiSession'
 import MeetingBarButton from '@/components/MeetingBarButton'
+import { MeetingEmojiButton, MeetingEmojiLayer } from '@/components/MeetingEmoji'
+import { useMeetingEmoji } from '@/components/useMeetingEmoji'
 import MeetingMicHelp from '@/components/MeetingMicHelp'
 import ShareViewSwitch from '@/components/ShareViewSwitch'
 import { checkMicrophone } from '@/lib/micCheck'
@@ -57,6 +59,7 @@ export default function MeetingRoomPage() {
   const [reconnecting, setReconnecting] = useState(false)
   const wrapperRef = useRef(null)
   const extras = useJitsiExtras(wrapperRef)
+  const emoji = useMeetingEmoji()
   const presentasi = usePresentasi({ endpoint: `/api/meetings/${id}/presentasi`, enabled: phase === 'meeting' && !!meeting?.presentasi, apiRef, user: session?.user })
 
   useEffect(() => {
@@ -146,6 +149,7 @@ export default function MeetingRoomPage() {
     })
     apiRef.current = api
     extras.attach(api)
+    emoji.attachEmoji(api)
     watchDuplicateSessions(api)
     // Gulir papan presentasi dari pemimpin, lewat jalur data ruang meeting (cepat)
     api.addListener('endpointTextMessageReceived', presentasi.handleEndpointMessage)
@@ -168,6 +172,7 @@ export default function MeetingRoomPage() {
   async function join() {
     setJoinError('')
     setPhase('joining')
+    emoji.unlockSound()
     try {
       const r = await fetch(`/api/meetings/${id}/token`, { method: 'POST' })
       const data = await r.json().catch(() => ({}))
@@ -255,7 +260,7 @@ export default function MeetingRoomPage() {
     const boardVisible = presActive && !hideBoard && !extras.big
     return (
       <div ref={wrapperRef} className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
-        <div className="flex flex-nowrap items-center gap-1.5 px-3 py-2 text-white sm:gap-2">
+        <div className="relative z-20 flex flex-nowrap items-center gap-1.5 px-3 py-2 text-white sm:gap-2">
           <p className="mr-auto min-w-0 truncate text-[13px] font-semibold sm:text-sm">{meeting?.title || 'Meeting'}</p>
           {presOn && canPresentState && !presActive && (
             <MeetingBarButton label="Mulai presentasi" short="Presentasi" onClick={() => sendPresentasi({ action: 'start' })} />
@@ -266,6 +271,7 @@ export default function MeetingRoomPage() {
             <MeetingBarButton label={hideBoard ? 'Tampilkan papan' : 'Sembunyikan papan'} short={hideBoard ? 'Buka papan' : 'Tutup papan'} onClick={() => setHideBoard(v => !v)} />
           ))}
           {extras.sharing && <ShareViewSwitch view={extras.shareView} onChange={extras.setShareView} className="hidden sm:flex" />}
+          <MeetingEmojiButton onSend={emoji.sendEmoji} cooling={emoji.cooling} disabled={phase !== 'meeting'} />
           <MeetingBarButton label={extras.big ? 'Kecilkan layar' : 'Layar penuh'} short={extras.big ? 'Kecil' : 'Penuh'} onClick={extras.toggleBig} disabled={phase !== 'meeting'} />
           <MeetingBarButton label={reconnecting ? 'Menyambung…' : 'Sambung ulang suara'} short={reconnecting ? 'Menyambung…' : 'Ulang suara'} onClick={reconnectAudio} disabled={reconnecting || phase !== 'meeting'} />
           <MeetingBarButton label="Keluar" onClick={exitMeeting} />
@@ -285,6 +291,7 @@ export default function MeetingRoomPage() {
         )}
         <div ref={containerRef} className="relative min-h-0 flex-1">
           {phase === 'joining' && <p className="p-6 text-center text-sm text-white/70">Menyiapkan ruang meeting…</p>}
+          <MeetingEmojiLayer floating={emoji.floating} />
           <JitsiChatToast toast={extras.toast} onOpen={extras.openChat} onClose={extras.dismissToast} />
         </div>
       </div>

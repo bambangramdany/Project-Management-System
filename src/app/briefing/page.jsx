@@ -12,6 +12,8 @@ import { useLockPageScroll } from '@/components/useLockPageScroll'
 import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
 import { leaveJitsi, watchDuplicateSessions } from '@/lib/jitsiSession'
 import MeetingBarButton from '@/components/MeetingBarButton'
+import { MeetingEmojiButton, MeetingEmojiLayer } from '@/components/MeetingEmoji'
+import { useMeetingEmoji } from '@/components/useMeetingEmoji'
 import MeetingMicHelp from '@/components/MeetingMicHelp'
 import ShareViewSwitch from '@/components/ShareViewSwitch'
 import { checkMicrophone } from '@/lib/micCheck'
@@ -48,6 +50,7 @@ export default function BriefingPage() {
   const [reconnecting, setReconnecting] = useState(false)
   const wrapperRef = useRef(null)
   const extras = useJitsiExtras(wrapperRef)
+  const emoji = useMeetingEmoji()
   const presentasi = usePresentasi({ endpoint: '/api/briefing/presentasi', enabled: phase === 'meeting', apiRef, user: session?.user })
 
   useEffect(() => {
@@ -153,6 +156,7 @@ export default function BriefingPage() {
     })
     apiRef.current = api
     extras.attach(api)
+    emoji.attachEmoji(api)
     watchDuplicateSessions(api)
     // Gulir papan presentasi dari pemimpin, lewat jalur data ruang meeting (cepat)
     api.addListener('endpointTextMessageReceived', presentasi.handleEndpointMessage)
@@ -176,6 +180,7 @@ export default function BriefingPage() {
   async function join() {
     setJoinError('')
     setPhase('joining')
+    emoji.unlockSound()
     try {
       const r = await fetch('/api/briefing/token', { method: 'POST' })
       const data = await r.json().catch(() => ({}))
@@ -227,7 +232,7 @@ export default function BriefingPage() {
     const boardVisible = presActive && !hideBoard && !extras.big
     return (
       <div ref={wrapperRef} className="fixed inset-0 z-[70] flex flex-col bg-ink" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', overscrollBehavior: 'none' }}>
-        <div className="flex flex-nowrap items-center gap-1.5 px-3 py-2 text-white sm:gap-2">
+        <div className="relative z-20 flex flex-nowrap items-center gap-1.5 px-3 py-2 text-white sm:gap-2">
           <p className="mr-auto min-w-0 truncate text-[13px] font-semibold sm:text-sm">Morning Briefing WTM</p>
           {canPresentState && !presActive && (
             <MeetingBarButton label="Mulai presentasi" short="Presentasi" onClick={() => sendPresentasi({ action: 'start' })} />
@@ -238,6 +243,7 @@ export default function BriefingPage() {
             <MeetingBarButton label={hideBoard ? 'Tampilkan papan' : 'Sembunyikan papan'} short={hideBoard ? 'Buka papan' : 'Tutup papan'} onClick={() => setHideBoard(v => !v)} />
           ))}
           {extras.sharing && <ShareViewSwitch view={extras.shareView} onChange={extras.setShareView} className="hidden sm:flex" />}
+          <MeetingEmojiButton onSend={emoji.sendEmoji} cooling={emoji.cooling} disabled={phase !== 'meeting'} />
           <MeetingBarButton label={extras.big ? 'Kecilkan layar' : 'Layar penuh'} short={extras.big ? 'Kecil' : 'Penuh'} onClick={extras.toggleBig} disabled={phase !== 'meeting'} />
           <MeetingBarButton label={reconnecting ? 'Menyambung…' : 'Sambung ulang suara'} short={reconnecting ? 'Menyambung…' : 'Ulang suara'} onClick={reconnectAudio} disabled={reconnecting || phase !== 'meeting'} />
           <MeetingBarButton label="Keluar" onClick={exitMeeting} />
@@ -259,6 +265,7 @@ export default function BriefingPage() {
           {phase === 'joining' && (
             <div className="absolute inset-0 flex items-center justify-center text-sm text-white/80">Menyambungkan ke ruang briefing…</div>
           )}
+          <MeetingEmojiLayer floating={emoji.floating} />
           <JitsiChatToast toast={extras.toast} onOpen={extras.openChat} onClose={extras.dismissToast} />
         </div>
       </div>

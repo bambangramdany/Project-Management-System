@@ -10,14 +10,11 @@ export function isPhoneScreen() {
 }
 
 // Di HP share layar tidak jalan dengan baik, jadi tombolnya tidak ditampilkan.
-// Emoji (dengan suara) punya tombol sendiri di toolbar bawah, tidak di menu titik tiga:
-// kalau di menu titik tiga, baris emoji menutupi pilihan lain saat papan presentasi terbuka.
 // Sisanya (Tampilan ubin, Bagikan video, Angkat tangan, Pengaturan) ada di menu titik tiga.
-const PHONE_TOOLBAR = [...JITSI_TOOLBAR.filter(b => b !== 'desktop'), 'reactions']
+const PHONE_TOOLBAR = JITSI_TOOLBAR.filter(b => b !== 'desktop')
 const PHONE_MAIN_BUTTONS = [
-  ['microphone', 'camera', 'chat', 'reactions', 'participants-pane', 'tileview'],
-  ['microphone', 'camera', 'chat', 'reactions', 'participants-pane'],
-  ['microphone', 'camera', 'chat', 'reactions'],
+  ['microphone', 'camera', 'chat', 'participants-pane', 'tileview'],
+  ['microphone', 'camera', 'chat', 'participants-pane'],
   ['microphone', 'camera', 'chat'],
 ]
 
@@ -31,6 +28,8 @@ export function jitsiConfigOverwrite(subject) {
     subject,
     readOnlyName: true,
     disableInviteFunctions: true,
+    // Emoji bawaan Jitsi selalu ikut masuk kolom chat. Diganti tombol emoji kita (useMeetingEmoji).
+    disableReactions: true,
     toolbarButtons: phone ? PHONE_TOOLBAR : JITSI_TOOLBAR,
     // Toolbar bawah selalu tampil, tidak hilang sendiri.
     toolbarConfig: { alwaysVisible: true, autoHideWhileChatIsOpen: false },
