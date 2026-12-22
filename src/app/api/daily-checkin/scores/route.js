@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { summarizeCheckins, morningStatus, eveningStatus } from '@/lib/checkinTime'
 import { loadEventDays } from '@/lib/eventDay'
+import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { isWorkDay } from '@/lib/holidays'
 
@@ -53,21 +54,20 @@ export async function GET(req) {
     d.setUTCDate(d.getUTCDate() + 1)
   }
 
-  const totalDays = workDays.length || 1
-
   const records = await prisma.dailyCheckIn.findMany({
     where: { userId, date: { gte: startDate, lt: endDate } },
   })
 
   const eventDays = (await loadEventDays({ from: startDate, to: today, userIds: [userId] })).get(userId)
-  const sum = summarizeCheckins(workDays, records, eventDays)
+  const absences = (await loadAbsences({ from: startDate, to: today, userIds: [userId] })).get(userId)
+  const sum = summarizeCheckins(workDays, records, eventDays, absences)
   const byDate = Object.fromEntries(records.map(r => [r.date, r]))
   const mo = sum.morning, ev = sum.evening
   const morningPct = mo.score
   const eveningPct = ev.score
 
   return NextResponse.json({
-    userId, period, workDays: totalDays,
+    userId, period, workDays: sum.totalDays,
     morning: {
       onTime: mo.onTime, late: mo.late, excused: mo.excused, missed: mo.missed,
       pct: morningPct,
@@ -79,7 +79,7 @@ export async function GET(req) {
       kpiScore: toKpiScale(eveningPct),   // 1–5
     },
     // Data harian untuk grafik mini
-    daily: workDays.map(wd => {
+    daily: workDays.filter(wd => !absences?.has(wd)).map(wd => {
       const rec = byDate[wd]
       const ms = morningStatus(rec), es = eveningStatus(rec, !!eventDays?.has(wd))
       return {

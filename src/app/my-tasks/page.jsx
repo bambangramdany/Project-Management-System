@@ -588,7 +588,8 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
   const hasEvening = !!checkIn?.eveningAt || submitted
   // Hari libur (Sabtu/Minggu, libur nasional, cuti bersama — dari API) tidak ada check-in pagi maupun sore
   // Lewat tengah malam setelah event/syuting, kartu masih milik hari event walau sekarang sudah Sabtu
-  const isHoliday = checkIn?.isWorkDay === false || (!checkIn?.afterMidnight && [0, 6].includes(new Date().getDay()))
+  // Cuti/ganti hari dari aplikasi HRD diperlakukan sama: tidak ada check-in
+  const isHoliday = checkIn?.isWorkDay === false || !!checkIn?.onLeave || (!checkIn?.afterMidnight && [0, 6].includes(new Date().getDay()))
   // Kartu sore tampil di hari kerja: form bila belum konfirmasi, status + jam bila sudah (juga setelah halaman dimuat ulang).
   // Di hari libur hanya tampil bila ternyata sudah konfirmasi.
   const showEvening = !!checkIn && (!isHoliday || hasEvening)
@@ -659,6 +660,11 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
 
   return (
     <div className="space-y-2">
+      {checkIn.onLeave && (
+        <div className="rounded-2xl px-4 py-2.5 bg-gray-50 border border-gray-200">
+          <p className="text-sm text-gray-700">Kamu tercatat cuti atau ganti hari di aplikasi HRD hari ini, jadi tidak perlu check-in atau laporan sore.</p>
+        </div>
+      )}
       {!isHoliday && (
         !hasMorning ? (
           // Check-in pagi tercatat otomatis saat masuk ruang Morning Briefing (ubin di bawah).
@@ -1949,7 +1955,7 @@ function MyTasksPageBody() {
     const myPending      = myItems.filter(i => !i.hasTodayUpdate)
     const teamItems      = data.groups.flatMap(g => g.items)
     const teamDone       = teamItems.filter(i => i.hasTodayUpdate).length
-    const teamLate       = teamItems.filter(i => !i.hasTodayUpdate && !i.onEventDay).length // tanpa yang sedang event/syuting
+    const teamLate       = teamItems.filter(i => !i.hasTodayUpdate && !i.onEventDay && !i.onLeave).length // tanpa yang sedang event/syuting atau cuti
     const mySharing      = sharingSessions.filter(s => s.userId === session?.user?.id)
     const dailyItems = myItems.filter(i => i.kind === 'task' || !i.timing || i.timing === 'daily')
     const ownerAllTasksDone = dailyItems.length === 0 || dailyItems.every(i => i.hasTodayUpdate)
@@ -2275,7 +2281,7 @@ function MyTasksPageBody() {
                 ) : (
                   <>
                     <p className="text-2xl font-black">{pendingCount} <span className="text-lg font-bold text-brand-200">tugas perlu update</span></p>
-                    <p className="text-xs text-brand-200 mt-0.5">{checkIn?.eventDay ? eventDayNote(checkIn) : 'Update sebelum pukul 21:00 WIB'}</p>
+                    <p className="text-xs text-brand-200 mt-0.5">{checkIn?.onLeave ? 'Sedang cuti atau ganti hari, tidak wajib update hari ini' : checkIn?.eventDay ? eventDayNote(checkIn) : 'Update sebelum pukul 21:00 WIB'}</p>
                   </>
                 )}
               </div>

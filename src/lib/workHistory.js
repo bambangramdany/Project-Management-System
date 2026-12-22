@@ -77,8 +77,11 @@ export function workDaysAfter(a, b) {
  * @param {string} today    'YYYY-MM-DD' (WIB)
  * @param {string} [fromDate] awal periode analisis; hari tanpa update & waktu respons
  *                            hanya dihitung di dalam periode (tugas lama tidak membengkak)
+ * @param {Set} [absences]  tanggal cuti/ganti hari: tidak dihitung di waktu respons & hari tanpa update
  */
-export function analyzeItem(item, today, fromDate = null) {
+export function analyzeItem(item, today, fromDate = null, absences = null) {
+  const present = days => days.filter(d => !absences?.has(d))
+  const respondedAfter = (a, b) => (!a || !b || a >= b ? 0 : present(workDaysBetween(addDays(a, 1), b)).length)
   const updates = [...(item.progressUpdates || [])]
     .map(u => ({ date: updateDate(u.date), status: u.status, note: u.note || null, reason: u.reason || null, late: !!u.late }))
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -100,8 +103,8 @@ export function analyzeItem(item, today, fromDate = null) {
   // Belum pernah update & masih berjalan → hitung sampai hari ini.
   const assignedInPeriod = !fromDate || assignedDate >= fromDate
   const responseDays = !assignedInPeriod ? null
-    : firstUpdate ? workDaysAfter(assignedDate, firstUpdate)
-    : (!isDone ? workDaysAfter(assignedDate, today) : null)
+    : firstUpdate ? respondedAfter(assignedDate, firstUpdate)
+    : (!isDone ? respondedAfter(assignedDate, today) : null)
 
   const actualDays = workDaysBetween(startDate, endDate).length
   const plannedDays = dueDate ? Math.max(1, workDaysBetween(startDate, dueDate).length) : null
@@ -111,7 +114,7 @@ export function analyzeItem(item, today, fromDate = null) {
   // jika masih berjalan — hari ini belum lewat batas 21:00).
   const trackEnd = doneDate || addDays(today, -1)
   const trackStart = fromDate && fromDate > startDate ? fromDate : startDate
-  const trackedDays = workDaysBetween(trackStart, trackEnd)
+  const trackedDays = present(workDaysBetween(trackStart, trackEnd))
   const updateDays = new Set(updates.map(u => u.date))
   const updatesInWindow = updates.filter(u => u.date >= trackStart)
   const gapDays = trackedDays.filter(d => !updateDays.has(d)).length

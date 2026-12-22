@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server'
 import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { loadDayItems, formatPersonalReminder } from '@/lib/eveningReport'
 import { loadEventDays } from '@/lib/eventDay'
+import { loadAbsences } from '@/lib/absence'
 import { waBold } from '@/lib/teamDigest'
 import { holidayName } from '@/lib/holidays'
 
@@ -44,7 +45,9 @@ export async function GET(req) {
   const submittedSet = new Set(submitted.map(c => c.userId))
 
   // Rincian pekerjaan hari ini untuk tiap staf yang belum lapor (satu query untuk semua)
-  const pending = users.filter(u => !submittedSet.has(u.id))
+  // Yang cuti/ganti hari (data HRD) tidak diingatkan
+  const absences = await loadAbsences({ from: todayDate })
+  const pending = users.filter(u => !submittedSet.has(u.id) && !absences.has(u.id))
   const eventDays = await loadEventDays({ from: todayDate })
   let items = []
   try { items = await loadDayItems(pending.map(u => u.id), todayDate) } catch (e) { console.error('[evening-reminder items]', e) }
@@ -69,7 +72,7 @@ export async function GET(req) {
     date: todayDate,
     totalUsers: users.length,
     submitted: submittedSet.size,
-    missing: users.length - submittedSet.size,
+    missing: pending.length,
     reminded,
   })
 }

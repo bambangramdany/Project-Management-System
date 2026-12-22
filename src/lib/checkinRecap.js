@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
 import { loadEventDays } from '@/lib/eventDay'
+import { loadAbsences } from '@/lib/absence'
 import { EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
 
 const DIV_LABEL = { EVENT: 'Event', CREATIVE: 'Creative', PH: 'PH', FINANCE_HRGA: 'Finance & HRGA', MARKETING: 'Marketing' }
@@ -34,14 +35,17 @@ const KINDS = {
 const isDireksi = u => u.role === 'OWNER' || u.role === 'DIRECTOR'
 
 /** Map superiorId → [{ name, divisi }] untuk yang belum check-in / laporan; `people` = daftarnya di semua divisi. Direksi (Owner, Director) tidak wajib.
- *  Laporan sore: yang sedang event/syuting tidak didaftar karena batas 21:00 tidak berlaku. */
+ *  Laporan sore: yang sedang event/syuting tidak didaftar karena batas 21:00 tidak berlaku.
+ *  Yang cuti/ganti hari (data HRD) tidak didaftar; namanya ada di `away`. */
 export async function missingBySuperior(kind, todayWIB) {
-  const [allUsers, done] = await Promise.all([
+  const [allUsers, done, absences] = await Promise.all([
     prisma.user.findMany({ where: { employeeStatus: 'ACTIVE' }, select: { id: true, name: true, email: true, role: true, divisi: true } }),
     prisma.dailyCheckIn.findMany({ where: { date: todayWIB, ...KINDS[kind].done }, select: { userId: true } }),
+    loadAbsences({ from: todayWIB }),
   ])
   const doneSet = new Set(done.map(c => c.userId))
   if (kind === 'evening') for (const id of (await loadEventDays({ from: todayWIB })).keys()) doneSet.add(id)
+  for (const id of absences.keys()) doneSet.add(id)
   const people = allUsers.filter(u => !isDireksi(u) && !doneSet.has(u.id))
   const map = new Map()
   for (const u of allUsers) {
@@ -51,7 +55,7 @@ export async function missingBySuperior(kind, todayWIB) {
       if (!map.get(supId).some(x => x.name === u.name)) map.get(supId).push({ name: u.name, divisi: u.divisi })
     }
   }
-  return { map, total: allUsers.filter(u => !isDireksi(u)).length, missing: people.length, people }
+  return { map, total: allUsers.filter(u => !isDireksi(u)).length, missing: people.length, people, away: allUsers.filter(u => !isDireksi(u) && absences.has(u.id)) }
 }
 
 const sortPeople = people => [...people].sort((a, b) =>

@@ -225,6 +225,17 @@ model BriefingExcuse {
   @@index([date])
 }
 
+// Hari cuti/izin/sakit/ganti hari yang disetujui di aplikasi HRD (tanggal saja, tanpa jenisnya).
+// Tabel dibuat otomatis oleh lib/absence.js; diisi lewat /api/integrations/hrd-absence.
+model EmployeeAbsence {
+  userId   String
+  date     String   // YYYY-MM-DD (WIB)
+  syncedAt DateTime @default(now())
+
+  @@id([userId, date])
+  @@index([date])
+}
+
 model BriefingAttendance {
   id         String    @id @default(cuid())
   userId     String

@@ -70,7 +70,9 @@ const AFTER_OPTIONS = [
   { value: 'EVENT', label: 'Event hari ini' },
   { value: 'SHOOTING', label: 'Shooting hari ini' },
 ]
-const excuseLabel = v => EXCUSE_OPTIONS.find(o => o.value === (v || ''))?.label || 'Mangkir'
+// Otomatis dari aplikasi HRD, hanya tampil sebagai pilihan bila memang itu statusnya
+const AWAY_OPTION = { value: 'AWAY', label: 'Cuti/ganti hari' }
+const excuseLabel = v => [...EXCUSE_OPTIONS, AWAY_OPTION].find(o => o.value === (v || ''))?.label || 'Mangkir'
 
 function patchExcuse(data, date, userId, excuse) {
   if (!data) return data
@@ -110,7 +112,8 @@ function StatusCell({ row, date, canEdit, onSaved }) {
     }
   }
 
-  const options = row.present ? AFTER_OPTIONS : EXCUSE_OPTIONS
+  const away = status === 'AWAY'
+  const options = row.present ? AFTER_OPTIONS : away ? [AWAY_OPTION, ...EXCUSE_OPTIONS.filter(o => o.value)] : EXCUSE_OPTIONS
 
   if (!canEdit) {
     if (row.present && !row.excuse) return null
@@ -129,7 +132,7 @@ function StatusCell({ row, date, canEdit, onSaved }) {
         className={`rounded-lg border px-2 py-1 text-xs font-semibold ${status ? 'border-gray-300 text-gray-800' : row.present ? 'border-gray-200 text-gray-500' : 'border-red-200 text-red-700'}`}>
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-      {status && (
+      {status && !away && (
         <input
           type="text"
           aria-label={`Catatan ${row.name}`}

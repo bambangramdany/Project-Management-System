@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { isValidMonth, recapPeriod, recapUser } from '@/lib/monthlyRecap'
 import { todayWIBStr } from '@/lib/holidays'
@@ -57,6 +58,8 @@ export async function GET(req) {
       }),
     ])
 
+    const absences = await loadAbsences({ from: period.first, to: period.asOf, userIds })
+
     const byUser = new Map(userIds.map(id => [id, { tasks: [], updates: [] }]))
     tasks.forEach(t => byUser.get(t.assigneeId).tasks.push(t))
     personal.forEach(t => byUser.get(t.userId).tasks.push(t))
@@ -68,7 +71,7 @@ export async function GET(req) {
       jabatan: user.jobTitle || '-',
       divisi: user.divisi || '-',
       role: user.role,
-      ...recapUser({ ...byUser.get(user.id), period }),
+      ...recapUser({ ...byUser.get(user.id), period, absences: absences.get(user.id) }),
     }))
 
     return NextResponse.json({

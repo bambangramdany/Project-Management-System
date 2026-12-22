@@ -59,15 +59,18 @@ export function eveningStatus(rec, eventDay = false) {
  * @param {string[]} workDays  tanggal YYYY-MM-DD yang dinilai
  * @param {object[]} records   DailyCheckIn milik user tsb
  * @param {Map}      eventDays tanggal event/syuting user tsb (loadEventDays)
+ * @param {Set}      absences  tanggal cuti/ganti hari user tsb (loadAbsences): tidak dihitung sama sekali
  */
-export function summarizeCheckins(workDays, records, eventDays) {
+export function summarizeCheckins(allWorkDays, records, eventDays, absences) {
+  const workDays = allWorkDays.filter(d => !absences?.has(d))
+  const allAway = !workDays.length && allWorkDays.length > 0 // cuti sepanjang periode: tidak ada yang dinilai, jangan jadi 0
   const byDate = Object.fromEntries(records.map(r => [r.date, r]))
   const total = workDays.length || 1
   const tally = statusFn => {
     const c = { onTime: 0, late: 0, excused: 0, early: 0, missed: 0 }
     for (const wd of workDays) c[statusFn(byDate[wd], wd)]++
     const points = Object.entries(c).reduce((s, [k, n]) => s + DAY_POINTS[k] * n, 0)
-    return { ...c, score: Math.round(points / total) }
+    return { ...c, score: allAway ? 100 : Math.round(points / total) }
   }
   return { morning: tally(rec => morningStatus(rec)), evening: tally((rec, wd) => eveningStatus(rec, !!eventDays?.has(wd))), totalDays: total }
 }

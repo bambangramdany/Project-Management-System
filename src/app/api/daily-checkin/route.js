@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_START_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB, eveningStatus } from '@/lib/checkinTime'
 import { loadEventDays, resolveEveningDay } from '@/lib/eventDay'
+import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { logAudit } from '@/lib/audit'
 import { isWorkDay, holidayName } from '@/lib/holidays'
@@ -44,9 +45,11 @@ export async function GET(req) {
     const nextM = m === 12 ? 1 : m + 1
     const nextY = m === 12 ? y + 1 : y
     const endDate = `${nextY}-${String(nextM).padStart(2, '0')}-01`
-    const records = await prisma.dailyCheckIn.findMany({
+    // Hari cuti/ganti hari (data HRD) tidak dihitung
+    const absences = (await loadAbsences({ from: startDate, to: endDate, userIds: [userId] })).get(userId)
+    const records = (await prisma.dailyCheckIn.findMany({
       where: { userId, date: { gte: startDate, lt: endDate } },
-    })
+    })).filter(r => !absences?.has(r.date))
 
     // Hitung hari kerja dalam periode (Senin-Jumat, bukan libur nasional/cuti bersama)
     const workDays = []
@@ -54,7 +57,7 @@ export async function GET(req) {
     const end = new Date(endDate + 'T00:00:00Z')
     while (d < end) {
       const ymd = d.toISOString().slice(0, 10)
-      if (isWorkDay(ymd)) workDays.push(ymd)
+      if (isWorkDay(ymd) && !absences?.has(ymd)) workDays.push(ymd)
       d.setUTCDate(d.getUTCDate() + 1)
     }
 
@@ -108,6 +111,7 @@ export async function GET(req) {
 
   const currentHour = hourWIB()
   const workDay = isWorkDay(date)
+  const onLeave = (await loadAbsences({ from: date, userIds: [userId] })).has(userId)
   const morningLate = today?.morningAckAt
     ? (() => { const wib = new Date(today.morningAckAt.getTime() + 7 * 60 * 60 * 1000); return (wib.getUTCHours() + wib.getUTCMinutes() / 60) > MORNING_DEADLINE_HOUR_WIB })()
     : false
@@ -122,8 +126,9 @@ export async function GET(req) {
     // Hari libur (Sabtu/Minggu, libur nasional, cuti bersama): kartu check-in tidak ditampilkan
     isWorkDay: workDay,
     holidayName: holidayName(date),
-    showEveningForm: workDay && !today?.eveningAt,
-    eveningOverdue: workDay && !eventDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !today?.eveningAt,
+    onLeave, // cuti/ganti hari dari aplikasi HRD
+    showEveningForm: workDay && !onLeave && !today?.eveningAt,
+    eveningOverdue: workDay && !onLeave && !eventDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !today?.eveningAt,
     periodSummary,
   })
 }

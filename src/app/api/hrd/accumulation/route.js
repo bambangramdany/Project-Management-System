@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { loadAbsences } from '@/lib/absence'
 import { isFinanceDirector } from '@/lib/rbac'
 import { hourWIBOf, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 
@@ -137,9 +138,10 @@ export async function GET(req) {
     const endYear = periods[periods.length - 1].split('-')[0]
     const endMonth = periods[periods.length - 1].split('-')[1]
     const endDate = `${endYear}-${endMonth}-31`
-    const checkIns = await prisma.dailyCheckIn.findMany({
+    const absences = (await loadAbsences({ from: startDate, to: endDate, userIds: [targetUserId] })).get(targetUserId)
+    const checkIns = (await prisma.dailyCheckIn.findMany({
       where: { userId: targetUserId, date: { gte: startDate, lte: endDate } },
-    })
+    })).filter(c => !absences?.has(c.date)) // hari cuti/ganti hari tidak dihitung
     if (checkIns.length > 0) {
       const withMorning = checkIns.filter(c => c.morningAckAt != null)
       // Tepat waktu = sampai batas check-in pagi (sama dengan skor check-in harian)

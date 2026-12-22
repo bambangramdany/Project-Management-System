@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { summarizeCheckins } from '@/lib/checkinTime'
 import { loadEventDays } from '@/lib/eventDay'
+import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { isWorkDay } from '@/lib/holidays'
 
@@ -48,7 +49,7 @@ export async function GET(req) {
     include: { user: { select: { id: true, name: true, divisi: true, role: true } } },
   })
 
-  const eventDays = await loadEventDays({ from: startDate, to: today })
+  const [eventDays, absences] = await Promise.all([loadEventDays({ from: startDate, to: today }), loadAbsences({ from: startDate, to: today })])
 
   // Group by user
   const byUser = {}
@@ -58,7 +59,7 @@ export async function GET(req) {
   }
 
   const rows = Object.values(byUser).map(({ user, records: recs }) => {
-    const sum = summarizeCheckins(workDays, recs, eventDays.get(user.id))
+    const sum = summarizeCheckins(workDays, recs, eventDays.get(user.id), absences.get(user.id))
     const morningScore = sum.morning.score
     const eveningScore = sum.evening.score
     const avgScore = Math.round((morningScore + eveningScore) / 2)

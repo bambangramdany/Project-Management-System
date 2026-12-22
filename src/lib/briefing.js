@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { isWorkDay, holidayName } from '@/lib/holidays'
 import { isFinanceDirector } from '@/lib/rbac'
+import { loadAbsences, ABSENCE_LABEL } from '@/lib/absence'
 
 // Meeting Morning Briefing di dalam app, lewat JaaS (Jitsi as a Service dari 8x8).
 // Kunci JaaS diisi di Vercel env: JAAS_APP_ID, JAAS_KEY_ID, JAAS_PRIVATE_KEY.
@@ -221,7 +222,8 @@ async function joinedToday(userId) {
 
 // ── Keterangan tidak hadir (diisi HRD) ───────────────────────────────────────
 export const EXCUSE_STATUSES = ['EVENT', 'SHOOTING', 'SAKIT', 'IZIN', 'LAINNYA']
-export const EXCUSE_LABEL = { EVENT: 'Event', SHOOTING: 'Shooting', SAKIT: 'Sakit', IZIN: 'Izin', LAINNYA: 'Lainnya' }
+// AWAY tidak bisa dipilih manual: otomatis dari cuti/ganti hari yang disetujui di aplikasi HRD
+export const EXCUSE_LABEL = { EVENT: 'Event', SHOOTING: 'Shooting', SAKIT: 'Sakit', IZIN: 'Izin', LAINNYA: 'Lainnya', AWAY: ABSENCE_LABEL }
 
 // Berlaku juga untuk yang hadir briefing (event/syuting setelahnya): bebas batas laporan sore, lihat lib/eventDay.js
 export const EVENT_DAY_STATUSES = ['EVENT', 'SHOOTING']
@@ -388,6 +390,7 @@ export async function buildBriefingRekap(from, to) {
     where: { date: { gte: from, lte: to } },
     select: { userId: true, date: true, status: true, note: true },
   })
+  const absences = await loadAbsences({ from, to })
   const excuseOf = Object.fromEntries(excuses.map(x => [`${x.date}|${x.userId}`, { status: x.status, note: x.note }]))
   const userById = Object.fromEntries(allUsers.map(u => [u.id, u]))
   const users = allUsers.filter(u => !isBriefingExempt(u))
@@ -424,7 +427,7 @@ export async function buildBriefingRekap(from, to) {
         present: !!e,
       }
       const excuse = excuseOf[`${date}|${userId}`] || null
-      if (!e) return { ...row, excuse }
+      if (!e) return { ...row, excuse: excuse || (absences.get(userId)?.has(date) ? { status: 'AWAY', note: null } : null) }
       return {
         ...row,
         excuse: EVENT_DAY_STATUSES.includes(excuse?.status) ? excuse : null, // hadir, lalu event/syuting

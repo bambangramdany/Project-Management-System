@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { loadEventDays } from '@/lib/eventDay'
+import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { isFinanceDirector } from '@/lib/rbac'
 import { analyzeItem, summarize, summarizeByCategory, averageByCategory, sortForReview, wibDate } from '@/lib/workHistory'
@@ -96,9 +97,10 @@ export async function GET(req) {
 
   // Hari event/syuting: update lewat 21:00 tidak dihitung telat
   const eventDays = (await loadEventDays({ from: '0000-01-01', to: today, userIds: [target.id] })).get(target.id)
+  const absences = (await loadAbsences({ from: '0000-01-01', to: today, userIds: [target.id] })).get(target.id)
   const withEventDays = t => ({
     ...t,
-    progressUpdates: t.progressUpdates.map(u => (u.late && eventDays?.has(u.date.toISOString().slice(0, 10)) ? { ...u, late: false } : u)),
+    progressUpdates: t.progressUpdates.map(u => (u.late && (eventDays?.has(u.date.toISOString().slice(0, 10)) || absences?.has(u.date.toISOString().slice(0, 10))) ? { ...u, late: false } : u)),
   })
 
   const items = [
@@ -107,7 +109,7 @@ export async function GET(req) {
   ]
 
   const analyzed = items
-    .map(it => analyzeItem(it, today, fromDate))
+    .map(it => analyzeItem(it, today, fromDate, absences))
     // buang yang selesai sebelum periode (tersentuh lagi hanya karena diedit)
     .filter(a => !a.isDone || a.doneDate >= fromDate)
 
