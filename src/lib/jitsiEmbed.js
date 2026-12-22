@@ -44,15 +44,9 @@ export function jitsiConfigOverwrite(subject) {
   }
 }
 
+// Jangan pakai VERTICAL_FILMSTRIP: false (peserta berjajar di bawah). Di mode itu Jitsi memotong tinggi
+// layar yang dibagikan dengan tinggi deretan peserta, sehingga di HP layarnya jadi kecil sekali.
 export const JITSI_INTERFACE = { MOBILE_APP_PROMO: false, SHOW_JITSI_WATERMARK: false }
-
-// Di HP (layar sempit): share screen/pembicara besar di atas, peserta berjajar di bawah dan bisa digeser.
-// Laptop tetap memakai kolom peserta di kanan (bawaan Jitsi).
-export function jitsiInterfaceConfig() {
-  return isPhoneScreen()
-    ? { ...JITSI_INTERFACE, VERTICAL_FILMSTRIP: false, FILM_STRIP_MAX_HEIGHT: 110 }
-    : JITSI_INTERFACE
-}
 
 // Penanda perangkat untuk perkiraan kuota JaaS (lib/jaasUsage.js). Disimpan di browser ini saja.
 export function meetingDeviceId() {
