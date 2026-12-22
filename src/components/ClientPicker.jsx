@@ -1,15 +1,11 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 
-// Daftar klien dimuat sekali per halaman (dipakai beberapa form).
-let cache = null
-function loadClients(force = false) {
-  if (!cache || force) {
-    cache = fetch('/api/clients?simple=1', { cache: force ? 'no-store' : 'default' })
-      .then(r => (r.ok ? r.json() : []))
-      .catch(() => { cache = null; return [] })
-  }
-  return cache
+// Selalu ambil ulang: daftar klien bisa berubah dari halaman Klien atau pengguna lain.
+function loadClients() {
+  return fetch('/api/clients?simple=1', { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : []))
+    .catch(() => [])
 }
 
 // "PT. Bank Panin (Persero) Tbk" → "bank panin"
@@ -67,7 +63,7 @@ export default function ClientPicker({ value, onChange, label = 'Klien *', hint 
     setBusy(false)
     if (!res.ok) return setErr(d.error || 'Gagal menambah klien')
     const c = { id: d.id, name: d.name }
-    setClients(await loadClients(true).then(l => (l.some(x => x.id === c.id) ? l : [...l, c])))
+    setClients(await loadClients().then(l => (l.some(x => x.id === c.id) ? l : [...l, c])))
     pick(c)
   }
 
