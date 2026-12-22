@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { MagnifyingGlassIcon, ChevronDownIcon, PlusIcon } from '@heroicons/react/24/outline'
 import Navbar from '@/components/Navbar'
 import LoadError from '@/components/LoadError'
+import VendorLeaderboard from '@/components/VendorLeaderboard'
 import {
   VENDOR_TYPES, VENDOR_SUBCATEGORIES, VENDOR_STATUSES,
   VENDOR_TIERS, VENDOR_TIER_LABEL, VENDOR_TIER_SHORT, VENDOR_TIER_COLOR, VENDOR_TIER_MIN_SLOTS,
@@ -615,6 +616,7 @@ export default function VendorsPage() {
   const [editVendor, setEditVendor] = useState(null)
   const [rateVendor, setRateVendor] = useState(null)
   const [addPreset, setAddPreset] = useState(null) // null = form tertutup
+  const [savedCount, setSavedCount] = useState(0)   // memicu skor pengisi data dimuat ulang
 
   // Semua vendor dimuat sekali; filter dihitung di browser supaya jumlah per jenis dan slot AVL tetap utuh.
   const load = useCallback(async () => {
@@ -633,6 +635,7 @@ export default function VendorsPage() {
     setAddPreset(null)
     setEditVendor(null)
     setRateVendor(null)
+    setSavedCount(n => n + 1)
     load()
   }
 
@@ -725,6 +728,8 @@ export default function VendorsPage() {
             )}
           </dl>
         )}
+
+        <VendorLeaderboard refreshKey={savedCount} onAdd={() => addVendor()} />
 
         <div className="flex flex-col sm:flex-row gap-2 mb-3">
           <div className="relative flex-1">

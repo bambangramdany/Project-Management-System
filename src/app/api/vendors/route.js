@@ -3,10 +3,8 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { logAudit } from '@/lib/audit'
 import { resolveKpiPeriod } from '@/lib/constants'
+import { VENDOR_KPI_ROLES } from '@/lib/vendorScore'
 import { NextResponse } from 'next/server'
-
-// Roles yang punya kewajiban input vendor baru dan dihitung ke KPI
-const VENDOR_KPI_ROLES = ['PROJECT_OFFICER', 'PRODUCTION']
 
 // Hitung score vendor_database dari jumlah vendor: 1→2, 2→3, 3→4, 4+→5
 function vendorCountToScore(count) {
