@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { canScoreKpi, canViewKpiSummary } from '@/lib/rbac'
+import { kpiDeadline } from '@/lib/constants'
 import { NextResponse } from 'next/server'
 
 export async function GET(req) {
@@ -40,7 +41,7 @@ export async function POST(req) {
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json() // { userId, period, items: [{ kpiKey, score, comment }] }
-  if (!body.userId || !body.period || !Array.isArray(body.items)) {
+  if (!body.userId || !/^\d{4}-(0[1-9]|1[0-2])$/.test(body.period || '') || !Array.isArray(body.items)) {
     return NextResponse.json({ error: 'Data tidak lengkap' }, { status: 400 })
   }
 
@@ -51,11 +52,9 @@ export async function POST(req) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  // Flag late if submitting for current period after last day of month 23:59
-  const now = new Date()
-  const curPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
-  const isLate = body.period === curPeriod && now.getDate() > lastDay
+  // Terlambat = pertama kali diisi setelah batas. Mengedit nilai yang sudah masuk tepat waktu
+  // tidak mengubahnya jadi terlambat, jadi `late` hanya diisi saat create.
+  const isLate = new Date() > kpiDeadline(body.period)
 
   const results = await Promise.all(body.items.map(item =>
     prisma.kpiAssessment.upsert({
@@ -67,7 +66,7 @@ export async function POST(req) {
           kpiKey: item.kpiKey,
         },
       },
-      update: { score: item.score, comment: item.comment || null, late: isLate },
+      update: { score: item.score, comment: item.comment || null },
       create: {
         userId: body.userId,
         evaluatorId: session.user.id,

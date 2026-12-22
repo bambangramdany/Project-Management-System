@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
-import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, WON_STATUSES } from '@/lib/constants'
+import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, kpiDeadlineText, WON_STATUSES } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { seesAllDivisi } from '@/lib/rbac'
 import ProjectBonusTab from '@/components/ProjectBonusTab'
@@ -457,7 +457,7 @@ export default function ScoresPage() {
                 </div>
               </summary>
               <div className="p-4 pt-2 border-t border-gray-100">
-              <p className="text-xs text-gray-400 mb-3">Periode {teamKpiPeriod} · Batas pengisian: akhir bulan pukul 23.59</p>
+              <p className="text-xs text-gray-400 mb-3">Periode {teamKpiPeriod} · Batas pengisian: {teamKpiPeriod ? kpiDeadlineText(teamKpiPeriod) : 'pilih bulan'}</p>
               {/* Penilaian Diri — tampil paling atas */}
               {team.filter(m => m.id === session.user.id).map(m => (
                 <div key={m.id} className="rounded-xl border-2 border-brand-200 bg-brand-50/40 p-3 mb-1">
