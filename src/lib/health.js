@@ -69,10 +69,3 @@ export const HEALTH_COLOR = {
   red: 'bg-red-100 text-red-700',
   gray: 'bg-gray-100 text-gray-400',
 }
-
-export const HEALTH_DOT = {
-  green: 'bg-green-500',
-  yellow: 'bg-yellow-500',
-  red: 'bg-red-500',
-  gray: 'bg-gray-300',
-}

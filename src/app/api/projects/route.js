@@ -71,6 +71,7 @@ export async function GET(req) {
     // list mode: normalise members → array of {user: {id}} compatible with client code
     if (listMode) {
       rest.members = (rest.members || []).map(m => ({ user: { id: m.userId } }))
+      rest.doneTasks = (tasks || []).filter(t => t.status === 'DONE').length
     }
     return sanitizeProjectFor(session.user, { ...rest, health: computeProjectHealth({ ...p, budgetItems: budgetItems ?? [] }) })
   })

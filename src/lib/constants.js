@@ -15,20 +15,6 @@ export const PH_STATUS_PIPELINE = [
   'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE', 'FAILED', 'CANCELED',
 ]
 
-// Display groups: beberapa status digabung dalam satu header group
-export const STATUS_DISPLAY_GROUPS = [
-  { key: 'HOLD',                 label: 'Hold',                   statuses: ['HOLD'],                          color: 'bg-gray-500 text-white' },
-  { key: 'PITCHING',             label: 'Pitching',                 statuses: ['PITCHING'],                        color: 'bg-blue-600 text-white' },
-  { key: 'WAITING_PITCH_RESULT', label: 'Waiting Result',           statuses: ['WAITING_PITCH_RESULT'],            color: 'bg-yellow-700 text-white' },
-  { key: 'PREPARATION',         label: 'Preparation',            statuses: ['PREPARATION'],                   color: 'bg-orange-700 text-white' },
-  { key: 'EVENT_DAY',           label: 'Project Days (Pelaksanaan)', statuses: ['EVENT_DAY'],                 color: 'bg-purple-600 text-white' },
-  { key: 'POST_PRODUCTION',     label: 'Post Production/Editing', statuses: ['POST_PRODUCTION'],              color: 'bg-pink-600 text-white' },
-  { key: 'REPORTING_INVOICING', label: 'Reporting & Invoicing',  statuses: ['REPORTING', 'INVOICING'],        color: 'bg-teal-700 text-white' },
-  { key: 'DONE',                label: 'Done',                   statuses: ['DONE'],                          color: 'bg-green-700 text-white' },
-  { key: 'FAILED',              label: 'Failed',                 statuses: ['FAILED'],                        color: 'bg-red-600 text-white' },
-  { key: 'CANCELED',            label: 'Canceled',               statuses: ['CANCELED'],                      color: 'bg-slate-500 text-white' },
-]
-
 export const STATUS_LABEL = {
   HOLD: 'Hold',
   PITCHING: 'Pitching',
@@ -55,20 +41,6 @@ export const STATUS_COLOR = {
   DONE: 'bg-green-100 text-green-700',
   FAILED: 'bg-red-100 text-red-700',
   CANCELED: 'bg-slate-100 text-slate-500',
-}
-
-export const STATUS_GROUP_COLOR = {
-  HOLD: 'bg-gray-500 text-white',
-  PITCHING: 'bg-blue-600 text-white',
-  WAITING_PITCH_RESULT: 'bg-yellow-700 text-white',
-  PREPARATION: 'bg-orange-700 text-white',
-  EVENT_DAY: 'bg-purple-600 text-white',
-  POST_PRODUCTION: 'bg-pink-600 text-white',
-  REPORTING: 'bg-indigo-600 text-white',
-  INVOICING: 'bg-teal-700 text-white',
-  DONE: 'bg-green-700 text-white',
-  FAILED: 'bg-red-600 text-white',
-  CANCELED: 'bg-slate-500 text-white',
 }
 
 // Lokasi/kota yang tersedia sebagai pilihan di multi-date project
@@ -160,10 +132,10 @@ export const BUDGET_TIER_LABEL = {
   HIGH: 'High',
 }
 
-export const RECOMMENDATION_ICON = {
-  MAINTAIN: '👍 Maintain',
-  PRIORITIZE: '🔥 Prioritize',
-  EVALUATE: '⚠️ Evaluate',
+export const RECOMMENDATION_LABEL = {
+  MAINTAIN: 'Maintain',
+  PRIORITIZE: 'Prioritize',
+  EVALUATE: 'Evaluate',
 }
 
 export const ACTIVE_STATUSES = ['HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING']

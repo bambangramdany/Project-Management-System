@@ -1,10 +1,10 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
-import { StatusBadge, CategoryBadge, PitchResultBadge } from '@/components/StatusBadge'
-import { STATUS_PIPELINE, EO_STATUS_PIPELINE, PH_STATUS_PIPELINE, STATUS_LABEL, CATEGORY_LABEL, EO_CATEGORIES, PH_CATEGORIES, RECOMMENDATION_ICON, DIVISION_LABEL, PROJECT_SCORE_CRITERIA, KPI_SCORE_LABEL, LOSE_REASON_OPTIONS, CLIENT_BRIEF_TEMPLATES, PROJECT_LOCATIONS } from '@/lib/constants'
+import { PitchResultBadge } from '@/components/StatusBadge'
+import { EO_STATUS_PIPELINE, PH_STATUS_PIPELINE, STATUS_LABEL, CATEGORY_LABEL, BUDGET_TIER_LABEL, RECOMMENDATION_LABEL, DIVISION_LABEL, PROJECT_SCORE_CRITERIA, KPI_SCORE_LABEL, LOSE_REASON_OPTIONS, CLIENT_BRIEF_TEMPLATES } from '@/lib/constants'
 import { canScoreProject } from '@/lib/rbac'
 import ProjectBonusTab from '@/components/ProjectBonusTab'
 import QuotationProjectTab from '@/components/QuotationProjectTab'
@@ -14,11 +14,14 @@ import ProjectProfitabilityTab from '@/components/ProjectProfitabilityTab'
 import Link from 'next/link'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import TeamMultiPicker from '@/components/TeamMultiPicker'
-import { sortProjectTeam } from '@/lib/teamGroups'
+import { groupProjectTeam } from '@/lib/teamGroups'
 import { isLimitedProjectViewer, visibleProjectTabs, canSeeProjectFinance, isCreativeCoordinator } from '@/lib/projectAccess'
 import { taxonomyKeyFor, categoryLabel, isInvoiceTask } from '@/lib/taskCategories'
+import { dayKey, formatDayRange } from '@/lib/eventDates'
+import ProjectSchedule from '@/components/ProjectSchedule'
+import ProjectEditDialog from '@/components/ProjectEditDialog'
+import StageMenu from '@/components/StageMenu'
 import DialogKeyboard from '@/components/DialogKeyboard'
-import { PencilSquareIcon } from '@heroicons/react/24/outline'
 import { projectLabel } from '@/lib/projectLabel'
 
 export default function ProjectDetailPage() {
@@ -49,28 +52,13 @@ export default function ProjectDetailPage() {
   const [comments, setComments] = useState({})
   const [commentText, setCommentText] = useState({})
   const [mentionBox, setMentionBox] = useState(null) // { taskId, query }
-  const [editingTitle, setEditingTitle] = useState(false)
-  const [titleValue, setTitleValue] = useState('')
-  const [editingClient, setEditingClient] = useState(false)
-  const [clientValue, setClientValue] = useState('')
   const [allClients, setAllClients] = useState([])
-  const [editingCategory, setEditingCategory] = useState(false)
-  const [categoryValue, setCategoryValue] = useState('')
-  const [customCategory, setCustomCategory] = useState('')
-  const [editingPic, setEditingPic] = useState(false)
+  const [showEdit, setShowEdit] = useState(false)
+  const [managingTeam, setManagingTeam] = useState(false)
   const [confirmDeleteTaskId, setConfirmDeleteTaskId] = useState(null)
   const [linkedPersonalTasks, setLinkedPersonalTasks] = useState([])
   const [confirmRemoveMemberId, setConfirmRemoveMemberId] = useState(null)
-  const [confirmStatusChange, setConfirmStatusChange] = useState(null) // 'FAILED' | 'CANCELED' | null
-  const [editingDates, setEditingDates] = useState(false)
-  const [datesForm, setDatesForm] = useState({ briefDate: '', submitDate: '', submitDate2: '', startDate: '', endDate: '' })
-  const [showRound2, setShowRound2] = useState(false)
   const [projectDates, setProjectDates] = useState([])
-  const [showAddDate, setShowAddDate] = useState(false)
-  const [newDateForm, setNewDateForm] = useState({ label: '', startDate: '', endDate: '', location: '', notes: '' })
-  const [editingDateId, setEditingDateId] = useState(null)
-  const [editDateForm, setEditDateForm] = useState({})
-  const [picValue, setPicValue] = useState('')
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -92,12 +80,14 @@ export default function ProjectDetailPage() {
     })
   }
 
+  const fetchDates = () => fetch(`/api/projects/${id}/dates`).then(r => r.ok ? r.json() : []).then(setProjectDates)
+
   useEffect(() => {
     if (status === 'authenticated') {
       fetchProject()
       fetch('/api/team').then(r => r.json()).then(setTeam)
       fetch('/api/clients?simple=1').then(r => r.json()).then(setAllClients)
-      fetch(`/api/projects/${id}/dates`).then(r => r.ok ? r.json() : []).then(setProjectDates)
+      fetchDates()
       fetch(`/api/projects/${id}/personal-tasks`).then(r => r.ok ? r.json() : []).then(setLinkedPersonalTasks)
     }
   }, [status, id])
@@ -111,84 +101,6 @@ export default function ProjectDetailPage() {
   const canTouchTask = task => isManager || (creativeCoord && task.assignee?.divisi === 'CREATIVE')
   const creativeOnly = users => users.filter(u => u?.divisi === 'CREATIVE')
 
-  async function saveTitle() {
-    const value = titleValue.trim()
-    if (!value || value === project.name) { setEditingTitle(false); return }
-    setSaving(true)
-    setProject(p => ({ ...p, name: value }))
-    setEditingTitle(false)
-    setSaving(false)
-    fetch(`/api/projects/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: value }),
-    }).then(r => { if (!r.ok) fetchProject() })
-  }
-
-  async function saveClient() {
-    if (!clientValue || clientValue === project.client?.id) { setEditingClient(false); return }
-    setSaving(true)
-    const clientObj = allClients.find(c => c.id === clientValue)
-    setProject(p => ({ ...p, client: clientObj || p.client, clientId: clientValue }))
-    setEditingClient(false)
-    setSaving(false)
-    fetch(`/api/projects/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ clientId: clientValue }),
-    }).then(r => { if (!r.ok) fetchProject() })
-  }
-
-  async function saveCategory() {
-    const value = (categoryValue === '__CUSTOM__' ? customCategory.trim() : categoryValue)
-    if (!value || value === project.category) { setEditingCategory(false); return }
-    setSaving(true)
-    setProject(p => ({ ...p, category: value }))
-    setEditingCategory(false)
-    setSaving(false)
-    fetch(`/api/projects/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ category: value }),
-    }).then(r => { if (!r.ok) fetchProject() })
-  }
-
-  async function saveDates() {
-    setSaving(true)
-    const patch = {
-      briefDate: datesForm.briefDate || null,
-      startDate: datesForm.startDate || null,
-      endDate: datesForm.endDate || null,
-    }
-    setProject(p => ({
-      ...p,
-      briefDate: patch.briefDate ? new Date(patch.briefDate).toISOString() : null,
-      startDate: patch.startDate ? new Date(patch.startDate).toISOString() : null,
-      endDate: patch.endDate ? new Date(patch.endDate).toISOString() : null,
-    }))
-    setEditingDates(false)
-    setSaving(false)
-    fetch(`/api/projects/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-    }).then(r => { if (!r.ok) fetchProject() })
-  }
-
-  async function savePic() {
-    if (!picValue || picValue === project.pic?.id) { setEditingPic(false); return }
-    setSaving(true)
-    const picObj = team.find(u => u.id === picValue)
-    setProject(p => ({ ...p, pic: picObj || p.pic }))
-    setEditingPic(false)
-    setSaving(false)
-    fetch(`/api/projects/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ picId: picValue }),
-    }).then(r => { if (!r.ok) fetchProject() })
-  }
-
   async function updateStatus(newStatus) {
     if (!isManager) return
     setSaving(true)
@@ -198,7 +110,11 @@ export default function ProjectDetailPage() {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: newStatus }),
-    }).then(r => { if (!r.ok) fetchProject() })
+    }).then(r => {
+      if (r.ok) return
+      fetchProject()
+      alert('Stage belum tersimpan. Coba lagi.')
+    })
   }
 
   async function toggleTask(taskId, currentStatus) {
@@ -366,21 +282,95 @@ export default function ProjectDetailPage() {
 
   const doneTasks = project.tasks?.filter(t => t.status === 'DONE').length || 0
   const totalTasks = project.tasks?.length || 0
-  const progress = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0
 
   const divPipeline = project.division === 'PH' ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE
-  const currentStageIndex = divPipeline.indexOf(project.status)
+  const stages = divPipeline.filter(s => !['FAILED', 'CANCELED'].includes(s))
+  const currentStageIndex = stages.indexOf(project.status)
+  const isClosed = ['FAILED', 'CANCELED'].includes(project.status)
+
+  // Jadwal dulu, tanggal project kedua: tanggal project bisa kosong pada data lama yang punya jadwal.
+  const starts = projectDates.map(d => dayKey(d.startDate)).sort()
+  const ends = projectDates.map(d => dayKey(d.endDate) || dayKey(d.startDate)).sort()
+  const eventStart = starts[0] || dayKey(project.startDate)
+  const eventEnd = ends[ends.length - 1] || dayKey(project.endDate)
+  const categoryName = CATEGORY_LABEL[project.category] || project.category?.replace(/_/g, ' ')
+
+  const members = (project.members || []).map(m => m.user).filter(u => u.id !== project.pic?.id)
+  const teamUsers = [project.pic, ...members].filter(Boolean)
+  const canRemoveMember = user => user.id !== project.pic?.id && (isManager || (creativeCoord && user.divisi === 'CREATIVE'))
+  const canManageTeam = teamUsers.some(canRemoveMember)
+
+  const tabs = [...visibleProjectTabs(session?.user), ...(!limited && canScoreProject(session?.user, project) ? ['bonus'] : [])]
+  const tabLabel = { team: 'Tim', tasks: 'Tasks', timeline: 'MoM & Timeline', vendors: 'Vendor AVL', ringkasan: 'Ringkasan', finance: 'Finance', bonus: 'Penilaian Tim' }
+  const tabCount = { team: teamUsers.length, tasks: totalTasks > 0 ? `${doneTasks}/${totalTasks}` : 0 }
+  const showSide = ['team', 'tasks', 'ringkasan'].includes(activeTab)
 
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <Link href="/projects" className="inline-block py-1 text-sm font-medium text-brand-600 hover:text-brand-800">Projects</Link>
 
-        <div className="flex items-center gap-2 text-sm">
-          <Link href="/projects" className="text-gray-400 hover:text-gray-600">Projects</Link>
-          <span className="text-gray-300">/</span>
-          <span className="text-gray-600 truncate">{projectLabel(project)}</span>
+          <div className="mt-1 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+            <div className="min-w-0 flex-[1_1_20rem]">
+              <h1 className="text-2xl sm:text-[1.75rem] font-extrabold leading-tight tracking-tight text-gray-900 break-words">{projectLabel(project)}</h1>
+              <p className="mt-2 text-sm text-gray-600">
+                {categoryName}
+                {project.client?.name && <> untuk <strong className="font-semibold text-gray-900">{project.client.name}</strong></>}
+                , {eventStart ? formatDayRange(eventStart, eventEnd, { year: true }) : 'belum ada tanggal event'}.
+                {' '}PIC <strong className="font-semibold text-gray-900">{project.pic?.name || 'belum ada'}</strong>.
+              </p>
+            </div>
+            {isManager && (
+              <div className="flex gap-2 w-full sm:w-auto">
+                <button type="button" onClick={() => setShowEdit(true)} className="btn-secondary flex-1 sm:flex-none min-h-[44px]">Edit project</button>
+                <StageMenu status={project.status} pipeline={divPipeline} endDate={eventEnd || eventStart} saving={saving} onChange={updateStatus} />
+              </div>
+            )}
+          </div>
+
+          {isClosed ? (
+            <p className="mt-5 text-sm font-semibold text-red-700">Project ditutup sebagai {STATUS_LABEL[project.status]}.</p>
+          ) : (
+            <div className="mt-5">
+              <p className={`flex justify-between text-sm text-gray-500 mb-2 ${currentStageIndex >= 0 ? 'lg:hidden' : ''}`}>
+                <strong className="font-bold text-brand-700">{STATUS_LABEL[project.status] || project.status}</strong>
+                {currentStageIndex >= 0 && <span>Stage {currentStageIndex + 1} dari {stages.length}</span>}
+              </p>
+              <ol aria-label="Stage project" className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0, 1fr))` }}>
+                {stages.map((s, i) => (
+                  <li key={s} aria-current={i === currentStageIndex ? 'step' : undefined}>
+                    <span className={`block h-1.5 rounded-full ${i === currentStageIndex ? 'bg-brand-600' : i < currentStageIndex ? 'bg-brand-300' : 'bg-gray-200'}`} />
+                    <span className={`sr-only lg:not-sr-only lg:block lg:mt-2 text-sm leading-tight ${i === currentStageIndex ? 'font-bold text-brand-700' : 'font-medium text-gray-500'}`}>
+                      {STATUS_LABEL[s].split('/')[0]}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          <nav aria-label="Bagian project" className="mt-4 flex gap-6 overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
+            {tabs.map(tab => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                aria-current={activeTab === tab ? 'true' : undefined}
+                className={`shrink-0 min-h-[44px] border-b-[3px] text-sm font-semibold whitespace-nowrap transition-colors ${
+                  activeTab === tab ? 'border-brand-600 text-brand-700' : 'border-transparent text-gray-500 hover:text-gray-800'
+                }`}
+              >
+                {tabLabel[tab] || tab}
+                {tabCount[tab] ? <span className="ml-1.5 font-medium text-gray-500">{tabCount[tab]}</span> : null}
+              </button>
+            ))}
+          </nav>
         </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
         {/* "Langkah Selanjutnya" banner — muncul setelah buat project baru */}
         {isNewProject && !nextStepsDismissed && project && (
@@ -416,7 +406,7 @@ export default function ProjectDetailPage() {
          ['ACTIVE','PITCHING','HOLD','WAITING_PITCH_RESULT','PREPARATION'].includes(project.status) &&
          ['OWNER','DIRECTOR','PROJECT_MANAGER','PRODUCER'].includes(session?.user?.role) && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-2 text-sm text-amber-800 flex-1 min-w-0">
+            <div className="flex items-start gap-2 text-sm text-amber-800 flex-[1_1_16rem] min-w-0">
               <span className="shrink-0">⚠</span>
               <div>
                 <span>Project ini belum memiliki quotation. Upload filenya dan catat nilai project agar masuk laporan keuangan.</span>
@@ -440,7 +430,7 @@ export default function ProjectDetailPage() {
          ['PREPARATION','EVENT_DAY','POST_PRODUCTION','REPORTING','INVOICING','DONE'].includes(project.status) &&
          (['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
           <div className="rounded-xl border border-brand-200 bg-brand-50 p-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-brand-900 flex-1 min-w-0">
+            <p className="text-sm text-brand-900 flex-[1_1_16rem] min-w-0">
               Project ini belum punya quotation <strong>WON</strong> di aplikasi, jadi invoice belum bisa dibuat dari sini.
               Kalau PM sudah membuat quotation di Excel, catat dari PDF-nya.
             </p>
@@ -451,481 +441,22 @@ export default function ProjectDetailPage() {
           </div>
         )}
 
-        <div className="card p-5">
-          <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap mb-1">
-                {editingCategory ? (
-                  <span className="flex items-center gap-1.5 flex-wrap">
-                    <select
-                      autoFocus
-                      className="select text-xs py-0.5 px-1.5 w-auto"
-                      value={categoryValue}
-                      onChange={e => { setCategoryValue(e.target.value); setCustomCategory('') }}
-                    >
-                      {(project.division === 'PH' ? PH_CATEGORIES : EO_CATEGORIES).map(k => (
-                        <option key={k} value={k}>{CATEGORY_LABEL[k]}</option>
-                      ))}
-                      <option value="__CUSTOM__">+ Kategori lain (custom)…</option>
-                    </select>
-                    {categoryValue === '__CUSTOM__' && (
-                      <input
-                        autoFocus
-                        className="input text-xs py-0.5 px-1.5 w-36"
-                        placeholder="Tulis nama kategori…"
-                        value={customCategory}
-                        onChange={e => setCustomCategory(e.target.value)}
-                        onKeyDown={e => { if (e.key === 'Enter') saveCategory(); if (e.key === 'Escape') setEditingCategory(false) }}
-                      />
-                    )}
-                    <button onClick={saveCategory} className="text-xs text-brand-600 hover:underline">Simpan</button>
-                    <button onClick={() => setEditingCategory(false)} className="text-xs text-gray-400 hover:underline">Batal</button>
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-1">
-                    <CategoryBadge category={project.category} />
-                    {isManager && (
-                      <button
-                        onClick={() => { setCategoryValue(project.category || ''); setCustomCategory(''); setEditingCategory(true) }}
-                        className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-brand-600 min-h-[28px] px-1"
-                        title="Ganti kategori"
-                      >
-                        <PencilSquareIcon className="w-4 h-4" aria-hidden="true" />
-                        Ganti
-                      </button>
-                    )}
-                  </span>
-                )}
-                {project.recommendation && (
-                  <span className="text-xs text-gray-500">{RECOMMENDATION_ICON[project.recommendation]}</span>
-                )}
-              </div>
-              {editingTitle ? (
-                <div className="flex items-center gap-2">
-                  <input
-                    autoFocus
-                    className="input text-lg font-bold py-1"
-                    value={titleValue}
-                    onChange={e => setTitleValue(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') saveTitle(); if (e.key === 'Escape') setEditingTitle(false) }}
-                  />
-                  <button onClick={saveTitle} className="text-xs text-brand-600 hover:underline shrink-0">Simpan</button>
-                  <button onClick={() => setEditingTitle(false)} className="text-xs text-gray-400 hover:underline shrink-0">Batal</button>
-                </div>
-              ) : (
-                <h1 className="text-lg font-bold text-gray-900 group flex items-center gap-2">
-                  {project.name}
-                  {isManager && (
-                    <button onClick={() => { setTitleValue(project.name); setEditingTitle(true) }} className="inline-flex items-center gap-1 text-xs font-normal text-gray-500 hover:text-brand-600 min-h-[28px] px-1" title="Edit nama project">
-                      <PencilSquareIcon className="w-4 h-4" aria-hidden="true" />
-                      Edit nama
-                    </button>
-                  )}
-                </h1>
-              )}
-              {/* Info baris — view mode */}
-              {!editingClient && !editingPic && !editingDates && (
-                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-gray-500">
-                  <span>Client: <strong>{project.client?.name || '-'}</strong></span>
-                  <span>PIC: <strong>{project.pic?.name || '-'}</strong></span>
-                  <span>Brief: <strong>{project.briefDate ? new Date(project.briefDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</strong></span>
-                  <span>Submit proposal: <strong>{project.submitDate ? new Date(project.submitDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</strong>
-                    {project.submitDate2 && <> · Round 2: <strong>{new Date(project.submitDate2).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</strong></>}
-                  </span>
-                  <span>
-                    Event: <strong>{project.startDate ? new Date(project.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}</strong>
-                    {project.endDate && <> s/d <strong>{new Date(project.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></>}
-                  </span>
-                  {project.budgetTier && <span>Budget: <strong>{project.budgetTier}</strong></span>}
-                  {isManager && (
-                    <button
-                      onClick={() => {
-                        setClientValue(project.client?.id || '')
-                        setPicValue(project.pic?.id || '')
-                        setDatesForm({
-                          briefDate: project.briefDate ? project.briefDate.slice(0, 10) : '',
-                          submitDate: project.submitDate ? project.submitDate.slice(0, 10) : '',
-                          submitDate2: project.submitDate2 ? project.submitDate2.slice(0, 10) : '',
-                          startDate: project.startDate ? project.startDate.slice(0, 10) : '',
-                          endDate: project.endDate ? project.endDate.slice(0, 10) : '',
-                        })
-                        setShowRound2(!!project.submitDate2)
-                        setEditingClient(true)
-                        setEditingPic(true)
-                        setEditingDates(true)
-                      }}
-                      className="inline-flex items-center gap-1 text-gray-500 hover:text-brand-600"
-                      title="Edit info"
-                    >
-                      <PencilSquareIcon className="w-4 h-4" aria-hidden="true" />
-                      Edit info
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* Edit form terpadu — semua field sekaligus */}
-              {isManager && (editingClient || editingPic || editingDates) && (
-                <div className="mt-3 p-3 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="label">Client</label>
-                      <select aria-label="Client" className="select" value={clientValue} onChange={e => setClientValue(e.target.value)}>
-                        <option value="">Pilih client</option>
-                        {allClients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="label">PIC</label>
-                      <select aria-label="PIC" className="select" value={picValue} onChange={e => setPicValue(e.target.value)}>
-                        <option value="">Belum ada PIC</option>
-                        {team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                      </select>
-                    </div>
-                    {/* Tgl Brief di baris sendiri; Submit Proposal sebaris; Mulai dan Selesai sebaris. */}
-                    <div>
-                      <label className="label">Tgl Brief</label>
-                      <input aria-label="Tgl Brief" type="date" className="input" value={datesForm.briefDate} onChange={e => setDatesForm(f => ({ ...f, briefDate: e.target.value }))} />
-                    </div>
-                    <div className="hidden sm:block" aria-hidden="true" />
-                    <div>
-                      <label className="label">Tgl Submit Proposal {showRound2 ? '(Round 1)' : ''}</label>
-                      <input type="date" className="input" value={datesForm.submitDate} onChange={e => setDatesForm(f => ({ ...f, submitDate: e.target.value }))} />
-                      {!showRound2 && (
-                        <button type="button" onClick={() => setShowRound2(true)} className="text-xs text-brand-700 underline mt-1">+ Ada second round</button>
-                      )}
-                    </div>
-                    {!showRound2 && <div className="hidden sm:block" aria-hidden="true" />}
-                    {showRound2 && (
-                      <div>
-                        <label className="label">Tgl Submit Proposal (Round 2)</label>
-                        <input aria-label="Tgl Submit Proposal (Round 2)" type="date" className="input" value={datesForm.submitDate2} onChange={e => setDatesForm(f => ({ ...f, submitDate2: e.target.value }))} />
-                        <button type="button" onClick={() => { setShowRound2(false); setDatesForm(f => ({ ...f, submitDate2: '' })) }} className="text-xs text-gray-500 underline mt-1">hapus round 2</button>
-                      </div>
-                    )}
-                    <div className="sm:col-span-2 grid grid-cols-2 gap-3">
-                      <div className="min-w-0">
-                        <label className="label">Tgl Event / Mulai</label>
-                        <input aria-label="Tgl Event / Mulai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={projectDates.length > 0} value={projectDates.length > 0 ? (project.startDate?.slice(0, 10) || '') : datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value }))} />
-                      </div>
-                      <div className="min-w-0">
-                        <label className="label">Tgl Selesai (opsional)</label>
-                        <input aria-label="Tgl Selesai (opsional)" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={projectDates.length > 0} value={projectDates.length > 0 ? (project.endDate?.slice(0, 10) || '') : datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
-                      </div>
-                    </div>
-                    {projectDates.length > 0 && (
-                      <p className="sm:col-span-2 -mt-1 text-xs text-gray-500">
-                        Tanggal event mengikuti Tanggal Pelaksanaan di bawah. Ubah di sana.
-                      </p>
-                    )}
-                    {projectDates.length === 0 && !showAddDate && (
-                      <div className="sm:col-span-2 -mt-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowAddDate(true)
-                            setTimeout(() => document.getElementById('jadwal-pelaksanaan')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
-                          }}
-                          className="text-xs text-brand-700 underline"
-                        >
-                          Ada beberapa jadwal atau kota? Tambah jadwal pelaksanaan
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex gap-2 pt-1">
-                    <button
-                      onClick={async () => {
-                        setSaving(true)
-                        const tasks = []
-                        if (clientValue !== (project.client?.id || '')) tasks.push(fetch(`/api/projects/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clientId: clientValue || null }) }))
-                        if (picValue !== (project.pic?.id || '')) tasks.push(fetch(`/api/projects/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ picId: picValue || null }) }))
-                        const dateKeys = ['briefDate', 'submitDate', 'submitDate2', 'startDate', 'endDate']
-                        const dateChanged = dateKeys.some(k => datesForm[k] !== (project[k]?.slice(0, 10) || ''))
-                        if (dateChanged) tasks.push(fetch(`/api/projects/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(dateKeys.map(k => [k, datesForm[k] || null]))) }))
-                        await Promise.all(tasks)
-                        setEditingClient(false); setEditingPic(false); setEditingDates(false)
-                        setSaving(false)
-                        fetchProject()
-                      }}
-                      disabled={saving}
-                      className="btn-primary flex-1"
-                    >
-                      {saving ? 'Menyimpan...' : 'Simpan'}
-                    </button>
-                    <button
-                      onClick={() => { setEditingClient(false); setEditingPic(false); setEditingDates(false) }}
-                      className="btn-secondary"
-                    >Batal</button>
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <PitchResultBadge result={project.pitchResult} />
-              <StatusBadge status={project.status} />
-            </div>
-          </div>
-
-          {totalTasks > 0 && (
-            <div className="mt-4">
-              <div className="flex justify-between text-xs text-gray-500 mb-1">
-                <span>Task Progress</span>
-                <span>{doneTasks}/{totalTasks} selesai ({progress}%)</span>
-              </div>
-              <div className="w-full bg-gray-100 rounded-full h-1.5">
-                <div className="bg-brand-500 h-1.5 rounded-full transition-all" style={{ width: `${progress}%` }} />
-              </div>
-            </div>
-          )}
-
-          {isManager && !['FAILED', 'CANCELED'].includes(project.status) && (
-            <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-xs text-gray-500 mb-2">Pindah stage:</p>
-              <div className="flex flex-wrap gap-2">
-                {divPipeline.filter(s => !['FAILED', 'CANCELED'].includes(s)).map((s, i) => (
-                  <button
-                    key={s}
-                    onClick={() => updateStatus(s)}
-                    disabled={saving || s === project.status}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-all active:scale-95 ${
-                      s === project.status
-                        ? 'bg-brand-600 text-white shadow-sm'
-                        : i < currentStageIndex
-                        ? 'bg-green-50 text-green-600 hover:bg-green-100'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
-                  >
-                    {STATUS_LABEL[s]}
-                  </button>
-                ))}
-                <span className="self-center text-gray-300 select-none">|</span>
-                <span className="self-center text-xs text-gray-400 font-medium">Tutup:</span>
-                <button onClick={() => setConfirmStatusChange('FAILED')} disabled={saving} className="px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-500 hover:bg-red-100 border border-red-100">Failed</button>
-                <button onClick={() => setConfirmStatusChange('CANCELED')} disabled={saving} className="px-3 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-400 hover:bg-gray-100 border border-gray-200">Canceled</button>
-              </div>
-            </div>
-          )}
-
-          {/* Recover project yang salah di-Failed/Canceled */}
-          {isManager && ['FAILED', 'CANCELED'].includes(project.status) && (
-            <div className="mt-4 pt-4 border-t border-gray-100">
-              <p className="text-xs text-gray-400 mb-2">Project ini ditutup sebagai <span className="font-semibold text-red-600">{project.status === 'FAILED' ? 'Failed' : 'Canceled'}</span>. Jika salah, pulihkan ke stage yang sesuai:</p>
-              <div className="flex flex-wrap gap-2">
-                {divPipeline.filter(s => !['FAILED', 'CANCELED'].includes(s)).map(s => (
-                  <button
-                    key={s}
-                    onClick={() => updateStatus(s)}
-                    disabled={saving}
-                    className="px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-100 transition-all active:scale-95"
-                  >
-                    Pulihkan ke: {STATUS_LABEL[s]}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Dialog konfirmasi Failed / Canceled */}
-          {confirmStatusChange && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setConfirmStatusChange(null)}>
-              <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
-                <DialogKeyboard onClose={() => setConfirmStatusChange(null)} />
-                <p className="font-semibold text-gray-800">
-                  {confirmStatusChange === 'FAILED' ? '⚠ Tandai project sebagai Failed?' : '⚠ Batalkan project ini?'}
-                </p>
-                <p className="text-sm text-gray-500">
-                  {confirmStatusChange === 'FAILED'
-                    ? 'Project akan ditutup sebagai "Failed". Kamu masih bisa memulihkannya jika salah.'
-                    : 'Project akan ditutup sebagai "Canceled". Kamu masih bisa memulihkannya jika salah.'}
-                </p>
-                <div className="flex gap-2 justify-end">
-                  <button onClick={() => setConfirmStatusChange(null)} className="px-4 py-2 text-sm rounded-xl bg-gray-100 text-gray-600 hover:bg-gray-200">Batal</button>
-                  <button
-                    onClick={() => { updateStatus(confirmStatusChange); setConfirmStatusChange(null) }}
-                    className={`px-4 py-2 text-sm rounded-xl text-white font-medium ${confirmStatusChange === 'FAILED' ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-600 hover:bg-gray-700'}`}
-                  >
-                    {confirmStatusChange === 'FAILED' ? 'Ya, tandai Failed' : 'Ya, batalkan project'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Tanggal Pelaksanaan (multi-date): hanya tampil kalau sudah ada isinya atau sedang ditambah.
-            Tambah lewat link di form "Edit info". Kalender memakai jadwal ini menggantikan Tgl Mulai–Selesai. */}
-        {(projectDates.length > 0 || showAddDate) && (
-        <div id="jadwal-pelaksanaan" className="card p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-gray-800">Tanggal Pelaksanaan</h3>
-              <p className="text-xs text-gray-500">Jadwal per kota atau per hari. Kalender memakai jadwal ini.</p>
-            </div>
-            {isManager && (
-              <button onClick={() => setShowAddDate(v => !v)} className="text-xs text-brand-600 hover:text-brand-700 font-medium">
-                {showAddDate ? 'Batal' : '+ Tambah Tanggal'}
-              </button>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            {projectDates.map(pd => (
-              <div key={pd.id} className="rounded-xl border border-gray-100 bg-gray-50 px-3 py-2.5">
-                {editingDateId === pd.id ? (
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="label">Label/Nama</label>
-                        <input aria-label="Label/Nama" className="input text-sm" placeholder="cth. Jakarta, Day 1" value={editDateForm.label || ''} onChange={e => setEditDateForm(f => ({ ...f, label: e.target.value }))} />
-                      </div>
-                      <div>
-                        <label className="label">Lokasi</label>
-                        <select aria-label="Lokasi" className="select text-sm" value={editDateForm.location || ''} onChange={e => setEditDateForm(f => ({ ...f, location: e.target.value }))}>
-                          <option value="">Pilih kota</option>
-                          {PROJECT_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
-                          <option value="__other">Lainnya (ketik manual)</option>
-                        </select>
-                        {editDateForm.location === '__other' && (
-                          <input className="input text-sm mt-1" placeholder="Nama kota/lokasi" value={editDateForm.locationCustom || ''} onChange={e => setEditDateForm(f => ({ ...f, locationCustom: e.target.value }))} />
-                        )}
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="label">Tanggal Mulai</label>
-                        <input aria-label="Tanggal Mulai" type="date" className="input text-sm" value={editDateForm.startDate || ''} onChange={e => setEditDateForm(f => ({ ...f, startDate: e.target.value }))} />
-                      </div>
-                      <div>
-                        <label className="label">Tanggal Selesai</label>
-                        <input aria-label="Tanggal Selesai" type="date" className="input text-sm" value={editDateForm.endDate || ''} onChange={e => setEditDateForm(f => ({ ...f, endDate: e.target.value }))} />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="label">Catatan</label>
-                      <input aria-label="Catatan" className="input text-sm" placeholder="opsional" value={editDateForm.notes || ''} onChange={e => setEditDateForm(f => ({ ...f, notes: e.target.value }))} />
-                    </div>
-                    <div className="flex gap-2">
-                      <button className="btn-primary text-xs py-1.5 px-3" onClick={async () => {
-                        const loc = editDateForm.location === '__other' ? (editDateForm.locationCustom || '') : (editDateForm.location || '')
-                        const res = await fetch(`/api/projects/${id}/dates/${pd.id}`, {
-                          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ label: editDateForm.label, startDate: editDateForm.startDate, endDate: editDateForm.endDate || null, location: loc, notes: editDateForm.notes }),
-                        })
-                        if (res.ok) {
-                          const updated = await res.json()
-                          setProjectDates(prev => prev.map(d => d.id === pd.id ? updated : d))
-                          fetchProject()
-                          setEditingDateId(null)
-                        }
-                      }}>Simpan</button>
-                      <button className="btn-secondary text-xs py-1.5 px-3" onClick={() => setEditingDateId(null)}>Batal</button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {pd.label && <span className="text-xs font-semibold text-gray-700">{pd.label}</span>}
-                        {pd.location && <span className="text-xs bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full font-medium">{pd.location}</span>}
-                      </div>
-                      <p className="text-xs text-gray-600 mt-0.5">
-                        {new Date(pd.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
-                        {pd.endDate && pd.endDate !== pd.startDate && (
-                          <> – {new Date(pd.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</>
-                        )}
-                      </p>
-                      {pd.notes && <p className="text-xs text-gray-400 mt-0.5">{pd.notes}</p>}
-                    </div>
-                    {isManager && (
-                      <div className="flex gap-1 shrink-0">
-                        <button className="text-xs text-gray-400 hover:text-brand-600 px-1.5 py-0.5 rounded hover:bg-brand-50" onClick={() => {
-                          setEditingDateId(pd.id)
-                          setEditDateForm({ label: pd.label || '', startDate: pd.startDate?.slice(0,10) || '', endDate: pd.endDate?.slice(0,10) || '', location: pd.location || '', notes: pd.notes || '' })
-                        }}>Edit</button>
-                        <button className="text-xs text-red-600 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50" onClick={async () => {
-                          if (!confirm('Hapus tanggal ini?')) return
-                          const res = await fetch(`/api/projects/${id}/dates/${pd.id}`, { method: 'DELETE' })
-                          if (res.ok) { setProjectDates(prev => prev.filter(d => d.id !== pd.id)); fetchProject() }
-                        }}>Hapus</button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {showAddDate && (
-            <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-3 space-y-2">
-              <p className="text-xs font-semibold text-brand-700">Tanggal Baru</p>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="label">Label/Nama</label>
-                  <input aria-label="Label/Nama" className="input text-sm" placeholder="cth. Jakarta, Day 1" value={newDateForm.label} onChange={e => setNewDateForm(f => ({ ...f, label: e.target.value }))} />
-                </div>
-                <div>
-                  <label className="label">Lokasi</label>
-                  <select aria-label="Lokasi" className="select text-sm" value={newDateForm.location} onChange={e => setNewDateForm(f => ({ ...f, location: e.target.value }))}>
-                    <option value="">Pilih kota</option>
-                    {PROJECT_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
-                    <option value="__other">Lainnya (ketik manual)</option>
-                  </select>
-                  {newDateForm.location === '__other' && (
-                    <input className="input text-sm mt-1" placeholder="Nama kota/lokasi" value={newDateForm.locationCustom || ''} onChange={e => setNewDateForm(f => ({ ...f, locationCustom: e.target.value }))} />
-                  )}
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="label">Tanggal Mulai *</label>
-                  <input aria-label="Tanggal Mulai" type="date" className="input text-sm" value={newDateForm.startDate} onChange={e => setNewDateForm(f => ({ ...f, startDate: e.target.value }))} />
-                </div>
-                <div>
-                  <label className="label">Tanggal Selesai</label>
-                  <input aria-label="Tanggal Selesai" type="date" className="input text-sm" value={newDateForm.endDate} onChange={e => setNewDateForm(f => ({ ...f, endDate: e.target.value }))} />
-                </div>
-              </div>
-              <div>
-                <label className="label">Catatan</label>
-                <input aria-label="Catatan" className="input text-sm" placeholder="opsional" value={newDateForm.notes} onChange={e => setNewDateForm(f => ({ ...f, notes: e.target.value }))} />
-              </div>
-              <div className="flex gap-2 pt-1">
-                <button className="btn-primary text-xs py-1.5 px-3" disabled={!newDateForm.startDate} onClick={async () => {
-                  const loc = newDateForm.location === '__other' ? (newDateForm.locationCustom || '') : (newDateForm.location || '')
-                  const res = await fetch(`/api/projects/${id}/dates`, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ label: newDateForm.label, startDate: newDateForm.startDate, endDate: newDateForm.endDate || null, location: loc, notes: newDateForm.notes }),
-                  })
-                  if (res.ok) {
-                    const created = await res.json()
-                    setProjectDates(prev => [...prev, created])
-                    fetchProject()
-                    setNewDateForm({ label: '', startDate: '', endDate: '', location: '', notes: '' })
-                    setShowAddDate(false)
-                  }
-                }}>+ Simpan</button>
-                <button className="btn-secondary text-xs py-1.5 px-3" onClick={() => setShowAddDate(false)}>Batal</button>
-              </div>
-            </div>
-          )}
-        </div>
+        <div className={showSide ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start' : ''}>
+        {/* Di HP panel ini tampil di atas daftar tim saja; di tab lain isi tab langsung terlihat. */}
+        {showSide && (
+          <aside className={`space-y-7 lg:order-2 ${activeTab === 'team' ? '' : 'hidden lg:block'}`}>
+            <ProjectSchedule
+              project={project}
+              dates={projectDates}
+              canEdit={isManager}
+              onEditProject={() => setShowEdit(true)}
+              onSaved={() => { fetchDates(); fetchProject() }}
+            />
+            {activeTab !== 'ringkasan' && <ProjectFacts project={project} doneTasks={doneTasks} totalTasks={totalTasks} />}
+          </aside>
         )}
 
-        <div className="flex gap-1 border-b border-gray-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
-          {[...visibleProjectTabs(session?.user), ...(!limited && canScoreProject(session?.user, project) ? ['bonus'] : [])].map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-all whitespace-nowrap shrink-0 ${
-                activeTab === tab ? 'border-brand-500 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-200'
-              }`}
-            >
-              {tab === 'team' ? `Tim (${(project.members?.length || 0) + (project.pic ? 1 : 0)})` : tab === 'tasks' ? `Tasks (${totalTasks})` : tab === 'timeline' ? 'MoM & Timeline' : tab === 'vendors' ? 'Vendor AVL' : tab === 'ringkasan' ? 'Ringkasan' : tab === 'finance' ? 'Finance' : tab === 'bonus' ? 'Penilaian Tim' : tab}
-            </button>
-          ))}
-        </div>
-
+        <div className="min-w-0">
         {/* TAB: Tasks */}
         {activeTab === 'tasks' && (
           <div className="space-y-2">
@@ -1157,45 +688,60 @@ export default function ProjectDetailPage() {
 
         {/* TAB: Team */}
         {activeTab === 'team' && (
-          <div className="space-y-2">
-            {project.pic && (
-              <div className="card px-4 py-3 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold text-sm shrink-0">
-                  {project.pic.name[0]}
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-gray-900">{project.pic.name}</p>
-                  <p className="text-xs text-gray-500">{project.pic.jobTitle || project.pic.role}</p>
-                </div>
-                <span className="ml-auto text-xs font-medium bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full">PIC</span>
-              </div>
-            )}
-
-            {sortProjectTeam((project.members || []).map(m => m.user)).map(user => (
-              <div key={user.id} className="card px-4 py-3 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-sm shrink-0">
-                  {user.name[0]}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900">{user.name}</p>
-                  <p className="text-xs text-gray-500">{user.jobTitle || user.role} · {user.divisi}</p>
-                </div>
-                {(isManager || (creativeCoord && user.divisi === 'CREATIVE')) && (
-                  confirmRemoveMemberId === user.id ? (
-                    <span className="inline-flex items-center gap-1 shrink-0">
-                      <button onClick={() => { removeMember(user.id); setConfirmRemoveMemberId(null) }} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Ya</button>
-                      <button onClick={() => setConfirmRemoveMemberId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
-                    </span>
-                  ) : (
-                    <button aria-label="Hapus" onClick={() => setConfirmRemoveMemberId(user.id)} className="text-gray-300 hover:text-red-400 text-xs shrink-0">✕</button>
-                  )
+          <div className="space-y-3">
+            <section aria-labelledby="judul-tim" className="card">
+              <div className="flex items-center justify-between gap-2 pl-4 sm:pl-5 pr-3 py-2">
+                <h2 id="judul-tim" className="text-base font-bold text-gray-900">
+                  {teamUsers.length > 0 ? `${teamUsers.length} orang di project ini` : 'Tim project'}
+                </h2>
+                {canManageTeam && (
+                  <button
+                    type="button"
+                    onClick={() => { setManagingTeam(v => !v); setConfirmRemoveMemberId(null) }}
+                    aria-pressed={managingTeam}
+                    className="min-h-[44px] px-3 rounded-lg text-sm font-semibold text-brand-600 hover:bg-brand-50"
+                  >
+                    {managingTeam ? 'Selesai' : 'Atur tim'}
+                  </button>
                 )}
               </div>
-            ))}
 
-            {!project.pic && project.members?.length === 0 && (
-              <p className="text-sm text-gray-400 text-center py-8">Belum ada anggota tim</p>
-            )}
+              {teamUsers.length === 0 && (
+                <p className="px-4 sm:px-5 pb-5 text-sm text-gray-500">Belum ada anggota tim.{isManager && ' Tambahkan lewat tombol di bawah.'}</p>
+              )}
+
+              {groupProjectTeam(teamUsers).map(group => (
+                <div key={group.key} className="border-t border-gray-100 px-4 sm:px-5 py-2.5 grid gap-x-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                  <h3 className="pt-1 sm:pt-4 text-sm font-semibold text-gray-500">{group.label}</h3>
+                  <ul className="grid gap-x-4 md:grid-cols-2">
+                    {group.users.map(user => {
+                      const isPic = user.id === project.pic?.id
+                      return (
+                        <li key={user.id} className="flex items-center gap-3 min-h-[52px]">
+                          <span aria-hidden="true" className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${isPic ? 'bg-brand-600 text-white' : 'bg-brand-100 text-brand-700'}`}>
+                            {user.name[0]}
+                          </span>
+                          <div className="flex-1 min-w-0 leading-tight">
+                            <p className="text-sm font-semibold text-gray-900 break-words">{user.name}</p>
+                            <p className="mt-0.5 text-sm text-gray-500 break-words">{user.jobTitle || user.role}{isPic && ', PIC'}</p>
+                          </div>
+                          {managingTeam && canRemoveMember(user) && (
+                            confirmRemoveMemberId === user.id ? (
+                              <span className="flex items-center shrink-0">
+                                <button type="button" onClick={() => { removeMember(user.id); setConfirmRemoveMemberId(null) }} className="min-h-[44px] px-2 text-sm font-semibold text-red-700 hover:underline">Ya, keluarkan</button>
+                                <button type="button" onClick={() => setConfirmRemoveMemberId(null)} className="min-h-[44px] px-2 text-sm text-gray-500 hover:underline">Batal</button>
+                              </span>
+                            ) : (
+                              <button type="button" aria-label={`Keluarkan ${user.name} dari tim`} onClick={() => setConfirmRemoveMemberId(user.id)} className="min-h-[44px] px-2 text-sm font-semibold text-red-700 hover:underline shrink-0">Keluarkan</button>
+                            )
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </section>
 
             {(isManager || creativeCoord) && (
               <TeamMultiPicker
@@ -1259,10 +805,48 @@ export default function ProjectDetailPage() {
         {activeTab === 'vendors' && (
           <VendorShortlistTab project={project} readOnly={limited} />
         )}
-
-
+        </div>
+        </div>
       </main>
+
+      {showEdit && (
+        <ProjectEditDialog
+          project={project}
+          clients={allClients}
+          team={team}
+          hasSchedule={projectDates.length > 0}
+          onClose={() => setShowEdit(false)}
+          onSaved={() => { setShowEdit(false); fetchProject() }}
+        />
+      )}
     </div>
+  )
+}
+
+/** Info singkat di samping tab. Kolom komersial tidak ikut dikirim server untuk akses terbatas, jadi barisnya hilang sendiri. */
+function ProjectFacts({ project, doneTasks, totalTasks }) {
+  const day = value => (value ? formatDayRange(dayKey(value), '', { year: true }) : null)
+  const rows = [
+    ['Tugas', totalTasks > 0 ? `${doneTasks} dari ${totalTasks} selesai` : 'Belum ada'],
+    project.budgetTier && ['Budget', BUDGET_TIER_LABEL[project.budgetTier] || project.budgetTier],
+    project.recommendation && ['Rekomendasi', RECOMMENDATION_LABEL[project.recommendation] || project.recommendation],
+    project.pitchResult && ['Hasil pitch', <PitchResultBadge key="pitch" result={project.pitchResult} />],
+    ['Tanggal brief', day(project.briefDate)],
+    [project.submitDate2 ? 'Submit round 1' : 'Submit proposal', day(project.submitDate)],
+    project.submitDate2 && ['Submit round 2', day(project.submitDate2)],
+  ].filter(Boolean)
+  return (
+    <section aria-labelledby="judul-info">
+      <h2 id="judul-info" className="text-base font-bold text-gray-900">Info project</h2>
+      <dl className="mt-3 grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
+        {rows.map(([label, value]) => (
+          <Fragment key={label}>
+            <dt className="text-gray-500">{label}</dt>
+            <dd className={value ? 'font-semibold text-gray-900' : 'text-gray-500'}>{value || 'Belum diisi'}</dd>
+          </Fragment>
+        ))}
+      </dl>
+    </section>
   )
 }
 

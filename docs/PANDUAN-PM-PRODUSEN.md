@@ -148,8 +148,8 @@ Selalu update status project secara real-time agar laporan akurat.
 
 ### Cara ubah status
 
-- Di halaman Projects (list): klik langsung pada badge status project → muncul dropdown
-- Di halaman detail project (tab Info): edit di bagian Info
+- Di halaman detail project: klik **Pindah stage** di kanan atas, pilih stage tujuan, lalu konfirmasi
+- Di halaman Projects (list): klik **Edit** di baris project, ganti **Stage**, lalu simpan
 
 ### Pitch Result
 
