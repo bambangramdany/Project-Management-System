@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import clsx from 'clsx'
 import { PageHeading, Section } from '@/components/MyTasksLayout'
-import RoomCard, { BackToMeetings } from '@/components/RoomCard'
+import RoomCard, { BackLink } from '@/components/RoomCard'
 import { briefingPhase, clockWIB, dayTitle, dayWIB, nextBriefingDay } from '@/lib/meetingTime'
 
 const SCHEDULE = [
@@ -24,7 +24,7 @@ export default function BriefingLobby({ info, loadError, onRetry, now, joinError
   const day = info?.allowed ? dayWIB(now) : nextBriefingDay(now)
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
-      <BackToMeetings />
+      <BackLink href="/meeting">Semua meeting</BackLink>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <PageHeading title="Morning Briefing WTM">Setiap hari kerja. Sabtu, Minggu, dan tanggal merah tidak ada briefing.</PageHeading>
         {info?.canSeeRekap && (

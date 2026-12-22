@@ -17,7 +17,7 @@ import { useMeetingEmoji } from '@/components/useMeetingEmoji'
 import MeetingMicHelp from '@/components/MeetingMicHelp'
 import ShareViewSwitch from '@/components/ShareViewSwitch'
 import { checkMicrophone } from '@/lib/micCheck'
-import RoomCard, { BackToMeetings } from '@/components/RoomCard'
+import RoomCard, { BackLink } from '@/components/RoomCard'
 import { Section } from '@/components/MyTasksLayout'
 import { useNow } from '@/components/useNow'
 import { clockWIB, dayTitle, dayWIB, endOf, meetingPhase, meetingWindow } from '@/lib/meetingTime'
@@ -302,7 +302,7 @@ export default function MeetingRoomPage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
-        <BackToMeetings />
+        <BackLink href="/meeting">Semua meeting</BackLink>
 
         {loadError && <p role="alert" className="mt-4 text-sm font-medium text-red-700">{loadError}</p>}
         {!meeting && !loadError && <p role="status" className="mt-4 text-sm text-gray-600">Memuat meeting…</p>}

@@ -14,10 +14,10 @@ export default function RoomCard({ day, start, end, children }) {
   )
 }
 
-export function BackToMeetings() {
+export function BackLink({ href, children }) {
   return (
-    <Link href="/meeting" className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-brand-600 hover:underline sm:min-h-0">
-      <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />Semua meeting
+    <Link href={href} className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-brand-600 hover:underline sm:min-h-0">
+      <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />{children}
     </Link>
   )
 }
