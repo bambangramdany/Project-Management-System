@@ -133,10 +133,11 @@ export async function GET(req) {
 
     // Weighted workload score — uses configurable per-status weights, with the
     // PIC weight applying to the project's PIC and memberWeight to everyone else.
-    const loadScore = involvedProjects.reduce((sum, p) => {
+    const weightOf = (p) => {
       const w = weights[p.status] || DEFAULT_WORKLOAD_WEIGHTS[p.status]
-      return sum + (p.picId === user.id ? w.picWeight : w.memberWeight)
-    }, 0)
+      return p.picId === user.id ? w.picWeight : w.memberWeight
+    }
+    const loadScore = involvedProjects.reduce((sum, p) => sum + weightOf(p), 0)
 
     return {
       user,
@@ -153,6 +154,7 @@ export async function GET(req) {
         projectDates: p.projectDates,
         isPic: p.picId === user.id,
         involved: isInvolved(p),
+        weight: isInvolved(p) ? weightOf(p) : 0,
       })),
       tasks: tasks.filter(t => {
         if (t.assigneeId !== user.id) return false
