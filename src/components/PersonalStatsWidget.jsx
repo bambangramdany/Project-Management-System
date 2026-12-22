@@ -1,9 +1,16 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { ChevronDownIcon } from '@heroicons/react/24/outline'
+
+const ROW = 'flex min-h-[52px] w-full items-center justify-between gap-3 text-left text-[15px] font-semibold text-ink hover:underline'
+
+function Chevron({ open }) {
+  return <ChevronDownIcon className={`h-4 w-4 shrink-0 text-gray-500 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+}
 
 function StatBar({ value, color = 'bg-brand-500' }) {
   return (
-    <div className="w-full h-1.5 rounded-full bg-gray-100 overflow-hidden">
+    <div className="w-full h-1.5 rounded-full bg-gray-200 overflow-hidden">
       <div className={`h-full rounded-full ${color} transition-all duration-700`} style={{ width: `${Math.min(value, 100)}%` }} />
     </div>
   )
@@ -30,23 +37,22 @@ export default function PersonalStatsWidget() {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="rounded-2xl overflow-hidden border border-gray-100 bg-white shadow-sm">
-        <button onClick={() => setOpen(v => !v)}
-          className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50/60 transition-colors">
-          <span className="text-sm font-semibold text-gray-800">Kinerja Bulan Ini</span>
-          <span className="text-gray-400 text-xs">{open ? '▲' : '▼'}</span>
+    <div className="divide-y divide-gray-200">
+      <div>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)} className={ROW}>
+          Kinerja saya
+          <Chevron open={open} />
         </button>
 
         {open && (
-          <div className="px-4 pb-4 space-y-3">
+          <div className="pb-4 space-y-3">
             {!stats ? (
               <div className="space-y-2">
                 {[1,2,3].map(i => <div key={i} className="h-14 rounded-xl bg-gray-100 animate-pulse" />)}
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-xl">
+                <div className="flex items-center justify-between px-4 py-3 bg-gray-100 rounded-xl">
                   <div>
                     <p className="text-xs font-semibold text-gray-700">Streak check-in</p>
                     <p className="text-xs text-gray-400 mt-0.5">Hari berturut-turut</p>
@@ -57,7 +63,7 @@ export default function PersonalStatsWidget() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-gray-50 rounded-xl px-3 py-2.5">
+                  <div className="bg-gray-100 rounded-xl px-3 py-2.5">
                     <p className="text-xs text-gray-400 font-medium">Morning Briefing</p>
                     <p className="text-xl font-black text-gray-900">
                       {stats.briefingRate !== null ? stats.briefingRate : stats.checkInRate}
@@ -74,7 +80,7 @@ export default function PersonalStatsWidget() {
                       <p className="text-xs text-gray-400 mt-1">{stats.workDaysThisMonth} hari kerja</p>
                     )}
                   </div>
-                  <div className="bg-gray-50 rounded-xl px-3 py-2.5">
+                  <div className="bg-gray-100 rounded-xl px-3 py-2.5">
                     <p className="text-xs text-gray-400 font-medium">Update Tugas</p>
                     <p className="text-xl font-black text-gray-900">{stats.updateRate}<span className="text-xs text-gray-400">%</span></p>
                     <StatBar value={stats.updateRate}
@@ -97,7 +103,7 @@ export default function PersonalStatsWidget() {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between px-3 py-2.5 bg-gray-50 rounded-xl">
+                <div className="flex items-center justify-between px-3 py-2.5 bg-gray-100 rounded-xl">
                   <div>
                     <p className="text-xs font-semibold text-gray-700">Update tepat waktu</p>
                     <p className="text-xs text-gray-400">Sebelum pukul 21:00 WIB</p>
@@ -111,17 +117,13 @@ export default function PersonalStatsWidget() {
       </div>
 
       {announcements.length > 0 && (
-        <div className="rounded-2xl overflow-hidden border border-gray-100 bg-white shadow-sm">
-          <button onClick={() => setAnnOpen(v => !v)}
-            className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50/60 transition-colors">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-gray-800">Pengumuman</span>
-              <span className="text-xs bg-red-100 text-red-600 rounded-full px-2 py-0.5 font-bold">{announcements.length}</span>
-            </div>
-            <span className="text-gray-400 text-xs">{annOpen ? '▲' : '▼'}</span>
+        <div>
+          <button type="button" aria-expanded={annOpen} onClick={() => setAnnOpen(v => !v)} className={ROW}>
+            Pengumuman ({announcements.length})
+            <Chevron open={annOpen} />
           </button>
           {annOpen && (
-            <div className="px-4 pb-4 space-y-2">
+            <div className="pb-4 space-y-2">
               {announcements.map(ann => {
                 const s = ANN_STYLE[ann.type] || ANN_STYLE.INFO
                 return (

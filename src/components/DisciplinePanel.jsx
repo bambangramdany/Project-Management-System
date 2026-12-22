@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { TrophyIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { ChevronRightIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
 
@@ -14,9 +14,9 @@ const DIV_BADGE = {
 // Jarak geser ke bawah (px) yang menutup panel di HP.
 const SWIPE_CLOSE_PX = 80
 
-// Tombol trofi yang menempel di tepi kanan layar. Diklik membuka panel Disiplin Tim:
+// Baris "Disiplin tim" di bagian "Bulan ini". Diklik membuka panel Disiplin Tim:
 // di HP naik dari bawah, di laptop muncul dari kanan.
-export default function DisciplineFloating({ currentUserId }) {
+export default function DisciplinePanel({ currentUserId }) {
   const [open, setOpen] = useState(false)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -78,11 +78,10 @@ export default function DisciplineFloating({ currentUserId }) {
 
   return (
     <>
-      <button type="button" onClick={openPanel}
-        aria-label={`Disiplin Tim ${monthLabel}`} aria-haspopup="dialog" title="Disiplin Tim"
-        className="fixed z-[35] top-[40%] w-11 h-[52px] flex items-center justify-center rounded-l-2xl bg-ink text-white shadow-[0_2px_10px_rgba(12,37,50,0.25)] hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 print:hidden"
-        style={{ right: 'env(safe-area-inset-right)' }}>
-        <TrophyIcon className="w-6 h-6" aria-hidden="true" />
+      <button type="button" onClick={openPanel} aria-haspopup="dialog"
+        className="flex min-h-[52px] w-full items-center justify-between gap-3 text-left text-[15px] font-semibold text-ink hover:underline print:hidden">
+        Disiplin tim
+        <ChevronRightIcon className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
       </button>
 
       {open && (
