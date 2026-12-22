@@ -62,9 +62,19 @@ export default function SopPage() {
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto min-h-0 px-4 md:px-8 py-6">
-        <div className="max-w-4xl mx-auto">
-          <SopContent />
+      <div className="flex-1 overflow-y-auto min-h-0 px-4 md:px-8">
+        <div className="max-w-4xl mx-auto py-6">
+          <SopContent
+            terbuka
+            kepala={
+              <>
+                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-brand-900 text-balance">Pedoman & Standard Operating Procedure</h1>
+                <p className="mt-2 text-sm text-gray-500">
+                  PT Sinematik Anak Bangsa, Watermark Indonesia. Dokumen WM-SOP-000 s.d. WM-GA-SOP-01. Internal use only.
+                </p>
+              </>
+            }
+          />
           <div className="mt-6 text-center text-xs text-gray-400 py-4 border-t border-dashed border-gray-200">
             Akhir Dokumen SOP
           </div>
