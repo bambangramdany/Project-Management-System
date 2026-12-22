@@ -155,7 +155,7 @@ export async function POST(req) {
       description: { contains: marker },
       status: { not: 'DONE' },
     },
-    data: { status: 'DONE' },
+    data: { status: 'DONE', completedAt: new Date() },
   })
 
   await syncInvoiceStages().catch(e => console.error('[invoice-stages] sync gagal', e)) // tahap to-do invoicing
