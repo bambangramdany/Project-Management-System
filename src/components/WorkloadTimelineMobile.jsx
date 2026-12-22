@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import clsx from 'clsx'
 import { projectLabel } from '@/lib/projectLabel'
-import { addDays, barGeometry } from '@/lib/workloadTimeline'
-import { PHASE_STYLE, phaseLabel, fmtShort } from './workloadTimelineShared'
+import { addDays, barGeometry, groupByProject } from '@/lib/workloadTimeline'
+import { PHASE_STYLE, phaseLabel, fmtShort, fmtRanges } from './workloadTimelineShared'
 
 const PHONE_QUERY = '(max-width: 639px)' // di bawah breakpoint sm Tailwind
 
@@ -22,7 +22,6 @@ export function useIsPhone() {
 }
 
 const BAR_COLOR = { PITCHING: 'bg-blue-500', PREPARATION: 'bg-amber-500', EVENT_DAY: 'bg-violet-600', OTHER: 'bg-gray-400' }
-const fmtRange = (p) => `${fmtShort(p.start)} – ${fmtShort(addDays(p.end, -1))}`
 const WEEK_GRID = 'grid grid-cols-[86px_repeat(4,minmax(0,1fr))] gap-1'
 
 function SectionHead({ label, count }) {
@@ -109,7 +108,7 @@ export function CellSheet({ row, cell, onClose }) {
                   <span className="flex-1 min-w-0">
                     <span className={clsx('inline-block text-xs px-1.5 py-0.5 rounded font-semibold', PHASE_STYLE[p.phase].chip)}>{phaseLabel(p)}</span>
                     <span className="block mt-1 text-sm font-semibold text-gray-900">{projectLabel(p, p.clientName)}</span>
-                    <span className="block text-xs text-gray-500">{fmtRange(p)}{p.isPic ? ' · PIC' : ''}</span>
+                    <span className="block text-xs text-gray-500">{fmtRanges(p.ranges)}{p.isPic ? ' · PIC' : ''}</span>
                   </span>
                   <span className="text-xl text-gray-400" aria-hidden="true">›</span>
                 </Link>
@@ -132,7 +131,8 @@ export function TimelineMobile({ sections, win, weekHeads, showToday, todayPct }
         <div key={sec.key}>
           <SectionHead label={sec.label} count={sec.rows.length} />
           {sec.rows.map(r => {
-            const count = r.projects.length
+            const projects = groupByProject(r.projects)
+            const count = projects.length
             const open = count > 0 && (toggled[r.user.id] ?? openByDefault.has(r.user.id))
             return (
               <div key={r.user.id} className="border-t border-gray-200">
@@ -151,19 +151,21 @@ export function TimelineMobile({ sections, win, weekHeads, showToday, todayPct }
                       {weekHeads.map((wk, i) => <span key={i} className={clsx(wk.isNow && 'font-bold text-red-600')}>{fmtShort(wk.from)}</span>)}
                     </div>
                     <ul>
-                      {[...r.projects].sort((a, b) => a.start - b.start || a.end - b.end).map(p => {
-                        const { left, width } = barGeometry(p, win)
+                      {projects.map(p => {
                         return (
                           <li key={p.id}>
                             <Link href={`/projects/${p.id}`} className="block pt-2">
                               <span className="block text-sm font-semibold text-gray-900">{projectLabel(p, p.clientName)}</span>
                               <span className="mt-1 mb-1.5 flex items-center gap-2">
                                 <span className={clsx('text-xs px-1.5 py-0.5 rounded font-semibold', PHASE_STYLE[p.phase].chip)}>{phaseLabel(p)}</span>
-                                <span className="text-xs text-gray-500">{fmtRange(p)}</span>
+                                <span className="text-xs text-gray-500">{fmtRanges(p.ranges)}</span>
                               </span>
                               <span className="relative block h-2 rounded bg-gray-100" aria-hidden="true">
                                 {[25, 50, 75].map(x => <span key={x} className="absolute inset-y-0 w-px bg-gray-300" style={{ left: `${x}%` }} />)}
-                                <span className={clsx('absolute inset-y-0 rounded', BAR_COLOR[p.phase])} style={{ left: `${left}%`, width: `${Math.max(width, 1.5)}%` }} />
+                                {p.ranges.map(range => {
+                                  const { left, width } = barGeometry(range, win)
+                                  return <span key={range.key} className={clsx('absolute inset-y-0 rounded', BAR_COLOR[p.phase])} style={{ left: `${left}%`, width: `${Math.max(width, 1.5)}%` }} />
+                                })}
                                 {showToday && <span className="absolute inset-y-0 w-0.5 bg-red-500" style={{ left: `${todayPct}%` }} />}
                               </span>
                             </Link>

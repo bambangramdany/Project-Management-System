@@ -74,6 +74,7 @@ export async function GET(req) {
       picId: true,
       client: { select: { name: true } },
       members: { select: { userId: true } },
+      projectDates: { select: { id: true, startDate: true, endDate: true }, orderBy: { startDate: 'asc' } },
     },
   })
 
@@ -149,6 +150,7 @@ export async function GET(req) {
         id: p.id, name: p.name, clientName: p.client?.name || null,
         status: p.status, category: p.category,
         startDate: p.startDate, endDate: p.endDate,
+        projectDates: p.projectDates,
         isPic: p.picId === user.id,
         involved: isInvolved(p),
       })),

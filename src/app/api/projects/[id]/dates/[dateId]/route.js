@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { syncProjectDates } from '@/lib/projectDates'
 
 const ALLOWED_ROLES = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER']
 
@@ -22,6 +23,7 @@ export async function PATCH(req, { params }) {
       notes: body.notes ?? undefined,
     },
   })
+  await syncProjectDates(prisma, date.projectId)
   return NextResponse.json(date)
 }
 
@@ -31,6 +33,7 @@ export async function DELETE(req, { params }) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  await prisma.projectDate.delete({ where: { id: params.dateId } })
+  const removed = await prisma.projectDate.delete({ where: { id: params.dateId } })
+  await syncProjectDates(prisma, removed.projectId)
   return NextResponse.json({ ok: true })
 }

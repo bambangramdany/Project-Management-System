@@ -606,13 +606,18 @@ export default function ProjectDetailPage() {
                     <div className="sm:col-span-2 grid grid-cols-2 gap-3">
                       <div className="min-w-0">
                         <label className="label">Tgl Event / Mulai</label>
-                        <input aria-label="Tgl Event / Mulai" type="date" className="input" value={datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value }))} />
+                        <input aria-label="Tgl Event / Mulai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={projectDates.length > 0} value={projectDates.length > 0 ? (project.startDate?.slice(0, 10) || '') : datesForm.startDate} onChange={e => setDatesForm(f => ({ ...f, startDate: e.target.value }))} />
                       </div>
                       <div className="min-w-0">
                         <label className="label">Tgl Selesai (opsional)</label>
-                        <input aria-label="Tgl Selesai (opsional)" type="date" className="input" value={datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
+                        <input aria-label="Tgl Selesai (opsional)" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={projectDates.length > 0} value={projectDates.length > 0 ? (project.endDate?.slice(0, 10) || '') : datesForm.endDate} onChange={e => setDatesForm(f => ({ ...f, endDate: e.target.value }))} />
                       </div>
                     </div>
+                    {projectDates.length > 0 && (
+                      <p className="sm:col-span-2 -mt-1 text-xs text-gray-500">
+                        Tanggal event mengikuti Tanggal Pelaksanaan di bawah. Ubah di sana.
+                      </p>
+                    )}
                     {projectDates.length === 0 && !showAddDate && (
                       <div className="sm:col-span-2 -mt-1">
                         <button
@@ -810,6 +815,7 @@ export default function ProjectDetailPage() {
                         if (res.ok) {
                           const updated = await res.json()
                           setProjectDates(prev => prev.map(d => d.id === pd.id ? updated : d))
+                          fetchProject()
                           setEditingDateId(null)
                         }
                       }}>Simpan</button>
@@ -840,7 +846,7 @@ export default function ProjectDetailPage() {
                         <button className="text-xs text-red-600 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50" onClick={async () => {
                           if (!confirm('Hapus tanggal ini?')) return
                           const res = await fetch(`/api/projects/${id}/dates/${pd.id}`, { method: 'DELETE' })
-                          if (res.ok) setProjectDates(prev => prev.filter(d => d.id !== pd.id))
+                          if (res.ok) { setProjectDates(prev => prev.filter(d => d.id !== pd.id)); fetchProject() }
                         }}>Hapus</button>
                       </div>
                     )}
@@ -894,6 +900,7 @@ export default function ProjectDetailPage() {
                   if (res.ok) {
                     const created = await res.json()
                     setProjectDates(prev => [...prev, created])
+                    fetchProject()
                     setNewDateForm({ label: '', startDate: '', endDate: '', location: '', notes: '' })
                     setShowAddDate(false)
                   }

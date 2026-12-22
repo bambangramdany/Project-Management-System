@@ -59,8 +59,32 @@ export function spanOf(p) {
 }
 
 /**
+ * Semua rentang pelaksanaan project. Sama seperti Kalender: bila "Tanggal Pelaksanaan" (multi-jadwal)
+ * diisi, jadwal itu menggantikan Tanggal Mulai–Selesai.
+ */
+export function spansOf(p) {
+  const dates = p.projectDates?.length ? p.projectDates : [p]
+  return dates.flatMap(d => {
+    const span = spanOf(d)
+    return span ? [{ ...span, key: `${p.id}:${d.id}` }] : []
+  })
+}
+
+/** Satu entri per project; semua rentangnya dikumpulkan di `ranges`, urut dari yang paling awal. */
+export function groupByProject(items) {
+  const byId = new Map()
+  for (const item of [...items].sort((a, b) => a.start - b.start || a.end - b.end)) {
+    const found = byId.get(item.id)
+    if (found) found.ranges.push(item)
+    else byId.set(item.id, { ...item, ranges: [item] })
+  }
+  return [...byId.values()]
+}
+
+/**
  * Project milik satu orang yang relevan untuk ditampilkan di jendela `win`.
- * Tiap item diberi `phase` ('PITCHING' | 'PREPARATION' | 'EVENT_DAY' | 'OTHER'), `start`, `end`.
+ * Satu item per rentang pelaksanaan (project multi-jadwal bisa punya beberapa item), masing-masing diberi
+ * `key` unik, `phase` ('PITCHING' | 'PREPARATION' | 'EVENT_DAY' | 'OTHER'), `start`, `end`.
  */
 export function visibleProjects(w, win, { includeOther = false } = {}) {
   const out = []
@@ -72,9 +96,10 @@ export function visibleProjects(w, win, { includeOther = false } = {}) {
     } else if (!(includeOther && OTHER_ACTIVE_STATUSES.includes(p.status))) {
       continue
     }
-    const span = spanOf(p)
-    if (!span || span.start >= win.end || span.end <= win.start) continue
-    out.push({ ...p, phase: phase || 'OTHER', start: span.start, end: span.end })
+    for (const span of spansOf(p)) {
+      if (span.start >= win.end || span.end <= win.start) continue
+      out.push({ ...p, phase: phase || 'OTHER', ...span })
+    }
   }
   return out
 }
@@ -85,7 +110,7 @@ export function weeklyLoad(projects, win) {
   return Array.from({ length: win.weeks }, (_, i) => {
     const from = addDays(win.start, i * 7)
     const to = addDays(from, 7)
-    const list = main.filter(p => p.start < to && p.end > from)
+    const list = groupByProject(main.filter(p => p.start < to && p.end > from))
     return { from, to, list, count: list.length, hasProjectDay: list.some(p => p.phase === 'EVENT_DAY') }
   })
 }
