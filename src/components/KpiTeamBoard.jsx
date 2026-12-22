@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { KPI_SCORE_LABEL, KPI_GROUPS, MASUKAN_PREFIX, getKpiByRole } from '@/lib/constants'
+import { KPI_SCORE_LABEL, KPI_GROUPS, MASUKAN_PREFIX, getKpiByRole, kpiDeadline, kpiDeadlineDay, kpiDeadlineText } from '@/lib/constants'
 import { canScoreKpi } from '@/lib/rbac'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import { projectLabel } from '@/lib/projectLabel'
@@ -17,16 +17,9 @@ function periodLabel(period) {
   return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
 }
 
-// Batas = hari terakhir bulan periode, pukul 23.59 WIB (16.59 UTC).
-function deadlineOf(period) {
-  const [y, m] = period.split('-').map(Number)
-  return new Date(Date.UTC(y, m, 0, 16, 59, 59))
-}
-
 function deadlineLabel(period) {
   const [y, m] = period.split('-').map(Number)
-  const last = new Date(y, m, 0).getDate()
-  return `${last} ${new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'short' })}, 23.59`
+  return `${kpiDeadlineDay(period)} ${new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'short' })}, 23.59`
 }
 
 function groupItems(items) {
@@ -160,7 +153,7 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange, pr
     .sort((a, b) => a - b)
 
   const now = new Date()
-  const deadline = deadlineOf(period)
+  const deadline = kpiDeadline(period)
   const isPastDeadline = now > deadline
   const daysLeft = Math.max(0, Math.ceil((deadline - now) / 86400000))
 
@@ -427,7 +420,7 @@ function Detail({
 
       {canScore && isPastDeadline && (
         <p className="mx-5 mt-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700 sm:mx-7">
-          Sudah lewat batas akhir bulan ini pukul 23.59. Penilaian ini tercatat terlambat.
+          Sudah lewat batas pengisian ({kpiDeadlineText(period)}). Penilaian baru tercatat terlambat.
         </p>
       )}
 
