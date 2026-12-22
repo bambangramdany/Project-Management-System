@@ -129,25 +129,49 @@ export function barGeometry(p, win) {
 }
 
 /**
- * Susun project ke lane: project yang waktunya tidak bertabrakan berbagi satu baris.
- * Bar yang sempit memakai label di sampingnya (di kanan; di kiri bila tidak muat sebelum tepi kanan),
- * jadi ruang label ikut dihitung supaya tidak menimpa bar lain di lane yang sama.
+ * Orang yang tercatat di dua project pada hari yang sama (3 fase utama, bentrok yang sudah lewat tidak dihitung).
+ * Hasil: Map id project -> [{ user, other, start, end }], `end` eksklusif, urut dari yang paling awal.
  */
-export function packLanes(projects, win, { narrowPct = 10, labelPct = 12 } = {}) {
-  const sorted = [...projects].sort((a, b) => a.start - b.start || a.end - b.end)
-  const lanes = [] // per lane: daftar rentang terpakai [from, to] dalam persen
-  const items = sorted.map(p => {
-    const g = barGeometry(p, win)
-    const narrow = g.width < narrowPct
-    const labelLeft = narrow && g.left + g.width + labelPct > 100
-    let from = g.left
-    let to = g.left + g.width
-    if (narrow && labelLeft) from = g.left - labelPct
-    else if (narrow) to = g.left + Math.max(g.width, labelPct)
-    let lane = lanes.findIndex(used => used.every(([a, b]) => to <= a + 0.01 || from >= b - 0.01))
-    if (lane === -1) { lane = lanes.length; lanes.push([]) }
-    lanes[lane].push([from, to])
-    return { project: p, lane, narrow, labelLeft, ...g }
-  })
-  return { items, laneCount: lanes.length || 1 }
+export function findClashes(workload, today) {
+  const from = dayStart(today)
+  const byProject = new Map()
+  const add = (id, clash) => byProject.set(id, [...(byProject.get(id) || []), clash])
+  for (const { user, projects = [] } of workload) {
+    const list = projects.filter(p => p.involved && phaseOf(p.status)).map(p => ({ p, spans: spansOf(p) }))
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const overlap = list[i].spans
+          .flatMap(a => list[j].spans.map(b => ({
+            start: a.start > b.start ? a.start : b.start,
+            end: a.end < b.end ? a.end : b.end,
+          })))
+          .filter(o => o.start < o.end && o.end > from)
+          .sort((a, b) => a.start - b.start)[0]
+        if (!overlap) continue
+        add(list[i].p.id, { user, other: list[j].p, ...overlap })
+        add(list[j].p.id, { user, other: list[i].p, ...overlap })
+      }
+    }
+  }
+  for (const clashes of byProject.values()) clashes.sort((a, b) => a.start - b.start)
+  return byProject
+}
+
+/**
+ * Satu baris per project di jendela `win`, urut tanggal, dengan semua anggota timnya (PIC paling depan).
+ * `ranges` = rentang yang terlihat di jendela.
+ */
+export function projectRows(workload, win, opts) {
+  const rows = new Map()
+  const team = new Map()
+  for (const w of workload) {
+    for (const p of w.projects || []) {
+      const member = { user: w.user, isPic: p.isPic }
+      if (!team.has(p.id)) team.set(p.id, [])
+      team.get(p.id)[p.isPic ? 'unshift' : 'push'](member)
+      if (!rows.has(p.id)) rows.set(p.id, { ...p, involved: true })
+    }
+  }
+  return groupByProject(visibleProjects({ projects: [...rows.values()] }, win, opts))
+    .map(p => ({ ...p, team: team.get(p.id) }))
 }

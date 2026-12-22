@@ -1,14 +1,14 @@
 'use client'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import clsx from 'clsx'
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { projectLabel } from '@/lib/projectLabel'
 import {
-  TIMELINE_PHASES, addDays, makeWindow, packLanes, visibleProjects, weeklyLoad, groupByProject,
+  TIMELINE_PHASES, addDays, barGeometry, findClashes, makeWindow, projectRows, spansOf, visibleProjects, weeklyLoad,
 } from '@/lib/workloadTimeline'
-import { PHASE_STYLE, phaseLabel, fmtShort, fmtFull, fmtRanges } from './workloadTimelineShared'
-import { CapacityMobile, TimelineMobile, CellSheet, useIsPhone } from './WorkloadTimelineMobile'
+import { PHASE_BAR, phaseLabel, fmtShort, fmtFull, fmtRange, fmtRanges } from './workloadTimelineShared'
 
 const DIVISI_GROUPS = [
   { key: 'EVENT', label: 'Event' },
@@ -17,417 +17,398 @@ const DIVISI_GROUPS = [
   { key: 'FINANCE_HRGA', label: 'Finance / HR / GA' },
   { key: 'LAINNYA', label: 'Lainnya' },
 ]
-
 const WINDOW_OPTIONS = [
   { weeks: 8, label: '8 minggu' },
   { weeks: 13, label: '3 bulan' },
   { weeks: 26, label: '6 bulan' },
 ]
+// Sama dengan tingkat beban di tab Workload Tim: 7 project ke atas = overload.
+const CELL_LEVELS = [
+  { min: 7, label: '7 ke atas', cls: 'bg-red-700 text-white' },
+  { min: 3, label: '3 sampai 6', cls: 'bg-brand-600 text-white' },
+  { min: 2, label: '2', cls: 'bg-brand-200 text-ink' },
+  { min: 1, label: '1', cls: 'bg-brand-100 text-ink' },
+  { min: 0, label: 'Kosong', cls: 'bg-gray-100 text-gray-600' },
+]
+const cellClass = n => CELL_LEVELS.find(l => n >= l.min).cls
 
-// Rentang pendek: "Desember 2026". Rentang panjang (kolom sempit): "Des", tahun hanya di kolom pertama dan Januari.
-const fmtMonthHead = (d, weeks, isFirst) => weeks <= 13
-  ? d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
-  : d.toLocaleDateString('id-ID', { month: 'short' }) + (isFirst || d.getMonth() === 0 ? ` ${d.getFullYear()}` : '')
-const clip = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s || '')
-
-function divisiKey(user) {
-  return DIVISI_GROUPS.some(g => g.key === user.divisi) ? user.divisi : 'LAINNYA'
+const PHONE_QUERY = '(max-width: 639px)' // di bawah breakpoint sm Tailwind
+function useIsPhone() {
+  const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE_QUERY).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE_QUERY)
+    const update = () => setIsPhone(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+  return isPhone
 }
 
-export default function WorkloadTimeline({ workload, loadColor, initialDivisi = '' }) {
-  const [view, setView] = useState('capacity') // 'capacity' | 'timeline'
+const divisiKey = user => (DIVISI_GROUPS.some(g => g.key === user.divisi) ? user.divisi : 'LAINNYA')
+const unique = list => [...new Set(list)]
+
+/** "Reghy", "Reghy dan Eca", "Reghy, Eca, dan Boni", "Reghy, Eca, Boni, dan 3 orang lain". */
+function nameList(names, max = 3) {
+  if (names.length <= 2) return names.join(' dan ')
+  if (names.length <= max) return `${names.slice(0, -1).join(', ')}, dan ${names[names.length - 1]}`
+  return `${names.slice(0, max).join(', ')}, dan ${names.length - max} orang lain`
+}
+
+export default function WorkloadTimeline({ workload, initialDivisi = '' }) {
+  const [view, setView] = useState('project') // 'project' | 'orang'
   const [divisi, setDivisi] = useState(initialDivisi)
-  const [pickedWeeks, setWeeks] = useState(8)
-  const isPhone = useIsPhone()
-  const weeks = isPhone ? 4 : pickedWeeks // di HP selalu 4 minggu supaya muat tanpa geser ke samping
+  const [pickedWeeks, setPickedWeeks] = useState(8)
   const [offset, setOffset] = useState(0) // dalam minggu, relatif terhadap jendela awal
   const [showOther, setShowOther] = useState(false)
-  const [hovered, setHovered] = useState(null)
-  const [selected, setSelected] = useState(null) // key bar project (Timeline)
-  const [focusCell, setFocusCell] = useState(null) // { userId, week } (Kapasitas)
+  const [openProject, setOpenProject] = useState(null)
+  const [openCell, setOpenCell] = useState(null) // { userId, week }
+  const isPhone = useIsPhone()
+  const weeks = isPhone ? 4 : pickedWeeks // di HP selalu 4 minggu supaya muat tanpa geser ke samping
 
   const today = useMemo(() => new Date(), [])
   const win = useMemo(() => makeWindow(today, weeks, offset), [today, weeks, offset])
-  const winLastDay = addDays(win.end, -1)
+  const inDivisi = user => !divisi || divisiKey(user) === divisi
 
-  const picByProject = useMemo(() => {
-    const map = {}
-    for (const w of workload) for (const p of w.projects || []) if (p.isPic) map[p.id] = w.user.name
-    return map
-  }, [workload])
+  const allClashes = useMemo(() => findClashes(workload, today), [workload, today])
+  const clashesOf = id => (allClashes.get(id) || []).filter(c => inDivisi(c.user))
+  const allRows = useMemo(() => projectRows(workload, win, { includeOther: showOther }), [workload, win, showOther])
+  const rows = allRows
+    .filter(p => p.team.some(m => inDivisi(m.user)))
+    .map(p => ({ ...p, clashes: p.phase === 'OTHER' ? [] : clashesOf(p.id) }))
+  const mainCount = rows.filter(p => p.phase !== 'OTHER').length
+  const clashNames = unique(rows.flatMap(p => p.clashes.map(c => c.user.name)))
 
-  // Satu entri per orang: project yang relevan di jendela + beban per minggu.
-  const people = useMemo(() => workload.map(w => {
-    const projects = visibleProjects(w, win, { includeOther: view === 'timeline' && showOther && !isPhone })
-    return { w, user: w.user, projects, weekly: weeklyLoad(projects, win) }
-  }), [workload, win, view, showOther, isPhone])
-
-  const divisiCounts = useMemo(() => {
-    const c = {}
-    for (const w of workload) c[divisiKey(w.user)] = (c[divisiKey(w.user)] || 0) + 1
-    return c
-  }, [workload])
-
-  const sections = DIVISI_GROUPS
-    .filter(g => !divisi || g.key === divisi)
-    .map(g => ({
-      ...g,
-      rows: sortByHierarchy(
-        people.filter(r => divisiKey(r.user) === g.key),
-        r => ({ role: r.user.role, divisi: r.user.divisi }),
-      ),
-    }))
-    .filter(s => s.rows.length > 0)
-
-  // Header minggu & bulan (dipakai kedua tampilan)
   const weekHeads = Array.from({ length: weeks }, (_, i) => {
     const from = addDays(win.start, i * 7)
-    const isNow = today >= from && today < addDays(from, 7)
-    return { from, isNow }
-  })
-  const monthSpans = []
-  weekHeads.forEach((wk, i) => {
-    const key = `${wk.from.getFullYear()}-${wk.from.getMonth()}`
-    const last = monthSpans[monthSpans.length - 1]
-    if (last && last.key === key) last.span += 1
-    else monthSpans.push({ key, label: fmtMonthHead(wk.from, weeks, i === 0), span: 1, start: i })
+    const to = addDays(from, 7)
+    return { from, to, isNow: today >= from && today < to }
   })
 
-  const todayPct = ((today - win.start) / (win.end - win.start)) * 100
-  const showToday = todayPct >= 0 && todayPct <= 100
-
-  const barsByKey = useMemo(() => {
-    const map = {}
-    for (const r of people) for (const p of r.projects) map[p.key] = p
-    return map
-  }, [people])
-  const selectedProject = selected ? barsByKey[selected] : null
-
-  const focus = focusCell
-    ? (() => {
-        const row = people.find(r => r.user.id === focusCell.userId)
-        const cell = row?.weekly[focusCell.week]
-        return row && cell ? { row, cell } : null
-      })()
-    : null
+  const divisiOptions = DIVISI_GROUPS.filter(g => g.key === divisi || workload.some(w => divisiKey(w.user) === g.key))
+  const move = next => { setOffset(next); setOpenCell(null) }
 
   return (
-    <div className="card p-3 sm:p-4 space-y-3 sm:space-y-4">
-      {/* Kontrol */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto rounded-lg bg-gray-100 p-0.5" role="group" aria-label="Tampilan">
-          {[{ k: 'capacity', l: 'Kapasitas Mingguan' }, { k: 'timeline', l: 'Timeline' }].map(v => (
-            <button key={v.k} type="button" aria-pressed={view === v.k} onClick={() => setView(v.k)}
-              className={clsx('text-xs px-3 py-2.5 sm:py-1.5 rounded-md font-medium transition-colors',
-                view === v.k ? 'bg-white text-brand-700 shadow-sm' : 'text-gray-500 hover:text-gray-700')}>
-              {isPhone && v.k === 'capacity' ? 'Kapasitas' : v.l}
-            </button>
-          ))}
+    <div className="space-y-4">
+      <p className="text-sm text-gray-600">
+        {clashNames.length > 0 && <><span className="font-semibold text-red-700">{nameList(clashNames)} bentrok jadwal</span>, </>}
+        {mainCount} project, {fmtShort(win.start)} sampai {fmtFull(addDays(win.end, -1))}
+      </p>
+
+      {/* Tanpa overflow-hidden, supaya baris tanggal tetap menempel di atas saat halaman digulir. */}
+      <section aria-label="Timeline project" className="card">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 px-4 sm:px-5 pt-4 pb-3">
+          <div role="group" aria-label="Tampilan" className="grid grid-cols-2 w-full sm:w-auto gap-1 p-1 rounded-xl bg-gray-100">
+            {[['project', 'Per project'], ['orang', 'Per orang']].map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}
+                className={clsx('min-h-[44px] sm:min-h-[36px] px-4 rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                  view === key ? 'bg-white text-brand-700 shadow-sm' : 'text-gray-600 hover:text-gray-900')}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <select aria-label="Divisi" className="select min-h-[44px] sm:min-h-0 flex-1 sm:flex-none sm:w-auto" value={divisi}
+            onChange={e => { setDivisi(e.target.value); setOpenCell(null) }}>
+            <option value="">Semua divisi</option>
+            {divisiOptions.map(g => <option key={g.key} value={g.key}>{g.label}</option>)}
+          </select>
+          <div className="flex gap-1.5 sm:ml-auto">
+            <NavButton label="Mundur 4 minggu" onClick={() => move(offset - 4)}><ChevronLeftIcon className="w-4 h-4" aria-hidden="true" /></NavButton>
+            <NavButton onClick={() => move(0)}>Hari ini</NavButton>
+            <NavButton label="Maju 4 minggu" onClick={() => move(offset + 4)}><ChevronRightIcon className="w-4 h-4" aria-hidden="true" /></NavButton>
+            {!isPhone && (
+              <select aria-label="Rentang waktu" className="select w-auto" value={pickedWeeks} onChange={e => { setPickedWeeks(Number(e.target.value)); setOpenCell(null) }}>
+                {WINDOW_OPTIONS.map(o => <option key={o.weeks} value={o.weeks}>{o.label}</option>)}
+              </select>
+            )}
+          </div>
         </div>
 
-        <div className="flex w-full overflow-x-auto sm:w-auto sm:flex-wrap gap-1.5 sm:gap-1" role="group" aria-label="Divisi">
-          {[{ key: '', label: 'Semua' }, ...DIVISI_GROUPS.filter(g => divisiCounts[g.key])].map(g => (
-            <button key={g.key || 'all'} type="button" aria-pressed={divisi === g.key} onClick={() => setDivisi(g.key)}
-              className={clsx('shrink-0 whitespace-nowrap text-xs px-3 py-2 sm:py-1.5 rounded-full border font-medium transition-colors',
-                divisi === g.key ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50')}>
-              {g.label}
-            </button>
-          ))}
-        </div>
-
-        {isPhone ? (
-          <div className="flex w-full items-center gap-1.5 text-xs">
-            <button type="button" aria-label="Geser mundur 4 minggu" onClick={() => setOffset(o => o - 4)} className="w-11 h-11 rounded-lg border border-gray-200 active:bg-gray-100">‹</button>
-            <p className="flex-1 text-center font-semibold text-gray-800">{fmtShort(win.start)} – {fmtFull(winLastDay)}</p>
-            <button type="button" aria-label="Geser maju 4 minggu" onClick={() => setOffset(o => o + 4)} className="w-11 h-11 rounded-lg border border-gray-200 active:bg-gray-100">›</button>
-            <button type="button" onClick={() => setOffset(0)} className="h-11 px-2.5 rounded-lg border border-gray-200 font-medium active:bg-gray-100">Hari ini</button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-1 ml-auto text-xs">
-            <button type="button" aria-label="Geser mundur 4 minggu" onClick={() => setOffset(o => o - 4)} className="px-2 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50">‹</button>
-            <button type="button" onClick={() => setOffset(0)} className="px-2.5 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 font-medium">Hari ini</button>
-            <button type="button" aria-label="Geser maju 4 minggu" onClick={() => setOffset(o => o + 4)} className="px-2 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50">›</button>
-            <select aria-label="Rentang waktu" className="select text-xs py-1.5 w-auto ml-1" value={weeks} onChange={e => setWeeks(Number(e.target.value))}>
-              {WINDOW_OPTIONS.map(o => <option key={o.weeks} value={o.weeks}>{o.label}</option>)}
-            </select>
-          </div>
-        )}
-      </div>
-      {!isPhone && <p className="text-xs text-gray-500 -mt-2">{fmtFull(win.start)} – {fmtFull(winLastDay)}</p>}
-
-      {sections.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-8">Tidak ada anggota tim untuk ditampilkan.</p>
-      ) : isPhone && view === 'capacity' ? (
-        <CapacityMobile sections={sections} weekHeads={weekHeads} loadColor={loadColor} focusCell={focusCell} setFocusCell={setFocusCell} />
-      ) : isPhone ? (
-        <TimelineMobile sections={sections} win={win} weekHeads={weekHeads} showToday={showToday} todayPct={todayPct} />
-      ) : view === 'capacity' ? (
-        <CapacityView
-          sections={sections} weeks={weeks} weekHeads={weekHeads} monthSpans={monthSpans}
-          loadColor={loadColor} focusCell={focusCell} setFocusCell={setFocusCell}
-        />
-      ) : (
-        <TimelineView
-          sections={sections} win={win} weeks={weeks} weekHeads={weekHeads} monthSpans={monthSpans}
-          showToday={showToday} todayPct={todayPct}
-          hovered={hovered} setHovered={setHovered} selected={selected} setSelected={setSelected}
-          selectedId={selectedProject?.id}
-        />
-      )}
-
-      {/* Detail sel (Kapasitas) */}
-      {view === 'capacity' && focus && isPhone && (
-        <CellSheet row={focus.row} cell={focus.cell} onClose={() => setFocusCell(null)} />
-      )}
-      {view === 'capacity' && focus && !isPhone && (
-        <div className="rounded-xl bg-brand-50 px-4 py-3 space-y-2">
-          <div className="flex items-start gap-3">
-            <p className="flex-1 text-sm font-bold text-gray-900">
-              {focus.row.user.name} · {fmtShort(focus.cell.from)} – {fmtShort(addDays(focus.cell.to, -1))}
-              <span className="font-normal text-gray-600"> · {focus.cell.count} project berjalan</span>
-            </p>
-            <button type="button" onClick={() => setFocusCell(null)} aria-label="Tutup detail" className="text-gray-400 hover:text-gray-600 text-sm px-1">✕</button>
-          </div>
-          {focus.cell.list.length === 0 ? (
-            <p className="text-sm text-gray-600">Tidak ada project berjalan di minggu ini.</p>
-          ) : (
-            <ul className="space-y-1">
-              {focus.cell.list.map(p => (
-                <li key={p.id} className="flex items-center gap-2 text-sm">
-                  <span className={clsx('text-xs px-1.5 py-0.5 rounded font-medium shrink-0', PHASE_STYLE[p.phase].chip)}>{phaseLabel(p)}</span>
-                  <Link href={`/projects/${p.id}`} className="min-w-0 truncate text-gray-800 hover:underline">
-                    {projectLabel(p, p.clientName)}
-                  </Link>
-                  <span className="ml-auto text-xs text-gray-500 shrink-0">{fmtRanges(p.ranges)}{p.isPic ? ' · PIC' : ''}</span>
-                </li>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 sm:px-5 pb-3.5 text-[13px] text-gray-600">
+          {view === 'project' ? (
+            <>
+              {TIMELINE_PHASES.map(ph => (
+                <span key={ph.key} className="flex items-center gap-1.5">
+                  <span className={clsx('w-5 h-3 rounded', PHASE_BAR[ph.key])} aria-hidden="true" />
+                  {ph.label}{ph.key === 'PITCHING' && ', belum pasti'}
+                </span>
               ))}
-            </ul>
+              {!isPhone && <span className="flex items-center gap-1.5"><span className="h-3.5 border-l-2 border-red-600" aria-hidden="true" />Hari ini</span>}
+              <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 sm:ml-auto cursor-pointer" title="Hold, Post Production, Reporting, dan Invoicing">
+                <input type="checkbox" className="w-4 h-4 accent-brand" checked={showOther} onChange={e => setShowOther(e.target.checked)} />
+                Tampilkan fase lain
+              </label>
+            </>
+          ) : (
+            <>
+              <span>Jumlah project per minggu</span>
+              {[...CELL_LEVELS].reverse().map(l => (
+                <span key={l.min} className="flex items-center gap-1.5"><span className={clsx('w-5 h-3.5 rounded', l.cls)} aria-hidden="true" />{l.label}</span>
+              ))}
+            </>
           )}
         </div>
-      )}
 
-      {/* Detail project (Timeline) */}
-      {view === 'timeline' && !isPhone && (
-        selectedProject ? (
-          <div className="rounded-xl bg-brand-50 px-4 py-3 flex items-start gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-gray-900">{projectLabel(selectedProject, selectedProject.clientName)}</p>
-              <p className="text-xs text-gray-600 mt-0.5">
-                {fmtFull(selectedProject.start)} – {fmtFull(addDays(selectedProject.end, -1))} · {phaseLabel(selectedProject)}
-                {picByProject[selectedProject.id] ? ` · PIC ${picByProject[selectedProject.id]}` : ''}
-              </p>
-              <Link href={`/projects/${selectedProject.id}`} className="text-xs font-semibold text-brand-600 hover:underline mt-1 inline-block">Buka project</Link>
-            </div>
-            <button type="button" onClick={() => setSelected(null)} aria-label="Tutup detail" className="text-gray-400 hover:text-gray-600 text-sm px-1">✕</button>
-          </div>
+        {view === 'orang' ? (
+          <PeopleView workload={workload.filter(w => inDivisi(w.user))} win={win} weekHeads={weekHeads} isPhone={isPhone} openCell={openCell} setOpenCell={setOpenCell} />
+        ) : rows.length === 0 ? (
+          <p className="border-t border-gray-200 px-4 sm:px-5 py-8 text-sm text-gray-600">Tidak ada project di rentang ini. Geser tanggalnya atau pilih divisi lain.</p>
+        ) : isPhone ? (
+          <AgendaView rows={rows} win={win} weekHeads={weekHeads} openId={openProject} setOpenId={setOpenProject} />
         ) : (
-          <p className="text-xs text-gray-500">Klik bar untuk melihat detail project. Bar yang sama di beberapa orang ikut ter-highlight.</p>
-        )
-      )}
-
-      {/* Legenda */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-500">
-        {view === 'capacity' ? (
-          <>
-            <span className="font-medium text-gray-600">Jumlah project berjalan per minggu:</span>
-            {[0, 1, 3, 5, 7].map(n => (
-              <span key={n} className="flex items-center gap-1">
-                <span className={clsx('w-4 h-4 rounded inline-block', loadColor(n))} />
-                {n === 0 ? 'Kosong' : n === 1 ? '1–2 Ringan' : n === 3 ? '3–4 Normal' : n === 5 ? '5–6 Padat' : '7+ Overload'}
-              </span>
-            ))}
-            <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-violet-600 inline-block" /> Ada Project Day</span>
-          </>
-        ) : (
-          <>
-            {TIMELINE_PHASES.map(ph => (
-              <span key={ph.key} className="flex items-center gap-1.5">
-                <span className={clsx('w-4 h-3 rounded-sm inline-block', PHASE_STYLE[ph.key].swatch)} />
-                {ph.label}
-              </span>
-            ))}
-            {showOther && (
-              <span className="flex items-center gap-1.5">
-                <span className={clsx('w-4 h-3 rounded-sm inline-block', PHASE_STYLE.OTHER.swatch)} />
-                Fase lain
-              </span>
-            )}
-            {showToday && <span className="flex items-center gap-1.5"><span className="w-0.5 h-3 bg-red-500 inline-block" /> Hari ini</span>}
-            <label className="ml-auto hidden sm:flex items-center gap-1.5 cursor-pointer select-none">
-              <input type="checkbox" checked={showOther} onChange={e => setShowOther(e.target.checked)} />
-              Tampilkan fase lain (Hold, Post Production, Reporting, Invoicing)
-            </label>
-          </>
+          <GanttView rows={rows} win={win} weekHeads={weekHeads} today={today} openId={openProject} setOpenId={setOpenProject} />
         )}
-      </div>
-      <p className="text-xs text-gray-400">
-        Hanya fase Pitching, Preparation, dan Project Day yang dihitung. Project Done, Failed, dan Canceled tidak ditampilkan.
-        Jadwal mengikuti Tanggal Pelaksanaan bila diisi, selain itu Tanggal Event. Project tanpa tanggal tidak muncul di sini.
-      </p>
+
+        <p className="px-4 sm:px-5 py-3.5 text-[13px] text-gray-500">
+          {view === 'project'
+            ? 'Project tanpa tanggal tidak muncul di sini. Bentrok berarti satu orang tercatat di dua project pada hari yang sama, termasuk pitching.'
+            : 'Yang dihitung: Pitching, Preparation, dan Project Day. Klik kotak untuk melihat project-nya.'}
+        </p>
+      </section>
     </div>
   )
 }
 
-const LABEL_COL = 'w-36 shrink-0'
-
-function HeaderRows({ weekHeads, monthSpans, weeks, children }) {
+function NavButton({ label, onClick, children }) {
   return (
-    <div className="sticky top-0 z-30 bg-white border-b border-gray-200">
-      <div className="flex">
-        <div className={clsx(LABEL_COL, 'sticky left-0 z-40 bg-white')} />
-        <div className="flex-1 min-w-0">
-          <div className="grid" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
-            {monthSpans.map(m => (
-              <div key={m.start} style={{ gridColumn: `span ${m.span}` }} className="text-xs font-semibold text-gray-700 px-1 pt-1 truncate border-l border-gray-100">{m.label}</div>
-            ))}
-          </div>
-          <div className="grid" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
-            {weekHeads.map((wk, i) => (
-              <div key={i} className={clsx('text-center text-xs py-1 border-l border-gray-100', wk.isNow ? 'font-bold text-red-600' : 'text-gray-500')} title={`Minggu ${fmtShort(wk.from)}`}>
-                {wk.from.getDate()}
-              </div>
-            ))}
-          </div>
-        </div>
-        {children}
-      </div>
-    </div>
+    <button type="button" aria-label={label} onClick={onClick}
+      className="min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] px-2.5 inline-flex items-center justify-center rounded-xl border border-brand-200 bg-white text-sm font-semibold text-brand-700 whitespace-nowrap hover:bg-brand-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+      {children}
+    </button>
   )
 }
 
-function SectionTitle({ label, count }) {
-  return (
-    <div className="flex items-center gap-2 pt-3 pb-1 sticky left-0">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-gray-600">{label}</h3>
-      <span className="text-xs text-gray-400">{count} orang</span>
-      <span className="flex-1 border-t border-gray-100" />
-    </div>
-  )
-}
+const NAME_COLS = 'grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[18rem_minmax(0,1fr)]'
+const weekCols = n => ({ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` })
+const toggleFocus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500'
 
-function CapacityView({ sections, weeks, weekHeads, monthSpans, loadColor, focusCell, setFocusCell }) {
+// Rentang panjang: kolomnya sempit, jadi cukup tanggal, dan nama bulan hanya di minggu pertama tiap bulan.
+function WeekHeader({ label, weekHeads, sub, className }) {
+  const compact = weekHeads.length > 8
   return (
-    <div className="overflow-auto max-h-[75vh]">
-      <div style={{ minWidth: `${144 + weeks * 40}px` }}>
-        <HeaderRows weekHeads={weekHeads} monthSpans={monthSpans} weeks={weeks} />
-        {sections.map(sec => (
-          <div key={sec.key}>
-            <SectionTitle label={sec.label} count={sec.rows.length} />
-            {sec.rows.map(r => (
-              <div key={r.user.id} className="flex items-stretch py-0.5">
-                <div className={clsx(LABEL_COL, 'sticky left-0 z-20 bg-white pr-2 flex flex-col justify-center min-w-0')}>
-                  <p className="text-xs font-semibold text-gray-800 truncate">{r.user.name}</p>
-                  <p className="text-xs text-gray-500 truncate">{r.user.jobTitle || r.user.role}</p>
-                </div>
-                <div className="flex-1 min-w-0 grid gap-0.5" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
-                  {r.weekly.map((cell, i) => {
-                    const active = focusCell?.userId === r.user.id && focusCell.week === i
-                    return (
-                      <button key={i} type="button"
-                        onClick={() => setFocusCell(active ? null : { userId: r.user.id, week: i })}
-                        aria-label={`${r.user.name}, minggu ${fmtShort(cell.from)}: ${cell.count} project berjalan${cell.hasProjectDay ? ', ada Project Day' : ''}`}
-                        title={cell.list.map(p => projectLabel(p, p.clientName)).join('\n') || 'Kosong'}
-                        className={clsx('relative h-9 rounded text-xs font-semibold transition-shadow',
-                          loadColor(cell.count), active && 'ring-2 ring-brand-600', weekHeads[i].isNow && !active && 'ring-1 ring-red-300')}>
-                        {cell.count > 0 ? cell.count : ''}
-                        {cell.hasProjectDay && <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-violet-600" aria-hidden="true" />}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// Lebar label bar sempit (klien - nama project, sekitar 150px) dan lebar minimal sebuah bar sebelum labelnya dipindah
-// ke kanan, dihitung dari lebar area timeline yang sebenarnya.
-const LABEL_PX = 165
-const NARROW_PX = 90
-const MIN_TIMELINE_WIDTH = 760
-
-function TimelineView({ sections, win, weeks, weekHeads, monthSpans, showToday, todayPct, hovered, setHovered, selected, setSelected, selectedId }) {
-  const scrollRef = useRef(null)
-  const [areaPx, setAreaPx] = useState(900)
-  useEffect(() => {
-    const el = scrollRef.current
-    if (!el) return
-    const measure = () => setAreaPx(Math.max(el.clientWidth, MIN_TIMELINE_WIDTH) - 144)
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  const packOpts = { narrowPct: (NARROW_PX / areaPx) * 100, labelPct: (LABEL_PX / areaPx) * 100 }
-  const gridBg = {
-    backgroundImage: 'linear-gradient(to right, #E5E7EB 1px, transparent 1px)',
-    backgroundSize: `${100 / weeks}% 100%`,
-  }
-  return (
-    <div ref={scrollRef} className="overflow-auto max-h-[75vh]">
-      <div style={{ minWidth: `${MIN_TIMELINE_WIDTH}px` }}>
-        <HeaderRows weekHeads={weekHeads} monthSpans={monthSpans} weeks={weeks} />
-        {sections.map(sec => {
-          const rows = sec.rows.filter(r => r.projects.length > 0)
+    <div className={clsx(NAME_COLS, 'sticky z-10 border-y border-gray-200 bg-white')} style={{ top: 'calc(3rem + env(safe-area-inset-top))' }}>
+      <p className="self-end pl-4 sm:pl-5 pb-2 text-[13px] text-gray-500">{label}</p>
+      <div className={clsx('grid', className)} style={weekCols(weekHeads.length)}>
+        {weekHeads.map((wk, i) => {
+          const newMonth = i === 0 || wk.from.getMonth() !== weekHeads[i - 1].from.getMonth()
           return (
-            <div key={sec.key}>
-              <SectionTitle label={sec.label} count={sec.rows.length} />
-              {rows.length === 0 && <p className="text-xs text-gray-400 py-2 pl-1">Tidak ada project di rentang ini.</p>}
-              {rows.map(r => {
-                const { items, laneCount } = packLanes(r.projects, win, packOpts)
-                return (
-                  <div key={r.user.id} className="flex items-start py-0.5">
-                    <div className={clsx(LABEL_COL, 'sticky left-0 z-20 bg-white pr-2 pt-1 min-w-0')}>
-                      <p className="text-xs font-semibold text-gray-800 truncate">{r.user.name}</p>
-                      <p className="text-xs text-gray-500 truncate">{r.user.jobTitle || r.user.role}</p>
-                      <p className="text-xs text-gray-400">{groupByProject(r.projects).length} project</p>
-                    </div>
-                    <div className="flex-1 min-w-0 relative rounded bg-gray-50 border border-gray-100" style={{ ...gridBg, height: `${laneCount * 26 + 6}px` }}>
-                      {showToday && <div className="absolute top-0 bottom-0 w-0.5 bg-red-500/70 pointer-events-none" style={{ left: `${todayPct}%` }} />}
-                      {items.map(({ project: p, lane, left, width, clippedL, clippedR, narrow, labelLeft }) => {
-                        const isHot = hovered === p.id || selectedId === p.id
-                        return (
-                          <div key={p.key} className="absolute" style={{ left: `${left}%`, width: `${Math.max(width, 0.8)}%`, top: `${lane * 26 + 3}px`, height: '22px' }}>
-                            <button type="button"
-                              onMouseEnter={() => setHovered(p.id)} onMouseLeave={() => setHovered(null)}
-                              onClick={() => setSelected(selected === p.key ? null : p.key)}
-                              aria-label={`${projectLabel(p, p.clientName)}, ${phaseLabel(p)}, ${fmtShort(p.start)} sampai ${fmtShort(addDays(p.end, -1))}`}
-                              title={`${projectLabel(p, p.clientName)}\n${fmtFull(p.start)} – ${fmtFull(addDays(p.end, -1))}\n${phaseLabel(p)}`}
-                              className={clsx(
-                                'w-full h-full text-xs font-medium text-left leading-[22px] px-1.5 overflow-hidden whitespace-nowrap text-ellipsis transition-shadow',
-                                PHASE_STYLE[p.phase].bar,
-                                clippedL ? 'rounded-r' : clippedR ? 'rounded-l' : 'rounded',
-                                isHot && 'ring-2 ring-brand-900 shadow-md relative z-20',
-                              )}>
-                              {!narrow && (
-                                <>
-                                  {clippedL && <span aria-hidden="true">‹ </span>}
-                                  {projectLabel(p, p.clientName)}
-                                  {clippedR && <span aria-hidden="true"> ›</span>}
-                                </>
-                              )}
-                            </button>
-                            {narrow && (
-                              <span className={clsx('absolute top-0 text-xs leading-[22px] text-gray-700 whitespace-nowrap pointer-events-none',
-                                labelLeft ? 'right-full mr-1' : 'left-full ml-1')}>
-                                {clip(projectLabel(p, p.clientName), 22)}
-                              </span>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )
-              })}
+            <div key={i} className={clsx('min-w-0 py-2 text-xs lg:text-[13px] leading-tight text-gray-500 sm:border-l border-gray-200',
+              compact ? 'pl-1' : 'max-sm:text-center max-sm:text-[11px] max-sm:tracking-tight sm:pl-2', wk.isNow && 'bg-brand-50')}>
+              <span className={clsx('block whitespace-nowrap', wk.isNow ? 'font-extrabold text-brand-700' : 'font-semibold text-gray-900')}>
+                {compact ? wk.from.getDate() : fmtShort(wk.from)}
+              </span>
+              <span className="block whitespace-nowrap">
+                {compact ? (newMonth ? wk.from.toLocaleDateString('id-ID', { month: 'short' }) : '\u00a0') : sub(wk, i)}
+              </span>
             </div>
           )
         })}
       </div>
+    </div>
+  )
+}
+
+const picText = p => (p.picName ? `PIC ${p.picName}` : 'belum ada PIC')
+function clashText(clashes) {
+  const names = unique(clashes.map(c => c.user.name))
+  return names.length > 2 ? `${names.length} orang bentrok` : `${names.join(' dan ')} bentrok`
+}
+
+function GanttView({ rows, win, weekHeads, today, openId, setOpenId }) {
+  const weeks = weekHeads.length
+  const todayPct = ((today - win.start) / (win.end - win.start)) * 100
+  const countIn = wk => rows.filter(p => p.phase !== 'OTHER' && p.ranges.some(r => r.start < wk.to && r.end > wk.from)).length
+  const gridLines = {
+    backgroundImage: 'linear-gradient(to right, #E5E7EB 1px, transparent 1px)',
+    backgroundSize: `${100 / weeks}% 100%`,
+  }
+  return (
+    <div>
+      <WeekHeader label="Urut tanggal" weekHeads={weekHeads} sub={wk => `${countIn(wk)} project`} />
+      <ul>
+        {rows.map(p => {
+          const open = openId === p.id
+          const bars = p.ranges.map(r => ({ key: r.key, ...barGeometry(r, win) }))
+          const left = Math.min(...bars.map(b => b.left))
+          const right = Math.max(...bars.map(b => b.left + b.width))
+          // Keterangan di kanan bar; di kiri bila mepet tepi; di dalam bila bar hampir selebar layar.
+          const side = right <= 70 ? { left: `${right}%` } : left >= 30 ? { right: `${100 - left}%` } : { left: `${left + 1}%` }
+          return (
+            <li key={p.id} className="border-b border-gray-100">
+              <button type="button" aria-expanded={open} aria-controls={open ? `timeline-${p.id}` : undefined} onClick={() => setOpenId(open ? null : p.id)}
+                className={clsx(NAME_COLS, 'w-full text-left transition-colors', toggleFocus, open ? 'bg-brand-50' : 'hover:bg-gray-50')}>
+                <span className="min-w-0 pl-5 pr-4 py-2.5">
+                  <span className="block text-sm font-semibold leading-snug text-gray-900 break-words">{projectLabel(p, p.clientName)}</span>
+                  <span className="block text-[13px] leading-snug text-gray-500">{phaseLabel(p)}, {picText(p)}</span>
+                  {p.clashes.length > 0 && <span className="lg:hidden block text-[13px] font-semibold text-red-700">{clashText(p.clashes)}</span>}
+                </span>
+                <span className="relative" style={gridLines}>
+                  {todayPct >= 0 && todayPct <= 100 && <span aria-hidden="true" className="absolute inset-y-0 border-l-2 border-red-600" style={{ left: `${todayPct}%` }} />}
+                  {bars.map(b => (
+                    <span key={b.key} aria-hidden="true" className={clsx('absolute top-1/2 -mt-[11px] h-[22px] min-w-[10px] rounded-[5px]', PHASE_BAR[p.phase])}
+                      style={{ left: `${b.left}%`, width: `${b.width}%` }} />
+                  ))}
+                  <span className="absolute top-1/2 -translate-y-1/2 mx-1.5 px-1 rounded bg-white/90 text-[13px] leading-snug whitespace-nowrap" style={side}>
+                    <span className="font-semibold text-gray-900">{p.ranges.length > 2 ? `${p.ranges.length} jadwal` : fmtRanges(p.ranges)}</span>
+                    <span className="hidden lg:inline">
+                      {', '}
+                      {p.clashes.length > 0
+                        ? <span className="font-semibold text-red-700">{clashText(p.clashes)}</span>
+                        : <span className="text-gray-500">{p.team.length} orang</span>}
+                    </span>
+                  </span>
+                </span>
+              </button>
+              {open && <ProjectDetail id={`timeline-${p.id}`} project={p} />}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+/** HP: daftar per minggu, tanpa geser ke samping. */
+function AgendaView({ rows, win, weekHeads, openId, setOpenId }) {
+  const startOf = p => (p.ranges[0].start < win.start ? win.start : p.ranges[0].start)
+  return weekHeads.map(wk => {
+    const list = rows.filter(p => startOf(p) >= wk.from && startOf(p) < wk.to)
+    return (
+      <section key={wk.from.getTime()} className="border-t border-gray-200">
+        <h3 className="px-4 pt-3.5 pb-1.5 text-sm font-bold text-gray-900">
+          {wk.isNow ? 'Minggu ini' : fmtRange({ start: wk.from, end: wk.to })}
+          <span className="font-normal text-gray-500"> {list.length ? `${list.length} project` : 'tidak ada project baru'}</span>
+        </h3>
+        <ul>
+          {list.map(p => {
+            const open = openId === p.id
+            return (
+              <li key={p.id} className="border-t border-gray-100">
+                <button type="button" aria-expanded={open} aria-controls={open ? `timeline-${p.id}` : undefined} onClick={() => setOpenId(open ? null : p.id)}
+                  className={clsx('w-full grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 px-4 py-3 text-left transition-colors', toggleFocus, open ? 'bg-brand-50' : 'active:bg-gray-100')}>
+                  <span>
+                    <span className="block text-[15px] font-extrabold leading-tight text-gray-900">{fmtRange(p.ranges[0])}</span>
+                    {p.ranges.length > 1 && <span className="block text-[13px] text-gray-500">+{p.ranges.length - 1} jadwal</span>}
+                    <span aria-hidden="true" className={clsx('block mt-1.5 w-9 h-[7px] rounded-[3px]', PHASE_BAR[p.phase])} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold leading-snug text-gray-900 break-words">{projectLabel(p, p.clientName)}</span>
+                    <span className="block text-[13px] text-gray-500">{phaseLabel(p)}, {picText(p)}</span>
+                    {p.clashes.length > 0 && <span className="block text-[13px] font-semibold text-red-700">{clashText(p.clashes)}</span>}
+                  </span>
+                </button>
+                {open && <ProjectDetail id={`timeline-${p.id}`} project={p} />}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    )
+  })
+}
+
+function ProjectDetail({ id, project: p }) {
+  return (
+    <div id={id} className="grid sm:grid-cols-2 gap-x-10 gap-y-5 px-4 sm:px-5 py-4 border-t border-gray-200 text-sm text-gray-900">
+      <section>
+        <h4 className="font-bold">Tim ({p.team.length})</h4>
+        <ul className="mt-1.5 divide-y divide-gray-100 border-t border-gray-200">
+          {p.team.map(({ user, isPic }) => (
+            <li key={user.id} className="py-2"><span className="font-semibold">{user.name}</span><span className="text-gray-600">, {isPic ? 'PIC' : user.jobTitle || user.role}</span></li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h4 className="font-bold">Jadwal</h4>
+        <ul className="mt-1.5 space-y-1">
+          {spansOf(p).sort((a, b) => a.start - b.start).map(s => <li key={s.key}>{fmtRange(s)} {addDays(s.end, -1).getFullYear()}</li>)}
+        </ul>
+        {p.clashes.length > 0 && (
+          <ul className="mt-3 space-y-1.5">
+            {p.clashes.map(c => (
+              <li key={`${c.user.id}:${c.other.id}`}>
+                <span className="font-semibold text-red-700">{c.user.name} bentrok {fmtRange(c)}</span> dengan{' '}
+                <Link href={`/projects/${c.other.id}`} className="font-medium underline underline-offset-2 decoration-gray-300 hover:text-brand-700">{projectLabel(c.other, c.other.clientName)}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link href={`/projects/${p.id}`} className="mt-2 inline-flex items-center min-h-[44px] sm:min-h-[32px] font-semibold text-brand-600 hover:underline">Buka project</Link>
+      </section>
+    </div>
+  )
+}
+
+function PeopleView({ workload, win, weekHeads, isPhone, openCell, setOpenCell }) {
+  const people = workload.map(w => ({ user: w.user, weekly: weeklyLoad(visibleProjects(w, win), win) }))
+  const sections = DIVISI_GROUPS
+    .map(g => ({ ...g, people: sortByHierarchy(people.filter(r => divisiKey(r.user) === g.key), r => ({ role: r.user.role, divisi: r.user.divisi })) }))
+    .filter(g => g.people.length > 0)
+
+  if (people.length === 0) {
+    return <p className="border-t border-gray-200 px-4 sm:px-5 py-8 text-sm text-gray-600">Belum ada anggota aktif di divisi ini.</p>
+  }
+  return (
+    <div>
+      <WeekHeader className="pr-4 sm:pr-5" label={isPhone ? '' : 'Urut jabatan'} weekHeads={weekHeads} sub={(_, i) => `${people.filter(r => r.weekly[i].count === 0).length} kosong`} />
+      {sections.map(sec => (
+        <section key={sec.key}>
+          {sections.length > 1 && (
+            <h3 className="px-4 sm:px-5 pt-4 pb-1.5 border-b border-gray-100 text-sm font-bold text-gray-900">{sec.label} <span className="font-normal text-gray-500">{sec.people.length} orang</span></h3>
+          )}
+          <ul>
+            {sec.people.map(({ user, weekly }) => {
+              const selected = openCell?.userId === user.id ? weekly[openCell.week] : null
+              return (
+                <li key={user.id} className="border-b border-gray-100">
+                  <div className={NAME_COLS}>
+                    <div className="min-w-0 self-center pl-4 sm:pl-5 pr-2 py-2">
+                      <p className="text-sm font-semibold leading-snug text-gray-900 truncate">{user.name}</p>
+                      <p className="text-[13px] leading-snug text-gray-500 truncate">{user.jobTitle || user.role}</p>
+                    </div>
+                    <div className="grid items-center gap-[3px] py-1 pr-4 sm:pr-5" style={weekCols(weekly.length)}>
+                      {weekly.map((cell, i) => {
+                        const active = selected === cell
+                        return (
+                          <button key={i} type="button" aria-expanded={active}
+                            onClick={() => setOpenCell(active ? null : { userId: user.id, week: i })}
+                            aria-label={`${user.name}, ${fmtRange({ start: cell.from, end: cell.to })}: ${cell.count} project`}
+                            className={clsx('h-11 sm:h-[38px] rounded-[7px] text-sm font-bold tabular-nums',
+                              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-500',
+                              cellClass(cell.count), active ? 'relative ring-2 ring-offset-2 ring-brand-600' : 'hover:ring-2 hover:ring-inset hover:ring-brand-400')}>
+                            {cell.count || ''}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                  {selected && <CellDetail user={user} cell={selected} />}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function CellDetail({ user, cell }) {
+  return (
+    <div className="bg-brand-50 px-4 sm:px-5 py-4 text-sm text-gray-900">
+      <h4 className="font-bold">{user.name}, {fmtRange({ start: cell.from, end: cell.to })}</h4>
+      {cell.list.length === 0 ? (
+        <p className="mt-1 text-gray-600">Tidak ada project di minggu ini.</p>
+      ) : (
+        <ul className="mt-2 grid sm:grid-cols-2 gap-x-10 gap-y-2.5">
+          {cell.list.map(p => (
+            <li key={p.id} className="min-w-0">
+              <Link href={`/projects/${p.id}`} className="font-semibold break-words hover:text-brand-700 hover:underline">{projectLabel(p, p.clientName)}</Link>
+              <span className="block text-[13px] text-gray-600">{phaseLabel(p)}, {fmtRanges(p.ranges)}{p.isPic && ', PIC'}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
