@@ -493,111 +493,82 @@ export default function DashboardPage() {
             {teamStats && (
               <SummaryRow storageKey="dash_stats_open" defaultOpen="desktop" icon={UsersIcon} title="Statistik Tim"
                 figure={`${teamStats.year} · ${teamStats.all.active} project aktif · win rate ${teamStats.all.winRate !== null && teamStats.all.winRate !== undefined ? `${teamStats.all.winRate}%` : '-'}`}>
-                <div className="pt-4">
-          <div className="px-5 pb-5 space-y-4">
-            {/* Row 1: Overall + EO + PH */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <OverviewCard
-                title="Watermark Keseluruhan"
-                gradient="#163646"
-                labelColor="text-brand-200"
-                data={teamStats.all}
-                year={teamStats.year}
-                linkBase={`/projects?division=ALL&year=${teamStats.year}`}
-              />
-              <OverviewCard
-                title="Tim Event Organizer"
-                gradient="#c2410c"
-                labelColor="text-orange-200"
-                data={teamStats.eo}
-                year={teamStats.year}
-                linkBase={`/projects?division=EVENT&year=${teamStats.year}`}
-              />
-              <OverviewCard
-                title="Tim Production House"
-                gradient="#1d4ed8"
-                labelColor="text-blue-200"
-                data={teamStats.ph}
-                year={teamStats.year}
-                linkBase={`/projects?division=PH&year=${teamStats.year}`}
-              />
-            </div>
-
-            {/* Row 2: Personal — hidden for Direksi and Finance/HRD */}
-            {!isFinanceHrd && !isDireksi && (
-              <div className="card overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-gray-100 flex items-center gap-2"
-                  style={{ background: '#047857' }}>
-                  <h3 className="text-sm font-bold text-white">Pencapaian Saya</h3>
-                  <span className="ml-auto text-xs font-semibold text-emerald-200">{session?.user?.name?.split(' ')[0]}</span>
-                </div>
-                {myProjects.length === 0 ? (
-                  <div className="p-6 text-center">
-                    <p className="text-sm text-gray-400">Belum terlibat di project manapun tahun ini</p>
-                    {isLeadRole && (
-                      <Link href="/projects/new" className="text-xs text-brand-500 hover:underline mt-1 block">+ Buat project baru</Link>
-                    )}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-gray-100">
-                    <div className="p-4">
-                      <p className="text-xs text-gray-400">Project Saya</p>
-                      <p className="text-2xl font-extrabold text-gray-900 mt-0.5">{myProjects.length}</p>
-                      <p className="text-xs text-gray-400">
-                        dari {teamStats.all.total} total
-                        {teamStats.all.total > 0 && <span className="ml-1 font-semibold text-emerald-600">({Math.round(myProjects.length/teamStats.all.total*100)}%)</span>}
-                      </p>
-                    </div>
-                    <div className="p-4">
-                      <p className="text-xs text-gray-400">Aktif Sekarang</p>
-                      <p className="text-2xl font-extrabold text-orange-500 mt-0.5">{myActive.length}</p>
-                      <p className="text-xs text-gray-400">
-                        dari {teamStats.all.active} aktif tim
-                        {teamStats.all.active > 0 && <span className="ml-1 font-semibold text-orange-500">({Math.round(myActive.length/teamStats.all.active*100)}%)</span>}
-                      </p>
-                    </div>
-                    <div className="p-4">
-                      <p className="text-xs text-gray-400">Win Rate Saya</p>
-                      <p className="text-2xl font-extrabold mt-0.5"
-                        style={{ color: myPitched === 0 ? '#9ca3af' : myWinRate >= (teamStats.all.winRate ?? 0) ? '#16a34a' : '#dc2626' }}>
-                        {myPitched > 0 ? `${myWinRate}%` : '-'}
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        {myPitched > 0
-                          ? <>{myWon.length} menang dari {myPitched} pitch{myWinRate >= (teamStats.all.winRate ?? 0) ? ' ' : ''}</>
-                          : 'belum ada pitch'}
-                      </p>
-                    </div>
-                    <div className="p-4">
-                      <p className="text-xs text-gray-400">{isLeadRole ? 'Saya sebagai PIC' : 'Selesai'}</p>
-                      <p className="text-2xl font-extrabold text-blue-600 mt-0.5">
-                        {isLeadRole ? myAsPic.length : myProjects.filter(p => p.status === 'DONE').length}
-                      </p>
-                      <p className="text-xs text-gray-400">{isLeadRole ? 'project dipimpin' : 'project lunas'}</p>
-                    </div>
-                    {myActive.length > 0 && (
-                      <div className="col-span-2 sm:col-span-4 px-5 py-3 border-t border-gray-100 bg-gray-50">
-                        <p className="text-xs font-semibold text-gray-400 mb-2">Project aktif saya</p>
-                        <div className="flex flex-wrap gap-2">
-                          {myActive.slice(0, 5).map(p => (
-                            <Link key={p.id} href={`/projects/${p.id}`}
-                              className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300 hover:text-brand-700 transition-colors">
-                              <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${p.health?.level === 'red' ? 'bg-red-400' : p.health?.level === 'yellow' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
-                              <span className="truncate max-w-[160px]">{projectLabel(p)}</span>
-                            </Link>
-                          ))}
-                          {myActive.length > 5 && (
-                            <Link href="/my-tasks" className="text-xs text-brand-500 hover:underline self-center">+{myActive.length - 5} lainnya</Link>
+                <TeamStatsBody data={teamStats} />
+                {/* Personal — hidden for Direksi and Finance/HRD */}
+                {!isFinanceHrd && !isDireksi && (
+                  <div className="px-4 sm:px-5 pb-5">
+                    <div className="card overflow-hidden">
+                      <div className="px-5 py-3.5 border-b border-gray-100 flex items-center gap-2"
+                        style={{ background: '#047857' }}>
+                        <h3 className="text-sm font-bold text-white">Pencapaian Saya</h3>
+                        <span className="ml-auto text-xs font-semibold text-emerald-200">{session?.user?.name?.split(' ')[0]}</span>
+                      </div>
+                      {myProjects.length === 0 ? (
+                        <div className="p-6 text-center">
+                          <p className="text-sm text-gray-400">Belum terlibat di project manapun tahun ini</p>
+                          {isLeadRole && (
+                            <Link href="/projects/new" className="text-xs text-brand-500 hover:underline mt-1 block">+ Buat project baru</Link>
                           )}
                         </div>
-                      </div>
-                    )}
+                      ) : (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-gray-100">
+                          <div className="p-4">
+                            <p className="text-xs text-gray-400">Project Saya</p>
+                            <p className="text-2xl font-extrabold text-gray-900 mt-0.5">{myProjects.length}</p>
+                            <p className="text-xs text-gray-400">
+                              dari {teamStats.all.total} total
+                              {teamStats.all.total > 0 && <span className="ml-1 font-semibold text-emerald-600">({Math.round(myProjects.length/teamStats.all.total*100)}%)</span>}
+                            </p>
+                          </div>
+                          <div className="p-4">
+                            <p className="text-xs text-gray-400">Aktif Sekarang</p>
+                            <p className="text-2xl font-extrabold text-orange-500 mt-0.5">{myActive.length}</p>
+                            <p className="text-xs text-gray-400">
+                              dari {teamStats.all.active} aktif tim
+                              {teamStats.all.active > 0 && <span className="ml-1 font-semibold text-orange-500">({Math.round(myActive.length/teamStats.all.active*100)}%)</span>}
+                            </p>
+                          </div>
+                          <div className="p-4">
+                            <p className="text-xs text-gray-400">Win Rate Saya</p>
+                            <p className="text-2xl font-extrabold mt-0.5"
+                              style={{ color: myPitched === 0 ? '#9ca3af' : myWinRate >= (teamStats.all.winRate ?? 0) ? '#16a34a' : '#dc2626' }}>
+                              {myPitched > 0 ? `${myWinRate}%` : '-'}
+                            </p>
+                            <p className="text-xs text-gray-400">
+                              {myPitched > 0
+                                ? <>{myWon.length} menang dari {myPitched} pitch{myWinRate >= (teamStats.all.winRate ?? 0) ? ' ' : ''}</>
+                                : 'belum ada pitch'}
+                            </p>
+                          </div>
+                          <div className="p-4">
+                            <p className="text-xs text-gray-400">{isLeadRole ? 'Saya sebagai PIC' : 'Selesai'}</p>
+                            <p className="text-2xl font-extrabold text-blue-600 mt-0.5">
+                              {isLeadRole ? myAsPic.length : myProjects.filter(p => p.status === 'DONE').length}
+                            </p>
+                            <p className="text-xs text-gray-400">{isLeadRole ? 'project dipimpin' : 'project lunas'}</p>
+                          </div>
+                          {myActive.length > 0 && (
+                            <div className="col-span-2 sm:col-span-4 px-5 py-3 border-t border-gray-100 bg-gray-50">
+                              <p className="text-xs font-semibold text-gray-400 mb-2">Project aktif saya</p>
+                              <div className="flex flex-wrap gap-2">
+                                {myActive.slice(0, 5).map(p => (
+                                  <Link key={p.id} href={`/projects/${p.id}`}
+                                    className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-300 hover:text-brand-700 transition-colors">
+                                    <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${p.health?.level === 'red' ? 'bg-red-400' : p.health?.level === 'yellow' ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+                                    <span className="truncate max-w-[160px]">{projectLabel(p)}</span>
+                                  </Link>
+                                ))}
+                                {myActive.length > 5 && (
+                                  <Link href="/my-tasks" className="text-xs text-brand-500 hover:underline self-center">+{myActive.length - 5} lainnya</Link>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
-              </div>
-            )}
-          </div>
-                </div>
               </SummaryRow>
             )}
             {cashPosition && (
@@ -690,56 +661,134 @@ export default function DashboardPage() {
   )
 }
 
-function OverviewCard({ title, gradient, labelColor, data, linkBase, year }) {
-  const STAGE_LABEL = {
-    HOLD: 'Hold', PITCHING: 'Pitching', WAITING_PITCH_RESULT: 'Waiting Result',
-    PREPARATION: 'Preparation', EVENT_DAY: 'Project Day', POST_PRODUCTION: 'Post Production', REPORTING: 'Reporting', INVOICING: 'Invoicing',
-  }
+const STAGE_COLUMNS = [
+  ['HOLD', 'Hold'], ['PITCHING', 'Pitching'], ['WAITING_PITCH_RESULT', 'Waiting Result'], ['PREPARATION', 'Preparation'],
+  ['EVENT_DAY', 'Project Day'], ['POST_PRODUCTION', 'Post Production'], ['REPORTING', 'Reporting'], ['INVOICING', 'Invoicing'],
+]
+
+// Isi Statistik Tim: satu baris angka utama, lalu tabel posisi project aktif per tahap.
+// Laptop: baris = tim. HP: baris = tahap, supaya muat tanpa geser ke samping.
+function TeamStatsBody({ data }) {
+  const { all, eo, ph, year } = data
+  const teams = [
+    { key: 'ALL', label: 'Keseluruhan', short: 'Semua', stats: all },
+    { key: 'EVENT', label: 'Event Organizer', short: 'EO', stats: eo },
+    { key: 'PH', label: 'Production House', short: 'PH', stats: ph },
+  ]
+  // Sisa di luar aktif dan selesai hanya bisa FAILED atau CANCELED.
+  const closed = s => s.total - s.active - s.done
+  const split = pick => `EO ${pick(eo)} · PH ${pick(ph)}`
+  const metrics = [
+    { label: 'Total project', value: all.total, sub: split(s => s.total) },
+    { label: 'Sedang berjalan', value: all.active, sub: split(s => s.active) },
+    { label: 'Selesai', value: all.done, sub: split(s => s.done) },
+    { label: 'Gagal / batal', value: closed(all), sub: split(closed) },
+    { label: 'Win rate', value: all.winRate !== null ? `${all.winRate}%` : '-', sub: all.pitched > 0 ? <>{split(s => `${s.won}/${s.pitched}`)}<span className="max-sm:sr-only"> pitch</span></> : 'belum ada hasil pitch' },
+  ]
+  const [topKey, topLabel] = STAGE_COLUMNS.reduce((best, s) => (all.pipeline[s[0]] > all.pipeline[best[0]] ? s : best))
+  const cell = (team, stage, label) => <StageCell team={team} stage={stage} label={label} year={year} />
+
   return (
-    <div className="card overflow-hidden">
-      <div className="px-4 py-3 flex items-center gap-2" style={{ background: gradient }}>
-        <h3 className="text-xs font-bold text-white truncate">{title}</h3>
+    <div>
+      <div className="overflow-hidden border-b border-gray-100">
+        <dl className="grid grid-cols-2 lg:grid-cols-5 -mr-px -mb-px">
+          {metrics.map((m, i) => (
+            <div key={m.label}
+              className={`px-4 sm:px-5 py-3 lg:py-4 border-r border-b border-gray-100 ${i === 0 ? 'max-lg:col-span-2 max-lg:flex max-lg:items-baseline max-lg:gap-2' : ''}`}>
+              <dt className="text-xs text-gray-500">{m.label}</dt>
+              <dd className="text-xl lg:text-2xl font-semibold tracking-tight tabular-nums text-gray-900 mt-0.5">{m.value}</dd>
+              <dd className={`text-xs text-gray-500 tabular-nums mt-0.5 ${i === 0 ? 'max-lg:ml-auto' : ''}`}>{m.sub}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-      <div className="grid grid-cols-2 divide-x divide-y divide-gray-100">
-        <div className="p-3">
-          <p className="text-xs text-gray-400">Total Project</p>
-          <p className="text-xl font-extrabold text-gray-900">{data.total}</p>
-          <p className="text-xs text-gray-400">tahun {year}</p>
-        </div>
-        <div className="p-3">
-          <p className="text-xs text-gray-400">Sedang Berjalan</p>
-          <p className="text-xl font-extrabold text-orange-500">{data.active}</p>
-          <p className="text-xs text-gray-400">project aktif</p>
-        </div>
-        <div className="p-3">
-          <p className="text-xs text-gray-400">Win Rate</p>
-          <p className="text-xl font-extrabold text-green-600">{data.winRate !== null ? `${data.winRate}%` : '-'}</p>
-          <p className="text-xs text-gray-400">{data.won} menang dari {data.pitched} pitch</p>
-        </div>
-        <div className="p-3">
-          <p className="text-xs text-gray-400">Selesai</p>
-          <p className="text-xl font-extrabold text-blue-600">{data.done}</p>
-          <p className="text-xs text-gray-400">project lunas</p>
-        </div>
-      </div>
-      <div className="px-4 py-2.5 border-t border-gray-100 bg-gray-50">
-        <div className="flex gap-1.5 flex-wrap">
-          {Object.entries(data.pipeline).map(([key, cnt]) => {
-            if (cnt === 0) return null
-            return (
-              <Link key={key} href={`${linkBase}${linkBase.includes('?') ? '&' : '?'}status=${key}`}
-                className="flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:border-brand-300 hover:text-brand-700 transition-colors">
-                <span className="w-3.5 h-3.5 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-[8px]">{cnt}</span>
-                {STAGE_LABEL[key]}
-              </Link>
-            )
-          })}
-          {Object.values(data.pipeline).every(v => v === 0) && (
-            <span className="text-xs text-gray-400">Tidak ada project aktif</span>
-          )}
-        </div>
+
+      <div className="px-4 sm:px-5 py-4 sm:py-5">
+        {all.active === 0 ? (
+          <p className="text-sm text-gray-500">Tidak ada project aktif di tahun {year}.</p>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2.5 mb-4">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">Posisi {all.active} project aktif</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Terbanyak di {topLabel}: {all.pipeline[topKey]} dari {all.active} project</p>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-gray-500 whitespace-nowrap">
+                <span>Porsi project aktif tim</span>
+                <span className="flex gap-[3px]" aria-hidden="true">
+                  {['bg-brand-50', 'bg-brand-100', 'bg-brand-200', 'bg-brand-600'].map(c => <span key={c} className={`w-4 h-2.5 rounded-[3px] ${c}`} />)}
+                </span>
+                <span>40% ke atas</span>
+              </div>
+            </div>
+
+            <table className="hidden lg:table w-full table-fixed border-separate border-spacing-0">
+              <thead>
+                <tr className="text-xs text-gray-500 align-bottom">
+                  <th scope="col" className="w-[17%] pb-2 pr-3 text-left font-medium">Tim</th>
+                  {STAGE_COLUMNS.map(([key, label]) => <th key={key} scope="col" className="px-1 pb-2 text-center font-medium">{label}</th>)}
+                  <th scope="col" className="w-[8%] pb-2 pl-2 text-right font-medium">Aktif</th>
+                </tr>
+              </thead>
+              <tbody>
+                {teams.map((team, i) => {
+                  const line = `border-t ${i < 2 ? 'border-gray-200' : 'border-gray-100'}`
+                  return (
+                    <tr key={team.key}>
+                      <th scope="row" className={`${line} py-1 pr-3 text-left text-sm text-gray-900 ${i === 0 ? 'font-semibold' : 'font-medium'}`}>{team.label}</th>
+                      {STAGE_COLUMNS.map(([key, label]) => <td key={key} className={`${line} px-0.5 py-1`}>{cell(team, key, label)}</td>)}
+                      <td className={`${line} py-1 pl-2 text-right text-sm font-semibold tabular-nums text-gray-900`}>{team.stats.active}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+
+            <table className="lg:hidden w-full table-fixed border-separate border-spacing-0">
+              <thead>
+                <tr className="text-xs text-gray-500">
+                  <th scope="col" className="w-[40%] pb-2 text-left font-medium">Tahap</th>
+                  {teams.map(team => <th key={team.key} scope="col" className="pb-2 text-center font-medium">{team.short}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {STAGE_COLUMNS.map(([key, label]) => (
+                  <tr key={key}>
+                    <th scope="row" className="border-t border-gray-100 py-0.5 pr-2 text-left text-sm font-medium text-gray-900">{label}</th>
+                    {teams.map(team => <td key={team.key} className="border-t border-gray-100 p-0.5">{cell(team, key, label)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="text-sm font-semibold text-gray-900">
+                  <th scope="row" className="border-t border-gray-200 pt-3 text-left font-semibold">Aktif</th>
+                  {teams.map(team => <td key={team.key} className="border-t border-gray-200 pt-3 text-center tabular-nums">{team.stats.active}</td>)}
+                </tr>
+              </tfoot>
+            </table>
+          </>
+        )}
       </div>
     </div>
+  )
+}
+
+// Satu kotak jumlah project. Makin gelap, makin besar porsinya dari project aktif tim itu.
+function StageCell({ team, stage, label, year }) {
+  const count = team.stats.pipeline[stage]
+  const box = 'flex items-center justify-center h-11 lg:h-10 rounded-lg tabular-nums'
+  if (count === 0) {
+    // Alur EO tidak punya tahap Post Production (EO_STATUS_PIPELINE).
+    const noStage = team.key === 'EVENT' && stage === 'POST_PRODUCTION'
+    return <span className={`${box} text-gray-500 ${noStage ? 'text-xs' : 'text-sm'}`} title={noStage ? 'EO tidak punya tahap ini' : undefined}>{noStage ? 'n/a' : 0}</span>
+  }
+  const share = count / team.stats.active
+  const tone = share >= 0.4 ? 'bg-brand-600 text-white' : share >= 0.25 ? 'bg-brand-200 text-brand-900' : share >= 0.1 ? 'bg-brand-100 text-brand-900' : 'bg-brand-50 text-brand-900'
+  return (
+    <Link href={`/projects?division=${team.key}&year=${year}&status=${stage}`} aria-label={`${team.label}, ${label}: ${count} project`}
+      className={`${box} ${tone} text-sm font-semibold hover:ring-2 hover:ring-inset hover:ring-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-500 transition-shadow duration-150`}>
+      {count}
+    </Link>
   )
 }
 
