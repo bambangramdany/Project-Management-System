@@ -2,16 +2,14 @@
  * Hari event/syuting: pengecualian batas laporan sore 21:00 WIB.
  *
  * Sumbernya status di Rekap Morning Briefing (BriefingExcuse, diisi HRD): EVENT atau SHOOTING.
- * Yang tercatat hadir briefing tidak dihitung, sama dengan tampilan rekap ("Hadir").
+ * Bisa diisi untuk yang tidak hadir maupun yang hadir briefing lalu berangkat event/syuting.
  * Status dibaca saat dinilai, jadi koreksi HRD di hari berikutnya ikut memperbaiki skor.
  *
  * Laporan boleh masuk sampai EVENT_GRACE_HOUR_WIB keesokan paginya dan tetap dicatat untuk hari event.
  */
 import { prisma } from '@/lib/prisma'
-import { ensureBriefingTable } from '@/lib/briefing'
+import { ensureBriefingTable, EVENT_DAY_STATUSES } from '@/lib/briefing'
 import { EVENT_GRACE_HOUR_WIB } from '@/lib/checkinTime'
-
-const EVENT_DAY_STATUSES = ['EVENT', 'SHOOTING']
 
 /**
  * @param {{ from: string, to?: string, userIds?: string[] }} q  tanggal YYYY-MM-DD (WIB), inklusif
@@ -19,20 +17,12 @@ const EVENT_DAY_STATUSES = ['EVENT', 'SHOOTING']
  */
 export async function loadEventDays({ from, to = from, userIds }) {
   await ensureBriefingTable()
-  const where = { date: { gte: from, lte: to }, ...(userIds ? { userId: { in: userIds } } : {}) }
   const rows = await prisma.briefingExcuse.findMany({
-    where: { ...where, status: { in: EVENT_DAY_STATUSES } },
+    where: { date: { gte: from, lte: to }, ...(userIds ? { userId: { in: userIds } } : {}), status: { in: EVENT_DAY_STATUSES } },
     select: { userId: true, date: true, status: true },
   })
   const out = new Map()
-  if (!rows.length) return out
-  const attended = await prisma.briefingAttendance.findMany({
-    where: { ...where, userId: { in: [...new Set(rows.map(r => r.userId))] } },
-    select: { userId: true, date: true },
-  })
-  const attendedKeys = new Set(attended.map(a => `${a.userId}|${a.date}`))
   for (const r of rows) {
-    if (attendedKeys.has(`${r.userId}|${r.date}`)) continue
     if (!out.has(r.userId)) out.set(r.userId, new Map())
     out.get(r.userId).set(r.date, r.status)
   }

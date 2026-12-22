@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 
-// Pengaturan › Grup WA: grup yang menerima pengingat 08.00 & 17.00 dan ringkasan laporan malam 21.00 lewat Fonnte.
+// Pengaturan › Grup WA: grup yang menerima pengingat 08.00 & 17.00, daftar Mangkir 13.00, dan ringkasan laporan malam 21.00 lewat Fonnte.
 export default function WaGroupPanel() {
   const [selected, setSelected] = useState(undefined)
   const [list, setList] = useState(null) // { ok, groups, reason, device }
@@ -56,6 +56,7 @@ export default function WaGroupPanel() {
           <h2 className="text-base font-semibold text-gray-900">Pengingat ke grup WA</h2>
           <p className="text-sm text-gray-500">
             Pengingat Morning Briefing jam 08.00 dan update progres jam 17.00 dikirim juga ke satu grup WhatsApp, setiap hari kerja.
+            Jam 13.00 dikirim daftar nama yang status briefing-nya masih Mangkir, supaya HRD diingatkan bila ada yang sedang event atau shooting.
             Ringkasan Laporan Malam tim Event jam 21.00 (rekap belum laporan sore dan angka per tim) juga dikirim ke grup ini, bukan ke WA pribadi atasan.
           </p>
         </div>

@@ -223,17 +223,22 @@ async function joinedToday(userId) {
 export const EXCUSE_STATUSES = ['EVENT', 'SHOOTING', 'SAKIT', 'IZIN', 'LAINNYA']
 export const EXCUSE_LABEL = { EVENT: 'Event', SHOOTING: 'Shooting', SAKIT: 'Sakit', IZIN: 'Izin', LAINNYA: 'Lainnya' }
 
+// Berlaku juga untuk yang hadir briefing (event/syuting setelahnya): bebas batas laporan sore, lihat lib/eventDay.js
+export const EVENT_DAY_STATUSES = ['EVENT', 'SHOOTING']
+
 /** HRD (akses HRD) dan Owner yang bisa mengubah status karyawan yang tidak hadir. */
 // Yang boleh mengisi keterangan tidak hadir: Owner, HRD, dan Direktur Finance & HRGA.
 export function canEditBriefingExcuse(user) {
   return !user?.impersonating && (user?.role === 'OWNER' || !!user?.canHrdEvaluate || isFinanceDirector(user))
 }
 
-/** Simpan atau hapus (status null) keterangan. Ditolak bila karyawan tercatat hadir di tanggal itu. */
+/** Simpan atau hapus (status null) keterangan. Karyawan yang tercatat hadir hanya bisa ditandai Event/Shooting. */
 export async function setBriefingExcuse({ userId, date, status, note, setById }) {
   await ensureBriefingTable()
-  const attended = await prisma.briefingAttendance.findFirst({ where: { userId, date }, select: { id: true } })
-  if (attended) return { error: 'ATTENDED' }
+  if (status && !EVENT_DAY_STATUSES.includes(status)) {
+    const attended = await prisma.briefingAttendance.findFirst({ where: { userId, date }, select: { id: true } })
+    if (attended) return { error: 'ATTENDED' }
+  }
   if (!status) {
     await prisma.briefingExcuse.deleteMany({ where: { userId, date } })
     return { ok: true, excuse: null }
@@ -418,9 +423,11 @@ export async function buildBriefingRekap(from, to) {
         role: u?.role || null,
         present: !!e,
       }
-      if (!e) return { ...row, excuse: excuseOf[`${date}|${userId}`] || null }
+      const excuse = excuseOf[`${date}|${userId}`] || null
+      if (!e) return { ...row, excuse }
       return {
         ...row,
+        excuse: EVENT_DAY_STATUSES.includes(excuse?.status) ? excuse : null, // hadir, lalu event/syuting
         joinedAt: e.firstJoin,
         leftAt: e.lastOut,
         joinTime: fmtTimeWIB(e.firstJoin),

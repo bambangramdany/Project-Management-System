@@ -22,11 +22,12 @@ export async function GET(req) {
       rows.push(h.present ? {
         Tanggal: day.date, Nama: h.name, Jabatan: h.jobTitle, Divisi: DIV_LABEL[h.divisi] || h.divisi,
         Status: 'Hadir', 'Jam masuk': h.joinTime, 'Jam keluar': h.leaveTime,
-        'Total menit': h.minutes, 'Jumlah masuk': h.sessions, Perangkat: h.devices, Catatan: '',
+        'Total menit': h.minutes, 'Jumlah masuk': h.sessions, Perangkat: h.devices,
+        'Event setelah briefing': h.excuse ? EXCUSE_LABEL[h.excuse.status] : '', Catatan: h.excuse?.note || '',
       } : {
         Tanggal: day.date, Nama: h.name, Jabatan: h.jobTitle, Divisi: DIV_LABEL[h.divisi] || h.divisi,
         Status: h.excuse ? (EXCUSE_LABEL[h.excuse.status] || h.excuse.status) : 'Mangkir',
-        'Jam masuk': '', 'Jam keluar': '', 'Total menit': 0, 'Jumlah masuk': 0, Perangkat: '',
+        'Jam masuk': '', 'Jam keluar': '', 'Total menit': 0, 'Jumlah masuk': 0, Perangkat: '', 'Event setelah briefing': '',
         Catatan: h.excuse?.note || '',
       })
     }
@@ -34,7 +35,7 @@ export async function GET(req) {
   if (rows.length === 0) rows.push({ Tanggal: '', Nama: 'Belum ada data briefing di rentang ini' })
 
   const ws = XLSX.utils.json_to_sheet(rows)
-  ws['!cols'] = [{ wch: 11 }, { wch: 24 }, { wch: 20 }, { wch: 13 }, { wch: 11 }, { wch: 9 }, { wch: 10 }, { wch: 11 }, { wch: 12 }, { wch: 18 }, { wch: 30 }]
+  ws['!cols'] = [{ wch: 11 }, { wch: 24 }, { wch: 20 }, { wch: 13 }, { wch: 11 }, { wch: 9 }, { wch: 10 }, { wch: 11 }, { wch: 12 }, { wch: 18 }, { wch: 20 }, { wch: 30 }]
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Kehadiran Briefing')
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' })
