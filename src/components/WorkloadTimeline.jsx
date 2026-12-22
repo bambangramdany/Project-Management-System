@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import clsx from 'clsx'
-import { STATUS_LABEL } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { projectLabel } from '@/lib/projectLabel'
 import {
   TIMELINE_PHASES, addDays, makeWindow, packLanes, visibleProjects, weeklyLoad,
 } from '@/lib/workloadTimeline'
+import { PHASE_STYLE, phaseLabel, fmtShort, fmtFull } from './workloadTimelineShared'
+import { CapacityMobile, TimelineMobile, CellSheet, useIsPhone } from './WorkloadTimelineMobile'
 
 const DIVISI_GROUPS = [
   { key: 'EVENT', label: 'Event' },
@@ -23,18 +24,6 @@ const WINDOW_OPTIONS = [
   { weeks: 26, label: '6 bulan' },
 ]
 
-// Kelas Tailwind ditulis lengkap supaya ikut ter-build.
-// Pitching & Preparation: warna lembut + garis tebal di kiri. Project Day: solid, supaya paling menonjol.
-const PHASE_STYLE = {
-  PITCHING:    { bar: 'bg-blue-100 text-blue-900 border-l-4 border-blue-500', chip: 'bg-blue-100 text-blue-800', swatch: 'bg-blue-100 border-l-4 border-blue-500' },
-  PREPARATION: { bar: 'bg-amber-100 text-amber-900 border-l-4 border-amber-500', chip: 'bg-amber-100 text-amber-900', swatch: 'bg-amber-100 border-l-4 border-amber-500' },
-  EVENT_DAY:   { bar: 'bg-violet-600 text-white border-l-4 border-violet-900', chip: 'bg-violet-100 text-violet-800', swatch: 'bg-violet-600 border-l-4 border-violet-900' },
-  OTHER:       { bar: 'bg-gray-100 text-gray-600 border-l-4 border-gray-300', chip: 'bg-gray-100 text-gray-600', swatch: 'bg-gray-100 border-l-4 border-gray-300' },
-}
-const phaseLabel = (p) => (p.phase === 'OTHER' ? STATUS_LABEL[p.status] || p.status : TIMELINE_PHASES.find(x => x.key === p.phase)?.label)
-
-const fmtShort = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
-const fmtFull = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 // Rentang pendek: "Desember 2026". Rentang panjang (kolom sempit): "Des", tahun hanya di kolom pertama dan Januari.
 const fmtMonthHead = (d, weeks, isFirst) => weeks <= 13
   ? d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
@@ -48,7 +37,9 @@ function divisiKey(user) {
 export default function WorkloadTimeline({ workload, loadColor, initialDivisi = '' }) {
   const [view, setView] = useState('capacity') // 'capacity' | 'timeline'
   const [divisi, setDivisi] = useState(initialDivisi)
-  const [weeks, setWeeks] = useState(8)
+  const [pickedWeeks, setWeeks] = useState(8)
+  const isPhone = useIsPhone()
+  const weeks = isPhone ? 4 : pickedWeeks // di HP selalu 4 minggu supaya muat tanpa geser ke samping
   const [offset, setOffset] = useState(0) // dalam minggu, relatif terhadap jendela awal
   const [showOther, setShowOther] = useState(false)
   const [hovered, setHovered] = useState(null)
@@ -67,9 +58,9 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
 
   // Satu entri per orang: project yang relevan di jendela + beban per minggu.
   const people = useMemo(() => workload.map(w => {
-    const projects = visibleProjects(w, win, { includeOther: view === 'timeline' && showOther })
+    const projects = visibleProjects(w, win, { includeOther: view === 'timeline' && showOther && !isPhone })
     return { w, user: w.user, projects, weekly: weeklyLoad(projects, win) }
-  }), [workload, win, view, showOther])
+  }), [workload, win, view, showOther, isPhone])
 
   const divisiCounts = useMemo(() => {
     const c = {}
@@ -121,42 +112,55 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
     : null
 
   return (
-    <div className="card p-4 space-y-4">
+    <div className="card p-3 sm:p-4 space-y-3 sm:space-y-4">
       {/* Kontrol */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="inline-flex rounded-lg bg-gray-100 p-0.5" role="group" aria-label="Tampilan">
+        <div className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto rounded-lg bg-gray-100 p-0.5" role="group" aria-label="Tampilan">
           {[{ k: 'capacity', l: 'Kapasitas Mingguan' }, { k: 'timeline', l: 'Timeline' }].map(v => (
             <button key={v.k} type="button" aria-pressed={view === v.k} onClick={() => setView(v.k)}
-              className={clsx('text-xs px-3 py-1.5 rounded-md font-medium transition-colors',
+              className={clsx('text-xs px-3 py-2.5 sm:py-1.5 rounded-md font-medium transition-colors',
                 view === v.k ? 'bg-white text-brand-700 shadow-sm' : 'text-gray-500 hover:text-gray-700')}>
-              {v.l}
+              {isPhone && v.k === 'capacity' ? 'Kapasitas' : v.l}
             </button>
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Divisi">
+        <div className="flex w-full overflow-x-auto sm:w-auto sm:flex-wrap gap-1.5 sm:gap-1" role="group" aria-label="Divisi">
           {[{ key: '', label: 'Semua' }, ...DIVISI_GROUPS.filter(g => divisiCounts[g.key])].map(g => (
             <button key={g.key || 'all'} type="button" aria-pressed={divisi === g.key} onClick={() => setDivisi(g.key)}
-              className={clsx('text-xs px-3 py-1.5 rounded-full border font-medium transition-colors',
+              className={clsx('shrink-0 whitespace-nowrap text-xs px-3 py-2 sm:py-1.5 rounded-full border font-medium transition-colors',
                 divisi === g.key ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50')}>
               {g.label}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-1 ml-auto text-xs">
-          <button type="button" aria-label="Geser mundur 4 minggu" onClick={() => setOffset(o => o - 4)} className="px-2 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50">‹</button>
-          <button type="button" onClick={() => setOffset(0)} className="px-2.5 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 font-medium">Hari ini</button>
-          <button type="button" aria-label="Geser maju 4 minggu" onClick={() => setOffset(o => o + 4)} className="px-2 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50">›</button>
-          <select aria-label="Rentang waktu" className="select text-xs py-1.5 w-auto ml-1" value={weeks} onChange={e => setWeeks(Number(e.target.value))}>
-            {WINDOW_OPTIONS.map(o => <option key={o.weeks} value={o.weeks}>{o.label}</option>)}
-          </select>
-        </div>
+        {isPhone ? (
+          <div className="flex w-full items-center gap-1.5 text-xs">
+            <button type="button" aria-label="Geser mundur 4 minggu" onClick={() => setOffset(o => o - 4)} className="w-11 h-11 rounded-lg border border-gray-200 active:bg-gray-100">‹</button>
+            <p className="flex-1 text-center font-semibold text-gray-800">{fmtShort(win.start)} – {fmtFull(winLastDay)}</p>
+            <button type="button" aria-label="Geser maju 4 minggu" onClick={() => setOffset(o => o + 4)} className="w-11 h-11 rounded-lg border border-gray-200 active:bg-gray-100">›</button>
+            <button type="button" onClick={() => setOffset(0)} className="h-11 px-2.5 rounded-lg border border-gray-200 font-medium active:bg-gray-100">Hari ini</button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1 ml-auto text-xs">
+            <button type="button" aria-label="Geser mundur 4 minggu" onClick={() => setOffset(o => o - 4)} className="px-2 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50">‹</button>
+            <button type="button" onClick={() => setOffset(0)} className="px-2.5 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 font-medium">Hari ini</button>
+            <button type="button" aria-label="Geser maju 4 minggu" onClick={() => setOffset(o => o + 4)} className="px-2 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50">›</button>
+            <select aria-label="Rentang waktu" className="select text-xs py-1.5 w-auto ml-1" value={weeks} onChange={e => setWeeks(Number(e.target.value))}>
+              {WINDOW_OPTIONS.map(o => <option key={o.weeks} value={o.weeks}>{o.label}</option>)}
+            </select>
+          </div>
+        )}
       </div>
-      <p className="text-xs text-gray-500 -mt-2">{fmtFull(win.start)} – {fmtFull(winLastDay)}</p>
+      {!isPhone && <p className="text-xs text-gray-500 -mt-2">{fmtFull(win.start)} – {fmtFull(winLastDay)}</p>}
 
       {sections.length === 0 ? (
         <p className="text-sm text-gray-400 text-center py-8">Tidak ada anggota tim untuk ditampilkan.</p>
+      ) : isPhone && view === 'capacity' ? (
+        <CapacityMobile sections={sections} weekHeads={weekHeads} loadColor={loadColor} focusCell={focusCell} setFocusCell={setFocusCell} />
+      ) : isPhone ? (
+        <TimelineMobile sections={sections} win={win} weekHeads={weekHeads} showToday={showToday} todayPct={todayPct} />
       ) : view === 'capacity' ? (
         <CapacityView
           sections={sections} weeks={weeks} weekHeads={weekHeads} monthSpans={monthSpans}
@@ -171,7 +175,10 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
       )}
 
       {/* Detail sel (Kapasitas) */}
-      {view === 'capacity' && focus && (
+      {view === 'capacity' && focus && isPhone && (
+        <CellSheet row={focus.row} cell={focus.cell} onClose={() => setFocusCell(null)} />
+      )}
+      {view === 'capacity' && focus && !isPhone && (
         <div className="rounded-xl bg-brand-50 px-4 py-3 space-y-2">
           <div className="flex items-start gap-3">
             <p className="flex-1 text-sm font-bold text-gray-900">
@@ -199,7 +206,7 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
       )}
 
       {/* Detail project (Timeline) */}
-      {view === 'timeline' && (
+      {view === 'timeline' && !isPhone && (
         selectedProject ? (
           <div className="rounded-xl bg-brand-50 px-4 py-3 flex items-start gap-3">
             <div className="flex-1 min-w-0">
@@ -245,7 +252,7 @@ export default function WorkloadTimeline({ workload, loadColor, initialDivisi = 
               </span>
             )}
             {showToday && <span className="flex items-center gap-1.5"><span className="w-0.5 h-3 bg-red-500 inline-block" /> Hari ini</span>}
-            <label className="ml-auto flex items-center gap-1.5 cursor-pointer select-none">
+            <label className="ml-auto hidden sm:flex items-center gap-1.5 cursor-pointer select-none">
               <input type="checkbox" checked={showOther} onChange={e => setShowOther(e.target.checked)} />
               Tampilkan fase lain (Hold, Post Production, Reporting, Invoicing)
             </label>
