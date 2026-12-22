@@ -2,12 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 @layer base {
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
+  body { @apply font-sans; }
   /* Kolom isian boleh mengecil mengikuti lebar layar. Tanpa ini, kolom "flex-1"
      berhenti di lebar bawaannya dan menabrak tombol/kolom sebelahnya di HP. */
   input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-width: 0; }
