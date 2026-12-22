@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 import { NextResponse } from 'next/server'
 import { activeUsers, loadOpenItems, EXCLUDED_ROLES, buildEventMessages } from '@/lib/teamDigest'
-import { buildEveningMessages } from '@/lib/eveningReport'
+import { buildEveningMessages, buildGroupEveningSummary, loadEveningTeams } from '@/lib/eveningReport'
 import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinRecap'
 
 /**
@@ -34,7 +34,7 @@ export async function GET(req) {
     ? everyone.find(u => u.name.toLowerCase() === untuk) || everyone.find(u => u.name.toLowerCase().split(/\s+/).includes(untuk))
     : directors[0]
   if (!recipient) return NextResponse.json({ error: `Penerima "${untuk}" tidak ditemukan di tim Event` }, { status: 404 })
-  const out = { todayWIB, generatedAt: `${hhmm} WIB`, recipient: recipient.name, pagi: null, malam: null }
+  const out = { todayWIB, generatedAt: `${hhmm} WIB`, recipient: recipient.name, pagi: null, malam: null, grup: null }
   const mine = (msgs, merger) => msgs.filter(m => m.userId === recipient.id).map(({ kind, ...m }) => merger.decorate(m))
 
   if (which !== 'malam') {
@@ -43,14 +43,16 @@ export async function GET(req) {
     out.pagi = mine(buildEventMessages({ directors, pms, members, items, todayWIB }), createRecapMerger('morning', map, hhmm))
   }
   if (which !== 'pagi') {
-    const { map } = await missingBySuperior('evening', todayWIB)
-    out.malam = mine(await buildEveningMessages(todayWIB), createRecapMerger('evening', map, hhmm))
+    const { map, people } = await missingBySuperior('evening', todayWIB)
+    const teams = await loadEveningTeams(todayWIB)
+    out.grup = [buildGroupEveningSummary({ teams, missing: people, hhmm })]
+    out.malam = mine(await buildEveningMessages(todayWIB, teams), createRecapMerger('evening', map, hhmm))
   }
 
   if (url.searchParams.get('format') === 'text') {
     const render = m => `${m.waTitle}\n\n${m.message}\n\nKlik link aplikasi Watermark PM di bawah ini:\nhttps://team.watermark.co.id${m.link}`
     const block = (label, msgs) => msgs ? `==== ${label} (${msgs.length} pesan) ====\n\n${msgs.length ? msgs.map(render).join('\n\n──────────\n\n') : '(tidak ada pesan)'}` : ''
-    const text = [`Pratinjau untuk ${out.recipient} · data ${todayWIB} ${out.generatedAt} · TIDAK dikirim`, block('PAGI', out.pagi), block('MALAM', out.malam)].filter(Boolean).join('\n\n')
+    const text = [`Pratinjau untuk ${out.recipient} · data ${todayWIB} ${out.generatedAt} · TIDAK dikirim`, block('PAGI', out.pagi), block('MALAM', out.malam), block('GRUP WA 21.00', out.grup)].filter(Boolean).join('\n\n')
     return new NextResponse(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } })
   }
   return NextResponse.json(out, { headers: { 'Cache-Control': 'no-store' } })

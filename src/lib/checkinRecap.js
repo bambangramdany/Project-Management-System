@@ -33,15 +33,16 @@ const KINDS = {
 
 const isDireksi = u => u.role === 'OWNER' || u.role === 'DIRECTOR'
 
-/** Map superiorId → [{ name, divisi }] untuk yang belum check-in / laporan. Direksi (Owner, Director) tidak wajib.
+/** Map superiorId → [{ name, divisi }] untuk yang belum check-in / laporan; `people` = daftarnya di semua divisi. Direksi (Owner, Director) tidak wajib.
  *  Laporan sore: yang sedang event/syuting tidak didaftar karena batas 21:00 tidak berlaku. */
 export async function missingBySuperior(kind, todayWIB) {
   const [allUsers, done] = await Promise.all([
-    prisma.user.findMany({ where: { employeeStatus: 'ACTIVE' }, select: { id: true, name: true, role: true, divisi: true } }),
+    prisma.user.findMany({ where: { employeeStatus: 'ACTIVE' }, select: { id: true, name: true, email: true, role: true, divisi: true } }),
     prisma.dailyCheckIn.findMany({ where: { date: todayWIB, ...KINDS[kind].done }, select: { userId: true } }),
   ])
   const doneSet = new Set(done.map(c => c.userId))
   if (kind === 'evening') for (const id of (await loadEventDays({ from: todayWIB })).keys()) doneSet.add(id)
+  const people = allUsers.filter(u => !isDireksi(u) && !doneSet.has(u.id))
   const map = new Map()
   for (const u of allUsers) {
     if (isDireksi(u) || doneSet.has(u.id)) continue
@@ -50,16 +51,16 @@ export async function missingBySuperior(kind, todayWIB) {
       if (!map.get(supId).some(x => x.name === u.name)) map.get(supId).push({ name: u.name, divisi: u.divisi })
     }
   }
-  return { map, total: allUsers.filter(u => !isDireksi(u)).length, missing: allUsers.filter(u => !isDireksi(u) && !doneSet.has(u.id)).length }
+  return { map, total: allUsers.filter(u => !isDireksi(u)).length, missing: people.length, people }
 }
 
 const sortPeople = people => [...people].sort((a, b) =>
   (DIV_ORDER.indexOf(a.divisi) - DIV_ORDER.indexOf(b.divisi)) || a.name.localeCompare(b.name))
 
 /** Bagian ringkas di atas ringkasan tim. Divisi ditampilkan bila daftar lintas divisi. */
-export function formatMissingSection(kind, people, hhmm) {
+export function formatMissingSection(kind, people, hhmm, { showDivision = false } = {}) {
   const k = KINDS[kind]
-  const multi = new Set(people.map(p => p.divisi)).size > 1
+  const multi = showDivision || new Set(people.map(p => p.divisi)).size > 1
   const lines = sortPeople(people).map(p => `- ${p.name}${multi && DIV_LABEL[p.divisi] ? ` (${DIV_LABEL[p.divisi]})` : ''}`)
   return `${k.emoji} *${k.label} (per ${hhmm}):*\n${lines.join('\n')}`
 }

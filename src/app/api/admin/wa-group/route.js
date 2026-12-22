@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server'
 import { listWaGroups, fonnteDeviceInfo, isWaGroupId } from '@/lib/whatsapp'
 import { getDailyGroup, setDailyGroup, clearDailyGroup, sendToDailyGroup } from '@/lib/waGroup'
 
-// Grup WA untuk pengingat harian 08.00 & 17.00, daftar Mangkir 13.00, dan ringkasan laporan malam tim Event 21.00. Hanya Direksi (OWNER/DIRECTOR).
+// Grup WA untuk pengingat harian 08.00 & 17.00, daftar Mangkir 13.00, dan ringkasan laporan malam semua divisi 21.00. Hanya Direksi (OWNER/DIRECTOR).
 async function direksi() {
   const session = await getServerSession(authOptions)
   if (!session) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) }
@@ -50,7 +50,7 @@ export async function POST(req) {
       const r = await sendToDailyGroup({
         type: 'WA_GROUP_TEST',
         title: 'Tes grup WA',
-        message: '*Tes dari Watermark PM*\n\nPengingat Morning Briefing jam 08.00 dan update progres jam 17.00, daftar status Mangkir jam 13.00, serta ringkasan Laporan Malam tim Event jam 21.00 akan dikirim ke grup ini setiap hari kerja.',
+        message: '*Tes dari Watermark PM*\n\nPengingat Morning Briefing jam 08.00 dan update progres jam 17.00, daftar status Mangkir jam 13.00, serta ringkasan Laporan Malam semua divisi jam 21.00 akan dikirim ke grup ini setiap hari kerja.',
       })
       return NextResponse.json(r)
     }
