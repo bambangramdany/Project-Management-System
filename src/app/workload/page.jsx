@@ -13,15 +13,6 @@ import WorkloadTimeline from '@/components/WorkloadTimeline'
 import MonthlyRecap from '@/components/MonthlyRecap'
 import LoadError from '@/components/LoadError'
 
-// Warna sel di tab Timeline Project.
-const LOAD_COLOR = (score) => {
-  if (score <= 0) return 'bg-gray-100 text-gray-400'
-  if (score <= 2) return 'bg-green-100 text-green-700'
-  if (score <= 4) return 'bg-yellow-100 text-yellow-700'
-  if (score <= 6) return 'bg-orange-100 text-orange-700'
-  return 'bg-red-100 text-red-700'
-}
-
 const MANAGER_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 
 const FILTER_DIVISI = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
@@ -52,6 +43,7 @@ export default function WorkloadPage() {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState('workload') // 'workload' | 'recap' | 'kpi'
   const [workload, setWorkload] = useState([])
+  const [timelineData, setTimelineData] = useState([]) // termasuk diri sendiri, supaya project dan bentroknya lengkap
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [filterDivisi, setFilterDivisi] = useState('')
@@ -83,6 +75,7 @@ export default function WorkloadPage() {
         if (Array.isArray(data)) {
           if (isManager) {
             setWorkload(data.filter(w => w.user.id !== session?.user?.id))
+            setTimelineData(data)
           } else {
             setWorkload(data.filter(w => w.user.id === session?.user?.id))
           }
@@ -214,14 +207,14 @@ export default function WorkloadPage() {
         </div>
 
         {/* GANTT / TIMELINE TAB */}
-        {activeTab === 'gantt' && isManager && (
-          <WorkloadTimeline workload={workload} loadColor={LOAD_COLOR} initialDivisi={filterDivisi} />
+        {activeTab === 'gantt' && isManager && !loadError && (timelineData.length > 0 || !loading) && (
+          <WorkloadTimeline workload={timelineData} initialDivisi={filterDivisi} />
         )}
 
         {activeTab === 'recap' && isManager && <MonthlyRecap />}
 
-        {activeTab === 'workload' && loading && !hasData && <p className="text-center py-12 text-gray-500 text-sm">Memuat workload...</p>}
-        {activeTab === 'workload' && !loading && loadError && (
+        {['workload', 'gantt'].includes(activeTab) && loading && !hasData && <p className="text-center py-12 text-gray-500 text-sm">Memuat workload...</p>}
+        {['workload', 'gantt'].includes(activeTab) && !loading && loadError && (
           <div className="card"><LoadError what="data workload" onRetry={() => fetchWorkload(dateFrom, dateTo)} /></div>
         )}
 
