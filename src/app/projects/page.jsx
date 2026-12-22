@@ -35,6 +35,7 @@ function projectYear(p) {
 }
 
 const FINISHED_STATUSES = ['DONE', 'FAILED', 'CANCELED']
+const CLOSED_STATUSES = ['FAILED', 'CANCELED']
 const ALL = 'ALL'
 const stageName = s => STATUS_LABEL[s].split('/')[0]
 
@@ -248,6 +249,8 @@ function ProjectsContent() {
   const stageList = STATUS_PIPELINE.filter(s => pipeline.includes(s) || countOf(s) > 0 || s === stage)
   const currentStage = stage || ALL
   const shownStages = currentStage === ALL ? stageList.filter(s => countOf(s) > 0) : [currentStage]
+  const flowStages = stageList.filter(s => !CLOSED_STATUSES.includes(s))
+  const stageCount = s => (loading && projects.length === 0 ? '–' : s === ALL ? visibleProjects.length : countOf(s))
   const today = todayKey()
 
   const downloadProjectTemplate = async () => {
@@ -439,13 +442,13 @@ function ProjectsContent() {
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
-            <button type="button" onClick={() => setFilterOpen(true)} aria-haspopup="dialog" className="btn-secondary min-h-[44px]">
+            <button type="button" onClick={() => setFilterOpen(true)} aria-haspopup="dialog" className="btn-secondary min-h-[44px] max-sm:px-3">
               Filter{activeFilterCount > 0 && ` (${activeFilterCount})`}
             </button>
             {isManager && (
               <div className="relative">
                 <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
-                <button type="button" onClick={() => setMoreOpen(v => !v)} disabled={importing} aria-expanded={moreOpen} className="btn-secondary min-h-[44px] disabled:opacity-50">
+                <button type="button" onClick={() => setMoreOpen(v => !v)} disabled={importing} aria-expanded={moreOpen} className="btn-secondary min-h-[44px] max-sm:px-3 disabled:opacity-50">
                   {importing ? 'Mengunggah...' : 'Import'}
                 </button>
                 {moreOpen && (
@@ -464,7 +467,7 @@ function ProjectsContent() {
               </div>
             )}
             {isManager && (
-              <Link href="/projects/new" aria-label="Project baru" className="btn-primary min-h-[44px] inline-flex items-center">
+              <Link href="/projects/new" aria-label="Project baru" className="btn-primary min-h-[44px] max-sm:px-3 inline-flex items-center">
                 <span className="hidden sm:inline">Project baru</span><span className="sm:hidden">Baru</span>
               </Link>
             )}
@@ -482,33 +485,22 @@ function ProjectsContent() {
             </button>
           )}
 
-          {/* Di HP stage yang kosong disembunyikan supaya daftar project lebih cepat terlihat. */}
-          <div
-            role="group"
-            aria-label="Pilih stage"
-            className="mt-4 grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-[repeat(var(--stages),minmax(0,1fr))] gap-x-1.5"
-            style={{ '--stages': stageList.length + 1 }}
-          >
-            {[ALL, ...stageList].map(s => {
-              const on = s === currentStage
-              const count = s === ALL ? visibleProjects.length : countOf(s)
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setStage(s)}
-                  aria-pressed={on}
-                  className={clsx(
-                    'min-h-[60px] lg:min-h-[72px] px-2 pt-1 pb-2 flex-col justify-start text-left border-b-[3px] rounded-t-lg transition-colors hover:bg-brand-50',
-                    count === 0 && !on ? 'hidden sm:flex' : 'flex',
-                    on ? 'border-brand-600 text-brand-700' : clsx('border-transparent', count ? 'text-gray-700' : 'text-gray-500')
-                  )}
-                >
-                  <span className="text-xl font-extrabold leading-tight tabular-nums">{loading && projects.length === 0 ? '–' : count}</span>
-                  <span className={clsx('text-[13px] leading-tight', on ? 'font-bold' : 'font-medium')}>{s === ALL ? 'Semua' : stageName(s)}</span>
-                </button>
-              )
-            })}
+          {/* Hold sampai Done adalah alur kerja, jadi digambar sebagai jalur panah. Failed dan Canceled di luar alur. */}
+          <div role="group" aria-label="Pilih stage" className="mt-4 pb-4 flex flex-wrap xl:flex-nowrap items-stretch gap-x-2 gap-y-2 xl:gap-x-4">
+            <StageButton name="Semua" count={stageCount(ALL)} on={currentStage === ALL} onClick={() => setStage(ALL)} />
+            <div
+              className="order-last xl:order-none basis-full xl:basis-0 xl:grow min-w-0 pl-1.5 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-[repeat(var(--stages),minmax(0,1fr))] gap-y-1.5"
+              style={{ '--stages': flowStages.length }}
+            >
+              {flowStages.map((s, i) => (
+                <StageButton key={s} arrow first={i === 0} name={stageName(s)} count={stageCount(s)} on={currentStage === s} onClick={() => setStage(s)} />
+              ))}
+            </div>
+            <div className="ml-auto xl:ml-0 flex gap-1 pl-2 xl:pl-4 border-l border-gray-300">
+              {CLOSED_STATUSES.map(s => (
+                <StageButton key={s} name={stageName(s)} count={stageCount(s)} on={currentStage === s} onClick={() => setStage(s)} />
+              ))}
+            </div>
           </div>
         </div>
       </header>
@@ -691,6 +683,37 @@ function ProjectsContent() {
         </Dialog>
       )}
     </div>
+  )
+}
+
+const ARROW = 'polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%)'
+const ARROW_FIRST = 'polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%)'
+
+// Bentuk panah ada di lapisan latar supaya garis fokus keyboard tidak ikut terpotong.
+function StageButton({ name, count, on, onClick, arrow = false, first = false }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={clsx(
+        'group relative min-h-[56px] py-2 flex flex-col text-left rounded-lg',
+        arrow ? clsx('-ml-1.5 pr-3', first ? 'pl-3' : 'pl-5') : 'px-3',
+        on ? 'text-white' : count === 0 ? 'text-gray-500' : 'text-gray-800'
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={clsx(
+          'absolute inset-0 transition-colors',
+          !arrow && 'rounded-lg',
+          on ? 'bg-brand-600' : arrow ? (count === 0 ? 'bg-gray-100 group-hover:bg-brand-100' : 'bg-brand-100 group-hover:bg-brand-200') : 'group-hover:bg-gray-100'
+        )}
+        style={arrow ? { clipPath: first ? ARROW_FIRST : ARROW } : undefined}
+      />
+      <span className="relative block text-xl font-extrabold leading-tight tabular-nums">{count}</span>
+      <span className={clsx('relative block text-[13px] leading-tight', on ? 'font-bold' : 'font-medium')}>{name}</span>
+    </button>
   )
 }
 
