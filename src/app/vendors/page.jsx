@@ -1,6 +1,8 @@
 'use client'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import Link from 'next/link'
+import { MagnifyingGlassIcon, ChevronDownIcon, PlusIcon } from '@heroicons/react/24/outline'
+import Navbar from '@/components/Navbar'
+import LoadError from '@/components/LoadError'
 import {
   VENDOR_TYPES, VENDOR_SUBCATEGORIES, VENDOR_STATUSES,
   VENDOR_TIERS, VENDOR_TIER_LABEL, VENDOR_TIER_SHORT, VENDOR_TIER_COLOR, VENDOR_TIER_MIN_SLOTS,
@@ -15,6 +17,12 @@ const fmt = n => n == null ? '–' : `${(n / 1_000_000).toFixed(0)} jt`
 const star = n => n == null ? '–' : `★ ${n.toFixed(1)}`
 const tierStyle = t => VENDOR_TIER_COLOR[t] ?? { bg: 'bg-gray-100', text: 'text-gray-600', border: 'border-gray-200', badge: 'bg-gray-500 text-white' }
 
+const TIER_DESC = {
+  A: 'Output premium, reputasi terbaik, harga kompetitif. Prioritas utama untuk project high-value.',
+  B: 'Kualitas standar terpercaya, harga moderat. Pilihan utama untuk mayoritas project.',
+  C: 'Cadangan strategis, harga lebih terjangkau, cocok untuk project budget-sensitive.',
+}
+
 function TierBadge({ tier }) {
   if (!tier) return <span className="text-xs text-gray-400 italic">Belum tier</span>
   const s = tierStyle(tier)
@@ -25,160 +33,124 @@ function TierBadge({ tier }) {
   )
 }
 
-function ScoreBar({ value, max = 5 }) {
-  if (value == null) return <span className="text-xs text-gray-400">–</span>
-  const pct = (value / max) * 100
-  const color = value >= 4 ? 'bg-green-400' : value >= 3 ? 'bg-yellow-400' : 'bg-red-400'
-  return (
-    <div className="flex items-center gap-2">
-      <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-        <div className={`h-full ${color} rounded-full`} style={{ width: `${pct}%` }} />
-      </div>
-      <span className="text-xs font-medium text-gray-700 w-6 text-right">{value.toFixed(1)}</span>
-    </div>
-  )
-}
+const statusStyle = st => st === 'Active' ? 'bg-green-100 text-green-700' : st === 'Blacklist' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-500'
+const actionBtn = 'min-h-[36px] rounded-lg border border-brand-200 px-3 text-xs font-semibold text-brand-700 hover:bg-brand-50 transition-[background-color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500'
 
-function SlotProgress({ filled, min = VENDOR_TIER_MIN_SLOTS, tier }) {
-  const s = tierStyle(tier)
-  const pct = Math.min((filled / min) * 100, 100)
-  const isOk = filled >= min
+// Meter slot AVL: satu kotak per slot minimum, hijau kalau tier sudah memenuhi minimum.
+function SlotMeter({ tier, filled }) {
+  const ok = filled >= VENDOR_TIER_MIN_SLOTS
   return (
-    <div className="flex items-center gap-1.5">
-      <div className={`flex-1 h-1.5 rounded-full overflow-hidden ${isOk ? 'bg-green-200' : 'bg-gray-200'}`}>
-        <div
-          className={`h-full rounded-full ${isOk ? 'bg-green-500' : 'bg-orange-400'}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <span className={`text-xs font-semibold ${isOk ? 'text-green-700' : 'text-orange-600'}`}>
-        {filled}/{min}
-      </span>
-    </div>
-  )
-}
-
-// Vendor card (compact)
-function VendorCard({ vendor, onEdit, onRate }) {
-  const tier = vendor.qualityTier
-  const s = tierStyle(tier)
-  return (
-    <div className={`rounded-xl border ${tier ? s.border : 'border-gray-200'} bg-white shadow-sm hover:shadow-sm transition-shadow group`}>
-      <div className={`px-3 py-2 border-b ${tier ? `${s.bg} ${s.border}` : 'border-gray-100 bg-gray-50'} rounded-t-xl flex items-center justify-between`}>
-        <TierBadge tier={tier} />
-        <span className={`text-xs font-semibold ${tier ? s.text : 'text-gray-400'}`}>
-          {star(vendor.scorecardAvg)}
-        </span>
-      </div>
-      <div className="px-3 py-2">
-        <p className="text-sm font-semibold text-gray-900 truncate" title={vendor.name}>{vendor.name}</p>
-        <p className="text-xs text-gray-500 truncate">{vendor.city || '–'}</p>
-        {vendor.picContact && <p className="text-xs text-gray-400 truncate">{vendor.picContact}</p>}
-        <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-          <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${vendor.status === 'Active' ? 'bg-green-100 text-green-700' : vendor.status === 'Blacklist' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-500'}`}>
-            {vendor.status}
-          </span>
-          {vendor.totalProjectsUsed > 0 && (
-            <span className="text-xs text-gray-400">{vendor.totalProjectsUsed}× pakai</span>
-          )}
-          {vendorFiles(vendor).length > 0 && (
-            <button onClick={() => onEdit(vendor)} className="text-xs text-brand-600 hover:underline">
-              {vendorFiles(vendor).length} lampiran
-            </button>
-          )}
-        </div>
-      </div>
-      <div className="px-3 pb-2 flex gap-1.5">
-        <button
-          onClick={() => onEdit(vendor)}
-          className="flex-1 text-xs py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50 transition-colors"
-        >
-          Edit
-        </button>
-        <button
-          onClick={() => onRate(vendor)}
-          className="flex-1 text-xs py-1 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50 transition-colors"
-        >
-          + Nilai
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// Tier column (inside sub-category grid)
-function TierColumn({ tier, vendors, onEdit, onRate }) {
-  const s = tierStyle(tier)
-  const label = VENDOR_TIER_SHORT[tier]
-  return (
-    <div className={`flex-1 min-w-[180px] rounded-xl border-2 ${s.border} ${s.bg} p-2`}>
-      <div className="flex items-center justify-between mb-1.5">
-        <span className={`text-xs font-bold ${s.text}`}>{label}</span>
-        <TierBadge tier={tier} />
-      </div>
-      <SlotProgress filled={vendors.length} tier={tier} />
-      <div className="mt-2 space-y-2">
-        {vendors.map(v => (
-          <VendorCard key={v.id} vendor={v} onEdit={onEdit} onRate={onRate} />
+    <span className="flex items-center gap-1.5" role="img" aria-label={`Tier ${tier}: ${filled} dari ${VENDOR_TIER_MIN_SLOTS} slot terisi`}>
+      <span aria-hidden="true" className="text-xs font-bold text-gray-700 w-2.5">{tier}</span>
+      <span aria-hidden="true" className="flex gap-0.5">
+        {Array.from({ length: VENDOR_TIER_MIN_SLOTS }, (_, i) => (
+          <span key={i} className={`w-2 h-3 rounded-sm ${i < filled ? (ok ? 'bg-green-600' : 'bg-brand-600') : 'bg-gray-200'}`} />
         ))}
-        {vendors.length === 0 && (
-          <p className="text-xs text-gray-400 italic text-center py-3">Belum ada vendor</p>
+      </span>
+      <span aria-hidden="true" className="text-xs tabular-nums text-gray-500">{filled}/{VENDOR_TIER_MIN_SLOTS}</span>
+    </span>
+  )
+}
+
+function VendorCard({ vendor, onEdit, onRate }) {
+  const files = vendorFiles(vendor).length
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-3">
+      <div className="flex items-start justify-between gap-2">
+        <p className="min-w-0 text-sm font-semibold text-gray-900 break-words">{vendor.name}</p>
+        {vendor.scorecardAvg != null && (
+          <span className="shrink-0 text-xs font-bold tabular-nums text-gray-700">{star(vendor.scorecardAvg)}</span>
+        )}
+      </div>
+      <p className="mt-0.5 text-xs text-gray-500 break-words">
+        {[vendor.city, vendor.picContact].filter(Boolean).join(' · ') || 'Kota dan PIC belum diisi'}
+      </p>
+      {(vendor.status !== 'Active' || vendor.totalProjectsUsed > 0 || files > 0) && (
+        <div className="mt-2 flex items-center gap-2 flex-wrap text-xs">
+          {vendor.status !== 'Active' && <span className={`px-1.5 py-0.5 rounded-full font-semibold ${statusStyle(vendor.status)}`}>{vendor.status}</span>}
+          {vendor.totalProjectsUsed > 0 && <span className="text-gray-500">{vendor.totalProjectsUsed}× dipakai</span>}
+          {files > 0 && <button onClick={() => onEdit(vendor)} className="text-brand-600 hover:underline">{files} lampiran</button>}
+        </div>
+      )}
+      <div className="mt-3 flex gap-2">
+        <button onClick={() => onEdit(vendor)} className={`${actionBtn} flex-1`} aria-label={`Edit ${vendor.name}`}>Edit</button>
+        <button onClick={() => onRate(vendor)} className={`${actionBtn} flex-1`} aria-label={`Beri nilai ${vendor.name}`}>Beri nilai</button>
+      </div>
+    </div>
+  )
+}
+
+function TierColumn({ tier, vendors, filled, onEdit, onRate, onAdd }) {
+  return (
+    <div className="min-w-0">
+      <div className="flex items-center gap-2 mb-2">
+        <TierBadge tier={tier} />
+        <span className="text-xs font-semibold text-gray-700">{VENDOR_TIER_SHORT[tier]}</span>
+      </div>
+      <div className="space-y-2">
+        {vendors.map(v => <VendorCard key={v.id} vendor={v} onEdit={onEdit} onRate={onRate} />)}
+        {filled < VENDOR_TIER_MIN_SLOTS ? (
+          <button
+            onClick={onAdd}
+            className="w-full min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-300 text-xs font-semibold text-brand-700 hover:bg-white transition-[background-color,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <PlusIcon className="w-4 h-4" aria-hidden="true" />
+            Isi slot Tier {tier} (kurang {VENDOR_TIER_MIN_SLOTS - filled})
+          </button>
+        ) : vendors.length === 0 && (
+          <p className="text-xs text-gray-500 text-center py-3">Tidak ada yang cocok dengan filter</p>
         )}
       </div>
     </div>
   )
 }
 
-// Sub-category section
-function SubCategorySection({ subCat, vendorType, vendors, onEdit, onRate, isOpen, onToggle }) {
-  const byTier = {}
-  for (const t of VENDOR_TIERS) byTier[t] = vendors.filter(v => v.qualityTier === t)
+function SubCategorySection({ title, vendors, slots, onEdit, onRate, onAdd, isOpen, onToggle }) {
   const untiered = vendors.filter(v => !v.qualityTier)
-  const total = vendors.length
-  const isComplete = VENDOR_TIERS.every(t => byTier[t].length >= VENDOR_TIER_MIN_SLOTS)
+  const isComplete = VENDOR_TIERS.every(t => slots[t] >= VENDOR_TIER_MIN_SLOTS)
 
   return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden">
+    <div className="card overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between px-4 py-3 bg-white hover:bg-gray-50 transition-colors"
+        aria-expanded={isOpen}
+        className="w-full flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-left hover:bg-brand-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
       >
-        <div className="flex items-center gap-3">
-          <span className="font-semibold text-gray-900 text-sm">{subCat || vendorType}</span>
-          <span className="text-xs text-gray-500">{total} vendor</span>
-          {isComplete && <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">✓ AVL Lengkap</span>}
-        </div>
-        <div className="flex items-center gap-3">
-          {VENDOR_TIERS.map(t => (
-            <span key={t} className={`text-xs font-semibold ${byTier[t].length >= VENDOR_TIER_MIN_SLOTS ? 'text-green-700' : 'text-orange-500'}`}>
-              {t}: {byTier[t].length}/{VENDOR_TIER_MIN_SLOTS}
-            </span>
-          ))}
-          <svg className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
-        </div>
+        <span className="flex-1 min-w-[10rem]">
+          <span className="block text-sm font-semibold text-gray-900">{title}</span>
+          <span className="block text-xs text-gray-500">
+            {vendors.length} vendor
+            {untiered.length > 0 && <span className="text-amber-700 font-semibold"> · {untiered.length} belum di-tier</span>}
+            {isComplete && <span className="text-green-700 font-semibold"> · AVL lengkap</span>}
+          </span>
+        </span>
+        <span className="flex items-center gap-4">
+          {VENDOR_TIERS.map(t => <SlotMeter key={t} tier={t} filled={slots[t]} />)}
+        </span>
+        <ChevronDownIcon aria-hidden="true" className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       {isOpen && (
-        <div className="p-3 bg-gray-50 border-t border-gray-200">
-          <div className="flex gap-3 overflow-x-auto pb-1">
+        <div className="border-t border-gray-200 bg-gray-50 p-3 space-y-4">
+          {untiered.length > 0 && (
+            <div>
+              <p className="text-xs font-semibold text-amber-700 mb-2">Belum di-tier, buka Edit untuk menentukan tier</p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {untiered.map(v => <VendorCard key={v.id} vendor={v} onEdit={onEdit} onRate={onRate} />)}
+              </div>
+            </div>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {VENDOR_TIERS.map(t => (
               <TierColumn
                 key={t}
                 tier={t}
-                vendors={byTier[t]}
+                vendors={vendors.filter(v => v.qualityTier === t)}
+                filled={slots[t]}
                 onEdit={onEdit}
                 onRate={onRate}
+                onAdd={() => onAdd(t)}
               />
             ))}
-            {untiered.length > 0 && (
-              <div className="flex-1 min-w-[160px] rounded-xl border-2 border-dashed border-gray-300 p-2">
-                <div className="text-xs font-semibold text-gray-500 mb-2">Belum di-tier ({untiered.length})</div>
-                {untiered.map(v => (
-                  <VendorCard key={v.id} vendor={v} onEdit={onEdit} onRate={onRate} />
-                ))}
-              </div>
-            )}
           </div>
         </div>
       )}
@@ -450,9 +422,9 @@ const EMPTY_FORM = {
   bankName: '', bankAccountNumber: '', accountHolder: '', npwp: '',
 }
 
-function VendorFormModal({ vendor, onClose, onSaved }) {
+function VendorFormModal({ vendor, preset, onClose, onSaved }) {
   const isEdit = !!vendor
-  const [form, setForm] = useState(isEdit ? { ...EMPTY_FORM, ...vendor, qualityTier: vendor.qualityTier || '' } : EMPTY_FORM)
+  const [form, setForm] = useState(isEdit ? { ...EMPTY_FORM, ...vendor, qualityTier: vendor.qualityTier || '' } : { ...EMPTY_FORM, ...preset })
   const [saving, setSaving] = useState(false)
   const [savingLabel, setSavingLabel] = useState('')
   const [pendingFiles, setPendingFiles] = useState([])   // [{ key, file, preview }]
@@ -607,9 +579,12 @@ function VendorFormModal({ vendor, onClose, onSaved }) {
 }
 
 // Main page
+const NO_TIER = 'none'
+
 export default function VendorsPage() {
   const [vendors, setVendors] = useState([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [filterType, setFilterType] = useState('')
   const [filterTier, setFilterTier] = useState('')
   const [filterStatus, setFilterStatus] = useState('Active')
@@ -618,212 +593,233 @@ export default function VendorsPage() {
   const [openSections, setOpenSections] = useState({})
   const [editVendor, setEditVendor] = useState(null)
   const [rateVendor, setRateVendor] = useState(null)
-  const [showAdd, setShowAdd] = useState(false)
+  const [addPreset, setAddPreset] = useState(null) // null = form tertutup
 
-  async function load() {
-    setLoading(true)
+  // Semua vendor dimuat sekali; filter dihitung di browser supaya jumlah per jenis dan slot AVL tetap utuh.
+  const load = useCallback(async () => {
+    setFailed(false)
     try {
-      const params = new URLSearchParams()
-      if (filterType) params.set('vendorType', filterType)
-      if (filterTier) params.set('tier', filterTier)
-      const res = await fetch(`/api/vendors?${params}`)
-      if (res.ok) setVendors(await res.json())
-    } finally { setLoading(false) }
-  }
+      const res = await fetch('/api/vendors')
+      if (!res.ok) throw new Error()
+      setVendors(await res.json())
+    } catch { setFailed(true) }
+    finally { setLoading(false) }
+  }, [])
 
-  useEffect(() => { load() }, [filterType, filterTier])
+  useEffect(() => { load() }, [load])
 
   function onSaved() {
-    setShowAdd(false)
+    setAddPreset(null)
     setEditVendor(null)
     setRateVendor(null)
     load()
   }
 
-  // Filtered list
-  const filtered = useMemo(() => {
-    let list = vendors
-    if (filterStatus) list = list.filter(v => v.status === filterStatus)
-    if (q) {
-      const lq = q.toLowerCase()
-      list = list.filter(v =>
-        v.name.toLowerCase().includes(lq) ||
-        (v.city ?? '').toLowerCase().includes(lq) ||
-        (v.picContact ?? '').toLowerCase().includes(lq)
-      )
-    }
-    return list
-  }, [vendors, filterStatus, q])
+  // Semua filter kecuali jenis, dipakai juga untuk angka di chip jenis.
+  const beforeType = useMemo(() => {
+    const lq = q.trim().toLowerCase()
+    return vendors.filter(v =>
+      (!filterStatus || v.status === filterStatus) &&
+      (!filterTier || (filterTier === NO_TIER ? !v.qualityTier : v.qualityTier === filterTier)) &&
+      (!lq || [v.name, v.city, v.picContact].some(x => (x ?? '').toLowerCase().includes(lq)))
+    )
+  }, [vendors, filterStatus, filterTier, q])
+
+  const filtered = useMemo(
+    () => filterType ? beforeType.filter(v => v.vendorType === filterType) : beforeType,
+    [beforeType, filterType]
+  )
+
+  // Jenis baku + jenis lain yang ada di data (mis. hasil import), supaya tidak ada vendor yang hilang dari tampilan.
+  const typeList = useMemo(
+    () => [...VENDOR_TYPES, ...new Set(vendors.map(v => v.vendorType).filter(t => !VENDOR_TYPES.includes(t)))],
+    [vendors]
+  )
+
+  // Slot AVL dihitung dari vendor Active saja, tidak terpengaruh filter.
+  const slotsFor = useCallback((vt, sub) => {
+    const inSection = vendors.filter(v => v.status === 'Active' && v.vendorType === vt && (v.subCategory || null) === sub)
+    return Object.fromEntries(VENDOR_TIERS.map(t => [t, inSection.filter(v => v.qualityTier === t).length]))
+  }, [vendors])
 
   // SCM view: group by vendorType → subCategory → tier
-  const scmGroups = useMemo(() => {
-    const typeList = filterType ? [filterType] : VENDOR_TYPES
-    return typeList.map(vt => {
-      const vtVendors = filtered.filter(v => v.vendorType === vt)
-      if (!vtVendors.length) return null
+  const scmGroups = useMemo(() => typeList.map(vt => {
+    const vtVendors = filtered.filter(v => v.vendorType === vt)
+    if (!vtVendors.length) return null
+    const known = VENDOR_SUBCATEGORIES[vt] ?? []
+    const subs = [...known, ...new Set(vtVendors.map(v => v.subCategory).filter(s => s && !known.includes(s)))]
+    const sections = subs
+      .map(sub => ({ sub, vendors: vtVendors.filter(v => v.subCategory === sub) }))
+      .filter(s => s.vendors.length > 0)
+    const noSub = vtVendors.filter(v => !v.subCategory)
+    if (noSub.length) sections.push({ sub: null, vendors: noSub })
+    return { vt, sections, total: vtVendors.length }
+  }).filter(Boolean), [filtered, typeList])
 
-      const allSubCats = [
-        ...(VENDOR_SUBCATEGORIES[vt] ?? []),
-        ...[...new Set(vtVendors.map(v => v.subCategory).filter(Boolean))].filter(s => !(VENDOR_SUBCATEGORIES[vt] ?? []).includes(s)),
-      ]
+  const tiered = filtered.filter(v => v.qualityTier).length
+  const rated = filtered.filter(v => v.scorecardAvg)
+  const avgScore = rated.length ? (rated.reduce((s, v) => s + v.scorecardAvg, 0) / rated.length).toFixed(1) : null
+  const untieredCount = filtered.length - tiered
+  const hasFilter = !!(q || filterType || filterTier || filterStatus !== 'Active')
 
-      const sections = allSubCats
-        .map(sub => ({ sub, vendors: vtVendors.filter(v => v.subCategory === sub) }))
-        .filter(s => s.vendors.length > 0)
+  function resetFilters() { setQ(''); setFilterType(''); setFilterTier(''); setFilterStatus('Active') }
+  const addVendor = (preset = {}) => setAddPreset(preset)
 
-      // Vendors without subCategory
-      const noSub = vtVendors.filter(v => !v.subCategory)
-      if (noSub.length) sections.push({ sub: null, vendors: noSub })
-
-      return { vt, sections }
-    }).filter(Boolean)
-  }, [filtered, filterType])
-
-  function toggleSection(key) {
-    setOpenSections(p => ({ ...p, [key]: !p[key] }))
-  }
-
-  const totalVendors = filtered.length
-  const tieredVendors = filtered.filter(v => v.qualityTier).length
-  const avgScore = filtered.filter(v => v.scorecardAvg).length > 0
-    ? (filtered.reduce((s, v) => s + (v.scorecardAvg ?? 0), 0) / filtered.filter(v => v.scorecardAvg).length).toFixed(1)
-    : null
+  const chip = active => `shrink-0 min-h-[36px] flex items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${active ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-brand-300'}`
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-screen-xl mx-auto px-4 py-6">
-        <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
-          <Link href="/" className="hover:text-brand-600 transition-colors">← Dashboard</Link>
-          <span>/</span>
-          <span className="text-gray-700 font-medium">Vendor Management</span>
-        </div>
-
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+    <div className="min-h-screen bg-surface">
+      <Navbar />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Vendor Management</h1>
-            <p className="text-sm text-gray-500 mt-0.5">Approved Vendor List (AVL) · SCM Tier System</p>
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900">Vendor</h1>
+            <p className="text-sm text-gray-500 mt-0.5">Approved Vendor List. Target minimal {VENDOR_TIER_MIN_SLOTS} vendor per tier di tiap sub-kategori.</p>
           </div>
-          <button onClick={() => setShowAdd(true)} className="btn-primary">
-            + Tambah Vendor
+          <button onClick={() => addVendor()} className="btn-primary flex items-center gap-1.5">
+            <PlusIcon className="w-4 h-4" aria-hidden="true" />
+            Tambah Vendor
           </button>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-          {[
-            { label: 'Total Vendor', value: totalVendors, color: 'blue' },
-            { label: 'Sudah Tier', value: tieredVendors, color: 'violet' },
-            { label: 'Avg. Scorecard', value: avgScore ? `★ ${avgScore}` : '–', color: 'amber' },
-            { label: 'Belum Tier', value: totalVendors - tieredVendors, color: 'orange' },
-          ].map(s => (
-            <div key={s.label} className="card p-3">
-              <p className="text-xs text-gray-500">{s.label}</p>
-              <p className="text-xl font-bold text-gray-900 mt-0.5">{s.value}</p>
-            </div>
-          ))}
-        </div>
+        {!loading && !failed && (
+          <dl className="card flex flex-wrap items-center gap-x-10 gap-y-3 px-5 py-4 mb-4">
+            {[
+              { label: hasFilter ? 'Vendor sesuai filter' : 'Vendor aktif', value: filtered.length },
+              { label: 'Sudah di-tier', value: tiered },
+              { label: 'Rata-rata nilai', value: avgScore ? `★ ${avgScore}` : 'Belum ada' },
+            ].map(s => (
+              <div key={s.label}>
+                <dt className="text-xs text-gray-500">{s.label}</dt>
+                <dd className="text-xl font-bold tabular-nums text-gray-900">{s.value}</dd>
+              </div>
+            ))}
+            {untieredCount > 0 && filterTier !== NO_TIER && (
+              <button
+                onClick={() => setFilterTier(NO_TIER)}
+                className="sm:ml-auto min-h-[40px] rounded-xl border border-amber-300 bg-amber-50 px-4 text-sm font-semibold text-amber-800 hover:bg-amber-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              >
+                Lihat {untieredCount} vendor belum di-tier
+              </button>
+            )}
+          </dl>
+        )}
 
-        <div className="card p-3 mb-4 flex flex-wrap gap-2 items-center">
-          <input
-            className="input w-48"
-            placeholder="Cari nama, kota, PIC…"
-            value={q}
-            onChange={e => setQ(e.target.value)}
-          />
-          <select className="select w-52" value={filterType} onChange={e => setFilterType(e.target.value)}>
-            <option value="">Semua Jenis</option>
-            {VENDOR_TYPES.map(t => <option key={t}>{t}</option>)}
-          </select>
-          <select className="select w-40" value={filterTier} onChange={e => setFilterTier(e.target.value)}>
-            <option value="">Semua Tier</option>
-            {VENDOR_TIERS.map(t => <option key={t} value={t}>{VENDOR_TIER_LABEL[t]}</option>)}
-            <option value="">Belum tier</option>
-          </select>
-          <select className="select w-36" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-            <option value="">Semua Status</option>
-            {VENDOR_STATUSES.map(s => <option key={s}>{s}</option>)}
-          </select>
-          <div className="flex rounded-xl border border-gray-200 overflow-hidden ml-auto">
-            {[{ key: 'scm', label: 'SCM View' }, { key: 'table', label: 'Tabel' }].map(v => (
-              <button key={v.key} onClick={() => setView(v.key)}
-                className={`px-3 py-1.5 text-xs font-semibold transition-colors ${view === v.key ? 'bg-brand-600 text-white' : 'text-gray-500 hover:bg-gray-100'}`}>
+        <div className="flex flex-col sm:flex-row gap-2 mb-3">
+          <div className="relative flex-1">
+            <MagnifyingGlassIcon aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+            <input aria-label="Cari vendor" type="search" className="input pl-9 h-10" placeholder="Cari nama, kota, atau PIC" value={q} onChange={e => setQ(e.target.value)} />
+          </div>
+          <div className="flex gap-2">
+            <select aria-label="Filter tier" className="select h-10 flex-1 sm:w-44" value={filterTier} onChange={e => setFilterTier(e.target.value)}>
+              <option value="">Semua Tier</option>
+              {VENDOR_TIERS.map(t => <option key={t} value={t}>{VENDOR_TIER_LABEL[t]}</option>)}
+              <option value={NO_TIER}>Belum tier</option>
+            </select>
+            <select aria-label="Filter status" className="select h-10 flex-1 sm:w-40" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+              <option value="">Semua Status</option>
+              {VENDOR_STATUSES.map(s => <option key={s}>{s}</option>)}
+            </select>
+          </div>
+          <div role="group" aria-label="Tampilan" className="flex h-10 shrink-0 rounded-xl border border-brand-200 bg-white p-1">
+            {[{ key: 'scm', label: 'Per Tier' }, { key: 'table', label: 'Tabel' }].map(v => (
+              <button key={v.key} onClick={() => setView(v.key)} aria-pressed={view === v.key}
+                className={`flex-1 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${view === v.key ? 'bg-brand-600 text-white' : 'text-gray-600 hover:bg-brand-50'}`}>
                 {v.label}
               </button>
             ))}
           </div>
         </div>
 
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap py-1 mb-4" role="group" aria-label="Filter jenis vendor">
+          <button onClick={() => setFilterType('')} aria-pressed={!filterType} className={chip(!filterType)}>
+            Semua Jenis <span className="tabular-nums opacity-80">{beforeType.length}</span>
+          </button>
+          {typeList.map(t => {
+            const n = beforeType.filter(v => v.vendorType === t).length
+            if (!n && filterType !== t) return null
+            return (
+              <button key={t} onClick={() => setFilterType(filterType === t ? '' : t)} aria-pressed={filterType === t} className={chip(filterType === t)}>
+                {t} <span className="tabular-nums opacity-80">{n}</span>
+              </button>
+            )
+          })}
+        </div>
+
         {loading ? (
-          <div className="text-center py-16 text-gray-400">Memuat data vendor…</div>
+          <div role="status" aria-label="Memuat data vendor" className="space-y-2">
+            {[0, 1, 2].map(i => <div key={i} className="card h-16 animate-pulse" />)}
+          </div>
+        ) : failed ? (
+          <div className="card"><LoadError what="data vendor" onRetry={() => { setLoading(true); load() }} /></div>
+        ) : filtered.length === 0 ? (
+          <div className="card px-5 py-12 text-center">
+            <p className="text-sm font-semibold text-gray-800">{vendors.length === 0 ? 'Belum ada vendor.' : 'Tidak ada vendor yang cocok dengan filter.'}</p>
+            <button onClick={vendors.length === 0 ? () => addVendor() : resetFilters} className="btn-secondary mt-3">
+              {vendors.length === 0 ? 'Tambah vendor pertama' : 'Reset filter'}
+            </button>
+          </div>
         ) : view === 'scm' ? (
-          /* ── SCM View ───────────────────────────────────────────────────── */
-          <div className="space-y-5">
-            {scmGroups.length === 0 && (
-              <div className="text-center py-16 text-gray-400">Tidak ada vendor ditemukan</div>
-            )}
-            {scmGroups.map(({ vt, sections }) => (
-              <div key={vt} className="card overflow-hidden">
-                <div className="px-4 py-3 bg-brand-50 border-b border-brand-100">
-                  <h2 className="font-bold text-gray-900">{vt}</h2>
-                  <p className="text-xs text-gray-500">{sections.reduce((s, sec) => s + sec.vendors.length, 0)} vendor</p>
+          <div className="space-y-6">
+            {scmGroups.map(({ vt, sections, total }) => (
+              <section key={vt}>
+                <div className="flex items-baseline gap-2 mb-2 px-1">
+                  <h2 className="text-sm font-bold text-gray-900">{vt}</h2>
+                  <span className="text-xs text-gray-500">{total} vendor</span>
                 </div>
-                <div className="p-3 space-y-2">
+                <div className="space-y-2">
                   {sections.map(({ sub, vendors: secVendors }) => {
                     const key = `${vt}__${sub ?? '__nosub'}`
+                    const isOpen = openSections[key] ?? (scmGroups.length === 1 && sections.length === 1 || !!q || filterTier === NO_TIER)
                     return (
                       <SubCategorySection
                         key={key}
-                        subCat={sub}
-                        vendorType={vt}
+                        title={sub || 'Tanpa sub-kategori'}
                         vendors={secVendors}
+                        slots={slotsFor(vt, sub)}
                         onEdit={setEditVendor}
                         onRate={setRateVendor}
-                        isOpen={openSections[key] ?? (sections.length === 1)}
-                        onToggle={() => toggleSection(key)}
+                        onAdd={tier => addVendor({ vendorType: vt, subCategory: sub || '', qualityTier: tier })}
+                        isOpen={isOpen}
+                        onToggle={() => setOpenSections(p => ({ ...p, [key]: !isOpen }))}
                       />
                     )
                   })}
                 </div>
-              </div>
+              </section>
             ))}
           </div>
         ) : (
-          /* ── Table View ─────────────────────────────────────────────────── */
           <div className="card overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-left">
-                  {['Vendor', 'Jenis', 'Sub-Kategori', 'Tier', 'Score', 'Kota', 'PIC', 'Status', ''].map(h => (
-                    <th key={h} className="px-3 py-2.5 text-xs font-semibold text-gray-500">{h}</th>
+                  {['Vendor', 'Jenis', 'Tier', 'Nilai', 'Kota', 'PIC', 'Status'].map(h => (
+                    <th key={h} className="px-4 py-3 text-xs font-semibold text-gray-500">{h}</th>
                   ))}
+                  <th className="px-4 py-3"><span className="sr-only">Aksi</span></th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.length === 0 && (
-                  <tr><td colSpan={9} className="text-center py-10 text-gray-400">Tidak ada vendor</td></tr>
-                )}
                 {filtered.map(v => (
-                  <tr key={v.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2.5 font-medium text-gray-900 max-w-[180px] truncate">
+                  <tr key={v.id} className="border-b border-gray-100 last:border-0 hover:bg-brand-50 transition-colors">
+                    <td className="px-4 py-3 font-semibold text-gray-900 min-w-[160px]">
                       {v.name}
-                      {vendorFiles(v).length > 0 && (
-                        <span className="block text-xs font-normal text-brand-600">{vendorFiles(v).length} lampiran</span>
-                      )}
+                      {vendorFiles(v).length > 0 && <span className="block text-xs font-normal text-brand-600">{vendorFiles(v).length} lampiran</span>}
                     </td>
-                    <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{v.vendorType}</td>
-                    <td className="px-3 py-2.5 text-gray-500">{v.subCategory || '–'}</td>
-                    <td className="px-3 py-2.5"><TierBadge tier={v.qualityTier} /></td>
-                    <td className="px-3 py-2.5 font-semibold text-gray-900">{star(v.scorecardAvg)}</td>
-                    <td className="px-3 py-2.5 text-gray-500">{v.city || '–'}</td>
-                    <td className="px-3 py-2.5 text-gray-500 max-w-[140px] truncate">{v.picContact || '–'}</td>
-                    <td className="px-3 py-2.5">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${v.status === 'Active' ? 'bg-green-100 text-green-700' : v.status === 'Blacklist' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-500'}`}>
-                        {v.status}
-                      </span>
+                    <td className="px-4 py-3 text-gray-700 whitespace-nowrap">
+                      {v.vendorType}
+                      {v.subCategory && <span className="block text-xs text-gray-500">{v.subCategory}</span>}
                     </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex gap-1">
-                        <button onClick={() => setEditVendor(v)} className="text-xs px-2 py-1 rounded-lg border border-brand-200 text-brand-600 hover:bg-brand-50">Edit</button>
-                        <button onClick={() => setRateVendor(v)} className="text-xs px-2 py-1 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50">Nilai</button>
+                    <td className="px-4 py-3 whitespace-nowrap"><TierBadge tier={v.qualityTier} /></td>
+                    <td className="px-4 py-3 font-semibold tabular-nums text-gray-900 whitespace-nowrap">{star(v.scorecardAvg)}</td>
+                    <td className="px-4 py-3 text-gray-600">{v.city || '–'}</td>
+                    <td className="px-4 py-3 text-gray-600">{v.picContact || '–'}</td>
+                    <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${statusStyle(v.status)}`}>{v.status}</span></td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
+                        <button onClick={() => setEditVendor(v)} className={actionBtn} aria-label={`Edit ${v.name}`}>Edit</button>
+                        <button onClick={() => setRateVendor(v)} className={actionBtn} aria-label={`Beri nilai ${v.name}`}>Nilai</button>
                       </div>
                     </td>
                   </tr>
@@ -832,34 +828,25 @@ export default function VendorsPage() {
             </table>
           </div>
         )}
-      </div>
 
-      <div className="max-w-screen-xl mx-auto px-4 pb-6">
-        <div className="card p-4 mt-4">
-          <p className="text-xs font-bold text-gray-500 mb-3">Panduan Tier SCM</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {VENDOR_TIERS.map(t => {
-              const s = tierStyle(t)
-              const desc = { A: 'Output premium, reputasi terbaik, harga kompetitif. Prioritas utama untuk project high-value.', B: 'Kualitas standar terpercaya, harga moderat. Pilihan utama untuk mayoritas project.', C: 'Cadangan strategis, harga lebih terjangkau, cocok untuk project budget-sensitive.' }
-              return (
-                <div key={t} className={`rounded-xl border ${s.border} ${s.bg} p-3`}>
-                  <div className="flex items-center gap-2 mb-1">
-                    <TierBadge tier={t} />
-                    <span className={`text-xs font-bold ${s.text}`}>{VENDOR_TIER_LABEL[t]}</span>
-                  </div>
-                  <p className="text-xs text-gray-600">{desc[t]}</p>
-                  <p className="text-xs text-gray-400 mt-1">Min. {VENDOR_TIER_MIN_SLOTS} vendor per sub-kategori</p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+        <details className="card mt-6 px-4 py-3">
+          <summary className="cursor-pointer text-sm font-semibold text-gray-700">Panduan Tier SCM</summary>
+          <dl className="mt-3 space-y-2">
+            {VENDOR_TIERS.map(t => (
+              <div key={t} className="flex items-start gap-3">
+                <dt className="shrink-0"><TierBadge tier={t} /></dt>
+                <dd className="text-sm text-gray-600"><span className="font-semibold text-gray-800">{VENDOR_TIER_SHORT[t]}.</span> {TIER_DESC[t]}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      </main>
 
-      {(showAdd || editVendor) && (
+      {(addPreset || editVendor) && (
         <VendorFormModal
           vendor={editVendor}
-          onClose={() => { setShowAdd(false); setEditVendor(null) }}
+          preset={addPreset}
+          onClose={() => { setAddPreset(null); setEditVendor(null) }}
           onSaved={onSaved}
         />
       )}
