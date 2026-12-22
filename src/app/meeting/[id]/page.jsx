@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useParams, useRouter } from 'next/navigation'
-import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import MeetingPeoplePicker from '@/components/MeetingPeoplePicker'
 import BriefingBoard from '@/components/BriefingBoard'
@@ -18,7 +17,7 @@ import { useMeetingEmoji } from '@/components/useMeetingEmoji'
 import MeetingMicHelp from '@/components/MeetingMicHelp'
 import ShareViewSwitch from '@/components/ShareViewSwitch'
 import { checkMicrophone } from '@/lib/micCheck'
-import { ChevronLeftIcon } from '@heroicons/react/24/outline'
+import RoomCard, { BackToMeetings } from '@/components/RoomCard'
 import { Section } from '@/components/MyTasksLayout'
 import { useNow } from '@/components/useNow'
 import { clockWIB, dayTitle, dayWIB, endOf, meetingPhase, meetingWindow } from '@/lib/meetingTime'
@@ -303,9 +302,7 @@ export default function MeetingRoomPage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
-        <Link href="/meeting" className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-brand-600 hover:underline sm:min-h-0">
-          <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />Semua meeting
-        </Link>
+        <BackToMeetings />
 
         {loadError && <p role="alert" className="mt-4 text-sm font-medium text-red-700">{loadError}</p>}
         {!meeting && !loadError && <p role="status" className="mt-4 text-sm text-gray-600">Memuat meeting…</p>}
@@ -321,11 +318,7 @@ export default function MeetingRoomPage() {
 
             <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
               <aside className="min-w-0 lg:order-last">
-                <div className="card p-5">
-                  <p className="text-sm font-semibold text-ink">{day.name}, <span className="font-normal text-gray-600">{day.date}</span></p>
-                  <p className="mt-1 text-[32px] font-extrabold leading-10 tracking-tight tabular-nums text-ink">
-                    {clockWIB(meeting.startAt)}<span className="ml-2 text-sm font-normal tracking-normal text-gray-600">sampai {clockWIB(endOf(meeting))} WIB</span>
-                  </p>
+                <RoomCard day={day} start={clockWIB(meeting.startAt)} end={clockWIB(endOf(meeting))}>
                   {roomOpen ? (
                     <button type="button" onClick={join} className="btn-primary mt-4 min-h-[48px] w-full">Masuk ruang</button>
                   ) : (
@@ -337,7 +330,7 @@ export default function MeetingRoomPage() {
                   )}
                   {roomOpen && <p className="mt-2.5 text-[13px] leading-5 text-gray-600">{ROOM_NOTE[roomPhase]}</p>}
                   {joinError && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{joinError}</p>}
-                </div>
+                </RoomCard>
 
                 {canEdit && (confirmCancel ? (
                   <div className="mt-5">
