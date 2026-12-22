@@ -58,7 +58,7 @@ export default function WaGroupPanel() {
             Pengingat Morning Briefing jam 08.00 dan update progres jam 17.00 dikirim juga ke satu grup WhatsApp, setiap hari kerja.
             Jam 13.00 dikirim daftar nama yang status briefing-nya masih Mangkir, supaya HRD diingatkan bila ada yang sedang event atau shooting.
             Ringkasan Laporan Malam tim Event jam 21.00 (rekap belum laporan sore dan angka per tim) juga dikirim ke grup ini, bukan ke WA pribadi atasan.
-            Setiap tanggal 18 (atau hari kerja sebelumnya) dikirim pengingat mengisi Penilaian Diri dan KPI, batas tanggal 25.
+            Setiap tanggal 18 (atau hari kerja sebelumnya) dikirim pengingat mengisi Penilaian Diri dan KPI, batas tanggal 23.
           </p>
         </div>
 

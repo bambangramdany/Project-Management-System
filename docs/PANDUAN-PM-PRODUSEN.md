@@ -486,7 +486,7 @@ Halaman **Penilaian** untuk menilai kinerja tim setiap bulan.
 
 **Skala Penilaian:** 1 (Kurang) → 2 (Cukup) → 3 (Baik) → 4 (Sangat Baik) → 5 (Istimewa)
 
-**Deadline penilaian:** Tanggal **23** setiap bulan. Penilaian yang masuk setelah tanggal 23 dihitung ke bulan berikutnya.
+**Deadline penilaian:** Tanggal **23** setiap bulan pukul 23.59 WIB, supaya data lengkap sebelum gajian tanggal 25. Penilaian yang baru diisi setelah itu tetap masuk bulan yang sama, tetapi tercatat terlambat.
 
 ### Penilaian Per-Project
 

@@ -5,11 +5,11 @@ import { canScoreKpi } from '@/lib/rbac'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { KPI_BY_ROLE, kpiDeadlineDay } from '@/lib/constants'
 
-// Pengingat H-7 batas Penilaian Diri & KPI bulanan (batas tanggal 25, jadi dikirim tanggal 18;
-// bila akhir pekan/tanggal merah, hari kerja sebelumnya). WA pribadi hanya ke yang belum lengkap,
+// Pengingat Penilaian Diri & KPI bulanan: tanggal 18 (H-7 gajian tanggal 25, 5 hari sebelum batas
+// tanggal 23; bila akhir pekan/tanggal merah, hari kerja sebelumnya). WA pribadi hanya ke yang belum lengkap,
 // ditambah satu pesan ke grup WA terpilih.
 
-const DAYS_BEFORE = 7
+const REMINDER_DAY = 18
 const MAX_NAMES = 8
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 const SCORES_LINK = '/scores'
@@ -28,7 +28,7 @@ function addDays(ymd, n) {
 
 /** Tanggal kirim untuk periode YYYY-MM. */
 export function kpiReminderDate(period) {
-  let day = addDays(deadlineYmd(period), -DAYS_BEFORE)
+  let day = `${period}-${REMINDER_DAY}`
   while (!isWorkDay(day)) day = addDays(day, -1)
   return day
 }
