@@ -9,9 +9,12 @@ import JitsiChatToast from '@/components/JitsiChatToast'
 import { useJitsiExtras } from '@/components/useJitsiExtras'
 import { usePresentasi } from '@/components/usePresentasi'
 import { useLockPageScroll } from '@/components/useLockPageScroll'
-import { jitsiInterfaceConfig, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
+import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
 import { leaveJitsi, watchDuplicateSessions } from '@/lib/jitsiSession'
 import MeetingBarButton from '@/components/MeetingBarButton'
+import MeetingMicHelp from '@/components/MeetingMicHelp'
+import ShareViewSwitch from '@/components/ShareViewSwitch'
+import { checkMicrophone } from '@/lib/micCheck'
 
 export const dynamic = 'force-dynamic'
 
@@ -145,7 +148,7 @@ export default function BriefingPage() {
       height: '100%',
       lang: 'id',
       configOverwrite: jitsiConfigOverwrite('Morning Briefing WTM'),
-      interfaceConfigOverwrite: jitsiInterfaceConfig(),
+      interfaceConfigOverwrite: JITSI_INTERFACE,
       userInfo: { displayName: session?.user?.name || '' },
     })
     apiRef.current = api
@@ -192,9 +195,13 @@ export default function BriefingPage() {
 
   // Safari di iPhone kadang menahan suara dari ruang meeting. Pasang ulang ruangnya tanpa keluar halaman.
   async function reconnectAudio() {
-    if (!tokenRef.current || reconnectingRef.current) return
-    reconnectingRef.current = true
+    if (!tokenRef.current || reconnecting || reconnectingRef.current) return
     setReconnecting(true)
+    // Sekalian cari tahu kalau mikrofon yang bermasalah, supaya penyebabnya bisa dijelaskan
+    const issue = await checkMicrophone()
+    if (!apiRef.current) { setReconnecting(false); return } // sudah keluar selagi menunggu
+    extras.setMicIssue(issue)
+    reconnectingRef.current = true
     try {
       const oldApi = apiRef.current
       apiRef.current = null
@@ -230,10 +237,13 @@ export default function BriefingPage() {
           ) : (
             <MeetingBarButton label={hideBoard ? 'Tampilkan papan' : 'Sembunyikan papan'} short={hideBoard ? 'Buka papan' : 'Tutup papan'} onClick={() => setHideBoard(v => !v)} />
           ))}
+          {extras.sharing && <ShareViewSwitch view={extras.shareView} onChange={extras.setShareView} className="hidden sm:flex" />}
           <MeetingBarButton label={extras.big ? 'Kecilkan layar' : 'Layar penuh'} short={extras.big ? 'Kecil' : 'Penuh'} onClick={extras.toggleBig} disabled={phase !== 'meeting'} />
           <MeetingBarButton label={reconnecting ? 'Menyambung…' : 'Sambung ulang suara'} short={reconnecting ? 'Menyambung…' : 'Ulang suara'} onClick={reconnectAudio} disabled={reconnecting || phase !== 'meeting'} />
           <MeetingBarButton label="Keluar" onClick={exitMeeting} />
         </div>
+        {extras.sharing && <ShareViewSwitch view={extras.shareView} onChange={extras.setShareView} className="mx-3 mb-2 flex sm:hidden" />}
+        <MeetingMicHelp issue={extras.micIssue} onRetry={reconnectAudio} onClose={() => extras.setMicIssue(null)} busy={reconnecting} />
         {boardVisible && (
           <div ref={boardScrollRef} onScroll={onBoardScroll} className={`max-h-[45vh] shrink-0 overscroll-contain border-y border-white/10 ${iAmPresenter ? 'overflow-y-auto' : 'overflow-y-hidden'}`} style={iAmPresenter ? undefined : { touchAction: 'none' }}>
             <BriefingBoard
