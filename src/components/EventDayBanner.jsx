@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
 
@@ -10,32 +11,44 @@ const URGENCY = {
   CRITICAL: { label: 'Kritis', color: 'bg-red-100 text-red-700 border-red-200' },
 }
 
-function NowIndicator({ rundown }) {
+// Menit berjalan sesi: dari jamnya sampai jam sesi berikutnya (sesi terakhir dianggap 90 menit).
+function sessionState(rundown, i) {
+  const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m }
   const now = new Date()
   const nowMin = now.getHours() * 60 + now.getMinutes()
-  return rundown.map((item, i) => {
-    const [h, m] = item.time.split(':').map(Number)
-    const itemMin = h * 60 + m
-    const nextItem = rundown[i + 1]
-    const nextMin = nextItem ? (() => { const [nh, nm] = nextItem.time.split(':').map(Number); return nh * 60 + nm })() : itemMin + 60
-    const isCurrent = nowMin >= itemMin && nowMin < nextMin
-    const isPast = nowMin >= nextMin
+  const start = toMin(rundown[i].time)
+  const end = rundown[i + 1] ? toMin(rundown[i + 1].time) : start + 90
+  return nowMin >= end ? 'past' : nowMin >= start ? 'now' : 'next'
+}
+
+function rundownSummary(rundown) {
+  if (!rundown.length) return 'Belum ada sesi'
+  const now = rundown.find((_, i) => sessionState(rundown, i) === 'now')
+  if (now) return `Sekarang: ${now.title}`
+  const next = rundown.find((_, i) => sessionState(rundown, i) === 'next')
+  if (next) return `Berikutnya ${next.time}: ${next.title}`
+  return `${rundown.length} sesi, semua sudah lewat`
+}
+
+// Satu kotak per crew; di atas 24 orang kotaknya terlalu sempit, jadi pakai satu bar.
+function CrewMeter({ done, total }) {
+  if (total > 24) {
     return (
-      <div key={item.id} className={`flex gap-3 items-start py-2.5 px-3 rounded-xl transition-colors ${
-        isCurrent ? 'bg-white/20 ring-1 ring-white/40' : isPast ? 'opacity-50' : ''
-      }`}>
-        <div className="flex flex-col items-center gap-1 shrink-0 w-10">
-          <span className={`text-xs font-bold ${isCurrent ? 'text-white' : 'text-amber-200'}`}>{item.time}</span>
-          {isCurrent && <span className="text-xs bg-white text-amber-700 rounded-full px-1.5 font-bold">NOW</span>}
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className={`text-sm font-semibold leading-tight ${isCurrent ? 'text-white' : 'text-amber-50'}`}>{item.title}</p>
-          {item.note && <p className="text-xs text-amber-200 mt-0.5">{item.note}</p>}
-        </div>
+      <div className="h-2.5 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+        <div className="h-full rounded-full bg-white" style={{ width: `${(done / total) * 100}%` }} />
       </div>
     )
-  })
+  }
+  return (
+    <div className="flex gap-1" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`h-2.5 flex-1 rounded-[3px] border ${i < done ? 'border-white bg-white' : 'border-brand-300'}`} />
+      ))}
+    </div>
+  )
 }
+
+const OUTLINE_BTN = 'min-h-[44px] shrink-0 rounded-lg border border-brand-400 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 function ReportIssueModal({ project, onClose, onSubmit }) {
   const [title, setTitle] = useState('')
@@ -102,10 +115,7 @@ function ReportIssueModal({ project, onClose, onSubmit }) {
 }
 
 export default function EventDayBanner({ events, onIssueSubmit, canManageRundown }) {
-  const [expanded, setExpanded] = useState(false)
-  const [showRundown, setShowRundown] = useState(true)
-  const [showCrew, setShowCrew] = useState(false)
-  const [showIssues, setShowIssues] = useState(false)
+  const [openPanel, setOpenPanel] = useState(null) // `${eventId}:crew` | `${eventId}:rundown`
   const [reportModal, setReportModal] = useState(null) // project object
   const [addRundownFor, setAddRundownFor] = useState(null)
   const [newItem, setNewItem] = useState({ time: '', title: '', note: '' })
@@ -139,6 +149,7 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
       setRundownList(prev => ({ ...prev, [projectId]: [...(prev[projectId] || []), item].sort((a, b) => a.time.localeCompare(b.time)) }))
       setNewItem({ time: '', title: '', note: '' })
       setAddRundownFor(null)
+      setOpenPanel(`${projectId}:rundown`)
     }
   }
 
@@ -167,174 +178,133 @@ export default function EventDayBanner({ events, onIssueSubmit, canManageRundown
         const crew    = event.crew || []
         const checkedInCount = crew.filter(c => c.checkedIn).length
 
-        return (
-          <div key={event.id} className="rounded-2xl overflow-hidden shadow-sm">
-            <div className="bg-red-700 px-5 py-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-white font-black text-lg">
-                    E
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold bg-white/20 text-white rounded-full px-2 py-0.5">
-                        Hari Event
-                      </span>
-                    </div>
-                    <p className="font-bold text-white text-base leading-tight mt-0.5">{projectLabel(event, event.clientName)}</p>
-                  </div>
-                </div>
-                <button onClick={() => setExpanded(v => !v)}
-                  className="text-white/70 hover:text-white text-lg transition-transform duration-200"
-                  style={{ transform: expanded ? 'rotate(180deg)' : 'none' }}>⌄</button>
-              </div>
+        const crewOpen = openPanel === `${event.id}:crew`
+        const rundownOpen = openPanel === `${event.id}:rundown`
+        const toggle = name => setOpenPanel(p => p === `${event.id}:${name}` ? null : `${event.id}:${name}`)
+        const missing = crew.length - checkedInCount
 
-              <div className="flex gap-3 mt-3">
-                <div className="flex-1 bg-white/15 rounded-xl px-3 py-2 text-center">
-                  <p className="text-lg font-black text-white">{checkedInCount}/{crew.length}</p>
-                  <p className="text-xs text-amber-100">Crew hadir</p>
-                </div>
-                <div className="flex-1 bg-white/15 rounded-xl px-3 py-2 text-center">
-                  <p className="text-lg font-black text-white">{rundown.length}</p>
-                  <p className="text-xs text-amber-100">Sesi rundown</p>
-                </div>
-                <div className={`flex-1 rounded-xl px-3 py-2 text-center ${issues.length > 0 ? 'bg-red-600/60 ring-1 ring-red-300' : 'bg-white/15'}`}>
-                  <p className="text-lg font-black text-white">{issues.length}</p>
-                  <p className="text-xs text-amber-100">Masalah aktif</p>
-                </div>
+        return (
+          <section key={event.id} aria-label={`Hari event: ${projectLabel(event, event.clientName)}`}
+            className="rounded-2xl bg-ink p-5 text-white sm:p-7">
+            <span className="inline-block rounded-md bg-red-700 px-2.5 py-0.5 text-[13px] font-bold leading-5">Hari event</span>
+            <h2 className="mt-2.5 text-2xl font-bold leading-tight tracking-tight sm:text-[28px]">{projectLabel(event, event.clientName)}</h2>
+
+            <div className="mt-5 space-y-2">
+              <div className="flex items-center justify-between gap-3 text-[15px]">
+                <p>{crew.length === 0 ? 'Belum ada crew di project ini' : <><strong>{checkedInCount} dari {crew.length}</strong> crew sudah check-in</>}</p>
+                {crew.length > 0 && (
+                  <button type="button" aria-expanded={crewOpen} onClick={() => toggle('crew')}
+                    className="-mr-2 flex min-h-[44px] shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-brand-200 hover:text-white">
+                    {missing > 0 ? `${missing} belum` : 'Lihat crew'}
+                    <ChevronDownIcon className={`h-4 w-4 transition-transform duration-150 ${crewOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                  </button>
+                )}
               </div>
+              {crew.length > 0 && <CrewMeter done={checkedInCount} total={crew.length} />}
+              {crewOpen && (
+                <ul className="grid gap-x-8 pt-2 sm:grid-cols-2">
+                  {[...crew].sort((a, b) => a.checkedIn - b.checkedIn).map(c => (
+                    <li key={c.id} className="flex items-baseline justify-between gap-3 border-b border-brand-700 py-2 text-sm">
+                      <span className="min-w-0 truncate font-semibold">
+                        {c.name}{(c.isMe || c.isPic) && <span className="font-normal text-brand-200"> ({[c.isPic && 'PIC', c.isMe && 'kamu'].filter(Boolean).join(', ')})</span>}
+                      </span>
+                      <span className={`shrink-0 text-[13px] ${c.checkedIn ? 'text-brand-200' : 'font-semibold text-amber-200'}`}>
+                        {c.checkedIn
+                          ? c.checkedInAt ? new Date(c.checkedInAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : 'Hadir'
+                          : 'Belum check-in'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            {expanded && (
-              <div className="bg-amber-50/50 border-x-2 border-b-2 border-amber-200">
-                <div className="flex border-b border-amber-200">
-                  {[
-                    { key: 'rundown', label: 'Rundown', active: showRundown, toggle: () => { setShowRundown(true); setShowCrew(false); setShowIssues(false) } },
-                    { key: 'crew',    label: `Crew (${checkedInCount}/${crew.length})`, active: showCrew,    toggle: () => { setShowCrew(true); setShowRundown(false); setShowIssues(false) } },
-                    { key: 'issues',  label: `⚠ Masalah${issues.length > 0 ? ` (${issues.length})` : ''}`, active: showIssues, toggle: () => { setShowIssues(true); setShowRundown(false); setShowCrew(false) } },
-                  ].map(tab => (
-                    <button key={tab.key} onClick={tab.toggle}
-                      className={`flex-1 text-xs py-2.5 font-semibold transition-colors ${tab.active ? 'text-orange-700 border-b-2 border-orange-500 bg-white' : 'text-gray-500 hover:text-gray-700'}`}>
-                      {tab.label}
+            <div className="mt-6 grid gap-5 border-t border-brand-600 pt-5 sm:grid-cols-2 sm:gap-9">
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-semibold">Rundown</h3>
+                    <p className="text-[13px] leading-5 text-brand-200">{rundownSummary(rundown)}</p>
+                  </div>
+                  {rundown.length > 0 ? (
+                    <button type="button" aria-expanded={rundownOpen} onClick={() => toggle('rundown')} className={OUTLINE_BTN}>
+                      {rundownOpen ? 'Tutup' : `Lihat ${rundown.length} sesi`}
                     </button>
-                  ))}
+                  ) : canManageRundown && addRundownFor !== event.id && (
+                    <button type="button" onClick={() => setAddRundownFor(event.id)} className={OUTLINE_BTN}>Tambah sesi</button>
+                  )}
                 </div>
-
-                {showRundown && (
-                  <div className="p-3 space-y-1">
-                    {rundown.length === 0 ? (
-                      <p className="text-xs text-gray-400 text-center py-4">Belum ada rundown untuk event ini</p>
-                    ) : (
-                      rundown.map(item => {
-                        const now = new Date()
-                        const nowMin = now.getHours() * 60 + now.getMinutes()
-                        const [h, m] = item.time.split(':').map(Number)
-                        const itemMin = h * 60 + m
-                        const idx = rundown.indexOf(item)
-                        const nextItem = rundown[idx + 1]
-                        const nextMin = nextItem ? (() => { const [nh, nm] = nextItem.time.split(':').map(Number); return nh * 60 + nm })() : itemMin + 90
-                        const isCurrent = nowMin >= itemMin && nowMin < nextMin
-                        const isPast = nowMin >= nextMin
-
-                        return (
-                          <div key={item.id} className={`flex gap-3 items-start px-3 py-2.5 rounded-xl ${isCurrent ? 'bg-orange-100 ring-1 ring-orange-300' : isPast ? 'opacity-50' : 'bg-white'}`}>
-                            <div className="w-12 shrink-0 text-center">
-                              <span className="text-xs font-bold text-orange-600">{item.time}</span>
-                              {isCurrent && <div className="text-xs bg-orange-700 text-white rounded-full px-1.5 mt-0.5 font-bold">NOW</div>}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-semibold text-gray-900 leading-tight">{item.title}</p>
-                              {item.note && <p className="text-xs text-gray-500 mt-0.5">{item.note}</p>}
-                            </div>
-                            {canManageRundown && (
-                              <button aria-label="Hapus" onClick={() => deleteRundownItem(event.id, item.id)} className="text-gray-300 hover:text-red-400 text-xs shrink-0">✕</button>
-                            )}
-                          </div>
-                        )
-                      })
-                    )}
-                    {canManageRundown && (
-                      addRundownFor === event.id ? (
-                        <div className="bg-white rounded-xl p-3 space-y-2 border border-orange-200">
-                          <div className="flex gap-2">
-                            <input type="time" className="input w-24" value={newItem.time} onChange={e => setNewItem(p => ({ ...p, time: e.target.value }))} />
-                            <input className="input flex-1" placeholder="Nama sesi..." value={newItem.title} onChange={e => setNewItem(p => ({ ...p, title: e.target.value }))} />
-                          </div>
-                          <input className="input w-full" placeholder="Catatan (opsional)" value={newItem.note} onChange={e => setNewItem(p => ({ ...p, note: e.target.value }))} />
-                          <div className="flex gap-2">
-                            <button onClick={() => setAddRundownFor(null)} className="btn-secondary flex-1 py-1.5 text-xs">Batal</button>
-                            <button onClick={() => addRundownItem(event.id)} className="btn-primary flex-1 py-1.5 text-xs">Tambah</button>
-                          </div>
-                        </div>
-                      ) : (
-                        <button onClick={() => setAddRundownFor(event.id)}
-                          className="w-full text-xs text-orange-500 hover:text-orange-700 py-2 border border-dashed border-orange-200 rounded-xl hover:bg-orange-50 transition-colors">
-                          + Tambah sesi
-                        </button>
-                      )
-                    )}
-                  </div>
-                )}
-
-                {showCrew && (
-                  <div className="p-3 space-y-2">
-                    {crew.length === 0 ? (
-                      <p className="text-xs text-gray-400 text-center py-4">Tidak ada data crew</p>
-                    ) : (
-                      crew.map(c => (
-                        <div key={c.id} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl ${c.isMe ? 'bg-brand-50 ring-1 ring-brand-200' : 'bg-white'}`}>
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${c.checkedIn ? 'bg-green-700 text-white' : 'bg-gray-200 text-gray-500'}`}>
-                            {c.checkedIn ? '✓' : c.name.charAt(0)}
-                          </div>
-                          <div className="flex-1">
-                            <p className="text-sm font-semibold text-gray-900">{c.name} {c.isMe && <span className="text-xs text-brand-500">(Kamu)</span>} {c.isPic && <span className="text-xs text-orange-500">PIC</span>}</p>
-                            {c.checkedIn ? (
-                              <p className="text-xs text-green-600">✓ Check-in {c.checkedInAt ? new Date(c.checkedInAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : ''}</p>
-                            ) : (
-                              <p className="text-xs text-red-600">Belum check-in</p>
-                            )}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
-
-                {showIssues && (
-                  <div className="p-3 space-y-2">
-                    {issues.length === 0 ? (
-                      <p className="text-xs text-gray-400 text-center py-4">Tidak ada masalah aktif </p>
-                    ) : (
-                      issues.map(issue => {
-                        const urg = URGENCY[issue.urgency] || URGENCY.MEDIUM
-                        return (
-                          <div key={issue.id} className="bg-white rounded-xl p-3 flex items-start gap-3">
-                            <span className={`text-xs px-2 py-1 rounded-lg font-bold border shrink-0 ${urg.color}`}>{urg.label}</span>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-semibold text-gray-900 leading-tight">{issue.title}</p>
-                              {issue.note && <p className="text-xs text-gray-500 mt-0.5">{issue.note}</p>}
-                              <p className="text-xs text-gray-400 mt-1">Dilaporkan oleh {issue.reportedBy?.name}</p>
-                            </div>
-                            <button onClick={() => resolveIssue({ ...issue, projectId: event.id })}
-                              className="text-xs px-2.5 py-1 bg-green-50 text-green-600 border border-green-200 rounded-lg hover:bg-green-100 shrink-0">
-                              Selesai
+                {rundownOpen && rundown.length > 0 && (
+                  <ol className="mt-3">
+                    {rundown.map((item, i) => {
+                      const state = sessionState(rundown, i)
+                      return (
+                        <li key={item.id} aria-current={state === 'now' ? 'time' : undefined}
+                          className={`flex items-start gap-3 rounded-lg px-2 py-2 text-sm ${state === 'now' ? 'bg-white/15' : ''} ${state === 'past' ? 'text-brand-300' : ''}`}>
+                          <span className="w-11 shrink-0 font-bold tabular-nums">{item.time}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="font-semibold">{item.title}</span>
+                            {state === 'now' && <span className="text-brand-200"> (sekarang)</span>}
+                            {item.note && <span className="block text-[13px] text-brand-200">{item.note}</span>}
+                          </span>
+                          {canManageRundown && (
+                            <button type="button" aria-label={`Hapus sesi ${item.title}`} onClick={() => deleteRundownItem(event.id, item.id)}
+                              className="-my-1.5 -mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-brand-200 hover:bg-white/10 hover:text-white">
+                              <XMarkIcon className="h-4 w-4" aria-hidden="true" />
                             </button>
-                          </div>
-                        )
-                      })
-                    )}
-                  </div>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ol>
                 )}
-
-                <div className="px-3 pb-3">
-                  <button onClick={() => setReportModal(event)}
-                    className="w-full py-3 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition-colors">
-                    Laporkan Masalah
-                  </button>
-                </div>
+                {rundownOpen && rundown.length > 0 && canManageRundown && addRundownFor !== event.id && (
+                  <button type="button" onClick={() => setAddRundownFor(event.id)} className={`${OUTLINE_BTN} mt-2`}>Tambah sesi</button>
+                )}
+                {canManageRundown && addRundownFor === event.id && (
+                  <form className="mt-3 space-y-2 text-ink" onSubmit={e => { e.preventDefault(); addRundownItem(event.id) }}>
+                    <div className="flex gap-2">
+                      <div className="w-28 shrink-0"><input type="time" required autoFocus aria-label="Jam sesi" className="input min-h-[44px]" value={newItem.time} onChange={e => setNewItem(p => ({ ...p, time: e.target.value }))} /></div>
+                      <input required aria-label="Nama sesi" className="input min-h-[44px] min-w-0" placeholder="Nama sesi" value={newItem.title} onChange={e => setNewItem(p => ({ ...p, title: e.target.value }))} />
+                    </div>
+                    <input aria-label="Catatan sesi (opsional)" className="input min-h-[44px]" placeholder="Catatan (opsional)" value={newItem.note} onChange={e => setNewItem(p => ({ ...p, note: e.target.value }))} />
+                    <div className="flex gap-2">
+                      <button type="submit" className="min-h-[44px] rounded-lg bg-white px-4 text-sm font-semibold text-ink hover:bg-brand-100">Simpan</button>
+                      <button type="button" onClick={() => setAddRundownFor(null)} className="min-h-[44px] rounded-lg px-4 text-sm font-semibold text-brand-200 hover:text-white">Batal</button>
+                    </div>
+                  </form>
+                )}
               </div>
-            )}
-          </div>
+
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-semibold">Masalah</h3>
+                    <p className={`text-[13px] leading-5 ${issues.length ? 'font-semibold text-amber-200' : 'text-brand-200'}`}>
+                      {issues.length ? `${issues.length} laporan aktif` : 'Tidak ada laporan aktif'}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => setReportModal(event)} aria-label="Laporkan masalah" className={OUTLINE_BTN}>Laporkan</button>
+                </div>
+                {issues.length > 0 && (
+                  <ul className="mt-3">
+                    {issues.map(issue => (
+                      <li key={issue.id} className="flex items-start justify-between gap-3 border-t border-brand-700 py-2.5 text-sm">
+                        <div className="min-w-0">
+                          <p className="font-semibold leading-snug">{issue.title}</p>
+                          {issue.note && <p className="mt-0.5 text-[13px] text-brand-200">{issue.note}</p>}
+                          <p className="mt-0.5 text-[13px] text-brand-200">
+                            Urgensi {(URGENCY[issue.urgency] || URGENCY.MEDIUM).label.toLowerCase()}, dilaporkan {issue.reportedBy?.name}
+                          </p>
+                        </div>
+                        <button type="button" onClick={() => resolveIssue({ ...issue, projectId: event.id })} className={OUTLINE_BTN}>Selesai</button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </section>
         )
       })}
 

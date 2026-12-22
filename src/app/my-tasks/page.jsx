@@ -7,9 +7,11 @@ import Link from 'next/link'
 import { MySharingSessionCard, AllSharingSessionsTable } from '@/components/SharingSessionCard'
 import EventDayBanner from '@/components/EventDayBanner'
 import PersonalStatsWidget from '@/components/PersonalStatsWidget'
-import DisciplineFloating from '@/components/DisciplineFloating'
+import DisciplinePanel from '@/components/DisciplinePanel'
+import DialogKeyboard from '@/components/DialogKeyboard'
+import MyTasksLayout, { PageHeading, Section } from '@/components/MyTasksLayout'
 import BriefingInAppCard from '@/components/BriefingInAppCard'
-import { BanknotesIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
+import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { MORNING_DEADLINE_HOUR_WIB, EVENING_DEADLINE_HOUR_WIB, EVENING_START_HOUR_WIB, EVENT_GRACE_HOUR_WIB, hourWIBOf } from '@/lib/checkinTime'
 import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
@@ -59,13 +61,6 @@ const STATUS_OPTIONS = [
 const STATUS_MAP  = Object.fromEntries(STATUS_OPTIONS.map(s => [s.value, s]))
 const NOTE_REQUIRED = ['DELAYED', 'HOLD', 'PROBLEM']
 
-const DIV_STYLE = {
-  EVENT:        { gradient: 'bg-blue-700',      abbr: 'EO' },
-  CREATIVE:     { gradient: 'bg-violet-700',  abbr: 'CR' },
-  PH:           { gradient: 'bg-amber-700',    abbr: 'PH' },
-  FINANCE_HRGA: { gradient: 'bg-emerald-700', abbr: 'FN' },
-}
-
 function fmtDate(d) {
   if (!d) return null
   const dt = new Date(d)
@@ -75,30 +70,6 @@ function fmtDate(d) {
   if (diff === 0) return { label: 'Deadline hari ini', urgent: true }
   if (diff === 1) return { label: 'Besok', urgent: false }
   return { label: dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }), urgent: false }
-}
-
-// ProgressRing
-
-function ProgressRing({ done, total }) {
-  const pct = total > 0 ? done / total : 0
-  const r = 28, circ = 2 * Math.PI * r
-  const dash = circ * pct
-  const color = pct === 1 ? '#22c55e' : pct > 0.5 ? '#f59e0b' : '#3A6B86'
-
-  return (
-    <div className="relative flex items-center justify-center w-16 h-16 shrink-0">
-      <svg width="64" height="64" className="-rotate-90">
-        <circle cx="32" cy="32" r={r} fill="none" stroke="#e5e7eb" strokeWidth="5" />
-        <circle cx="32" cy="32" r={r} fill="none" stroke={color} strokeWidth="5"
-          strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
-          style={{ transition: 'stroke-dasharray 0.6s ease' }} />
-      </svg>
-      <div className="absolute text-center">
-        <p className="text-sm font-bold text-gray-800 leading-none">{done}</p>
-        <p className="text-xs text-gray-400">/{total}</p>
-      </div>
-    </div>
-  )
 }
 
 // Komentar kartu tugas (dipakai kartu tim dan kartu tugas sendiri)
@@ -598,6 +569,8 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
   const eveningTime = checkIn?.eveningAt
     ? new Date(checkIn.eveningAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
     : null
+  // Dikonfirmasi lewat pukul 21:00, tanpa status event/syuting dan tanpa alasan yang diterima
+  const eveningLate = !!checkIn?.eveningAt && !checkIn.eventDay && checkIn.eveningReasonStatus !== 'APPROVED' && hourWIBOf(checkIn.eveningAt) > EVENING_DEADLINE_HOUR_WIB
   const isOverdue   = checkIn?.eveningOverdue
   const morningLate = checkIn?.morningLate
 
@@ -659,10 +632,10 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
   if (!checkIn) return null
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 py-2.5 empty:hidden">
       {checkIn.onLeave && (
-        <div className="rounded-2xl px-4 py-2.5 bg-gray-50 border border-gray-200">
-          <p className="text-sm text-gray-700">Kamu tercatat cuti atau ganti hari di aplikasi HRD hari ini, jadi tidak perlu check-in atau laporan sore.</p>
+        <div>
+          <p className="text-sm leading-6 text-gray-700">Kamu tercatat cuti atau ganti hari di aplikasi HRD hari ini, jadi tidak perlu check-in atau laporan sore.</p>
         </div>
       )}
       {!isHoliday && (
@@ -774,19 +747,17 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
       {showEvening && (
         hasEvening ? (
           <div className="space-y-2">
-            <div className={`rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 ${
-              checkIn?.eveningReasonStatus === 'APPROVED' ? 'bg-green-50 border border-green-200'
-              : !checkIn?.eventDay && checkIn?.eveningAt && (() => { const w = new Date(new Date(checkIn.eveningAt).getTime() + 7 * 3600000); return w.getUTCHours() + w.getUTCMinutes() / 60 > 21 })() ? 'bg-amber-50 border border-amber-200'
-              : 'bg-blue-50 border border-blue-200'
-            }`}>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
-                <p className="text-sm text-blue-700 font-semibold">✓ Sudah konfirmasi selesai kerja{eveningTime ? ` · ${eveningTime} WIB` : ''}</p>
+            <div className="flex min-h-[44px] items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[15px] font-semibold leading-snug text-ink">Selesai kerja</p>
+                <p className={`text-[13px] leading-5 ${eveningLate ? 'font-semibold text-amber-800' : 'text-gray-500'}`}>
+                  Dikonfirmasi{eveningTime ? ` ${eveningTime}` : ''}{eveningLate ? `, lewat batas ${EVENING_DEADLINE_HOUR_WIB}.00` : ''}
+                </p>
               </div>
               {!impersonating && !excuseStatus.evening && (checkIn?.eventDay || hourWIBNow() < EVENING_DEADLINE_HOUR_WIB) && (
                 <button type="button" onClick={undoEvening} disabled={undoing}
-                  className="shrink-0 text-xs px-2 py-1 rounded-lg text-gray-500 hover:bg-white/70 underline">
-                  {undoing ? 'Membatalkan…' : 'Salah tekan? Batalkan'}
+                  className="-mr-2 min-h-[44px] shrink-0 rounded-lg px-2 text-sm font-semibold text-brand-600 hover:bg-brand-50 disabled:opacity-50">
+                  {undoing ? 'Membatalkan...' : 'Batalkan'}
                 </button>
               )}
               {excuseStatus.evening && (
@@ -802,27 +773,23 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
           </div>
         ) : (
           <div className="space-y-2">
-          <div className={`rounded-2xl border-2 p-4 space-y-3 ${
-            isOverdue ? 'border-orange-300 bg-orange-50'
-            : allTasksDone ? 'border-green-300 bg-green-50/60'
-            : 'border-blue-200 bg-blue-50/50'
-          }`}>
+          <div className="space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className={`font-bold text-sm ${isOverdue ? 'text-orange-700' : allTasksDone ? 'text-green-700' : 'text-blue-700'}`}>
-                  {isOverdue ? '⚠ Terlambat, check-in harus dikirim sebelum 21:00'
+                <p className={`text-[15px] font-semibold leading-snug ${isOverdue ? 'text-amber-800' : 'text-ink'}`}>
+                  {isOverdue ? 'Terlambat, konfirmasi selesai kerja harus dikirim sebelum 21.00'
                   : !eveningOpen ? `Konfirmasi selesai kerja dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB`
-                  : allTasksDone ? 'Semua task sudah diupdate, konfirmasi selesai kerja'
+                  : allTasksDone ? 'Semua tugas sudah di-update, konfirmasi selesai kerja'
                   : 'Sudah selesai kerja hari ini?'}
                 </p>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="mt-1 text-[13px] leading-5 text-gray-500">
                   {checkIn.eventDay && allTasksDone
                     ? eventDayNote(checkIn)
                     : !eveningOpen
-                    ? `Konfirmasi bisa dikirim pukul ${EVENING_START_HOUR_WIB}.00–${EVENING_DEADLINE_HOUR_WIB}.00 WIB. Sambil menunggu, pastikan semua task harian sudah diupdate.`
+                    ? `Konfirmasi bisa dikirim pukul ${EVENING_START_HOUR_WIB}.00–${EVENING_DEADLINE_HOUR_WIB}.00 WIB. Sambil menunggu, update dulu semua tugas harianmu.`
                     : allTasksDone
                     ? `Konfirmasi sebelum ${EVENING_DEADLINE_HOUR_WIB}.00 WIB agar tercatat tepat waktu`
-                    : 'Pastikan semua task & tugas project harian sudah diupdate statusnya (Berjalan / Selesai / dll), tombol Konfirmasi Selesai Kerja akan aktif otomatis setelah semua terisi. Task mingguan dan bulanan tidak diwajibkan diupdate hari ini.'}
+                    : 'Tombol aktif setelah semua tugas project dan tugas harian di-update. Tugas mingguan dan bulanan tidak wajib hari ini.'}
                 </p>
               </div>
               {isOverdue && !excuseStatus.evening && (
@@ -835,12 +802,8 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
             {impersonating && <p className="text-xs text-amber-700">Mode pengawasan: tombol ini nonaktif agar tidak tercatat atas nama user yang sedang dilihat.</p>}
             <button onClick={submitEvening} disabled={submitting || !allTasksDone || impersonating || !eveningOpen}
               title={impersonating ? 'Nonaktif di mode pengawasan' : !eveningOpen ? `Dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` : !allTasksDone ? 'Update semua to-do list harian dulu sebelum konfirmasi selesai kerja' : ''}
-              className={`w-full py-2.5 rounded-xl text-white text-sm font-bold transition-all active:scale-95 ${
-                !allTasksDone || impersonating || !eveningOpen ? 'bg-gray-400 cursor-not-allowed opacity-40 blur-[0.5px]'
-                : isOverdue ? 'bg-orange-500 hover:bg-orange-600'
-                : 'bg-green-600 hover:bg-green-700'
-              }`}>
-              {submitting ? 'Mengirim...' : !eveningOpen ? `Dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` : !allTasksDone ? 'Update semua task dulu...' : '✓ Konfirmasi Selesai Kerja'}
+              className="min-h-[44px] w-full rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-600">
+              {submitting ? 'Mengirim...' : !eveningOpen ? `Dibuka pukul ${EVENING_START_HOUR_WIB}.00 WIB` : !allTasksDone ? 'Update semua tugas dulu' : 'Konfirmasi selesai kerja'}
             </button>
           </div>
           {showEveningExcuse && !excuseStatus.evening && (
@@ -1064,9 +1027,9 @@ function getFriday(offset = 0) {
   return fri.toISOString().slice(0, 10)
 }
 
-// Baris ubin meeting di halaman Tugas: Morning Briefing (navy) dan Finance Meeting Mingguan
-// (hijau) sebaris. Isi Finance Meeting terbuka di bawah baris, selebar penuh.
-function MeetingRow({ showFinance, onSaved, checkIn, briefingLog }) {
+// Baris Finance Meeting mingguan di bagian "Hari ini". Isinya terbuka di panel samping (HP: dari bawah),
+// dan tetap terpasang saat panel ditutup supaya catatan yang belum disimpan tidak hilang.
+function FinanceMeetingRow() {
   const thisWeek = getFriday(0)
   const [open, setOpen] = useState(false)
   const [meetingData, setMeetingData] = useState(null)
@@ -1087,10 +1050,17 @@ function MeetingRow({ showFinance, onSaved, checkIn, briefingLog }) {
   }
 
   function handleOpen() {
-    const next = !open
-    setOpen(next)
-    if (next && !meetingData) loadWeek(thisWeek)
+    setOpen(true)
+    if (!meetingData) loadWeek(thisWeek)
   }
+
+  // Halaman di belakang panel tidak ikut ter-scroll selama panel terbuka.
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [open])
 
   function navigate(dir) {
     const cur = new Date(selectedWeek + 'T12:00:00')
@@ -1125,26 +1095,31 @@ function MeetingRow({ showFinance, onSaved, checkIn, briefingLog }) {
   const displayDate = new Date(selectedWeek + 'T12:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
-    <div className="space-y-2">
-      <div className={showFinance ? 'grid grid-cols-2 gap-2' : ''}>
-        <BriefingInAppCard status={briefingStatusOf(checkIn, briefingLog)} />
-        {showFinance && (
-          <button type="button" onClick={handleOpen} aria-expanded={open}
-            className={`flex min-h-[64px] items-center gap-3 rounded-2xl border px-3 py-3 text-left transition-colors ${open ? 'border-emerald-300 bg-emerald-100' : 'border-emerald-200 bg-emerald-50 hover:bg-emerald-100'}`}>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white" aria-hidden="true">
-              <BanknotesIcon className="h-5 w-5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold leading-tight text-emerald-900">Finance Meeting</span>
-              <span className="block text-xs text-emerald-700">{meetingData ? `${meetingData.types.length} meeting` : 'Mingguan'}</span>
-            </span>
-            <ChevronDownIcon className={`h-4 w-4 shrink-0 text-emerald-700 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </button>
-        )}
+    <div>
+      <div className="flex min-h-[64px] items-center justify-between gap-3 py-2.5">
+        <div className="min-w-0">
+          <p className="text-[15px] font-semibold leading-snug text-ink">Finance Meeting</p>
+          <p className="text-[13px] leading-5 text-gray-500">Mingguan</p>
+        </div>
+        <button type="button" onClick={handleOpen} aria-haspopup="dialog" aria-label="Buka Finance Meeting"
+          className="-mr-2 min-h-[44px] shrink-0 rounded-lg px-2 text-sm font-semibold text-brand-600 hover:bg-brand-50">Buka</button>
       </div>
 
-      {showFinance && open && (
-        <div className="rounded-2xl border border-emerald-200 bg-white p-4 space-y-3">
+      {(open || meetingData) && (
+        <div className="fixed inset-0 z-50" hidden={!open}>
+          <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div role="dialog" aria-modal="true" aria-labelledby="finance-meeting-title"
+            className="absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-2xl bg-white shadow-xl lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-[560px] lg:rounded-none"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+            {open && <DialogKeyboard onClose={() => setOpen(false)} />}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
+              <h2 id="finance-meeting-title" className="text-lg font-bold text-ink">Finance Meeting</h2>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Tutup"
+                className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100">
+                <XMarkIcon className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-5">
           {(!meetingData || loadingWeek) ? (
             <div className="rounded-2xl bg-white border border-gray-100 p-6 text-center text-sm text-gray-400 animate-pulse">Memuat data...</div>
           ) : (
@@ -1178,11 +1153,13 @@ function MeetingRow({ showFinance, onSaved, checkIn, briefingLog }) {
                   log={weekData?.logs?.[type] || null}
                   potentialAttendees={meetingData.potentialAttendees?.[type] || []}
                   canWrite={meetingData.canWrite && isThisWeek}
-                  onSaved={() => { onSaved?.(); loadWeek(selectedWeek) }}
+                  onSaved={() => loadWeek(selectedWeek)}
                 />
               ))}
             </>
           )}
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -1201,7 +1178,7 @@ const TIMING_OPTIONS = [
 ]
 
 function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
-  const [open, setOpen] = useState(false)
+  const [detail, setDetail] = useState(false) // kolom deadline & project
   const [title, setTitle] = useState('')
   const [due, setDue] = useState('')
   const [projectId, setProjectId] = useState('')
@@ -1211,89 +1188,76 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
   const [cat, setCat] = useState({ categoryGroup: '', categoryDetail: '', categoryOther: '' })
   const needCat = !!categoryKey && timingTakesCategory(timing)
 
-  // Sync timing when user switches tab (only when form is closed)
-  useEffect(() => {
-    if (!open) setTiming(defaultTiming)
-  }, [defaultTiming, open])
+  function reset() {
+    setTitle(''); setDue(''); setProjectId(''); setTiming(defaultTiming); setDetail(false)
+    setCat({ categoryGroup: '', categoryDetail: '', categoryOther: '' })
+  }
 
   async function submit(e) {
     e.preventDefault()
-    if (!title.trim()) return
+    if (adding || !title.trim()) return
     if (needCat && !isCategoryComplete(cat)) { alert('Pilih kategori tugas dulu'); return }
     setAdding(true)
     const ok = await onAdd({ title, dueDate: due || null, projectId: projectId || null, timing: timing || null, ...(needCat ? cat : {}) })
     setAdding(false)
     if (ok === false) return
-    setTitle(''); setDue(''); setProjectId(''); setTiming(defaultTiming); setOpen(false)
-    setCat({ categoryGroup: '', categoryDetail: '', categoryOther: '' })
+    reset()
   }
 
+  // Kategori wajib langsung tampil begitu nama tugas diisi, supaya tidak baru ketahuan saat menekan Tambah.
+  const typing = !!title.trim()
+  const showCat = needCat && typing
   const activeTiming = TIMING_OPTIONS.find(o => o.value === timing) || TIMING_OPTIONS[TIMING_OPTIONS.length - 1]
 
-  if (!open) return (
-    <button onClick={() => setOpen(true)}
-      className="add-task-blink w-full flex items-center gap-3 px-4 py-3 rounded-2xl border-2 border-dashed text-brand-500 font-medium text-sm">
-      <span className="w-7 h-7 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 font-bold text-lg leading-none">+</span>
-      Tambah tugas personal
-    </button>
-  )
-
   return (
-    <div className="rounded-2xl border-2 border-brand-300 bg-brand-50/40 p-4 space-y-3">
-      <p className="text-sm font-bold text-brand-700">Tugas Baru</p>
-
-      {/* Timing selector — pill buttons */}
-      <div>
-        <p className="text-xs text-gray-500 mb-1.5 font-medium">Frekuensi</p>
-        <div className="flex flex-wrap gap-1.5">
-          {TIMING_OPTIONS.map(opt => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setTiming(opt.value)}
-              className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-all ${
-                timing === opt.value
-                  ? opt.color + ' shadow-sm'
-                  : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+    <form onSubmit={submit} className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <div className="min-w-0 flex-[1_1_100%] sm:flex-[1_1_240px]">
+          <input aria-label="Nama tugas personal" className="input min-h-[44px] placeholder:text-gray-500" placeholder="Tambah tugas personal" value={title} onChange={e => setTitle(e.target.value)} />
         </div>
-      </div>
-
-      <input className="input w-full" placeholder="Nama tugas..." value={title} onChange={e => setTitle(e.target.value)} autoFocus />
-      <div className="flex gap-2">
-        <label className="flex-1 min-w-0">
-          <span className="block text-xs font-semibold text-gray-600 mb-1">Deadline <span className="font-normal text-gray-500">(opsional)</span></span>
-          <input type="date" className="input w-full" value={due} onChange={e => setDue(e.target.value)} />
-        </label>
-        <label className="flex-1 min-w-0">
-          <span className="block text-xs font-semibold text-gray-600 mb-1">Project <span className="font-normal text-gray-500">(opsional)</span></span>
-          <select className="select w-full" value={projectId} onChange={e => setProjectId(e.target.value)}>
-            <option value="">Tanpa project</option>
-            {(projectOptions || []).map(p => (
-              <option key={p.id} value={p.id}>{p.label || projectLabel(p)}</option>
-            ))}
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
+          <select aria-label="Frekuensi tugas" className="select min-h-[44px]" value={timing} onChange={e => setTiming(e.target.value)}>
+            {TIMING_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
           </select>
-        </label>
-      </div>
-      {categoryKey && !timingTakesCategory(timing) && (
-        <p className="text-xs text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
-          Tugas rutin ({activeTiming.label.replace(/^\S+\s/, '')}) tidak perlu kategori. Pilih <b>Harian</b> atau <b>Sekali jalan</b> untuk pekerjaan yang ingin dicatat kategorinya.
-        </p>
-      )}
-      {needCat && (
-        <CategoryPicker taxonomyKey={categoryKey} recent={recent} value={cat} onChange={setCat} title="Kategori tugas · wajib" />
-      )}
-      <div className="flex gap-2">
-        <button onClick={() => setOpen(false)} className="btn-secondary flex-1 py-2">Batal</button>
-        <button onClick={submit} disabled={adding || !title.trim() || (needCat && !isCategoryComplete(cat))} className="btn-primary flex-1 py-2">
-          {adding ? 'Menyimpan...' : `Tambah ke ${activeTiming.label}`}
+        </div>
+        <button type="submit" disabled={adding || !typing || (needCat && !isCategoryComplete(cat))} className="btn-primary min-h-[44px] shrink-0">
+          {adding ? 'Menyimpan...' : 'Tambah'}
         </button>
       </div>
-    </div>
+
+      {showCat && <CategoryPicker taxonomyKey={categoryKey} recent={recent} value={cat} onChange={setCat} title="Kategori tugas · wajib" />}
+      {categoryKey && typing && !timingTakesCategory(timing) && (
+        <p className="text-[13px] leading-5 text-gray-500">
+          Tugas rutin ({activeTiming.label}) tidak perlu kategori. Pilih Harian atau Sekali jalan untuk pekerjaan yang ingin dicatat kategorinya.
+        </p>
+      )}
+
+      {detail && (
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <label className="min-w-0 flex-1">
+            <span className="mb-1 block text-[13px] font-semibold text-gray-600">Deadline (opsional)</span>
+            <input type="date" className="input min-h-[44px]" value={due} onChange={e => setDue(e.target.value)} />
+          </label>
+          <label className="min-w-0 flex-1">
+            <span className="mb-1 block text-[13px] font-semibold text-gray-600">Project (opsional)</span>
+            <select className="select min-h-[44px]" value={projectId} onChange={e => setProjectId(e.target.value)}>
+              <option value="">Tanpa project</option>
+              {(projectOptions || []).map(p => (
+                <option key={p.id} value={p.id}>{p.label || projectLabel(p)}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      {(typing || detail) && (
+        <div className="flex gap-1">
+          {!detail && (
+            <button type="button" onClick={() => setDetail(true)} className="-ml-2 min-h-[44px] rounded-lg px-2 text-sm font-semibold text-brand-600 hover:bg-brand-50">Tambah deadline atau project</button>
+          )}
+          <button type="button" onClick={reset} className={`min-h-[44px] rounded-lg px-2 text-sm font-semibold text-gray-500 hover:bg-gray-100 ${detail ? '-ml-2' : ''}`}>Batal</button>
+        </div>
+      )}
+    </form>
   )
 }
 
@@ -1347,7 +1311,7 @@ function FilterSort({ items, children }) {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Cari nama tugas..."
-          className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder-gray-300"
+          className="flex-[1_1_100%] sm:flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder-gray-300"
         />
         {projectOptions.length > 1 && (
           <select value={projectFilter} onChange={e => setProjectFilter(e.target.value)}
@@ -1498,15 +1462,50 @@ function MemberPersonalTaskTabs({ name, tasks }) {
   )
 }
 
-function DivisionGroup({ group, onSave }) {
-  const [open, setOpen] = useState(false)
+// Anggota yang masih punya tugas belum di-update hari ini. Yang wajib update di atas,
+// yang sedang event/syuting atau cuti di bawah karena tidak ditagih.
+function pendingMembers(items) {
+  const byId = {}
+  for (const i of items) {
+    if (i.hasTodayUpdate) continue
+    const key = i.assignee?.id || 'none'
+    if (!byId[key]) byId[key] = { key, name: i.assignee?.name || 'Tanpa penanggung jawab', count: 0, excuse: i.onLeave ? 'Cuti' : i.onEventDay ? 'Sedang event atau syuting' : null }
+    byId[key].count++
+  }
+  return Object.values(byId).sort((a, b) => !!a.excuse - !!b.excuse || b.count - a.count || a.name.localeCompare(b.name, 'id'))
+}
+
+// Daftar divisi: divisi pertama yang masih punya tugas belum di-update langsung terbuka.
+function TeamUpdates({ groups, onSave }) {
+  const firstPending = groups.find(g => g.items.some(i => !i.hasTodayUpdate))?.divisi
+  return (
+    <div className="divide-y divide-gray-200 overflow-hidden rounded-xl border border-gray-200 bg-white">
+      {groups.map(g => <DivisionGroup key={g.divisi} group={g} onSave={onSave} defaultOpen={g.divisi === firstPending} />)}
+    </div>
+  )
+}
+
+function TeamCount({ items }) {
+  if (!items.length) return null
+  return (
+    <p className="text-sm text-gray-500">
+      {items.filter(i => i.hasTodayUpdate).length} dari {items.length} tugas sudah di-update, batas {EVENING_DEADLINE_HOUR_WIB}.00
+    </p>
+  )
+}
+
+const PENDING_SHOWN = 6
+
+function DivisionGroup({ group, onSave, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen)
+  const [showAll, setShowAll] = useState(false)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all') // all | updated | pending
-  useRevealTarget(group.items, () => { setOpen(true); setSearch(''); setStatusFilter('all') })
-  const style = DIV_STYLE[group.divisi] || DIV_STYLE.EVENT
+  useRevealTarget(group.items, () => { setOpen(true); setShowAll(true); setSearch(''); setStatusFilter('all') })
   const doneCount  = group.items.filter(i => i.hasTodayUpdate).length
   const totalCount = group.items.length
-  const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0
+  const pendingCount = totalCount - doneCount
+  const pending = pendingMembers(group.items)
 
   // Task Project: task biasa + personal task dengan project, dikelompokkan per project
   const projectItems      = group.items.filter(i => i.kind === 'task' || (i.kind === 'personal' && i.project))
@@ -1542,29 +1541,40 @@ function DivisionGroup({ group, onSave }) {
   const memberNames = sortByHierarchy(Object.keys(memberMap).sort(), name => memberUser[name])
 
   return (
-    <div className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
-      <button onClick={() => setOpen(v => !v)}
-        className={`w-full flex items-center justify-between px-5 py-4 text-left ${style.gradient} hover:opacity-95 transition-opacity`}>
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center text-white font-black text-xs shrink-0">{style.abbr}</div>
-          <div>
-            <p className="font-bold text-white text-sm">{group.label}</p>
-            <p className="text-xs text-white/70">{totalCount} tugas aktif</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="text-right hidden sm:block">
-            <p className="text-xs text-white/80">{doneCount}/{totalCount} update hari ini</p>
-            <div className="w-28 h-1.5 rounded-full bg-white/30 overflow-hidden mt-1">
-              <div className={`h-full rounded-full bg-white transition-all`} style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-          <span className="text-sm font-black text-white bg-white/20 px-2.5 py-1 rounded-full">{pct}%</span>
-          <span className={`text-white text-lg transition-transform duration-200 ${open ? 'rotate-180' : ''}`}>⌄</span>
-        </div>
+    <div>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)}
+        className="flex min-h-[76px] w-full items-center gap-4 px-4 py-3.5 text-left transition-colors hover:bg-brand-50 sm:px-6">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-bold leading-snug text-ink">{group.label}</span>
+          <span className="block text-[13px] leading-5 text-gray-500">{totalCount} tugas aktif</span>
+        </span>
+        <span className={`text-right text-sm font-bold ${pendingCount > 0 ? 'text-amber-800' : 'text-brand-600'}`}>
+          {pendingCount > 0 ? `${pendingCount} belum update` : totalCount > 0 ? 'Semua sudah update' : 'Tidak ada tugas'}
+        </span>
+        <ChevronDownIcon className={`h-4 w-4 shrink-0 text-gray-500 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
-        <div className="bg-white px-4 pb-4 space-y-3 pt-3">
+        <div className="space-y-3 px-4 pb-4 sm:px-6">
+          {pending.length > 0 && (
+            <ul>
+              {pending.slice(0, PENDING_SHOWN).map(m => (
+                <li key={m.key} className="flex items-baseline justify-between gap-3 border-t border-gray-200 py-2.5 text-sm">
+                  <span className="min-w-0 font-semibold text-ink">{m.name}</span>
+                  <span className="text-right text-gray-500">{m.excuse ? `${m.excuse}, tidak ditagih` : `${m.count} tugas belum update`}</span>
+                </li>
+              ))}
+              {pending.length > PENDING_SHOWN && (
+                <li className="border-t border-gray-200 py-2.5 text-sm text-gray-500">{pending.length - PENDING_SHOWN} orang lagi</li>
+              )}
+            </ul>
+          )}
+          {totalCount > 0 && (
+            <button type="button" aria-expanded={showAll} onClick={() => setShowAll(v => !v)}
+              className="-ml-2 min-h-[44px] rounded-lg px-2 text-sm font-semibold text-brand-600 hover:bg-brand-50">
+              {showAll ? 'Sembunyikan daftar tugas' : `Lihat semua ${totalCount} tugas`}
+            </button>
+          )}
+          {(showAll || totalCount === 0) && (<>
 
           {/* Search bar — selalu tampil di atas */}
           <div className="flex gap-2 flex-wrap">
@@ -1611,6 +1621,7 @@ function DivisionGroup({ group, onSave }) {
           {memberNames.length === 0 && projectGroups.length === 0 && (
             <p className="text-sm text-gray-400 text-center py-4">Tidak ada tugas aktif.</p>
           )}
+          </>)}
         </div>
       )}
     </div>
@@ -1732,8 +1743,9 @@ function PersonalTaskTabs({ tasks, onSave, onDelete, jump }) {
 
   // If the active tab becomes empty (e.g. task deleted), fall back
   const resolvedTab = tabDefs.find(t => t.key === activeTab) ? activeTab : tabDefs[0]?.key
-  const activeDef = TIMING_TAB_DEFS.find(t => t.key === resolvedTab)
   const items = groups[resolvedTab] || []
+
+  if (tabDefs.length === 0) return null
 
   return (
     <div className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
@@ -1801,6 +1813,20 @@ function markItemUpdated(data, target, latestUpdate, extra = {}) {
   return walk(data)
 }
 
+// Kalimat di bawah judul: tanggal, lalu hal yang masih perlu diurus hari ini.
+function todaySummary({ events = 0, myItems = [], teamItems = [] }) {
+  const date = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })
+  const myPending = myItems.filter(i => !i.hasTodayUpdate).length
+  const teamPending = teamItems.filter(i => !i.hasTodayUpdate).length
+  const parts = [
+    events > 0 && `${events} event berjalan`,
+    myPending > 0 && `${myPending} dari ${myItems.length} tugasmu belum di-update`,
+    myItems.length > 0 && myPending === 0 && 'semua tugasmu sudah di-update',
+    teamPending > 0 && `${teamPending} tugas tim belum di-update`,
+  ].filter(Boolean).join(', ')
+  return parts ? `${date}. ${parts[0].toUpperCase()}${parts.slice(1)}.` : `${date}.`
+}
+
 // Main page
 
 export default function MyTasksPage() {
@@ -1823,6 +1849,8 @@ function MyTasksPageBody() {
   const [sharingSessions, setSharingSessions] = useState([])
   const [todayEvents, setTodayEvents] = useState([])
   const [tabJump, setTabJump] = useState(null)
+  // Dicatat sekali saat halaman dibuka, supaya di HP bagian "Hari ini" tidak berpindah tempat setelah menekan konfirmasi
+  const [dayDone, setDayDone] = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -1853,6 +1881,7 @@ function MyTasksPageBody() {
         return
       }
       setCheckIn(d.checkIn)
+      setDayDone(!!d.checkIn?.eveningAt)
       if (d.briefingLog !== undefined) setBriefingLog(d.briefingLog)
       if (d.hasFinanceMeeting) setHasFinanceMeeting(true)
       if (Array.isArray(d.sharingSessions)) setSharingSessions(d.sharingSessions)
@@ -1921,7 +1950,7 @@ function MyTasksPageBody() {
     return (
       <div className="min-h-screen bg-gray-50">
         <Navbar />
-        <main className="max-w-2xl mx-auto px-4 py-10 space-y-4">
+        <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-4">
           {[1,2,3].map(i => (
             <div key={i} className="rounded-2xl bg-white border border-gray-100 p-5 animate-pulse">
               <div className="h-4 bg-gray-100 rounded w-2/3 mb-3" />
@@ -1933,8 +1962,7 @@ function MyTasksPageBody() {
     )
   }
 
-  // Tombol "Tambah tugas personal": paling atas di semua tampilan, tepat di atas banner check-in
-  const addTaskTop = (
+  const addTaskForm = (
     <AddTaskForm
       projectOptions={data.projectOptions}
       defaultTiming="daily"
@@ -1946,66 +1974,63 @@ function MyTasksPageBody() {
     />
   )
 
+  const todaySection = tasksDone => (
+    <Section title="Hari ini">
+      <div className="divide-y divide-gray-200">
+        <BriefingInAppCard status={briefingStatusOf(checkIn, briefingLog)} />
+        <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={tasksDone} />
+        {hasFinanceMeeting && <FinanceMeetingRow />}
+      </div>
+    </Section>
+  )
+
+  const monthSection = (
+    <Section title="Bulan ini">
+      <div className="divide-y divide-gray-200">
+        <PersonalStatsWidget />
+        <DisciplinePanel currentUserId={session?.user?.id} />
+      </div>
+    </Section>
+  )
+
+  const noTasks = <p className="-mt-2 mb-3 text-[15px] leading-6 text-gray-500">Belum ada tugas untukmu. Tugas dari PM akan muncul di sini.</p>
+
+  const exportButton = (
+    <button type="button" onClick={() => window.open('/api/my-tasks/export', '_blank')} className="btn-secondary min-h-[44px] shrink-0">Export Excel</button>
+  )
+
   // OWNER VIEW: task sendiri (editable) + monitoring tim (read-only)
   if (data.mode === 'owner') {
     const myItems        = data.myItems || []
     const myProjectTasks = myItems.filter(i => i.kind === 'task' || (i.kind === 'personal' && i.project))
     const myPersonalTasks = myItems.filter(i => i.kind === 'personal' && !i.project)
-    const myDone         = myItems.filter(i => i.hasTodayUpdate).length
     const myPending      = myItems.filter(i => !i.hasTodayUpdate)
     const teamItems      = data.groups.flatMap(g => g.items)
-    const teamDone       = teamItems.filter(i => i.hasTodayUpdate).length
     const teamLate       = teamItems.filter(i => !i.hasTodayUpdate && !i.onEventDay && !i.onLeave).length // tanpa yang sedang event/syuting atau cuti
     const mySharing      = sharingSessions.filter(s => s.userId === session?.user?.id)
     const dailyItems = myItems.filter(i => i.kind === 'task' || !i.timing || i.timing === 'daily')
     const ownerAllTasksDone = dailyItems.length === 0 || dailyItems.every(i => i.hasTodayUpdate)
 
-    function handleExport() {
-      window.open('/api/my-tasks/export', '_blank')
-    }
-
     return (
       <div className="min-h-screen bg-gray-50">
         <Navbar />
-        <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-          <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
-            <p className="text-sm text-brand-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
-            <p className="text-xs text-brand-200 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <div className="flex items-center justify-between mt-4">
-              <div>
-                <p className="text-2xl font-black">{myDone}<span className="text-lg text-brand-200">/{myItems.length}</span></p>
-                <p className="text-xs text-brand-200 mt-0.5">tugasmu sudah diupdate</p>
-              </div>
-              <div className="text-right">
-                <p className="text-lg font-bold">{teamDone}/{teamItems.length}</p>
-                <p className="text-xs text-brand-200">tim sudah update</p>
-              </div>
-            </div>
-            {myItems.length > 0 && (
-              <div className="mt-3 h-1.5 rounded-full bg-white/20 overflow-hidden">
-                <div className="h-full rounded-full bg-white transition-all duration-700"
-                  style={{ width: `${myItems.length > 0 ? (myDone / myItems.length) * 100 : 0}%` }} />
-              </div>
-            )}
-          </div>
-
-          {addTaskTop}
-          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={ownerAllTasksDone} />
-          <MeetingRow showFinance={hasFinanceMeeting} checkIn={checkIn} briefingLog={briefingLog} />
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
-            <PersonalStatsWidget />
-          </div>
-          <DisciplineFloating currentUserId={session?.user?.id} />
-
-{mySharing.length > 0 && (
+        <MyTasksLayout
+          dayDone={dayDone}
+          heading={<PageHeading title="Tugas Saya">{todaySummary({ myItems, teamItems })}</PageHeading>}
+          today={todaySection(ownerAllTasksDone)}
+          month={monthSection}
+          tasks={<Section title="Tugasku">
+          {myItems.length === 0 && noTasks}
+          {addTaskForm}
+          <div className="mt-6 space-y-4 empty:hidden">
+          {mySharing.length > 0 && (
             <MySharingSessionCard sessions={mySharing}
               onUpdate={() => fetch('/api/sharing-sessions').then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setSharingSessions(d))} />
           )}
 
           {data.deadlinePassed && myPending.length > 0 && (
-            <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">Sudah lewat 21:00 · {myPending.length} tugasmu belum di-update</p>
+            <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3">
+              <p className="text-sm font-bold text-red-700">Sudah lewat 21.00, {myPending.length} tugasmu belum di-update</p>
             </div>
           )}
 
@@ -2016,7 +2041,7 @@ function MyTasksPageBody() {
             if (!od.length) return null
             return (
               <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 space-y-1.5">
-                <p className="text-sm font-bold text-amber-800">⚠ {od.length} tugasmu sudah melewati tenggat waktu</p>
+                <p className="text-sm font-bold text-amber-800">{od.length} tugasmu sudah melewati tenggat waktu</p>
                 <div className="space-y-1">
                   {od.slice(0, 3).map(t => {
                     const days = Math.floor((Date.now() - new Date(t.dueDate)) / 86400000)
@@ -2038,36 +2063,26 @@ function MyTasksPageBody() {
 
           <PersonalTaskTabs tasks={myPersonalTasks} onSave={saveProgress} onDelete={removePersonalTask} jump={tabJump} />
 
-          {/* Monitoring tim — read-only, selalu tampil */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <SectionHeader label="Monitoring Tim" count={teamItems.length} accent="bg-blue-400" />
-              <button onClick={handleExport}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow transition-colors shrink-0">
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                </svg>
-                Export
-              </button>
-            </div>
-            {data.deadlinePassed && teamLate > 0 && (
-              <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3 mb-3">
-                <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00 · {teamLate} anggota belum update</p>
-              </div>
-            )}
-            <div className="space-y-3">
-              {data.groups.map(group => (
-                <DivisionGroup key={group.divisi} group={group} onSave={saveProgress} />
-              ))}
-            </div>
           </div>
-
+          </Section>}
+          team={<>
+            {data.groups.length > 0 && (
+            <Section title="Update tim" aside={<div className="flex flex-wrap items-center gap-x-4 gap-y-2"><TeamCount items={teamItems} />{exportButton}</div>}>
+              {data.deadlinePassed && teamLate > 0 && (
+                <div className="mb-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3">
+                  <p className="text-sm font-bold text-red-700">Sudah lewat 21.00, {teamLate} tugas tim belum di-update (di luar yang event, syuting, atau cuti)</p>
+                </div>
+              )}
+              <TeamUpdates groups={data.groups} onSave={saveProgress} />
+            </Section>
+            )}
           {sharingSessions.filter(s => s.status === 'UPCOMING').length > 0 && (
             <CollapsibleSection title="Jadwal Sharing Session" count={sharingSessions.filter(s => s.status === 'UPCOMING').length}>
               <AllSharingSessionsTable sessions={sharingSessions} />
             </CollapsibleSection>
           )}
-        </main>
+          </>}
+        />
       </div>
     )
   }
@@ -2078,53 +2093,34 @@ function MyTasksPageBody() {
     const totalDone  = allItems.filter(i => i.hasTodayUpdate).length
     const totalItems = allItems.length
 
-    function handleExport() {
-      window.open('/api/my-tasks/export', '_blank')
-    }
-
     return (
       <div className="min-h-screen bg-gray-50">
         <Navbar />
-        <main className="max-w-3xl mx-auto px-4 pt-3 pb-6 sm:py-6 space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Monitoring Tim</h1>
-              <p className="text-sm text-gray-500 mt-0.5">Progress update seluruh tim hari ini</p>
+        <MyTasksLayout
+          dayDone
+          heading={
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <PageHeading title="Monitoring Tim">{todaySummary({ teamItems: allItems })}</PageHeading>
+              {exportButton}
             </div>
-            <div className="flex items-center gap-3">
-              <button onClick={handleExport}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow transition-colors shrink-0">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                </svg>
-                Export Excel
-              </button>
-              <ProgressRing done={totalDone} total={totalItems} />
-              <div>
-                <p className="text-sm font-bold text-gray-800">{totalDone} selesai</p>
-                <p className="text-xs text-gray-400">{totalItems - totalDone} belum update</p>
-              </div>
-            </div>
-          </div>
-          {data.deadlinePassed && (totalItems - totalDone) > 0 && (
-            <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00 · {totalItems - totalDone} anggota belum update</p>
-            </div>
-          )}
-          {data.groups.map(group => (
-            <DivisionGroup key={group.divisi} group={group} onSave={saveProgress} />
-          ))}
+          }
+          month={monthSection}
+          tasks={<>
+            <Section title="Update tim" aside={<TeamCount items={allItems} />}>
+              {data.deadlinePassed && totalDone < totalItems && (
+                <div className="mb-3 rounded-xl bg-red-50 border border-red-200 px-4 py-3">
+                  <p className="text-sm font-bold text-red-700">Sudah lewat 21.00, {totalItems - totalDone} tugas belum di-update</p>
+                </div>
+              )}
+              <TeamUpdates groups={data.groups} onSave={saveProgress} />
+            </Section>
           {sharingSessions.filter(s => s.status === 'UPCOMING').length > 0 && (
             <CollapsibleSection title="Jadwal Sharing Session" count={sharingSessions.filter(s => s.status === 'UPCOMING').length}>
               <AllSharingSessionsTable sessions={sharingSessions} />
             </CollapsibleSection>
           )}
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
-            <PersonalStatsWidget />
-          </div>
-          <DisciplineFloating currentUserId={session?.user?.id} />
-        </main>
+          </>}
+        />
       </div>
     )
   }
@@ -2133,8 +2129,6 @@ function MyTasksPageBody() {
   if (data.mode === 'team_lead') {
     const myItems      = data.myItems || []
     const teamItems    = data.groups.flatMap(g => g.items)
-    const myDone       = myItems.filter(i => i.hasTodayUpdate).length
-    const teamDone     = teamItems.filter(i => i.hasTodayUpdate).length
     const myPending    = myItems.filter(i => !i.hasTodayUpdate)
     const myProjectTasks  = myItems.filter(i => i.kind === 'task' || (i.kind === 'personal' && i.project))
     const myPersonalTasks = myItems.filter(i => i.kind === 'personal' && !i.project)
@@ -2145,46 +2139,24 @@ function MyTasksPageBody() {
     return (
       <div className="min-h-screen bg-gray-50">
         <Navbar />
-        <main className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-          <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
-            <p className="text-sm text-brand-200 font-medium">Halo, {session?.user?.name?.split(' ')[0]}</p>
-            <p className="text-xs text-brand-200 mt-0.5">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <div className="flex items-center justify-between mt-4">
-              <div>
-                <p className="text-2xl font-black">{myDone}<span className="text-lg text-brand-200">/{myItems.length}</span></p>
-                <p className="text-xs text-brand-200 mt-0.5">tugasmu sudah diupdate</p>
-              </div>
-              <div className="text-right">
-                <p className="text-lg font-bold">{teamDone}/{teamItems.length}</p>
-                <p className="text-xs text-brand-200">tim sudah update</p>
-              </div>
-            </div>
-            {myItems.length > 0 && (
-              <div className="mt-3 h-1.5 rounded-full bg-white/20 overflow-hidden">
-                <div className="h-full rounded-full bg-white transition-all duration-700"
-                  style={{ width: `${myItems.length > 0 ? (myDone / myItems.length) * 100 : 0}%` }} />
-              </div>
-            )}
-          </div>
-
-          {addTaskTop}
-          <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={teamLeadAllTasksDone} />
-          <MeetingRow showFinance={hasFinanceMeeting} checkIn={checkIn} briefingLog={briefingLog} />
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
-            <PersonalStatsWidget />
-          </div>
-          <DisciplineFloating currentUserId={session?.user?.id} />
-
-          {mySharing.length > 0 && <MySharingSessionCard sessions={mySharing} onUpdate={() => fetch('/api/sharing-sessions').then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setSharingSessions(d))} />}
-
-          {todayEvents.length > 0 && (
-            <EventDayBanner events={todayEvents} canManageRundown={true} />
+        <MyTasksLayout
+          dayDone={dayDone}
+          heading={<PageHeading title="Tugas Saya">{todaySummary({ events: todayEvents.length, myItems, teamItems })}</PageHeading>}
+          event={todayEvents.length > 0 && <EventDayBanner events={todayEvents} canManageRundown={true} />}
+          today={todaySection(teamLeadAllTasksDone)}
+          month={monthSection}
+          tasks={<Section title="Tugasku">
+          {myItems.length === 0 && noTasks}
+          {addTaskForm}
+          <div className="mt-6 space-y-4 empty:hidden">
+          {mySharing.length > 0 && (
+            <MySharingSessionCard sessions={mySharing}
+              onUpdate={() => fetch('/api/sharing-sessions').then(r => r.ok ? r.json() : []).then(d => Array.isArray(d) && setSharingSessions(d))} />
           )}
 
           {data.deadlinePassed && myPending.length > 0 && (
-            <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
-              <p className="text-sm font-bold text-red-700">Sudah lewat 21:00 · {myPending.length} tugasmu belum di-update</p>
+            <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3">
+              <p className="text-sm font-bold text-red-700">Sudah lewat 21.00, {myPending.length} tugasmu belum di-update</p>
             </div>
           )}
 
@@ -2195,7 +2167,7 @@ function MyTasksPageBody() {
             if (!od.length) return null
             return (
               <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 space-y-1.5">
-                <p className="text-sm font-bold text-amber-800">⚠ {od.length} tugasmu sudah melewati tenggat waktu</p>
+                <p className="text-sm font-bold text-amber-800">{od.length} tugasmu sudah melewati tenggat waktu</p>
                 <div className="space-y-1">
                   {od.slice(0, 3).map(t => {
                     const days = Math.floor((Date.now() - new Date(t.dueDate)) / 86400000)
@@ -2218,21 +2190,21 @@ function MyTasksPageBody() {
           {/* Personal tasks — team_lead */}
           <PersonalTaskTabs tasks={myPersonalTasks} onSave={saveProgress} onDelete={removePersonalTask} jump={tabJump} />
 
-          {data.groups.length > 0 && (
-            <div>
-              <SectionHeader label="Update Tim" accent="bg-blue-400" />
-              <div className="space-y-3">
-                {data.groups.map(group => <DivisionGroup key={group.divisi} group={group} onSave={saveProgress} />)}
-              </div>
-            </div>
-          )}
-
+          </div>
+          </Section>}
+          team={<>
+            {data.groups.length > 0 && (
+            <Section title="Update tim" aside={<TeamCount items={teamItems} />}>
+              <TeamUpdates groups={data.groups} onSave={saveProgress} />
+            </Section>
+            )}
           {sharingSessions.filter(s => s.status === 'UPCOMING').length > 0 && (
             <CollapsibleSection title="Jadwal Sharing Session" count={sharingSessions.filter(s => s.status === 'UPCOMING').length}>
               <AllSharingSessionsTable sessions={sharingSessions} />
             </CollapsibleSection>
           )}
-        </main>
+          </>}
+        />
       </div>
     )
   }
@@ -2244,77 +2216,33 @@ function MyTasksPageBody() {
   const projectTasks  = allItems.filter(i => i.kind === 'task' || (i.kind === 'personal' && i.project))
   const personalTasks = allItems.filter(i => i.kind === 'personal' && !i.project)
 
-  const doneToday   = allItems.filter(i => i.hasTodayUpdate).length
   const pendingCount = allItems.filter(i => !i.hasTodayUpdate).length
   const dailyItems = allItems.filter(i => i.kind === 'task' || !i.timing || i.timing === 'daily')
   const personalAllTasksDone = dailyItems.length === 0 || dailyItems.every(i => i.hasTodayUpdate)
   const mySharing = sharingSessions.filter(s => s.userId === session?.user?.id)
 
-  // Group project tasks by urgency
   const today = new Date(); today.setHours(0,0,0,0)
   const overdueTasks  = projectTasks.filter(t => !t.hasTodayUpdate && t.dueDate && new Date(t.dueDate) < today)
-  const dueTodayTasks = projectTasks.filter(t => !t.hasTodayUpdate && t.dueDate && new Date(t.dueDate).setHours(0,0,0,0) === today.getTime())
-  const ongoingTasks  = projectTasks.filter(t => !t.hasTodayUpdate && (!t.dueDate || new Date(t.dueDate) >= today) && !dueTodayTasks.includes(t))
-  const updatedTasks  = projectTasks.filter(t => t.hasTodayUpdate)
 
-  const pct = allItems.length > 0 ? Math.round((doneToday / allItems.length) * 100) : 0
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-      <main className="max-w-2xl mx-auto px-4 py-6 space-y-5">
-
-        <div className="rounded-2xl bg-brand-700 p-5 text-white shadow-sm">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <p className="text-sm text-brand-200 font-medium">
-                Halo, {session?.user?.name?.split(' ')[0]}
-              </p>
-              <p className="text-xs text-brand-200 mt-0.5">
-                {new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-              </p>
-              <div className="mt-4">
-                {pct === 100 ? (
-                  <p className="text-lg font-black">Semua tugas sudah diupdate.</p>
-                ) : pendingCount === 0 && allItems.length === 0 ? (
-                  <p className="text-lg font-bold">Tidak ada tugas hari ini.</p>
-                ) : (
-                  <>
-                    <p className="text-2xl font-black">{pendingCount} <span className="text-lg font-bold text-brand-200">tugas perlu update</span></p>
-                    <p className="text-xs text-brand-200 mt-0.5">{checkIn?.onLeave ? 'Sedang cuti atau ganti hari, tidak wajib update hari ini' : checkIn?.eventDay ? eventDayNote(checkIn) : 'Update sebelum pukul 21:00 WIB'}</p>
-                  </>
-                )}
-              </div>
-            </div>
-            <ProgressRing done={doneToday} total={allItems.length} />
-          </div>
-          {allItems.length > 0 && (
-            <div className="mt-4 h-1.5 rounded-full bg-white/20 overflow-hidden">
-              <div className="h-full rounded-full bg-white transition-all duration-700"
-                style={{ width: `${pct}%` }} />
-            </div>
-          )}
-        </div>
-
-        {addTaskTop}
-        {/* Check-in + Briefing */}
-        <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={personalAllTasksDone} />
-        {/* Morning Briefing + Finance Meeting Mingguan */}
-        <MeetingRow showFinance={hasFinanceMeeting} checkIn={checkIn} briefingLog={briefingLog} />
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'start' }}>
-          <PersonalStatsWidget />
-        </div>
-        <DisciplineFloating currentUserId={session?.user?.id} />
-
-        {/* Event Day Mode */}
-        {todayEvents.length > 0 && (
-          <EventDayBanner
-            events={todayEvents}
-            canManageRundown={false}
-          />
-        )}
-
+      <MyTasksLayout
+        dayDone={dayDone}
+        heading={
+          <PageHeading title="Tugas Saya">
+            {todaySummary({ events: todayEvents.length, myItems: allItems })}
+            {pendingCount > 0 && ` ${checkIn?.onLeave ? 'Kamu sedang cuti atau ganti hari, tidak wajib update hari ini.' : checkIn?.eventDay ? eventDayNote(checkIn) : `Batas update pukul ${EVENING_DEADLINE_HOUR_WIB}.00 WIB.`}`}
+          </PageHeading>
+        }
+        event={todayEvents.length > 0 && <EventDayBanner events={todayEvents} canManageRundown={false} />}
+        today={todaySection(personalAllTasksDone)}
+        month={monthSection}
+        tasks={<Section title="Tugasku">
+        {allItems.length === 0 && noTasks}
+        {addTaskForm}
+        <div className="mt-6 space-y-4 empty:hidden">
         {data.deadlinePassed && pendingCount > 0 && (
           <div className="rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3">
             <p className="text-sm font-bold text-red-700">Sudah lewat jam 21:00</p>
@@ -2325,7 +2253,7 @@ function MyTasksPageBody() {
         {/* Overdue task alert */}
         {overdueTasks.length > 0 && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 space-y-1.5">
-            <p className="text-sm font-bold text-amber-800">⚠ {overdueTasks.length} tugas sudah melewati tenggat waktu</p>
+            <p className="text-sm font-bold text-amber-800">{overdueTasks.length} tugas sudah melewati tenggat waktu</p>
             <div className="space-y-1">
               {overdueTasks.slice(0, 3).map(t => {
                 const days = Math.floor((Date.now() - new Date(t.dueDate)) / 86400000)
@@ -2353,20 +2281,16 @@ function MyTasksPageBody() {
         {/* Personal tasks — personal mode */}
         <PersonalTaskTabs tasks={personalTasks} onSave={saveProgress} onDelete={removePersonalTask} jump={tabJump} />
 
-        {sharingSessions.filter(s => s.status === 'UPCOMING').length > 0 && (
-          <CollapsibleSection title="Jadwal Sharing Session" count={sharingSessions.filter(s => s.status === 'UPCOMING').length}>
-            <AllSharingSessionsTable sessions={sharingSessions} />
-          </CollapsibleSection>
-        )}
-
-        {allItems.length === 0 && personalTasks.length === 0 && (
-          <div className="text-center py-12 text-gray-400">
-            <p className="font-semibold text-gray-500">Tidak ada tugas aktif</p>
-            <p className="text-sm mt-1">Tambahkan to-do atau tunggu PM assign task baru</p>
-          </div>
-        )}
-
-      </main>
+        </div>
+        </Section>}
+        team={
+          sharingSessions.some(s => s.status === 'UPCOMING') && (
+            <CollapsibleSection title="Jadwal Sharing Session" count={sharingSessions.filter(s => s.status === 'UPCOMING').length}>
+              <AllSharingSessionsTable sessions={sharingSessions} />
+            </CollapsibleSection>
+          )
+        }
+      />
     </div>
   )
 }

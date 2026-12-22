@@ -245,7 +245,7 @@ export async function GET() {
     const shapeTeamTask = (item, kind) => {
       const uid = kind === 'task' ? item.assigneeId : item.userId
       const divisi = (kind === 'task' ? item.assignee?.divisi : item.user?.divisi) || 'EVENT'
-      return { ...shapeItem(item, kind, today, uid), _divisi: divisi }
+      return { ...shapeItem(item, kind, today, uid), _divisi: divisi, onEventDay: eventDays.has(uid), onLeave: absences.has(uid) }
     }
     const allTeamItems = [
       ...teamTasks.map(t => shapeTeamTask(t, 'task')),
