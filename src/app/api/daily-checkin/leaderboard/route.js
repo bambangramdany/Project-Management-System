@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { summarizeCheckins } from '@/lib/checkinTime'
+import { loadEventDays } from '@/lib/eventDay'
 import { NextResponse } from 'next/server'
 import { isWorkDay } from '@/lib/holidays'
 
@@ -47,6 +48,8 @@ export async function GET(req) {
     include: { user: { select: { id: true, name: true, divisi: true, role: true } } },
   })
 
+  const eventDays = await loadEventDays({ from: startDate, to: today })
+
   // Group by user
   const byUser = {}
   for (const r of records) {
@@ -55,7 +58,7 @@ export async function GET(req) {
   }
 
   const rows = Object.values(byUser).map(({ user, records: recs }) => {
-    const sum = summarizeCheckins(workDays, recs)
+    const sum = summarizeCheckins(workDays, recs, eventDays.get(user.id))
     const morningScore = sum.morning.score
     const eveningScore = sum.evening.score
     const avgScore = Math.round((morningScore + eveningScore) / 2)

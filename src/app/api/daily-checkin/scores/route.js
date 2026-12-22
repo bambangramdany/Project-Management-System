@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { summarizeCheckins, morningStatus, eveningStatus } from '@/lib/checkinTime'
+import { loadEventDays } from '@/lib/eventDay'
 import { NextResponse } from 'next/server'
 import { isWorkDay } from '@/lib/holidays'
 
@@ -58,7 +59,8 @@ export async function GET(req) {
     where: { userId, date: { gte: startDate, lt: endDate } },
   })
 
-  const sum = summarizeCheckins(workDays, records)
+  const eventDays = (await loadEventDays({ from: startDate, to: today, userIds: [userId] })).get(userId)
+  const sum = summarizeCheckins(workDays, records, eventDays)
   const byDate = Object.fromEntries(records.map(r => [r.date, r]))
   const mo = sum.morning, ev = sum.evening
   const morningPct = mo.score
@@ -79,7 +81,7 @@ export async function GET(req) {
     // Data harian untuk grafik mini
     daily: workDays.map(wd => {
       const rec = byDate[wd]
-      const ms = morningStatus(rec), es = eveningStatus(rec)
+      const ms = morningStatus(rec), es = eveningStatus(rec, !!eventDays?.has(wd))
       return {
         date: wd,
         morningDone: !!rec?.morningAckAt,

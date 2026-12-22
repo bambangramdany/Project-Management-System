@@ -5,6 +5,7 @@ import { notifyUser, startWaPacing } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { loadDayItems, formatPersonalReminder } from '@/lib/eveningReport'
+import { loadEventDays } from '@/lib/eventDay'
 import { waBold } from '@/lib/teamDigest'
 import { holidayName } from '@/lib/holidays'
 
@@ -44,6 +45,7 @@ export async function GET(req) {
 
   // Rincian pekerjaan hari ini untuk tiap staf yang belum lapor (satu query untuk semua)
   const pending = users.filter(u => !submittedSet.has(u.id))
+  const eventDays = await loadEventDays({ from: todayDate })
   let items = []
   try { items = await loadDayItems(pending.map(u => u.id), todayDate) } catch (e) { console.error('[evening-reminder items]', e) }
 
@@ -56,7 +58,7 @@ export async function GET(req) {
         type: 'CHECKIN_EVENING_REMINDER',
         title: 'Pengingat: laporan progress sore belum dikirim',
         waTitle: waBold('Pengingat laporan sore'),
-        message: formatPersonalReminder({ items: items.filter(i => i.who === user.id), todayWIB: todayDate, deadlineHour: EVENING_DEADLINE_HOUR_WIB }),
+        message: formatPersonalReminder({ items: items.filter(i => i.who === user.id), todayWIB: todayDate, deadlineHour: EVENING_DEADLINE_HOUR_WIB, eventDay: eventDays.get(user.id)?.get(todayDate) }),
         link: '/my-tasks',
       })
       reminded++

@@ -6,6 +6,11 @@ export const EVENING_DEADLINE_HOUR_WIB = 21
 // Sama dengan di atas, dalam jam UTC (WIB = UTC+7) — untuk perbandingan getUTCHours().
 export const EVENING_DEADLINE_HOUR_UTC = EVENING_DEADLINE_HOUR_WIB - 7
 
+// Yang berstatus Event/Shooting di Rekap Morning Briefing bebas dari batas di atas (lib/eventDay.js):
+// laporannya boleh masuk sampai jam ini keesokan paginya. Sama dengan pergantian hari
+// ProgressUpdate (00:00 UTC), jadi update tugas dini hari juga masih masuk ke hari event.
+export const EVENT_GRACE_HOUR_WIB = 7
+
 // Batas check-in pagi: paling lambat 08:10 WIB (desimal, resolusi menit — 08:10:59 masih
 // tepat waktu). Setelahnya = terlambat. Label teks: MORNING_DEADLINE_LABEL.
 export const MORNING_DEADLINE_HOUR_WIB = 8 + 10 / 60
@@ -33,12 +38,18 @@ export function morningStatus(rec) {
   return h <= MORNING_DEADLINE_HOUR_WIB ? 'onTime' : 'late'
 }
 
-/** @returns 'onTime' | 'late' | 'early' | 'excused' | 'missed'  ('early' = dikirim sebelum 17:00) */
-export function eveningStatus(rec) {
+/**
+ * @param {boolean} eventDay  hari event/syuting: batas 21:00 tidak berlaku
+ * @returns 'onTime' | 'late' | 'early' | 'excused' | 'missed'  ('early' = dikirim sebelum 17:00)
+ */
+export function eveningStatus(rec, eventDay = false) {
   if (rec?.eveningReasonStatus === 'APPROVED') return 'excused'
-  const h = hourWIBOf(rec?.eveningAt)
+  let h = hourWIBOf(rec?.eveningAt)
   if (h === null) return 'missed'
-  if (h > EVENING_DEADLINE_HOUR_WIB) return 'late'
+  // Laporan lewat tengah malam (hari event) tercatat di hari sebelumnya: 01:00 = jam 25
+  const sentDate = new Date(new Date(rec.eveningAt).getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  if (rec.date && sentDate > rec.date) h += 24
+  if (h > EVENING_DEADLINE_HOUR_WIB) return eventDay ? 'onTime' : 'late'
   if (h >= EVENING_START_HOUR_WIB) return 'onTime'
   return 'early'
 }
@@ -47,15 +58,16 @@ export function eveningStatus(rec) {
  * Ringkas satu user untuk daftar hari kerja.
  * @param {string[]} workDays  tanggal YYYY-MM-DD yang dinilai
  * @param {object[]} records   DailyCheckIn milik user tsb
+ * @param {Map}      eventDays tanggal event/syuting user tsb (loadEventDays)
  */
-export function summarizeCheckins(workDays, records) {
+export function summarizeCheckins(workDays, records, eventDays) {
   const byDate = Object.fromEntries(records.map(r => [r.date, r]))
   const total = workDays.length || 1
   const tally = statusFn => {
     const c = { onTime: 0, late: 0, excused: 0, early: 0, missed: 0 }
-    for (const wd of workDays) c[statusFn(byDate[wd])]++
+    for (const wd of workDays) c[statusFn(byDate[wd], wd)]++
     const points = Object.entries(c).reduce((s, [k, n]) => s + DAY_POINTS[k] * n, 0)
     return { ...c, score: Math.round(points / total) }
   }
-  return { morning: tally(morningStatus), evening: tally(eveningStatus), totalDays: total }
+  return { morning: tally(rec => morningStatus(rec)), evening: tally((rec, wd) => eveningStatus(rec, !!eventDays?.has(wd))), totalDays: total }
 }

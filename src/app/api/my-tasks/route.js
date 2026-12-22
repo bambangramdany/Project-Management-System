@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
+import { loadEventDays } from '@/lib/eventDay'
 import { NextResponse } from 'next/server'
 import { projectLabel, sortProjectsByDate } from '@/lib/projectLabel'
 import { getTeamDivisions } from '@/lib/teamView'
@@ -75,6 +76,9 @@ export async function GET() {
   const userId = session.user.id
   const today = startOfTodayUTC()
   const teamDivisions = getTeamDivisions(session.user)
+  // Hari event/syuting: batas 21:00 tidak berlaku. `today` = tanggal ProgressUpdate (berganti 07:00 WIB).
+  const eventDays = await loadEventDays({ from: today.toISOString().slice(0, 10), ...(teamDivisions === null ? {} : { userIds: [userId] }) })
+  const deadlinePassed = isPastDeadlineWIB() && !eventDays.has(userId)
 
   // OWNER: task sendiri (atas, editable) + monitoring semua tim (bawah, read-only)
   // Tanpa batas jumlah (take): urutan dueDate asc menaruh tugas tanpa tenggat
@@ -142,7 +146,7 @@ export async function GET() {
     const shapeTask = (item, kind) => {
       const uid = kind === 'task' ? item.assigneeId : item.userId
       const divisi = (kind === 'task' ? item.assignee?.divisi : item.user?.divisi) || 'EVENT'
-      return { ...shapeItem(item, kind, today, uid), _divisi: divisi }
+      return { ...shapeItem(item, kind, today, uid), _divisi: divisi, onEventDay: eventDays.has(uid) }
     }
     const allTeamItems = [
       ...allTasks.map(t => shapeTask(t, 'task')),
@@ -160,7 +164,7 @@ export async function GET() {
         mode: 'owner',
         myItems,
         groups,
-        deadlinePassed: isPastDeadlineWIB(),
+        deadlinePassed,
         today: today.toISOString(),
         projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
       },
@@ -258,7 +262,7 @@ export async function GET() {
         mode: 'team_lead',
         myItems,
         groups,
-        deadlinePassed: isPastDeadlineWIB(),
+        deadlinePassed,
         today: today.toISOString(),
         projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
       },
@@ -307,7 +311,7 @@ export async function GET() {
     {
       mode: 'personal',
       items,
-      deadlinePassed: isPastDeadlineWIB(),
+      deadlinePassed,
       today: today.toISOString(),
       projectOptions: sortProjectsByDate(memberProjects).map(p => ({ id: p.id, name: p.name, clientName: p.client?.name || null, label: projectLabel(p) })),
     },
