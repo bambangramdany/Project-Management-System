@@ -12,8 +12,8 @@ const PERIODS = [{ key: 'month', label: 'Bulan ini' }, { key: 'all', label: 'Sem
 const ROLE = { PROJECT_OFFICER: 'Project Officer', PRODUCTION: 'Production' }
 
 const detail = (r, period) => [
-  period === 'month' ? `${r.vendorCount} dari target ${VENDOR_MONTHLY_TARGET} vendor` : `${r.vendorCount} vendor`,
-  r.vendorCount > 0 && `data ${r.completeness}% lengkap`,
+  period === 'month' ? `${r.vendorCount}/${VENDOR_MONTHLY_TARGET} vendor` : `${r.vendorCount} vendor`,
+  r.vendorCount > 0 && `kelengkapan data ${r.completeness}%`,
   r.ratedCount > 0 && `${r.ratedCount} vendor dinilai`,
 ].filter(Boolean).join(' · ')
 
@@ -45,7 +45,7 @@ export default function VendorLeaderboard({ refreshKey, onAdd }) {
     <section aria-labelledby="skor-vendor-title" className="card mb-4 overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 pt-4 pb-3">
         <div className="min-w-0">
-          <h2 id="skor-vendor-title" className="text-sm font-bold text-gray-900">Paling Rajin Isi Vendor</h2>
+          <h2 id="skor-vendor-title" className="text-sm font-bold text-gray-900">Kontributor Database Vendor</h2>
           <p className="text-xs text-gray-500">
             Tim Project Officer dan Production, {period === 'month' ? monthLabel : 'sejak awal'}
             {mine?.rank && <span className="font-semibold text-brand-700"> · Kamu peringkat {mine.rank} dengan {mine.score} poin</span>}
@@ -85,7 +85,7 @@ export default function VendorLeaderboard({ refreshKey, onAdd }) {
                   <span className="block text-xs text-gray-500">{ROLE[r.role]} · {detail(r, period)}</span>
                   {(r.topScore || r.topCount) && (
                     <span className="block text-xs font-semibold text-brand-700">
-                      {[r.topScore && 'Paling rajin', r.topCount && 'Paling banyak isi'].filter(Boolean).join(' · ')}
+                      {[r.topScore && 'Skor tertinggi', r.topCount && 'Vendor terbanyak'].filter(Boolean).join(' · ')}
                     </span>
                   )}
                 </span>
@@ -106,12 +106,12 @@ export default function VendorLeaderboard({ refreshKey, onAdd }) {
               <p><span className="font-semibold text-gray-800">+{VENDOR_POINT_COMPLETE} poin</span> untuk tiap data yang terisi: {VENDOR_COMPLETENESS.map(c => c.label).join('; ')}. Satu vendor lengkap bernilai {VENDOR_POINT_MAX} poin.</p>
               <p><span className="font-semibold text-gray-800">+{VENDOR_POINT_RATING} poin</span> untuk tiap vendor yang kamu nilai, dihitung satu kali per vendor.</p>
               <p>Poin vendor masuk ke penginputnya, di bulan vendor itu diinput. Vendor dengan nama dan kota yang sama hanya dihitung sekali.</p>
-              <p><span className="font-semibold text-gray-800">Paling rajin</span> = poin tertinggi. <span className="font-semibold text-gray-800">Paling banyak isi</span> = vendor terbanyak.</p>
+              <p>Target tiap orang {VENDOR_MONTHLY_TARGET} vendor baru per bulan. Kalau skor atau jumlah vendor seri, penanda tertinggi tidak ditampilkan.</p>
             </div>
           )}
           <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
             className="flex min-h-[44px] w-full items-center justify-center gap-1.5 border-t border-gray-100 text-xs font-semibold text-brand-700 hover:bg-brand-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500">
-            {open ? 'Tutup' : `Lihat semua (${rows.length} orang) dan cara hitung`}
+            {open ? 'Tutup' : 'Lihat semua peringkat dan cara hitung'}
             <ChevronDownIcon aria-hidden="true" className={`h-4 w-4 transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
           </button>
         </>
