@@ -11,6 +11,7 @@ import { notifyUser } from '@/lib/notify'
 import { isCreativeCoordinator } from '@/lib/projectAccess'
 import { loadOpenItems, groupByName, formatTeamSummary, waBold, EXCLUDED_ROLES, HIDDEN_EMAILS } from '@/lib/teamDigest'
 import { projectLabel } from '@/lib/projectLabel'
+import { markAway } from '@/lib/absence'
 
 const STATUS_LABEL = { DELAYED: 'Terlambat', HOLD: 'Hold', PROBLEM: 'Bermasalah' }
 const DIV_LABEL = { EVENT: 'Event', PH: 'PH', CREATIVE: 'Creative', FINANCE_HRGA: 'Finance' }
@@ -91,11 +92,11 @@ export async function sendCreativeMorningDigest(todayWIB, { decorate = m => m } 
   const coordinators = await creativeCoordinatorIds()
   if (!coordinators.length) return { sent: 0 }
 
-  const members = await prisma.user.findMany({
+  const members = await markAway(await prisma.user.findMany({
     where: { divisi: 'CREATIVE', employeeStatus: 'ACTIVE', role: { notIn: EXCLUDED_ROLES }, email: { notIn: HIDDEN_EMAILS } },
     select: { id: true, name: true, role: true },
     orderBy: { name: 'asc' },
-  })
+  }), todayWIB)
   if (!members.length) return { sent: 0 }
   const items = await loadOpenItems(members.map(m => m.id)) // judul sudah memuat nama project
   const msg = buildCreativeDigest({ members, items, todayWIB })

@@ -13,12 +13,17 @@
  */
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
+import { markAway } from '@/lib/absence'
+import { todayWIBStr } from '@/lib/holidays'
 
 export const BLOCKED_LABEL = { DELAYED: 'Terlambat', HOLD: 'Hold', PROBLEM: 'Bermasalah' }
 
 // Bukan anggota tim pelaksana: Owner, Direktur & akun sistem tidak ikut dihitung
 export const EXCLUDED_ROLES = ['OWNER', 'DIRECTOR']
 export const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
+
+/** Penanda orang yang cuti/ganti hari di daftar tim (jenis izinnya tidak ditulis). */
+export const AWAY_TAG = ' · cuti/ganti hari'
 
 export const EVENT_GROUPS = [
   { label: 'PM', roles: ['PROJECT_MANAGER', 'PRODUCER'] },
@@ -160,7 +165,7 @@ export function formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel 
   const perGroup = groups.map(g => `*${g.label}*\n` + g.people.map(p => {
     const s = personStats(items, p.id, todayWIB)
     const f = flagsText(s)
-    return `- ${p.name} ${s.active}${f ? ` (${f})` : !s.active && zeroNote ? ` (${zeroNote})` : ''}`
+    return `- ${p.name} ${s.active}${f ? ` (${f})` : !s.active && zeroNote && !p.away ? ` (${zeroNote})` : ''}${p.away ? AWAY_TAG : ''}`
   }).join('\n')).join('\n\n')
   const all = orderedItems(items, people)
   const line = i => `• ${nameOf[i.who]}: ${i.title}`
@@ -173,7 +178,7 @@ export function formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel 
   const blocked = all.filter(i => i.last && BLOCKED_LABEL[i.last.status])
   const busy = new Set(all.map(i => i.who))
   // `selfId`: penerima tidak diminta mengecek dirinya sendiri
-  const idle = people.filter(p => !busy.has(p.id) && p.id !== selfId).map(p => `- ${p.name}`)
+  const idle = people.filter(p => !busy.has(p.id) && p.id !== selfId && !p.away).map(p => `- ${p.name}`)
   return [
     `${countLabel}\n${perGroup}`,
     overdue.length ? `⚠️ *Lewat deadline (${overdue.length}):*\n${list(overdue)}` : null,
@@ -190,10 +195,11 @@ function personBlock(p, items, todayWIB, maxItems) {
   const mine = items.filter(i => i.who === p.id).sort(byUrgency)
   const lines = mine.slice(0, maxItems).map(i => { const t = itemTags(i, todayWIB); return `   • ${i.title}${t ? ` — ${t}` : ''}` })
   if (mine.length > maxItems) lines.push(`   …dan ${mine.length - maxItems} lagi`)
-  return [`- ${p.name}: ${s.active} aktif${f ? ` (${f})` : ''}`, ...lines].join('\n')
+  return [`- ${p.name}: ${s.active} aktif${f ? ` (${f})` : ''}${p.away ? AWAY_TAG : ''}`, ...lines].join('\n')
 }
 
-function freestLine(people, items, todayWIB) {
+function freestLine(everyone, items, todayWIB) {
+  const people = everyone.filter(p => !p.away)
   if (!people.length) return null
   const all = people.map(p => ({ p, s: personStats(items, p.id, todayWIB) }))
   const min = Math.min(...all.map(x => x.s.active))
@@ -211,7 +217,7 @@ export function formatPersonalSection({ me, team, items, todayWIB }) {
   const lines = list.slice(0, 8).map(i => { const t = itemTags(i, todayWIB); return `• ${i.title}${t ? ` — ${t}` : ''}` })
   if (list.length > 8) lines.push(`…dan ${list.length - 8} lagi`)
   const head = `👤 *Beban kamu hari ini: ${mine.active} aktif${f ? ` (${f})` : ''}*`
-  const others = team.filter(p => p.id !== me.id).map(p => ({ p, s: personStats(items, p.id, todayWIB) }))
+  const others = team.filter(p => p.id !== me.id && !p.away).map(p => ({ p, s: personStats(items, p.id, todayWIB) }))
   let tip = null
   if (others.length) {
     const avg = others.reduce((n, x) => n + x.s.active, 0) / others.length
@@ -240,8 +246,10 @@ export function formatLeaderDigest({ team, leader, people, items, todayWIB }) {
 
 export const waBold = title => `*${String(title).toUpperCase()}*`
 
+/** Karyawan aktif; `away` = sedang cuti/ganti hari hari ini (data HRD). */
 export async function activeUsers(where) {
-  return prisma.user.findMany({ where: { employeeStatus: 'ACTIVE', email: { notIn: HIDDEN_EMAILS }, ...where }, select: { id: true, name: true, role: true }, orderBy: { name: 'asc' } })
+  const users = await prisma.user.findMany({ where: { employeeStatus: 'ACTIVE', email: { notIn: HIDDEN_EMAILS }, ...where }, select: { id: true, name: true, role: true }, orderBy: { name: 'asc' } })
+  return markAway(users, todayWIBStr())
 }
 
 /**
@@ -352,7 +360,7 @@ export async function sendDivisionDigest(key, todayWIB, { decorate = m => m } = 
 }
 
 export const ZERO_NOTE = 'tidak ada pekerjaan'
-export const IDLE_CHECK_NOTE = 'Mohon dicek ke yang bersangkutan: belum update tugas atau sedang cuti?'
+export const IDLE_CHECK_NOTE = 'Mohon dicek ke yang bersangkutan: belum update tugas?'
 
 /**
  * Ringkasan pagi tim Event dipecah per tim (untuk David, Wulan, Irham): 1 pesan pembuka

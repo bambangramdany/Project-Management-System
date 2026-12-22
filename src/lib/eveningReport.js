@@ -13,10 +13,11 @@ import { paced, waText } from '@/lib/notify'
 import { sendToDailyGroup } from '@/lib/waGroup'
 import {
   BLOCKED_LABEL, EVENT_GROUPS, EVENT_TEAMS, DIVISION_DIGESTS, EXCLUDED_ROLES, HIDDEN_EMAILS,
-  ZERO_NOTE, IDLE_CHECK_NOTE, listByPerson, activeUsers, groupByRole, groupByName, waBold, ymdWIB, sendInOrder,
+  ZERO_NOTE, IDLE_CHECK_NOTE, AWAY_TAG, listByPerson, activeUsers, groupByRole, groupByName, waBold, ymdWIB, sendInOrder,
 } from '@/lib/teamDigest'
 import { CREATIVE_GROUPS, creativeCoordinatorIds } from '@/lib/creativeNotify'
 import { loadEventDays } from '@/lib/eventDay'
+import { ABSENCE_LABEL, markAway } from '@/lib/absence'
 import { EVENT_GRACE_HOUR_WIB } from '@/lib/checkinTime'
 import { formatMissingSection, hhmmWIB, missingBySuperior } from '@/lib/checkinRecap'
 import { isBriefingExempt } from '@/lib/briefing'
@@ -75,8 +76,9 @@ const byDue = (a, b) => (ymdWIB(a.due) || '9999').localeCompare(ymdWIB(b.due) ||
 const capList = (arr, f, n = 10) => arr.slice(0, n).map(f).join('\n') + (arr.length > n ? `\n…dan ${arr.length - n} lagi` : '')
 
 export function formatEveningReport({ groups, items, todayWIB, nameOf, zeroNote = null, idleNote = null, selfId = null, byPerson = false }) {
-  const people = groups.flatMap(g => g.people)
+  const people = groups.flatMap(g => g.people).filter(p => !p.away) // yang cuti hanya disebut namanya
   const perGroup = groups.map(g => `*${g.label}*\n` + g.people.map(p => {
+    if (p.away) return `- ${p.name}${AWAY_TAG}`
     const s = eveningStats(items, p.id)
     const parts = [s.done && `${s.done} selesai`, s.updated && `${s.updated} diupdate`, s.blocked && `${s.blocked} tertahan`, s.stale && `${s.stale} belum diupdate`].filter(Boolean)
     return `- ${p.name} ${s.total}${parts.length ? `: ${parts.join(', ')}` : !s.total && zeroNote ? ` (${zeroNote})` : ''}`
@@ -155,7 +157,7 @@ export async function loadEveningTeams(todayWIB) {
         prisma.user.findMany({
           where: { divisi: 'CREATIVE', employeeStatus: 'ACTIVE', role: { notIn: EXCLUDED_ROLES }, email: { notIn: HIDDEN_EMAILS } },
           select: { id: true, name: true, role: true }, orderBy: { name: 'asc' },
-        }),
+        }).then(users => markAway(users, todayWIB)),
       ])
       return { division: 'Creative', title: 'Laporan malam tim Creative', recipients: coords, groups: groupByName(members, CREATIVE_GROUPS) }
     },
@@ -222,7 +224,7 @@ export async function buildLeaderEveningMessages(todayWIB) {
     const nameOf = Object.fromEntries(people.map(p => [p.id, p.name]))
     const body = formatEveningReport({ groups: [{ label: team.title, people }], items, todayWIB, nameOf })
       .replace(/^Update hari ini per orang:\n\*[^*\n]+\*\n/, 'Update hari ini per orang:\n')
-    const missing = people.filter(p => p.id !== leader.id && !done.has(p.id))
+    const missing = people.filter(p => p.id !== leader.id && !p.away && !done.has(p.id))
     return {
       userId: leader.id, type: 'TEAM_EVENING_REPORT', title, waTitle: waBold(title), link: '/workload',
       message: [missing.length ? formatMissingSection('evening', missing, hhmmWIB()) : null, body].filter(Boolean).join('\n\n'),
@@ -236,7 +238,9 @@ const sumStats = (people, items) => people.reduce((a, p) => {
 }, { total: 0, done: 0, updated: 0, blocked: 0, stale: 0 })
 
 /** Mis. "6 (3 selesai, 1 diupdate, 2 belum diupdate)". */
-function statsText(people, items) {
+function statsText(everyone, items) {
+  const people = everyone.filter(p => !p.away)
+  if (!people.length) return ABSENCE_LABEL.toLowerCase()
   const s = sumStats(people, items)
   const parts = [s.done && `${s.done} selesai`, s.updated && `${s.updated} diupdate`, s.blocked && `${s.blocked} tertahan`, s.stale && `${s.stale} belum diupdate`].filter(Boolean)
   return `${s.total}${parts.length ? ` (${parts.join(', ')})` : ` (${ZERO_NOTE})`}`
@@ -244,11 +248,12 @@ function statsText(people, items) {
 
 /**
  * Ringkasan untuk grup WA: semua divisi dalam satu pesan. `missing`: yang belum laporan sore
- * di semua divisi (null = datanya tidak ada). Akun sistem dan yang tidak wajib lapor tidak didaftar.
+ * di semua divisi (null = datanya tidak ada). `away`: yang cuti/ganti hari, nama saja. Akun sistem dan yang tidak wajib lapor tidak didaftar.
  */
-export function buildGroupEveningSummary({ teams, missing, hhmm }) {
+export function buildGroupEveningSummary({ teams, missing, away = [], hhmm }) {
   const title = 'Laporan malam semua divisi'
   const people = missing?.filter(p => !isBriefingExempt(p) && !HIDDEN_EMAILS.includes(p.email))
+  const awayNames = away.filter(p => !HIDDEN_EMAILS.includes(p.email)).map(p => p.name).sort((a, b) => a.localeCompare(b))
   const perDivision = teams.map(t => (t.groups.length === 1
     ? `*${t.division}:* ${statsText(t.groups[0].people, t.items)}`
     : `*${t.division}*\n${t.groups.map(g => `- ${g.label}: ${statsText(g.people, t.items)}`).join('\n')}`))
@@ -256,6 +261,7 @@ export function buildGroupEveningSummary({ teams, missing, hhmm }) {
     title, waTitle: waBold(title), link: '/workload',
     message: [
       people && (people.length ? formatMissingSection('evening', people, hhmm, { showDivision: true }) : '✅ *Semua yang wajib lapor sudah laporan sore.*'),
+      awayNames.length && `🌴 *${ABSENCE_LABEL}:* ${awayNames.join(', ')}`,
       `Update hari ini per divisi:\n\n${perDivision.join('\n\n')}`,
       'Rincian per orang dikirim ke WA pribadi atasan tim.',
     ].filter(Boolean).join('\n\n'),
@@ -275,12 +281,12 @@ async function sendSummaryToGroup(summary) {
 /** Ringkasan grup dengan data saat ini, untuk kirim manual dari Pengaturan. `send` false = teksnya saja. */
 export async function groupSummaryNow({ send = false } = {}) {
   const today = todayWIBStr()
-  const [teams, { people }] = await Promise.all([loadEveningTeams(today), missingBySuperior('evening', today)])
-  const summary = buildGroupEveningSummary({ teams, missing: people, hhmm: hhmmWIB() })
+  const [teams, { people, away }] = await Promise.all([loadEveningTeams(today), missingBySuperior('evening', today)])
+  const summary = buildGroupEveningSummary({ teams, missing: people, away, hhmm: hhmmWIB() })
   return send ? sendSummaryToGroup(summary) : { text: waText(summary) }
 }
 
-export async function sendEveningReports(todayWIB, { decorate = m => m, missing = null } = {}) {
+export async function sendEveningReports(todayWIB, { decorate = m => m, missing = null, away = [] } = {}) {
   const teams = await loadEveningTeams(todayWIB)
   let messages = await buildEveningMessages(todayWIB, teams)
   // Rekap "belum laporan sore" dipasang ke pesan pembuka tim Event (tetap tercatat di aplikasi)
@@ -290,7 +296,7 @@ export async function sendEveningReports(todayWIB, { decorate = m => m, missing 
   // tidak dikirim lagi ke WA pribadi, kecuali grup belum dipilih atau gagal kirim. Rincian tetap WA pribadi.
   let group = { skipped: 'tidak ada ringkasan' }
   if (teams.length) {
-    group = await sendSummaryToGroup(buildGroupEveningSummary({ teams, missing, hhmm: hhmmWIB() }))
+    group = await sendSummaryToGroup(buildGroupEveningSummary({ teams, missing, away, hhmm: hhmmWIB() }))
     if (group.ok) messages = messages.map(m => (m.groupSummary ? { ...m, whatsapp: false } : m))
   }
 

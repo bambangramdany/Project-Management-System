@@ -43,9 +43,9 @@ export async function GET(req) {
     out.pagi = mine(buildEventMessages({ directors, pms, members, items, todayWIB }), createRecapMerger('morning', map, hhmm))
   }
   if (which !== 'pagi') {
-    const { map, people } = await missingBySuperior('evening', todayWIB)
+    const { map, people, away } = await missingBySuperior('evening', todayWIB)
     const teams = await loadEveningTeams(todayWIB)
-    out.grup = [buildGroupEveningSummary({ teams, missing: people, hhmm })]
+    out.grup = [buildGroupEveningSummary({ teams, missing: people, away, hhmm })]
     out.malam = mine(await buildEveningMessages(todayWIB, teams), createRecapMerger('evening', map, hhmm))
   }
 

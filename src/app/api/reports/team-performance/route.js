@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { loadAbsences } from '@/lib/absence'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
@@ -122,19 +123,23 @@ export async function GET(req) {
   const sharingMap = {}
   sharingSessions.forEach(s => { sharingMap[s.userId] = (sharingMap[s.userId] || 0) + 1 })
 
+  const absences = await loadAbsences({ from: monthStartStr, to: monthEndStr, userIds })
+
   const result = users.map(user => {
     const uid = user.id
+    // Hari cuti/ganti hari (data HRD) tidak dihitung
+    const myDays = new Set([...workDaySet].filter(d => !absences.get(uid)?.has(d)))
 
     // Check-in
     const userCheckIns = checkInMap[uid] || []
-    const morningCount = userCheckIns.filter(c => c.morningAckAt && workDaySet.has(c.date)).length
-    const eveningCount = userCheckIns.filter(c => c.eveningAt && workDaySet.has(c.date)).length
-    const checkInRate  = workDays > 0 ? Math.round((morningCount / workDays) * 100) : 0
+    const morningCount = userCheckIns.filter(c => c.morningAckAt && myDays.has(c.date)).length
+    const eveningCount = userCheckIns.filter(c => c.eveningAt && myDays.has(c.date)).length
+    const checkInRate  = myDays.size > 0 ? Math.round((morningCount / myDays.size) * 100) : workDays > 0 ? 100 : 0 // cuti sepanjang periode: jangan jadi 0
 
     // Task updates
     const userUpdates = updateMap[uid] || []
-    const uniqueUpdateDays = new Set(userUpdates.map(u => toWIBDate(u.date)).filter(d => workDaySet.has(d))).size
-    const updateRate = workDays > 0 ? Math.round((uniqueUpdateDays / workDays) * 100) : 0
+    const uniqueUpdateDays = new Set(userUpdates.map(u => toWIBDate(u.date)).filter(d => myDays.has(d))).size
+    const updateRate = myDays.size > 0 ? Math.round((uniqueUpdateDays / myDays.size) * 100) : workDays > 0 ? 100 : 0
 
     // On-time updates (before 21:00 WIB = 14:00 UTC)
     const onTimeCount = userUpdates.filter(u => new Date(u.date).getUTCHours() < EVENING_DEADLINE_HOUR_UTC).length

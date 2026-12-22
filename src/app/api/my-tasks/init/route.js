@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { loadAbsences } from '@/lib/absence'
 import { EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { resolveEveningDay } from '@/lib/eventDay'
 import { NextResponse } from 'next/server'
@@ -18,7 +19,7 @@ function hourWIB() {
   return wib.getUTCHours() + wib.getUTCMinutes() / 60
 }
 
-function shapeCheckIn(record, { date, eventDay = null, afterMidnight = false }) {
+function shapeCheckIn(record, { date, eventDay = null, afterMidnight = false, onLeave = false }) {
   const currentHour = hourWIB()
   const morningLate = record?.morningAckAt
     ? (() => { const wib = new Date(record.morningAckAt.getTime() + 7*3600000); return (wib.getUTCHours() + wib.getUTCMinutes()/60) > MORNING_DEADLINE_HOUR_WIB })()
@@ -30,8 +31,9 @@ function shapeCheckIn(record, { date, eventDay = null, afterMidnight = false }) 
     morningLate,
     eventDay,
     afterMidnight,
-    showEveningForm: !record?.eveningAt,
-    eveningOverdue: !eventDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !record?.eveningAt,
+    onLeave,
+    showEveningForm: !onLeave && !record?.eveningAt,
+    eveningOverdue: !onLeave && !eventDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !record?.eveningAt,
   }
 }
 
@@ -58,7 +60,8 @@ export async function GET() {
 
   userId = session.user.id
   const today = todayWIB()
-  const evening = await resolveEveningDay(userId) // dini hari setelah event/syuting: masih hari event
+  const eveningDay = await resolveEveningDay(userId) // dini hari setelah event/syuting: masih hari event
+  const evening = { ...eveningDay, onLeave: (await loadAbsences({ from: eveningDay.date, userIds: [userId] })).has(userId) }
   const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0)
   const todayEnd = new Date(); todayEnd.setHours(23, 59, 59, 999)
 

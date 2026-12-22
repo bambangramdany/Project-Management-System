@@ -24,12 +24,12 @@ export async function GET(req) {
     return NextResponse.json({ skipped: true, reason: 'holiday', holiday: holidayName(todayDate) })
   }
 
-  const { map, total, missing, people } = await missingBySuperior('evening', todayDate)
+  const { map, total, missing, people, away } = await missingBySuperior('evening', todayDate)
   const recap = createRecapMerger('evening', map, hhmmWIB())
   let reports = null, checkinRecap = null
   const stopPacing = startWaPacing() // WA satu per satu, tidak serentak
   try {
-    try { reports = await sendEveningReports(todayDate, { decorate: recap.decorate, missing: people }) } catch (e) { console.error('[evening-report]', e) }
+    try { reports = await sendEveningReports(todayDate, { decorate: recap.decorate, missing: people, away }) } catch (e) { console.error('[evening-report]', e) }
     checkinRecap = await recap.sendLeftovers()
   } finally { stopPacing() }
 

@@ -56,8 +56,9 @@ export function doneDate(task) {
   return u ? updateDate(u.date) : wibDate(task.updatedAt)
 }
 
-/** Rekap satu orang. `tasks` = tugas project + pribadi miliknya, `updates` = ProgressUpdate-nya di bulan itu. */
-export function recapUser({ tasks, updates, period }) {
+/** Rekap satu orang. `tasks` = tugas project + pribadi miliknya, `updates` = ProgressUpdate-nya di bulan itu,
+ *  `absences` = tanggal cuti/ganti hari (Set), tidak dihitung sebagai hari kerja. */
+export function recapUser({ tasks, updates, period, absences }) {
   let selesai = 0, belumSelesai = 0, terlambat = 0
   for (const t of tasks) {
     const done = doneDate(t)
@@ -75,8 +76,9 @@ export function recapUser({ tasks, updates, period }) {
     if (STATUS_KEYS[u.status]) status[STATUS_KEYS[u.status]]++
     days.add(updateDate(u.date))
   }
-  const hariKerja = period.workDays.length
-  const hariUpdate = period.workDays.filter(d => days.has(d)).length
+  const myDays = period.workDays.filter(d => !absences?.has(d))
+  const hariKerja = myDays.length
+  const hariUpdate = myDays.filter(d => days.has(d)).length
 
   return {
     totalTugas: total, selesai, belumSelesai, terlambat,

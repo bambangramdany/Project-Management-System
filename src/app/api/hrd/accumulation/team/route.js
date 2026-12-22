@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { loadAbsences } from '@/lib/absence'
 
 export const dynamic = 'force-dynamic'
 
@@ -75,6 +76,8 @@ export async function GET(req) {
       skill: weightsRec?.skillWeight ?? 10,
     }
 
+    const absences = await loadAbsences({ from: startStr, to: endStr })
+
     // Compute per-user scores
     const results = users.map(user => {
       // Attitude & skill from HRD monthly evals
@@ -93,7 +96,7 @@ export async function GET(req) {
       const kpiScore = avg(userKpi.map(a => a.score))
 
       // Attendance
-      const userCheckIns = checkIns.filter(c => c.userId === user.id)
+      const userCheckIns = checkIns.filter(c => c.userId === user.id && !absences.get(user.id)?.has(c.date)) // hari cuti/ganti hari tidak dihitung
       let attendanceScore = null
       if (userCheckIns.length > 0) {
         const onTime = userCheckIns.filter(c => {

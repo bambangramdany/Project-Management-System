@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { loadAbsences } from '@/lib/absence'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 import { isWorkDay } from '@/lib/holidays'
@@ -89,10 +90,12 @@ export async function GET() {
 
   // Hari kerja bulan ini sampai hari ini: Senin–Jumat, bukan tanggal merah
   const ymdLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  const absences = (await loadAbsences({ from: ymdLocal(monthStart), to: ymdLocal(now), userIds: [userId] })).get(userId)
+  const counts = ymd => isWorkDay(ymd) && !absences?.has(ymd) // cuti/ganti hari (data HRD) tidak dihitung
   let workDays = 0
   const iter = new Date(monthStart)
   while (iter <= now) {
-    if (isWorkDay(ymdLocal(iter))) workDays++
+    if (counts(ymdLocal(iter))) workDays++
     iter.setDate(iter.getDate() + 1)
   }
 
@@ -103,7 +106,7 @@ export async function GET() {
   let briefingTotal = 0
   const iterB = new Date(monthStart)
   while (iterB <= now) {
-    if (isWorkDay(ymdLocal(iterB))) { // Senin–Jumat, bukan tanggal merah
+    if (counts(ymdLocal(iterB))) { // Senin–Jumat, bukan tanggal merah
       const key = ymdLocal(iterB)
       const log = briefingByDate[key]
       if (log) {
@@ -144,8 +147,8 @@ export async function GET() {
     }
   }
 
-  const workDayCheckIns = checkIns.filter(c => c.morningAckAt && isWorkDay(c.date)).length
-  const workDayUpdates  = [...updateDays].filter(isWorkDay).length
+  const workDayCheckIns = checkIns.filter(c => c.morningAckAt && counts(c.date)).length
+  const workDayUpdates  = [...updateDays].filter(counts).length
   const checkInRate = workDays > 0 ? Math.min(100, Math.round((workDayCheckIns / workDays) * 100)) : 0
   const updateRate  = workDays > 0 ? Math.min(100, Math.round((workDayUpdates / workDays) * 100)) : 0
 

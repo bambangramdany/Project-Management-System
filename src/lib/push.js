@@ -1,5 +1,6 @@
 import webpush from 'web-push'
 import { prisma } from '@/lib/prisma'
+import { loadAbsences } from '@/lib/absence'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { ensureBriefingTable, isBriefingExempt } from '@/lib/briefing'
 import { sendToDailyGroup, dailyGroupMessage } from '@/lib/waGroup'
@@ -157,6 +158,7 @@ export async function dailyPushRecipients(slot, date) {
     })
     done.forEach(c => skip.add(c.userId))
   }
+  for (const id of (await loadAbsences({ from: date, userIds: ids })).keys()) skip.add(id) // cuti/ganti hari
   return ids.filter(id => !skip.has(id))
 }
 

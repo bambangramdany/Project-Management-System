@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { summarizeCheckins } from '@/lib/checkinTime'
 import { loadEventDays } from '@/lib/eventDay'
+import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { isWorkDay } from '@/lib/holidays'
 
@@ -42,7 +43,7 @@ export async function GET(req) {
     include: { user: { select: { id: true, name: true, divisi: true, role: true } } },
   })
 
-  const eventDays = await loadEventDays({ from: startDate, to: today })
+  const [eventDays, absences] = await Promise.all([loadEventDays({ from: startDate, to: today }), loadAbsences({ from: startDate, to: today })])
 
   // Group by user
   const byUser = {}
@@ -54,7 +55,7 @@ export async function GET(req) {
   const totalDays = workDays.length || 1
 
   const summary = Object.values(byUser).map(({ user, records }) => {
-    const { morning: m, evening: e } = summarizeCheckins(workDays, records, eventDays.get(user.id))
+    const { morning: m, evening: e, totalDays: userDays } = summarizeCheckins(workDays, records, eventDays.get(user.id), absences.get(user.id))
 
     return {
       userId: user.id,
@@ -62,7 +63,7 @@ export async function GET(req) {
       divisi: user.divisi,
       role: user.role,
       period,
-      workDays: totalDays,
+      workDays: userDays,
       morning: { onTime: m.onTime, late: m.late, excused: m.excused, missed: m.missed, score: m.score },
       evening: { onTime: e.onTime, late: e.late, excused: e.excused, missed: e.missed, score: e.score },
     }
