@@ -258,7 +258,11 @@ export const PAYMENT_STAGES_WITH_OWNER = [
 // Prefix for group-level masukan (text feedback) KPI keys — filtered from score averages.
 export const MASUKAN_PREFIX = '_masukan_'
 
-// Group metadata used by KpiPanel and KpiMyResultPanel for section rendering.
+/** Kunci berawalan "_" (masukan, _eval_note) adalah teks dengan nilai semu 3: jangan ikut dihitung.
+ *  Saring di JS, bukan lewat `startsWith` Prisma: "_" adalah wildcard di LIKE. */
+export const isScoredKpi = a => !a.kpiKey.startsWith('_')
+
+// Group metadata used by KpiTeamBoard and KpiMyResultPanel for section rendering.
 export const KPI_GROUPS = {
   individu:   { label: 'Kompetensi Individu',        masukanKey: '_masukan_individu',   color: 'blue' },
   tim:        { label: 'Kerja Tim',                  masukanKey: '_masukan_tim',        color: 'green' },

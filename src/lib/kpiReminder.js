@@ -12,7 +12,7 @@ import { KPI_BY_ROLE, kpiDeadlineDay } from '@/lib/constants'
 const REMINDER_DAY = 18
 const MAX_NAMES = 8
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
-const SCORES_LINK = '/scores'
+const SCORES_LINK = '/scores?tab=kpi'
 const SCORES_URL = `https://team.watermark.co.id${SCORES_LINK}`
 
 const fmt = (ymd, opts) => new Date(`${ymd}T00:00:00Z`).toLocaleDateString('id-ID', { ...opts, timeZone: 'UTC' })
@@ -48,13 +48,13 @@ export function kpiPersonalMessage({ name, self, targets, period }) {
   const month = monthName(period)
   if (!targets.length) {
     return `Halo ${name}, Penilaian Diri kamu untuk bulan ${month} belum lengkap. ${deadlineLine(period)}\n\n` +
-      'Caranya: buka Penilaian › Nilai Tim › KPI Bulanan, lalu isi bagian Penilaian Diri.'
+      'Caranya: buka Penilaian › KPI Bulanan, lalu isi bagian Penilaian Diri.'
   }
   const more = targets.length - MAX_NAMES
   const names = targets.slice(0, MAX_NAMES).join(', ') + (more > 0 ? `, dan ${more} orang lagi` : '')
   return [
     `Halo ${name}, ada penilaian bulan ${month} yang belum lengkap:\n${self ? '- Penilaian Diri\n' : ''}- KPI tim: ${names}`,
-    `${deadlineLine(period)} Isi di Penilaian › Nilai Tim › KPI Bulanan.`,
+    `${deadlineLine(period)} Isi di Penilaian › KPI Bulanan.`,
   ].join('\n\n')
 }
 

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 export default function KpiRedirect() {
   const router = useRouter()
   useEffect(() => {
-    router.replace('/scores')
+    router.replace('/scores?tab=kpi')
   }, [router])
   return (
     <div className="fixed inset-0 bg-surface flex items-center justify-center z-50">

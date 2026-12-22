@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { isScoredKpi } from '@/lib/constants'
 import { loadAbsences } from '@/lib/absence'
 import { isFinanceDirector } from '@/lib/rbac'
 import { hourWIBOf, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
@@ -67,7 +68,7 @@ async function getKpiScore(userId, periods) {
     where: { userId, period: { in: periods } },
   })
   if (assessments.length === 0) return null
-  const allScores = assessments.map(a => a.score).filter(v => v != null)
+  const allScores = assessments.filter(isScoredKpi).map(a => a.score).filter(v => v != null)
   if (allScores.length === 0) return null
   // KpiAssessment scores are 1-5; return average directly
   return allScores.reduce((a, b) => a + b, 0) / allScores.length

@@ -3,10 +3,10 @@ import { useState } from 'react'
 import Link from 'next/link'
 import clsx from 'clsx'
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
-import KpiPanel from '@/components/KpiPanel'
-import { ACTIVE_STATUSES, DIVISION_LABEL, KPI_BY_ROLE, STATUS_LABEL } from '@/lib/constants'
+import { ACTIVE_STATUSES, DIVISION_LABEL, STATUS_LABEL } from '@/lib/constants'
 import { dayKey, formatDayRange, todayKey } from '@/lib/eventDates'
 import { projectLabel } from '@/lib/projectLabel'
+import { canScoreKpi } from '@/lib/rbac'
 
 const OVERLOAD = 6 // skor di atas ini = overload
 
@@ -173,17 +173,18 @@ function PersonRow({ data, max, showDivision, open, onToggle, children }) {
 }
 
 function PersonDetail({ data, session, teamList = [], canReassign = false, onChanged }) {
+  // Aturan penilai butuh email, yang hanya ada di teamList.
+  const canRate = canScoreKpi(session?.user, teamList.find(u => u.id === data.user.id) || data.user)
   return (
     <div className="px-4 sm:px-5 py-5 border-t border-gray-200 space-y-6">
       <div className="grid lg:grid-cols-2 gap-x-10 gap-y-7">
         <ProjectList data={data} />
         <TaskList data={data} teamList={teamList} canReassign={canReassign} onChanged={onChanged} />
       </div>
-      {KPI_BY_ROLE[data.user.role] && (
-        <section>
-          <h4 className="mb-2 text-sm font-bold text-gray-900">Penilaian KPI</h4>
-          <KpiPanel user={data.user} session={session} />
-        </section>
+      {canRate && (
+        <Link href={`/scores?tab=kpi&userId=${data.user.id}`} className={clsx(linkButton, 'inline-flex items-center')}>
+          {data.user.id === session.user.id ? 'Isi Penilaian Diri' : `Nilai KPI ${data.user.name}`}
+        </Link>
       )}
     </div>
   )

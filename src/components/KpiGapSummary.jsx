@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { getKpiByRole, MASUKAN_PREFIX, resolveKpiPeriod } from '@/lib/constants'
+import { getKpiByRole, MASUKAN_PREFIX, isScoredKpi, resolveKpiPeriod } from '@/lib/constants'
 import KpiEvaluationCard from '@/components/KpiEvaluationCard'
 import { seesAllDivisi } from '@/lib/rbac'
 import { sortByHierarchy } from '@/lib/teamGroups'
@@ -69,6 +69,7 @@ export default function KpiGapSummary({ session, period: periodProp }) {
           if (['OWNER', 'DIRECTOR'].includes(a.user?.role)) return
           if (!byUser[a.userId]) byUser[a.userId] = { user: a.user, self: {}, sup: {}, supNames: new Set(), masukan: {}, rawRecords: [] }
           byUser[a.userId].rawRecords.push(a)
+          if (!isScoredKpi(a)) return // _eval_note: hanya untuk kartu evaluasi
           if (a.evaluatorId === a.userId) {
             byUser[a.userId].self[a.kpiKey] = a.score
           } else {

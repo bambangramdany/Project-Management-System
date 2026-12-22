@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { loadEventDays } from '@/lib/eventDay'
 import { loadAbsences } from '@/lib/absence'
 import { CROSS_TEAM_PM_EMAIL, canViewAllScores, canScoreKpi } from '@/lib/rbac'
-import { PROJECT_SCORE_CRITERIA } from '@/lib/constants'
+import { PROJECT_SCORE_CRITERIA, isScoredKpi } from '@/lib/constants'
 import { NextResponse } from 'next/server'
 
 function aggregate(scores, criteria) {
@@ -108,7 +108,7 @@ export async function GET() {
         include: { project: { select: { id: true, name: true, client: { select: { name: true } } } } },
       }),
       prisma.kpiAssessment.findMany({
-        where: { userId: { in: userIds }, NOT: { kpiKey: { startsWith: '_masukan_' } } },
+        where: { userId: { in: userIds } },
       }),
       prisma.progressUpdate.findMany({
         where: { userId: { in: userIds }, date: { gte: monthStart } },
@@ -132,7 +132,7 @@ export async function GET() {
         .map(({ project: p, scores }) => ({ project: p, ...aggregate(scores, criteria) }))
         .sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0))
 
-      const kpiForUser = allKpi.filter(a => a.userId === u.id)
+      const kpiForUser = allKpi.filter(a => a.userId === u.id && isScoredKpi(a))
       const kpiSum = kpiForUser.reduce((sum, a) => sum + a.score, 0)
       const kpiCount = kpiForUser.length
       const kpiOverall = kpiCount ? kpiSum / kpiCount : null

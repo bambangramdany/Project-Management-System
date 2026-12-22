@@ -1,15 +1,14 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
-import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, kpiDeadlineText, WON_STATUSES } from '@/lib/constants'
+import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, isScoredKpi, WON_STATUSES } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
-import { seesAllDivisi } from '@/lib/rbac'
+import { canScoreKpi, seesAllDivisi } from '@/lib/rbac'
 import ProjectBonusTab from '@/components/ProjectBonusTab'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
-import { useKpiProjects } from '@/hooks/useKpiProjects'
-import KpiPanel, { canScoreKpiClient } from '@/components/KpiPanel'
+import KpiTeamBoard from '@/components/KpiTeamBoard'
 import KpiMyResultPanel from '@/components/KpiMyResultPanel'
 import KpiGapSummary from '@/components/KpiGapSummary'
 import clsx from 'clsx'
@@ -70,8 +69,19 @@ function CheckInScoreCard({ title, data }) {
 }
 
 export default function ScoresPage() {
+  return (
+    <Suspense fallback={null}>
+      <Scores />
+    </Suspense>
+  )
+}
+
+function Scores() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const userParam = searchParams.get('userId')
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -93,8 +103,8 @@ export default function ScoresPage() {
   const [kpiExpanded, setKpiExpanded] = useState(null)
   const [kpiCriteriaMap, setKpiCriteriaMap] = useState({})
   const [team, setTeam] = useState([])
+  const [teamState, setTeamState] = useState('loading') // loading | ready | error
   const [teamKpiPeriod, setTeamKpiPeriod] = useState(resolveKpiPeriod())
-  const kpiProjects = useKpiProjects(teamKpiPeriod, status === 'authenticated')
   const [reminding, setReminding] = useState(false)
   const [reminded, setReminded] = useState(null)
   const [myResultPeriod, setMyResultPeriod] = useState(resolveKpiPeriod())
@@ -114,13 +124,14 @@ export default function ScoresPage() {
     if (status === 'unauthenticated') router.push('/login')
   }, [status, router])
 
-  // Set default tab once session is known
+  // Tab awal: dari link (?tab=kpi, dipakai pengingat WA), kalau tidak ada menurut jabatan
   useEffect(() => {
     if (!session?.user?.role) return
+    if (tabParam === 'kpi') { setActiveTab('kpi'); return }
     const role = session.user.role
     const defaultTab = RATER_ROLES.includes(role) || KPI_SUMMARY_ROLES.includes(role) ? 'nilai-tim' : 'penilaian-saya'
     setActiveTab(defaultTab)
-  }, [session?.user?.role])
+  }, [session?.user?.role, tabParam, userParam])
 
   useEffect(() => {
     if (status !== 'authenticated' || !session) return
@@ -131,13 +142,16 @@ export default function ScoresPage() {
       .then(d => setData(d))
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false))
-    fetch('/api/team').then(r => r.json()).then(members => {
+    setTeamState('loading')
+    fetch('/api/team').then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() }).then(members => {
       const list = Array.isArray(members) ? members : []
       setDirectors(list.filter(m => ['DIRECTOR', 'OWNER'].includes(m.role) && m.id !== session.user.id))
-      const scoreable = list.filter(m => canScoreKpiClient(session.user, m))
-        .sort((a, b) => a.name.localeCompare(b.name))
-      setTeam(scoreable)
-    })
+      // Penilaian Diri paling atas, lalu tim sesuai hierarki. Owner tidak menilai diri.
+      const self = list.filter(m => m.id === session.user.id && m.role !== 'OWNER')
+      const others = list.filter(m => m.id !== session.user.id && canScoreKpi(session.user, m))
+      setTeam([...self, ...sortByHierarchy(others)])
+      setTeamState('ready')
+    }).catch(() => setTeamState('error'))
     if (session.user.role === 'OWNER') {
       fetch('/api/director-notes').then(r => r.json()).then(setAllNotes)
     }
@@ -296,7 +310,7 @@ export default function ScoresPage() {
             user.name,
             user.divisi || '',
             a.kpiKey || '',
-            a.score,
+            isScoredKpi(a) ? a.score : '',
             a.evaluator?.name || '',
             a.comment || '',
             a.late ? 'Ya' : 'Tidak',
@@ -337,6 +351,8 @@ export default function ScoresPage() {
     ...(team.length > 0 || KPI_SUMMARY_ROLES.includes(session.user.role) || RATER_ROLES.includes(session.user.role)
       ? [{ key: 'nilai-tim', label: 'Nilai Tim', desc: 'Beri & lihat penilaian anggota tim' }]
       : []),
+    // Satu-satunya tempat mengisi KPI bulanan (diri sendiri dan tim)
+    { key: 'kpi', label: 'KPI Bulanan', desc: 'Isi penilaian diri & KPI tim' },
     // Semua (kecuali Owner & Director yang fokus ke penilaian tim) → lihat skor diri
     ...(!['OWNER', 'DIRECTOR'].includes(session.user.role)
       ? [{ key: 'penilaian-saya', label: 'Penilaian Saya', desc: 'Skor, KPI & disiplin saya sendiri' }]
@@ -353,7 +369,7 @@ export default function ScoresPage() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 space-y-5">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 space-y-5">
 
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-3">
@@ -405,7 +421,7 @@ export default function ScoresPage() {
           {RATER_ROLES.includes(session.user.role) && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-sm text-emerald-700">
               <span className="font-semibold">Cara memberi penilaian:</span>{' '}
-              Pilih project di bawah → nilai anggota tim yang terlibat (per project). Penilaian KPI bulanan ada di panel "KPI Tim".
+              Pilih project di bawah → nilai anggota tim yang terlibat (per project). Penilaian KPI bulanan ada di tab "KPI Bulanan".
             </div>
           )}
 
@@ -440,43 +456,6 @@ export default function ScoresPage() {
             )}
             </div>
           </details>
-
-          {/* Penilaian Bulanan (KPI) — Tim */}
-          {team.length > 0 && (
-            <details className="card overflow-hidden">
-              <summary className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
-                <div>
-                  <p className="text-sm font-semibold text-ink-800">KPI Bulanan · Tim Saya</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Isi penilaian KPI untuk anggota tim yang bisa Anda nilai.</p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <input type="month" className="input w-auto" value={teamKpiPeriod}
-                    onClick={e => e.stopPropagation()}
-                    onChange={e => { e.stopPropagation(); setTeamKpiPeriod(e.target.value) }} />
-                  <span className="text-xs text-gray-400">▼</span>
-                </div>
-              </summary>
-              <div className="p-4 pt-2 border-t border-gray-100">
-              <p className="text-xs text-gray-400 mb-3">Periode {teamKpiPeriod} · Batas pengisian: {teamKpiPeriod ? kpiDeadlineText(teamKpiPeriod) : 'pilih bulan'}</p>
-              {/* Penilaian Diri — tampil paling atas */}
-              {team.filter(m => m.id === session.user.id).map(m => (
-                <div key={m.id} className="rounded-xl border-2 border-brand-200 bg-brand-50/40 p-3 mb-1">
-                  <p className="text-xs font-bold text-brand-600 mb-2">Penilaian Diri</p>
-                  <KpiPanel user={m} session={session} period={teamKpiPeriod} kpiProjects={kpiProjects} />
-                </div>
-              ))}
-
-              {team.filter(m => m.id !== session.user.id).length > 0 && (
-                <div className="space-y-3">
-                  <p className="text-xs font-bold text-gray-400 pt-1">Penilaian Tim</p>
-                  {team.filter(m => m.id !== session.user.id).map(m => (
-                    <KpiPanel key={m.id} user={m} session={session} period={teamKpiPeriod} kpiProjects={kpiProjects} />
-                  ))}
-                </div>
-              )}
-              </div>
-            </details>
-          )}
 
           {/* Disiplin Harian Tim (admin) */}
           {['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF'].includes(session.user.role) && (
@@ -671,14 +650,15 @@ export default function ScoresPage() {
           {/* Detail KPI bulanan (OWNER/DIRECTOR/FINANCE) */}
           {KPI_SUMMARY_ROLES.includes(session.user.role) && (() => {
             const byUser = {}
-            kpiAssessments.forEach(a => {
+            const scored = kpiAssessments.filter(isScoredKpi)
+            scored.forEach(a => {
               if (['OWNER', 'DIRECTOR'].includes(a.user.role)) return
               if (!byUser[a.userId]) byUser[a.userId] = { user: a.user, items: [] }
               byUser[a.userId].items.push(a)
             })
             const users = sortByHierarchy(Object.values(byUser), x => x.user)
             const byEvaluator = {}
-            kpiAssessments.forEach(a => {
+            scored.forEach(a => {
               if (!byEvaluator[a.evaluatorId]) byEvaluator[a.evaluatorId] = { evaluator: a.evaluator, total: 0, late: 0 }
               byEvaluator[a.evaluatorId].total += 1
               if (a.late) byEvaluator[a.evaluatorId].late += 1
@@ -849,6 +829,26 @@ export default function ScoresPage() {
         </div>
         )}
 
+        {/* TAB: KPI BULANAN */}
+        {activeTab === 'kpi' && (
+          teamState === 'error' ? (
+            <div className="card"><LoadError what="daftar tim" onRetry={() => setReloadKey(k => k + 1)} /></div>
+          ) : teamState === 'loading' ? (
+            <p className="text-center py-12 text-gray-500 text-sm">Memuat daftar tim...</p>
+          ) : team.length === 0 ? (
+            <p className="card px-5 py-8 text-sm text-gray-600">Tidak ada orang yang perlu kamu nilai.</p>
+          ) : (
+            <KpiTeamBoard
+              key={userParam}
+              team={team}
+              session={session}
+              period={teamKpiPeriod}
+              onPeriodChange={setTeamKpiPeriod}
+              initialUserId={userParam}
+            />
+          )
+        )}
+
         {/* ══════════════════════════════════════════════
             TAB: PENILAIAN SAYA
         ══════════════════════════════════════════════ */}
@@ -892,7 +892,7 @@ export default function ScoresPage() {
                   onChange={e => setMyResultPeriod(e.target.value)}
                 />
               </div>
-              <KpiMyResultPanel session={session} period={myResultPeriod} onSelfAssess={() => setActiveTab('nilai-tim')} />
+              <KpiMyResultPanel session={session} period={myResultPeriod} onSelfAssess={() => setActiveTab('kpi')} />
             </div>
           )}
 

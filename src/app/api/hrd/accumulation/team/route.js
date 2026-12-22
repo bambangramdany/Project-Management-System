@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { loadAbsences } from '@/lib/absence'
+import { isScoredKpi } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
 
@@ -92,7 +93,7 @@ export async function GET(req) {
         : null
 
       // KPI
-      const userKpi = kpiAssessments.filter(a => a.userId === user.id)
+      const userKpi = kpiAssessments.filter(a => a.userId === user.id && isScoredKpi(a))
       const kpiScore = avg(userKpi.map(a => a.score))
 
       // Attendance

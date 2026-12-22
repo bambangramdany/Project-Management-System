@@ -54,7 +54,7 @@ export async function POST() {
       type: 'KPI_REMINDER',
       title: 'Pengingat Penilaian KPI Bulanan',
       message: `Anda belum mengisi penilaian KPI periode ${period} untuk: ${names}.`,
-      link: '/scores',
+      link: '/scores?tab=kpi',
     })
   }))
 

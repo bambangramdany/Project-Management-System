@@ -4,9 +4,6 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import clsx from 'clsx'
-import { canScoreKpi, isFinanceDirector } from '@/lib/rbac'
-import { sortByHierarchy } from '@/lib/teamGroups'
-import KpiTeamBoard from '@/components/KpiTeamBoard'
 import WorkloadBoard, { MyWorkload, isOverload } from '@/components/WorkloadBoard'
 import WorkloadWeightsEditor from '@/components/WorkloadWeightsEditor'
 import WorkloadTimeline from '@/components/WorkloadTimeline'
@@ -20,7 +17,6 @@ const FILTER_DIVISI = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
 const TABS = [
   { key: 'workload', label: 'Workload Tim' },
   { key: 'gantt', label: 'Timeline Project' },
-  { key: 'kpi', label: 'Nilai KPI Tim' },
   { key: 'recap', label: 'Rekap Bulanan' },
 ]
 
@@ -41,7 +37,7 @@ function defaultDivisiFor(user) {
 export default function WorkloadPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
-  const [activeTab, setActiveTab] = useState('workload') // 'workload' | 'recap' | 'kpi'
+  const [activeTab, setActiveTab] = useState('workload') // 'workload' | 'gantt' | 'recap'
   const [workload, setWorkload] = useState([])
   const [timelineData, setTimelineData] = useState([]) // termasuk diri sendiri, supaya project dan bentroknya lengkap
   const [loading, setLoading] = useState(true)
@@ -50,10 +46,6 @@ export default function WorkloadPage() {
   const filterDivisiSet = useRef(false)
   const [teamList, setTeamList] = useState([])
   const now = new Date()
-
-  const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  const [kpiTeam, setKpiTeam] = useState([])
-  const [kpiPeriod, setKpiPeriod] = useState(currentMonthStr)
 
   const toDateStr = (d) => d.toISOString().slice(0, 10)
   const defaultTo = toDateStr(now)
@@ -120,13 +112,6 @@ export default function WorkloadPage() {
     fetch('/api/team').then(r => r.json()).then(data => {
       const list = Array.isArray(data) ? data : []
       setTeamList(list)
-      // KPI: Owner dan Direktur Finance & HRGA lihat semua. Lainnya hanya divisinya sendiri,
-      // ditambah anggota yang memang boleh ia nilai (mis. PM lintas tim). Urut sesuai hierarki.
-      const viewer = session?.user
-      const seesAll = viewer?.role === 'OWNER' || isFinanceDirector(viewer)
-      const visible = list.filter(m => !['OWNER', 'DIRECTOR'].includes(m.role))
-        .filter(m => seesAll || m.divisi === viewer?.divisi || canScoreKpi(viewer, m))
-      setKpiTeam(sortByHierarchy(visible))
     })
     fetchWorkload(dateFrom, dateTo)
   }, [status])
@@ -160,7 +145,7 @@ export default function WorkloadPage() {
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             {isManager && (
-              <div role="group" aria-label="Tampilan" className="grid grid-cols-4 lg:inline-flex gap-1 p-1 rounded-xl bg-gray-200/70">
+              <div role="group" aria-label="Tampilan" className="grid grid-cols-3 lg:inline-flex gap-1 p-1 rounded-xl bg-gray-200/70">
                 {TABS.map(tab => (
                   <button
                     key={tab.key}
@@ -237,23 +222,6 @@ export default function WorkloadPage() {
             <MyWorkload data={workload[0]} session={session} />
           ) : (
             <p className="card px-5 py-8 text-sm text-gray-600">Belum ada data workload untuk akunmu.</p>
-          )
-        )}
-
-        {/* TAB: NILAI KPI TIM */}
-        {activeTab === 'kpi' && isManager && (
-          kpiTeam.length === 0 ? (
-            <div className="card p-8 text-center text-gray-400 space-y-2">
-              <p className="font-medium">Tidak ada anggota tim yang bisa dinilai</p>
-              <p className="text-xs">PM/Produser dapat menilai anggota yang berada di bawah koordinasinya.</p>
-            </div>
-          ) : (
-            <KpiTeamBoard
-              team={kpiTeam}
-              session={session}
-              period={kpiPeriod}
-              onPeriodChange={setKpiPeriod}
-            />
           )
         )}
 
