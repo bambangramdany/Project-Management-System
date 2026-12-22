@@ -4,19 +4,18 @@ import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import clsx from 'clsx'
-import { PitchResultBadge } from '@/components/StatusBadge'
-import { STATUS_PIPELINE, EO_STATUS_PIPELINE, PH_STATUS_PIPELINE, STATUS_DISPLAY_GROUPS, STATUS_LABEL, STATUS_GROUP_COLOR, CATEGORY_LABEL, DIVISION_LABEL, EO_CATEGORIES, PH_CATEGORIES } from '@/lib/constants'
+import { STATUS_PIPELINE, EO_STATUS_PIPELINE, PH_STATUS_PIPELINE, STATUS_LABEL, CATEGORY_LABEL, EO_CATEGORIES, PH_CATEGORIES } from '@/lib/constants'
 import { canViewAllProjects, canQuickEditProjects, canDeleteProject } from '@/lib/rbac'
 import { isLimitedProjectViewer } from '@/lib/projectAccess'
-import { HEALTH_LABEL, HEALTH_DOT } from '@/lib/health'
+import { dayKey, formatDayRange, relativeDay, todayKey, daysBetween } from '@/lib/eventDates'
 import Link from 'next/link'
 import LoadError from '@/components/LoadError'
-import DialogKeyboard from '@/components/DialogKeyboard'
+import Dialog from '@/components/Dialog'
 import { projectLabel } from '@/lib/projectLabel'
 import { picOptions, canBePic } from '@/lib/projectPic'
 import { followEndDate } from '@/lib/followEndDate'
 import TeamChipsGrouped from '@/components/TeamChipsGrouped'
-import { AdjustmentsHorizontalIcon, XMarkIcon, PencilSquareIcon, TrashIcon, ArrowRightIcon, ArrowUpTrayIcon, PlusIcon } from '@heroicons/react/24/outline'
+import { XMarkIcon } from '@heroicons/react/24/outline'
 
 export default function ProjectsPage() {
   return (
@@ -35,6 +34,25 @@ function projectYear(p) {
   return Number.isNaN(t) ? null : new Date(t + 7 * 60 * 60 * 1000).getUTCFullYear()
 }
 
+const FINISHED_STATUSES = ['DONE', 'FAILED', 'CANCELED']
+const ALL = 'ALL'
+const stageName = s => STATUS_LABEL[s].split('/')[0]
+
+// Tanggal yang penting di tiap stage: submit saat pitching, hari event saat persiapan, dan seterusnya.
+function keyDate(p) {
+  const event = p.startDate || p.endDate
+  const byStage = {
+    HOLD: [['brief', p.briefDate], ['event', event]],
+    PITCHING: [['submit', p.submitDate], ['brief', p.briefDate]],
+    WAITING_PITCH_RESULT: [['submit', p.submitDate], ['brief', p.briefDate]],
+  }
+  const options = byStage[p.status] || [['event', event]]
+  const [kind, value] = options.find(([, v]) => v) || [options[0][0], null]
+  if (!value) return { kind, start: '', end: '' }
+  const start = dayKey(value)
+  return { kind, start, end: kind === 'event' && p.endDate ? dayKey(p.endDate) : start }
+}
+
 function ProjectsContent() {
   const { data: session, status } = useSession()
   const router = useRouter()
@@ -42,7 +60,11 @@ function ProjectsContent() {
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
-  const [filterStatus, setFilterStatus] = useState(searchParams.get('status') || '')
+  // Stage yang sedang dilihat; null sampai daftar pertama termuat (lihat efek di bawah).
+  const [stage, setStage] = useState(() => {
+    const s = searchParams.get('status')
+    return STATUS_PIPELINE.includes(s) ? s : searchParams.get('year') ? ALL : null
+  })
   const [filterCategory, setFilterCategory] = useState('')
   const [filterMonth, setFilterMonth] = useState('')
   // Filter tahun hanya datang dari Beranda (?year=2026), supaya daftar cocok dengan angka di Statistik Tim.
@@ -64,15 +86,9 @@ function ProjectsContent() {
   const [savingEdit, setSavingEdit] = useState(false)
   const [allUsers, setAllUsers] = useState([])
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
-  // Di HP, sentuhan pertama di kartu hanya memilih kartu; halaman project dibuka lewat tombol "Buka project".
-  const [selectedId, setSelectedId] = useState(null)
   // Isi form Edit cepat saat dibuka, untuk tahu apakah ada perubahan yang belum disimpan.
   const editInitial = useRef('')
-  // Panel filter di HP; di laptop filter tetap tampil di halaman.
   const [filterOpen, setFilterOpen] = useState(false)
-  // Grup status yang sedang terbuka. Diisi sekali setelah daftar pertama kali termuat.
-  const [openGroups, setOpenGroups] = useState(() => new Set())
-  const groupsInitialized = useRef(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -102,7 +118,6 @@ function ProjectsContent() {
 
   function resetFilters() {
     setSearch('')
-    setFilterStatus('')
     setFilterCategory('')
     setFilterMonth('')
     setFilterYear(null)
@@ -111,17 +126,8 @@ function ProjectsContent() {
     setShowPH(defaultShowPH)
   }
 
-  // Halaman di belakang panel filter tidak ikut ter-scroll selama panel terbuka.
-  useEffect(() => {
-    if (!filterOpen) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
-  }, [filterOpen])
-
   const fetchProjects = useCallback(() => {
     const params = new URLSearchParams()
-    if (filterStatus) params.set('status', filterStatus)
     if (filterCategory) params.set('category', filterCategory)
     if (search) params.set('search', search)
     setLoading(true)
@@ -131,7 +137,7 @@ function ProjectsContent() {
       .then(data => setProjects(Array.isArray(data) ? data : []))
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false))
-  }, [filterStatus, filterCategory, search])
+  }, [filterCategory, search])
 
   useEffect(() => { if (status === 'authenticated') fetchProjects() }, [status, fetchProjects])
 
@@ -158,6 +164,7 @@ function ProjectsContent() {
     const res = await fetch(`/api/projects/${id}`, { method: 'DELETE' })
     if (res.ok) {
       setConfirmDeleteId(null)
+      setEditId(null)
       setProjects(prev => prev.filter(x => x.id !== id))
     } else {
       const err = await res.json().catch(() => ({}))
@@ -166,7 +173,6 @@ function ProjectsContent() {
     }
   }
 
-  const FINISHED_STATUSES = ['DONE', 'FAILED', 'CANCELED']
   const BRIEFING_ORDER = ['PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING']
   function relevantDate(p) {
     switch (p.status) {
@@ -224,47 +230,25 @@ function ProjectsContent() {
 
   // Jumlah filter yang beda dari bawaan (divisi bawaan = divisi user sendiri), untuk angka di tombol Filter.
   const activeFilterCount = [
-    search.trim() !== '',
-    filterStatus !== '',
     filterCategory !== '',
     filterMonth !== '',
-    filterYear !== null,
     involvedOnly,
     divisionInitialized && (showEO !== defaultShowEO || showPH !== defaultShowPH),
   ].filter(Boolean).length
 
-  // Saat halaman dibuka dengan filter status (mis. dari chip status di Beranda): grup status itu langsung terbuka.
-  // Tanpa filter status: grup Pitching terbuka, atau Preparation kalau Pitching kosong. Grup lain tertutup.
-  useEffect(() => {
-    if (groupsInitialized.current || loading || loadError || !divisionInitialized || visibleProjects.length === 0) return
-    groupsInitialized.current = true
-    const statusGroup = filterStatus && STATUS_DISPLAY_GROUPS.find(g => g.statuses.includes(filterStatus))
-    if (statusGroup) {
-      setOpenGroups(new Set([statusGroup.key]))
-      return
-    }
-    const pitching = STATUS_DISPLAY_GROUPS.find(g => g.key === 'PITCHING')
-    const hasPitching = visibleProjects.some(p => pitching?.statuses.includes(p.status))
-    setOpenGroups(new Set([hasPitching ? 'PITCHING' : 'PREPARATION']))
-  }, [loading, loadError, divisionInitialized, visibleProjects, filterStatus])
+  const countOf = s => visibleProjects.filter(p => p.status === s).length
 
-  // Kalau filter status diganti lewat panel Filter, grup status yang dipilih ikut terbuka.
+  // Tanpa stage di alamat halaman: buka Pitching, atau Preparation kalau Pitching kosong, atau semua stage.
   useEffect(() => {
-    if (!groupsInitialized.current || !filterStatus) return
-    const statusGroup = STATUS_DISPLAY_GROUPS.find(g => g.statuses.includes(filterStatus))
-    if (!statusGroup) return
-    setOpenGroups(prev => (prev.has(statusGroup.key) ? prev : new Set(prev).add(statusGroup.key)))
-  }, [filterStatus])
+    if (stage || loading || loadError || !divisionInitialized || visibleProjects.length === 0) return
+    setStage(['PITCHING', 'PREPARATION'].find(s => countOf(s) > 0) || ALL)
+  }, [stage, loading, loadError, divisionInitialized, visibleProjects])
 
-  function onGroupToggle(key, isOpen) {
-    setOpenGroups(prev => {
-      if (prev.has(key) === isOpen) return prev
-      const next = new Set(prev)
-      if (isOpen) next.add(key)
-      else next.delete(key)
-      return next
-    })
-  }
+  const pipeline = showPH ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE
+  const stageList = STATUS_PIPELINE.filter(s => pipeline.includes(s) || countOf(s) > 0 || s === stage)
+  const currentStage = stage || ALL
+  const shownStages = currentStage === ALL ? stageList.filter(s => countOf(s) > 0) : [currentStage]
+  const today = todayKey()
 
   const downloadProjectTemplate = async () => {
     const XLSX = await import('xlsx')
@@ -366,9 +350,7 @@ function ProjectsContent() {
   // Urutan anggota tim tidak dihitung sebagai perubahan.
   const editSnapshot = (f) => JSON.stringify({ ...f, memberIds: [...(f.memberIds || [])].sort() })
 
-  const openQuickEdit = (e, p) => {
-    e.preventDefault()
-    e.stopPropagation()
+  const openQuickEdit = (p) => {
     const form = {
       division: p.division || 'EVENT',
       status: p.status,
@@ -383,41 +365,13 @@ function ProjectsContent() {
     setEditForm(form)
   }
 
-  // Hanya satu kartu yang terbuka. Sebelum menutup form Edit cepat yang isinya sudah diubah, tanya dulu.
-  const canCloseEdit = () => {
-    if (!editId || editSnapshot(editForm) === editInitial.current) return true
-    const name = projects.find(x => x.id === editId)?.name || 'project ini'
-    return window.confirm(`Perubahan di "${name}" belum disimpan. Tutup tanpa menyimpan?`)
-  }
-
-  // Kalau kartu di atasnya baru tertutup, kartu yang diketuk bisa bergeser ke atas layar. Gulir supaya judulnya terlihat.
-  const scrollCardIntoView = (id) => {
-    requestAnimationFrame(() => {
-      const el = document.getElementById(`project-card-${id}`)
-      if (!el) return
-      const top = el.getBoundingClientRect().top
-      if (top < 176 || top > window.innerHeight - 160) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
-    })
-  }
-
-  // Sentuhan di teks kartu (HP): buka kartu ini dan tutup kartu lain, atau tutup kalau sudah terbuka.
-  const toggleCard = (id) => {
-    if (!canCloseEdit()) return
+  const closeEdit = () => {
+    if (editSnapshot(editForm) !== editInitial.current) {
+      const name = projects.find(x => x.id === editId)?.name || 'project ini'
+      if (!window.confirm(`Perubahan di "${name}" belum disimpan. Tutup tanpa menyimpan?`)) return
+    }
     setEditId(null)
     setConfirmDeleteId(null)
-    if (selectedId === id) { setSelectedId(null); return }
-    setSelectedId(id)
-    scrollCardIntoView(id)
-  }
-
-  const toggleQuickEdit = (e, p) => {
-    e.stopPropagation()
-    if (!canCloseEdit()) return
-    if (editId === p.id) { setEditId(null); return }
-    openQuickEdit(e, p)
-    setSelectedId(p.id)
-    setConfirmDeleteId(null)
-    scrollCardIntoView(p.id)
   }
 
   // PIC mengikuti divisi: yang tidak cocok dengan divisi baru dikosongkan. Kembali ke divisi semula
@@ -439,7 +393,6 @@ function ProjectsContent() {
 
   const saveQuickEdit = async (e, id) => {
     e.preventDefault()
-    e.stopPropagation()
     setSavingEdit(true)
     const res = await fetch(`/api/projects/${id}`, {
       method: 'PATCH',
@@ -464,173 +417,105 @@ function ProjectsContent() {
     }
   }
 
-  const searchField = (
-    <input
-      className="input flex-1"
-      aria-label="Cari nama project"
-      placeholder="Cari nama project..."
-      value={search}
-      onChange={e => setSearch(e.target.value)}
-    />
-  )
-  const statusField = (
-    <select aria-label="Status" className="select lg:w-44 transition-shadow focus:shadow-sm" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-      <option value="">Semua Status</option>
-      {(showPH && !showEO ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE).map(s => (
-        <option key={s} value={s}>{STATUS_LABEL[s]}</option>
-      ))}
-    </select>
-  )
-  const categoryField = (
-    <select aria-label="Kategori" className="select lg:w-44 transition-shadow focus:shadow-sm" value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
-      <option value="">Semua Kategori</option>
-      {Object.entries(CATEGORY_LABEL)
-        .filter(([k]) => {
-          if (showEO && !showPH) return EO_CATEGORIES.includes(k)
-          if (showPH && !showEO) return PH_CATEGORIES.includes(k)
-          return true
-        })
-        .map(([k, v]) => (
-          <option key={k} value={k}>{v}</option>
-        ))}
-    </select>
-  )
-  const monthField = (
-    <input
-      type="month"
-      aria-label="Bulan pelaksanaan"
-      className="input w-40 transition-shadow focus:shadow-sm"
-      value={filterMonth}
-      onChange={e => setFilterMonth(e.target.value)}
-      title="Filter berdasarkan bulan pelaksanaan project"
-    />
-  )
-  const monthFieldMobile = (
-    <input
-      type="month"
-      id="filter-bulan-hp"
-      className="input w-full min-h-[42px] transition-shadow focus:shadow-sm"
-      value={filterMonth}
-      onChange={e => setFilterMonth(e.target.value)}
-      title="Filter berdasarkan bulan pelaksanaan project"
-    />
-  )
-  const divisionChips = (
-    <>
-      <span className="text-xs text-gray-500 mr-1">Divisi:</span>
-      <button
-        type="button"
-        onClick={() => setShowEO(v => !v)}
-        className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 ${showEO ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
-      >
-        {showEO && '✓'} EO
-      </button>
-      <button
-        type="button"
-        onClick={() => setShowPH(v => !v)}
-        className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 ${showPH ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
-      >
-        {showPH && '✓'} PH
-      </button>
-      <span className="text-xs text-gray-500 ml-3 mr-1">|</span>
-      <button
-        type="button"
-        onClick={() => setInvolvedOnly(v => !v)}
-        className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 ${involvedOnly ? 'bg-brand text-white border-brand' : 'bg-gray-50 text-gray-500 border-gray-200'}`}
-      >
-        {involvedOnly && '✓'} Project Saya
-      </button>
-    </>
+  const editing = projects.find(p => p.id === editId)
+  const toggleClass = on => clsx(
+    'min-h-[44px] px-4 rounded-xl border text-sm font-semibold transition-colors',
+    on ? 'bg-brand text-white border-brand' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
   )
 
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-6 sm:py-6 space-y-4">
 
-        {/* Header Projects: judul, jumlah, dan aksi dalam satu blok. Di HP menempel di bawah header saat di-scroll. */}
-        <div className="sticky lg:static z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-2 lg:mx-0 lg:px-0 lg:py-0 bg-surface flex items-center justify-between gap-3"
-          style={{ top: 'calc(3rem + env(safe-area-inset-top))' }}>
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold leading-tight text-gray-900">Projects</h1>
-            <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-xs text-gray-500 truncate">{visibleProjects.length} project<span className="hidden sm:inline"> ditemukan</span></p>
-            {filterYear && (
-              <button
-                type="button"
-                onClick={() => setFilterYear(null)}
-                aria-label={`Hapus filter tahun ${filterYear}`}
-                className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white border border-gray-300 text-xs font-medium text-gray-700 active:bg-gray-100"
-              >
-                Tahun {filterYear}
-                <XMarkIcon className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="mr-auto text-2xl sm:text-[1.75rem] font-extrabold leading-tight tracking-tight text-gray-900">Projects</h1>
+            <input
+              type="search"
+              className="input order-last sm:order-none basis-full sm:basis-64 min-h-[44px]"
+              aria-label="Cari nama project atau client"
+              placeholder="Cari project atau client"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+            <button type="button" onClick={() => setFilterOpen(true)} aria-haspopup="dialog" className="btn-secondary min-h-[44px]">
+              Filter{activeFilterCount > 0 && ` (${activeFilterCount})`}
+            </button>
+            {isManager && (
+              <div className="relative">
+                <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
+                <button type="button" onClick={() => setMoreOpen(v => !v)} disabled={importing} aria-expanded={moreOpen} className="btn-secondary min-h-[44px] disabled:opacity-50">
+                  {importing ? 'Mengunggah...' : 'Import'}
+                </button>
+                {moreOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} aria-hidden="true" />
+                    <div className="absolute right-0 top-full mt-1 z-40 w-52 rounded-xl border border-gray-200 bg-white p-1 shadow-lg">
+                      <button type="button" onClick={() => { setMoreOpen(false); fileInputRef.current?.click() }} className="w-full min-h-[44px] px-3 rounded-lg text-left text-sm text-gray-700 hover:bg-gray-50">
+                        Pilih file Excel
+                      </button>
+                      <button type="button" onClick={() => { setMoreOpen(false); downloadProjectTemplate() }} className="w-full min-h-[44px] px-3 rounded-lg text-left text-sm text-gray-700 hover:bg-gray-50">
+                        Unduh template
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             )}
-            </div>
+            {isManager && (
+              <Link href="/projects/new" aria-label="Project baru" className="btn-primary min-h-[44px] inline-flex items-center">
+                <span className="hidden sm:inline">Project baru</span><span className="sm:hidden">Baru</span>
+              </Link>
+            )}
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-          {isManager && (
-            <Link href="/projects/new" aria-label="Project baru"
-              className="inline-flex items-center gap-1 h-10 px-3 rounded-full bg-brand text-white text-sm font-semibold shadow-sm hover:bg-brand-700 active:bg-brand-700">
-              <PlusIcon className="w-4 h-4" aria-hidden="true" />
-              <span><span className="hidden sm:inline">Project </span>Baru</span>
-            </Link>
+
+          {filterYear && (
+            <button
+              type="button"
+              onClick={() => setFilterYear(null)}
+              aria-label={`Hapus filter tahun ${filterYear}`}
+              className="mt-3 inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Tahun {filterYear}
+              <XMarkIcon className="w-4 h-4" aria-hidden="true" />
+            </button>
           )}
-          {/* Unduh Template dan Import Project jarang dipakai: disimpan di balik ikon ini. */}
-          {isManager && (
-            <div className="relative">
-              <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
-              <button
-                type="button"
-                onClick={() => setMoreOpen(v => !v)}
-                disabled={importing}
-                aria-haspopup="menu"
-                aria-expanded={moreOpen}
-                aria-label={importing ? 'Mengunggah project' : 'Import project dari Excel'}
-                title="Import project"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-gray-300 text-gray-600 shadow-sm hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ArrowUpTrayIcon className={`w-5 h-5 ${importing ? 'animate-pulse' : ''}`} aria-hidden="true" />
-              </button>
-              {moreOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} aria-hidden="true" />
-                  <div role="menu" className="absolute right-0 top-full mt-1 z-50 w-52 rounded-xl border border-gray-200 bg-white py-1 shadow-lg">
-                    <button role="menuitem" type="button"
-                      onClick={() => { setMoreOpen(false); fileInputRef.current?.click() }}
-                      className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
-                      Import Project
-                    </button>
-                    <button role="menuitem" type="button"
-                      onClick={() => { setMoreOpen(false); downloadProjectTemplate() }}
-                      className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
-                      Unduh Template
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => setFilterOpen(true)}
-            aria-haspopup="dialog"
-            aria-label={activeFilterCount > 0 ? `Filter, ${activeFilterCount} aktif` : 'Filter'}
-            className="lg:hidden relative inline-flex items-center gap-1.5 h-10 px-3 rounded-full bg-white border border-brand text-brand text-sm font-semibold shadow-sm active:bg-brand-50"
+
+          {/* Di HP stage yang kosong disembunyikan supaya daftar project lebih cepat terlihat. */}
+          <div
+            role="group"
+            aria-label="Pilih stage"
+            className="mt-4 grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-[repeat(var(--stages),minmax(0,1fr))] gap-x-1.5"
+            style={{ '--stages': stageList.length + 1 }}
           >
-            <AdjustmentsHorizontalIcon className="w-5 h-5" aria-hidden="true" />
-            Filter
-            {activeFilterCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center" aria-hidden="true">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
+            {[ALL, ...stageList].map(s => {
+              const on = s === currentStage
+              const count = s === ALL ? visibleProjects.length : countOf(s)
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setStage(s)}
+                  aria-pressed={on}
+                  className={clsx(
+                    'min-h-[60px] lg:min-h-[72px] px-2 pt-1 pb-2 flex-col justify-start text-left border-b-[3px] rounded-t-lg transition-colors hover:bg-brand-50',
+                    count === 0 && !on ? 'hidden sm:flex' : 'flex',
+                    on ? 'border-brand-600 text-brand-700' : clsx('border-transparent', count ? 'text-gray-700' : 'text-gray-500')
+                  )}
+                >
+                  <span className="text-xl font-extrabold leading-tight tabular-nums">{loading && projects.length === 0 ? '–' : count}</span>
+                  <span className={clsx('text-[13px] leading-tight', on ? 'font-bold' : 'font-medium')}>{s === ALL ? 'Semua' : stageName(s)}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
+      </header>
 
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-7">
         {importResult && (
-          <div className={`card p-3 text-sm ${importResult.error ? 'border-l-4 border-red-400 text-red-600' : 'border-l-4 border-green-400 text-green-700'}`}>
+          <div role="status" className={clsx('card p-4 text-sm', importResult.error ? 'text-red-700' : 'text-green-800')}>
             {importResult.error ? importResult.error : (
               <>
                 Berhasil mengimpor {importResult.imported} project{importResult.skipped > 0 && `, ${importResult.skipped} dilewati`}.
@@ -644,255 +529,227 @@ function ProjectsContent() {
           </div>
         )}
 
-        {/* Filter tampil di halaman hanya di laptop; di HP dibuka lewat tombol Filter. */}
-        <div className="hidden lg:block card p-4">
-          <div className="flex flex-row gap-3">
-            {searchField}
-            {statusField}
-            {categoryField}
-            <div className="flex items-center gap-2">
-              {monthField}
-              {filterMonth && (
-                <button aria-label="Hapus filter bulan" type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-400 hover:text-red-500 px-1 shrink-0">
-                  ✕
-                </button>
-              )}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-100">
-            {divisionChips}
-          </div>
-        </div>
+        {loading && projects.length === 0 && <p className="text-center py-12 text-gray-500 text-sm">Memuat project...</p>}
+        {!loading && loadError && <div className="card"><LoadError what="daftar project" onRetry={fetchProjects} /></div>}
 
-        {filterOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <div className="absolute inset-0 bg-ink/40" onClick={() => setFilterOpen(false)} aria-hidden="true" />
-            <div role="dialog" aria-modal="true" aria-labelledby="filter-project-title"
-              className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto overscroll-contain rounded-t-2xl bg-white shadow-xl"
-              style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
-              <DialogKeyboard onClose={() => setFilterOpen(false)} />
-              <div className="w-10 h-1 rounded-full bg-gray-300 mx-auto mt-2" aria-hidden="true" />
-              <div className="flex items-center justify-between px-4 pt-1 pb-2">
-                <h2 id="filter-project-title" className="text-base font-bold text-gray-900">Filter project</h2>
-                <button type="button" onClick={() => setFilterOpen(false)} aria-label="Tutup"
-                  className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-100">
-                  <XMarkIcon className="w-5 h-5" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="px-4 space-y-3">
-                {searchField}
-                {statusField}
-                {categoryField}
-                <div>
-                  <label htmlFor="filter-bulan-hp" className="label">Bulan pelaksanaan</label>
-                  <div className="flex items-center gap-2">
-                    {monthFieldMobile}
-                    {filterMonth && (
-                      <button type="button" onClick={() => setFilterMonth('')} className="text-xs text-gray-500 hover:text-red-500 px-2 h-10 shrink-0">
-                        Hapus
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {divisionChips}
-                </div>
-                <div className="flex gap-2 pt-2">
-                  <button type="button" onClick={resetFilters}
-                    className="flex-1 h-11 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50">
-                    Reset
-                  </button>
-                  <button type="button" onClick={() => setFilterOpen(false)} className="btn-primary flex-[2] h-11">
-                    Lihat {visibleProjects.length} project
-                  </button>
-                </div>
-              </div>
-            </div>
+        {!loadError && !(loading && projects.length === 0) && shownStages.every(s => countOf(s) === 0) && (
+          <div className="py-10 text-sm text-gray-600">
+            <p>{currentStage === ALL || visibleProjects.length === 0 ? 'Tidak ada project yang cocok.' : `Tidak ada project di ${stageName(currentStage)}.`}</p>
+            {visibleProjects.length > 0 ? (
+              <button type="button" onClick={() => setStage(ALL)} className="mt-2 min-h-[44px] font-semibold text-brand-600 hover:underline">Lihat semua stage ({visibleProjects.length})</button>
+            ) : (search || activeFilterCount > 0 || filterYear) ? (
+              <button type="button" onClick={resetFilters} className="mt-2 min-h-[44px] font-semibold text-brand-600 hover:underline">Hapus pencarian dan filter</button>
+            ) : null}
           </div>
         )}
 
-        <div className="space-y-2">
-          {loading && <div className="text-center py-12 text-gray-400 text-sm">Memuat project...</div>}
-          {!loading && loadError && <div className="card"><LoadError what="daftar project" onRetry={fetchProjects} /></div>}
-          {!loading && !loadError && visibleProjects.length === 0 && (
-            <div className="text-center py-12 text-gray-400 text-sm">Tidak ada project</div>
-          )}
-          {!loading && visibleProjects.length > 0 && STATUS_DISPLAY_GROUPS.map(grp => {
-            const group = visibleProjects.filter(p => grp.statuses.includes(p.status))
-            if (group.length === 0) return null
+        {!loadError && shownStages.map(s => {
+          const rows = visibleProjects.filter(p => p.status === s)
+          if (rows.length === 0) return null
+          // Project yang sudah selesai bisa ratusan: di "Semua" cukup jumlahnya, kecuali sedang mencari.
+          if (currentStage === ALL && FINISHED_STATUSES.includes(s) && !search.trim()) {
             return (
-            <details key={grp.key} open={openGroups.has(grp.key)} onToggle={e => onGroupToggle(grp.key, e.currentTarget.open)} className="group rounded-xl overflow-hidden border border-gray-100">
-              <summary className={clsx('px-4 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none list-none', grp.color)}>
-                <span className="flex items-center gap-2 text-sm font-bold">
-                  {grp.label}
-                  <span className="text-xs font-normal opacity-80">({group.length})</span>
-                </span>
-                <span className="text-xs group-open:rotate-180 transition-transform">▼</span>
-              </summary>
-              <div className="space-y-2 p-2 bg-gray-50">
-          {group.map(p => (
-            <div key={p.id} id={`project-card-${p.id}`} className={clsx('card scroll-mt-44 flex flex-col gap-3 p-4 hover:shadow-sm hover:border-brand-200 transition-all duration-200', selectedId === p.id && 'max-lg:ring-2 max-lg:ring-brand max-lg:border-brand')}>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <Link
-                  href={`/projects/${p.id}`}
-                  onClick={(e) => {
-                    if (window.matchMedia('(min-width: 1024px)').matches) return
-                    e.preventDefault()
-                    toggleCard(p.id)
-                  }}
-                  className="flex-1 min-w-0 block hover:-translate-y-0.5 transition-transform"
-                >
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-xs text-gray-400 font-mono">{CATEGORY_LABEL[p.category] || p.category?.replace(/_/g, ' ')}</span>
-                    {p.recommendation === 'PRIORITIZE' && <span className="text-xs font-semibold text-red-700">Prioritas</span>}
-                    {p.recommendation === 'EVALUATE' && <span className="text-xs">⚠</span>}
-                    {p.health && p.health.level !== 'gray' && p.health.level !== 'green' && (
-                      <span
-                        className={`flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full font-medium ${p.health.level === 'red' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}`}
-                        title={p.health.reasons.join(' · ')}
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${HEALTH_DOT[p.health.level]}`} />
-                        {HEALTH_LABEL[p.health.level]}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm font-semibold text-gray-900 truncate">{projectLabel(p)}</p>
-                  <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 flex-wrap">
-                    <span>PIC: {p.pic?.name || '-'}</span>
-                    <span>· {p.division === 'PH' ? 'PH' : 'EO'}</span>
-                    {p.startDate && <span>· {new Date(p.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
-                    {p.members?.length > 0 && <span>· {p.members.length} anggota</span>}
-                  </div>
-                </Link>
-                <div className="flex items-center gap-2 shrink-0">
-                  {p.pitchResult === 'WIN' && p.status === 'FAILED' && (
-                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold" title="Status tidak sinkron: Pitch menang tapi project berstatus Failed">⚠ Cek Status</span>
-                  )}
-                  {/* Badge status individual — penting saat 1 group menampung >1 status */}
-                  <span className={clsx('text-xs px-2 py-0.5 rounded-full font-medium', STATUS_GROUP_COLOR[p.status])}>
-                    {STATUS_LABEL[p.status]}
-                  </span>
-                  {p.pitchResult && (
-                    <span className="text-xs text-gray-400 flex items-center gap-1">
-                      Pitch: <PitchResultBadge result={p.pitchResult} />
-                    </span>
-                  )}
-                  {canQuickEdit && (
-                    <button
-                      onClick={(e) => toggleQuickEdit(e, p)}
-                      title="Edit cepat"
-                      aria-expanded={editId === p.id}
-                      className="inline-flex items-center gap-1 text-xs min-h-[32px] px-2.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-brand-600"
-                    >
-                      <PencilSquareIcon className="w-4 h-4" aria-hidden="true" />
-                      Edit
-                    </button>
-                  )}
-                  {canDelete && (
-                    confirmDeleteId === p.id ? (
-                      <span className="inline-flex items-center gap-1">
-                        <button
-                          onClick={(e) => { e.stopPropagation(); deleteProject(p.id) }}
-                          className="text-xs px-2 py-1 rounded-md bg-red-600 text-white"
-                        >Hapus</button>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(null) }}
-                          className="text-xs px-2 py-1 rounded-md border border-gray-200 text-gray-500"
-                        >Batal</button>
-                      </span>
-                    ) : (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(p.id) }}
-                        title="Hapus project"
-                        className="inline-flex items-center gap-1 text-xs min-h-[32px] px-2.5 rounded-md border border-gray-200 text-gray-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
-                      >
-                        <TrashIcon className="w-4 h-4" aria-hidden="true" />
-                        Hapus
-                      </button>
-                    )
-                  )}
-                </div>
+              <section key={s} className="flex flex-wrap items-center gap-x-3">
+                <h2 className="text-lg font-bold text-gray-900">{stageName(s)}</h2>
+                <button type="button" onClick={() => { setStage(s); window.scrollTo({ top: 0 }) }} className="min-h-[44px] text-sm font-semibold text-brand-600 hover:underline">Lihat {rows.length} project</button>
+              </section>
+            )
+          }
+          const alerts = rows.filter(p => ['red', 'yellow'].includes(p.health?.level)).length
+          return (
+            <section key={s} aria-labelledby={`stage-${s}`}>
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <h2 id={`stage-${s}`} className="text-lg font-bold text-gray-900">{stageName(s)}</h2>
+                <p className="text-sm text-gray-500">
+                  {rows.length} project{rows.length > 1 && !FINISHED_STATUSES.includes(s) && ', tanggal paling awal di atas'}{alerts > 0 && `. ${alerts} perlu perhatian`}
+                </p>
               </div>
+              <ul className="card mt-3 overflow-hidden divide-y divide-gray-100">
+                {rows.map(p => (
+                  <ProjectRow key={p.id} project={p} today={today} showDivision={showEO && showPH} onEdit={canQuickEdit ? () => openQuickEdit(p) : null} />
+                ))}
+              </ul>
+            </section>
+          )
+        })}
+      </main>
 
-              {selectedId === p.id && editId !== p.id && (
-                <div className="lg:hidden border-t border-gray-100 pt-3">
-                  <Link href={`/projects/${p.id}`} className="btn-primary w-full h-11 inline-flex items-center justify-center gap-2">
-                    Buka project
-                    <ArrowRightIcon className="w-4 h-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              )}
+      {filterOpen && (
+        <Dialog
+          title="Filter project"
+          onClose={() => setFilterOpen(false)}
+          footer={
+            <>
+              <button type="button" onClick={resetFilters} className="mr-auto min-h-[44px] text-sm font-semibold text-gray-600 hover:underline">Reset</button>
+              <button type="button" onClick={() => setFilterOpen(false)} className="btn-primary min-h-[44px]">Lihat {visibleProjects.length} project</button>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="filter-kategori" className="label">Kategori</label>
+              <select id="filter-kategori" className="select min-h-[44px]" value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
+                <option value="">Semua kategori</option>
+                {Object.entries(CATEGORY_LABEL)
+                  .filter(([k]) => {
+                    if (showEO && !showPH) return EO_CATEGORIES.includes(k)
+                    if (showPH && !showEO) return PH_CATEGORIES.includes(k)
+                    return true
+                  })
+                  .map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="filter-bulan" className="label">Bulan pelaksanaan</label>
+              <div className="flex items-center gap-2">
+                <input id="filter-bulan" type="month" className="input min-h-[44px]" value={filterMonth} onChange={e => setFilterMonth(e.target.value)} />
+                {filterMonth && <button type="button" onClick={() => setFilterMonth('')} className="min-h-[44px] px-2 text-sm font-semibold text-gray-600 hover:underline shrink-0">Hapus</button>}
+              </div>
+            </div>
+            <div role="group" aria-labelledby="filter-divisi">
+              <p id="filter-divisi" className="label">Divisi</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" aria-pressed={showEO} onClick={() => setShowEO(v => !v)} className={toggleClass(showEO)}>EO</button>
+                <button type="button" aria-pressed={showPH} onClick={() => setShowPH(v => !v)} className={toggleClass(showPH)}>PH</button>
+              </div>
+            </div>
+            <label className="flex items-center gap-3 min-h-[44px] text-sm font-medium text-gray-800">
+              <input type="checkbox" className="w-5 h-5 accent-brand" checked={involvedOnly} onChange={e => setInvolvedOnly(e.target.checked)} />
+              Hanya project saya
+            </label>
+          </div>
+        </Dialog>
+      )}
 
-              {editId === p.id && (
-                <div className="border-t border-gray-100 pt-3 space-y-3">
-                  {/* Baris 1: Divisi + Status */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="label">Divisi</label>
-                      <select aria-label="Divisi" className="select text-sm" value={editForm.division} onChange={e => changeEditDivision(e.target.value, p)}>
-                        <option value="EVENT">EO (Event)</option>
-                        <option value="PH">PH (Production House)</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="label">Status</label>
-                      <select aria-label="Status" className="select text-sm" value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}>
-                        {(editForm.division === 'PH' ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE).map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-                      </select>
-                    </div>
-                  </div>
-                  {/* Baris 2: Tanggal. Di HP: Brief sebaris sendiri, Mulai dan Selesai berdampingan. */}
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    <div className="col-span-2 sm:col-span-1">
-                      <label className="label">Tgl Brief</label>
-                      <input aria-label="Tgl Brief" type="date" className="input text-sm" value={editForm.briefDate} onChange={e => setEditForm(f => ({ ...f, briefDate: e.target.value }))} />
-                    </div>
-                    <div>
-                      <label className="label">Tgl Mulai</label>
-                      <input aria-label="Tgl Mulai" type="date" className="input text-sm disabled:bg-gray-100 disabled:text-gray-500" disabled={p._count?.projectDates > 0} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
-                    </div>
-                    <div>
-                      <label className="label">Tgl Selesai</label>
-                      <input aria-label="Tgl Selesai" type="date" className="input text-sm disabled:bg-gray-100 disabled:text-gray-500" disabled={p._count?.projectDates > 0} min={editForm.startDate || undefined} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
-                    </div>
-                    {p._count?.projectDates > 0 && (
-                      <p className="col-span-2 sm:col-span-3 -mt-1 text-xs text-gray-500">
-                        Tanggal mengikuti Tanggal Pelaksanaan.{' '}
-                        <Link href={`/projects/${p.id}`} className="text-brand-700 underline">Ubah di halaman project</Link>
-                      </p>
-                    )}
-                  </div>
-                  {/* Baris 3: PIC */}
-                  <div>
-                    <label className="label">PIC / Project Manager</label>
-                    <select aria-label="PIC / Project Manager" className="select text-sm" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
-                      <option value="">Belum ada PIC</option>
-                      {picOptions(allUsers, editForm.division, editForm.division === (p.division || 'EVENT') ? p.pic : null).map(u => (
-                        <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>
-                      ))}
-                    </select>
-                  </div>
-                  {/* Baris 4: Anggota Tim */}
-                  <div>
-                    <label className="label">Anggota Tim</label>
-                    <TeamChipsGrouped users={allUsers} selectedIds={editForm.memberIds || []} onToggle={toggleEditMember} />
-                  </div>
-                  <div className="flex items-center gap-2 pt-1">
-                    <button onClick={(e) => saveQuickEdit(e, p.id)} disabled={savingEdit} className="btn-primary text-sm">
-                      {savingEdit ? 'Menyimpan...' : 'Simpan'}
-                    </button>
-                    <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditId(null) }} className="text-sm text-gray-400 hover:underline">Batal</button>
-                  </div>
-                </div>
+      {editing && (
+        <Dialog
+          title={`Edit ${projectLabel(editing)}`}
+          wide
+          onClose={closeEdit}
+          footer={confirmDeleteId === editing.id ? (
+            <>
+              <p className="mr-auto text-sm font-medium text-gray-800">Hapus project ini? Tidak bisa dibatalkan.</p>
+              <button type="button" onClick={() => setConfirmDeleteId(null)} className="btn-secondary min-h-[44px]">Batal</button>
+              <button type="button" onClick={() => deleteProject(editing.id)} className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white bg-red-700 hover:bg-red-800">Ya, hapus</button>
+            </>
+          ) : (
+            <>
+              {canDelete && <button type="button" onClick={() => setConfirmDeleteId(editing.id)} className="mr-auto min-h-[44px] text-sm font-semibold text-red-700 hover:underline">Hapus project</button>}
+              <button type="button" onClick={closeEdit} className="btn-secondary min-h-[44px]">Batal</button>
+              <button type="submit" form="form-edit-cepat" disabled={savingEdit} className="btn-primary min-h-[44px]">{savingEdit ? 'Menyimpan...' : 'Simpan'}</button>
+            </>
+          )}
+        >
+          <form id="form-edit-cepat" onSubmit={e => saveQuickEdit(e, editing.id)} className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="cepat-divisi" className="label">Divisi</label>
+                <select id="cepat-divisi" className="select" value={editForm.division} onChange={e => changeEditDivision(e.target.value, editing)}>
+                  <option value="EVENT">EO (Event)</option>
+                  <option value="PH">PH (Production House)</option>
+                  {!['EVENT', 'PH'].includes(editForm.division) && <option value={editForm.division}>{editForm.division}</option>}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="cepat-stage" className="label">Stage</label>
+                <select id="cepat-stage" className="select" value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}>
+                  {STATUS_PIPELINE.filter(x => (editForm.division === 'PH' ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE).includes(x) || x === editForm.status).map(x => <option key={x} value={x}>{STATUS_LABEL[x]}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="col-span-2 sm:col-span-1">
+                <label htmlFor="cepat-brief" className="label">Tanggal brief</label>
+                <input id="cepat-brief" type="date" className="input" value={editForm.briefDate} onChange={e => setEditForm(f => ({ ...f, briefDate: e.target.value }))} />
+              </div>
+              <div>
+                <label htmlFor="cepat-mulai" className="label">Tanggal mulai</label>
+                <input id="cepat-mulai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={editing._count?.projectDates > 0} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
+              </div>
+              <div>
+                <label htmlFor="cepat-selesai" className="label">Tanggal selesai</label>
+                <input id="cepat-selesai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={editing._count?.projectDates > 0} min={editForm.startDate || undefined} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
+              </div>
+              {editing._count?.projectDates > 0 && (
+                <p className="col-span-2 sm:col-span-3 text-sm text-gray-500">
+                  Tanggal mengikuti Jadwal pelaksanaan. <Link href={`/projects/${editing.id}`} className="text-brand-700 underline">Ubah di halaman project</Link>
+                </p>
               )}
             </div>
-          ))}
-              </div>
-            </details>
-          )})}
-        </div>
-
-      </main>
+            <div>
+              <label htmlFor="cepat-pic" className="label">PIC / Project Manager</label>
+              <select id="cepat-pic" className="select" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
+                <option value="">Belum ada PIC</option>
+                {picOptions(allUsers, editForm.division, editForm.division === (editing.division || 'EVENT') ? editing.pic : null).map(u => <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>)}
+              </select>
+            </div>
+            <div>
+              <p className="label">Anggota tim</p>
+              <TeamChipsGrouped users={allUsers} selectedIds={editForm.memberIds || []} onToggle={toggleEditMember} />
+            </div>
+          </form>
+        </Dialog>
+      )}
     </div>
+  )
+}
+
+function ProjectRow({ project: p, today, showDivision, onEdit }) {
+  const { kind, start, end } = keyDate(p)
+  const overdue = p.health?.overdueCount || 0
+  const critical = p.health?.level === 'red'
+  const eventSoon = critical && p.health?.daysToEvent != null
+  const total = p._count?.tasks || 0
+  const done = p.doneTasks || 0
+  const relative = start ? relativeDay(start, end, today) : ''
+  // Tanggal yang jauh dari hari ini diberi tahun supaya tidak dikira tahun berjalan.
+  const withYear = !!start && Math.abs(daysBetween(today, start)) > 180
+  const pic = p.pic?.name || 'Belum ada PIC'
+  const taskText = total > 0 ? `${done}/${total} tugas` : 'Belum ada tugas'
+
+  const details = [
+    CATEGORY_LABEL[p.category] || p.category?.replace(/_/g, ' '),
+    showDivision && (p.division === 'PH' ? 'PH' : 'EO'),
+    p.pitchResult && `pitch ${{ WIN: 'menang', LOSE: 'kalah', NOT_FINAL: 'belum final' }[p.pitchResult]}`,
+    p.recommendation === 'PRIORITIZE' && 'prioritas',
+    p.recommendation === 'EVALUATE' && 'perlu evaluasi',
+  ].filter(Boolean).join(', ')
+
+  return (
+    <li className="relative grid grid-cols-[5.5rem_minmax(0,1fr)_auto] lg:grid-cols-[9rem_minmax(0,1fr)_8rem_9.5rem_3.5rem] items-center gap-x-3 lg:gap-x-5 px-4 lg:px-5 py-3.5 hover:bg-brand-50 transition-colors">
+      <div>
+        <p className={clsx('text-base lg:text-lg font-extrabold leading-tight tracking-tight', start ? 'text-gray-900' : 'text-gray-500')}>
+          {start ? formatDayRange(start, end, { month: 'short', year: withYear }) : 'Belum ada'}
+        </p>
+        <p className={clsx('mt-0.5 text-[13px] leading-tight', eventSoon ? 'font-bold text-red-700' : relative === 'hari ini' ? 'font-bold text-brand-700' : 'font-medium text-gray-500')}>
+          {start ? `${kind === 'event' ? '' : `${kind} `}${relative}` : `tanggal ${kind}`}
+        </p>
+      </div>
+      <div className="min-w-0">
+        <Link href={`/projects/${p.id}`} className="text-[15px] font-semibold leading-snug text-gray-900 break-words after:absolute after:inset-0">
+          {projectLabel(p)}
+        </Link>
+        <p className="mt-0.5 text-[13px] text-gray-500">
+          {details}
+          {overdue > 0 && <>, <span className={clsx('font-semibold', critical ? 'text-red-700' : 'text-amber-800')}>{overdue} tugas lewat deadline</span></>}
+          {p.pitchResult === 'WIN' && p.status === 'FAILED' && <>, <span className="font-semibold text-amber-800">cek stage: pitch menang tapi Failed</span></>}
+        </p>
+        <p className="lg:hidden mt-0.5 text-[13px] text-gray-500">{pic}, {taskText.toLowerCase()}</p>
+      </div>
+      <p className="hidden lg:block text-sm text-gray-700 break-words">{pic}</p>
+      <div className="hidden lg:block">
+        <p className={clsx('text-[13px] tabular-nums', total > 0 ? 'text-gray-700' : 'text-gray-500')}>{taskText}</p>
+        {total > 0 && (
+          <div className="mt-1.5 h-1 rounded-full bg-gray-200" aria-hidden="true">
+            <div className="h-1 rounded-full bg-brand-500" style={{ width: `${Math.round((done / total) * 100)}%` }} />
+          </div>
+        )}
+      </div>
+      {onEdit && (
+        <button type="button" onClick={onEdit} aria-label={`Edit ${projectLabel(p)}`} className="relative z-10 min-h-[44px] px-2.5 rounded-lg text-sm font-semibold text-brand-600 hover:bg-brand-100">
+          Edit
+        </button>
+      )}
+    </li>
   )
 }

@@ -104,3 +104,19 @@ const ROLE_STYLE = {
 export function roleStyle(role) {
   return ROLE_STYLE[role] || null
 }
+
+/**
+ * Kelompok untuk tab Tim (detail project), dengan urutan yang sama seperti sortProjectTeam:
+ * semua anggota Creative, termasuk Creative Director, jadi satu kelompok paling bawah.
+ */
+export function groupProjectTeam(users = []) {
+  const groups = new Map()
+  for (const u of sortProjectTeam(users)) {
+    const creative = projectTeamRank(u) >= 100
+    const key = creative ? 'KREATIF' : teamGroupKey(u)
+    const label = TEAM_ROLE_GROUPS.find(g => g.key === key).label
+    if (!groups.has(key)) groups.set(key, { key, label, users: [] })
+    groups.get(key).users.push(u)
+  }
+  return [...groups.values()]
+}
