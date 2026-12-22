@@ -3,6 +3,8 @@ import { useState } from 'react'
 import Dialog from '@/components/Dialog'
 import { CATEGORY_LABEL, EO_CATEGORIES, PH_CATEGORIES } from '@/lib/constants'
 import { dayKey } from '@/lib/eventDates'
+import { picOptions } from '@/lib/projectPic'
+import { followEndDate } from '@/lib/followEndDate'
 
 const CUSTOM = '__CUSTOM__'
 
@@ -95,8 +97,7 @@ export default function ProjectEditDialog({ project, clients, team, hasSchedule,
           <label htmlFor="edit-pic" className="label">PIC</label>
           <select id="edit-pic" className="select" value={form.picId} onChange={set('picId')}>
             <option value="">Belum ada PIC</option>
-            {project.pic && !team.some(u => u.id === project.pic.id) && <option value={project.pic.id}>{project.pic.name}</option>}
-            {team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+            {picOptions(team, project.division, project.pic).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
           </select>
         </div>
         <div className="min-w-0">
@@ -123,11 +124,11 @@ export default function ProjectEditDialog({ project, clients, team, hasSchedule,
           <>
             <div className="min-w-0">
               <label htmlFor="edit-mulai" className="label">Tanggal event</label>
-              <input id="edit-mulai" type="date" className="input" value={form.startDate} onChange={set('startDate')} />
+              <input id="edit-mulai" type="date" className="input" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
             </div>
             <div className="min-w-0">
               <label htmlFor="edit-selesai" className="label">Tanggal selesai</label>
-              <input id="edit-selesai" type="date" className="input" value={form.endDate} onChange={set('endDate')} />
+              <input id="edit-selesai" type="date" className="input" min={form.startDate || undefined} value={form.endDate} onChange={set('endDate')} />
             </div>
           </>
         )}

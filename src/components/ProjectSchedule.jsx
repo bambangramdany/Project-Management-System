@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Dialog from '@/components/Dialog'
 import { PROJECT_LOCATIONS } from '@/lib/constants'
+import { followEndDate } from '@/lib/followEndDate'
 import { arrangeSchedule, dayKey, formatDayRange, formatWeekdays, relativeDay, todayKey } from '@/lib/eventDates'
 
 const OTHER = '__other'
@@ -192,11 +193,11 @@ function ScheduleDialog({ projectId, date, onClose, onSaved }) {
         <div className="grid grid-cols-2 gap-3">
           <div className="min-w-0">
             <label htmlFor="jadwal-mulai" className="label">Tanggal mulai</label>
-            <input id="jadwal-mulai" type="date" required className="input" value={form.startDate} onChange={set('startDate')} />
+            <input id="jadwal-mulai" type="date" required className="input" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
           </div>
           <div className="min-w-0">
             <label htmlFor="jadwal-selesai" className="label">Tanggal selesai</label>
-            <input id="jadwal-selesai" type="date" className="input" value={form.endDate} onChange={set('endDate')} />
+            <input id="jadwal-selesai" type="date" className="input" min={form.startDate || undefined} value={form.endDate} onChange={set('endDate')} />
           </div>
         </div>
         <div>

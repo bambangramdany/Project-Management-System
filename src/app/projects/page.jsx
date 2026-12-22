@@ -12,6 +12,8 @@ import Link from 'next/link'
 import LoadError from '@/components/LoadError'
 import Dialog from '@/components/Dialog'
 import { projectLabel } from '@/lib/projectLabel'
+import { picOptions, canBePic } from '@/lib/projectPic'
+import { followEndDate } from '@/lib/followEndDate'
 import TeamChipsGrouped from '@/components/TeamChipsGrouped'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 
@@ -372,6 +374,16 @@ function ProjectsContent() {
     setConfirmDeleteId(null)
   }
 
+  // PIC mengikuti divisi: yang tidak cocok dengan divisi baru dikosongkan. Kembali ke divisi semula
+  // mengembalikan PIC yang tersimpan.
+  const changeEditDivision = (division, p) => {
+    setEditForm(f => {
+      const keep = canBePic(allUsers.find(u => u.id === f.picId), division)
+      const savedPicId = division === (p.division || 'EVENT') ? (p.picId || '') : ''
+      return { ...f, division, picId: keep ? f.picId : savedPicId }
+    })
+  }
+
   const toggleEditMember = (userId) => {
     setEditForm(f => {
       const has = f.memberIds.includes(userId)
@@ -632,7 +644,7 @@ function ProjectsContent() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="cepat-divisi" className="label">Divisi</label>
-                <select id="cepat-divisi" className="select" value={editForm.division} onChange={e => setEditForm(f => ({ ...f, division: e.target.value }))}>
+                <select id="cepat-divisi" className="select" value={editForm.division} onChange={e => changeEditDivision(e.target.value, editing)}>
                   <option value="EVENT">EO (Event)</option>
                   <option value="PH">PH (Production House)</option>
                   {!['EVENT', 'PH'].includes(editForm.division) && <option value={editForm.division}>{editForm.division}</option>}
@@ -652,11 +664,11 @@ function ProjectsContent() {
               </div>
               <div>
                 <label htmlFor="cepat-mulai" className="label">Tanggal mulai</label>
-                <input id="cepat-mulai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={editing._count?.projectDates > 0} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
+                <input id="cepat-mulai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={editing._count?.projectDates > 0} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
               </div>
               <div>
                 <label htmlFor="cepat-selesai" className="label">Tanggal selesai</label>
-                <input id="cepat-selesai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={editing._count?.projectDates > 0} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
+                <input id="cepat-selesai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={editing._count?.projectDates > 0} min={editForm.startDate || undefined} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
               </div>
               {editing._count?.projectDates > 0 && (
                 <p className="col-span-2 sm:col-span-3 text-sm text-gray-500">
@@ -668,7 +680,7 @@ function ProjectsContent() {
               <label htmlFor="cepat-pic" className="label">PIC / Project Manager</label>
               <select id="cepat-pic" className="select" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
                 <option value="">Belum ada PIC</option>
-                {allUsers.map(u => <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>)}
+                {picOptions(allUsers, editForm.division, editForm.division === (editing.division || 'EVENT') ? editing.pic : null).map(u => <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>)}
               </select>
             </div>
             <div>
