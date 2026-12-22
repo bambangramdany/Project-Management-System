@@ -837,12 +837,18 @@ function ProjectsContent() {
                     </div>
                     <div>
                       <label className="label">Tgl Mulai</label>
-                      <input aria-label="Tgl Mulai" type="date" className="input text-sm" value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
+                      <input aria-label="Tgl Mulai" type="date" className="input text-sm disabled:bg-gray-100 disabled:text-gray-500" disabled={p._count?.projectDates > 0} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value }))} />
                     </div>
                     <div>
                       <label className="label">Tgl Selesai</label>
-                      <input aria-label="Tgl Selesai" type="date" className="input text-sm" value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
+                      <input aria-label="Tgl Selesai" type="date" className="input text-sm disabled:bg-gray-100 disabled:text-gray-500" disabled={p._count?.projectDates > 0} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
                     </div>
+                    {p._count?.projectDates > 0 && (
+                      <p className="col-span-2 sm:col-span-3 -mt-1 text-xs text-gray-500">
+                        Tanggal mengikuti Tanggal Pelaksanaan.{' '}
+                        <Link href={`/projects/${p.id}`} className="text-brand-700 underline">Ubah di halaman project</Link>
+                      </p>
+                    )}
                   </div>
                   {/* Baris 3: PIC */}
                   <div>

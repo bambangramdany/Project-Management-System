@@ -55,7 +55,7 @@ export async function GET(req) {
         ? { select: { userId: true } }
         : { include: { user: { select: { id: true, name: true, role: true } } } },
       ...(light ? {} : {
-        _count: { select: { tasks: true } },
+        _count: { select: { tasks: true, projectDates: true } },
         tasks: { select: { status: true, dueDate: true } },
         // list mode: skip budgetItems (berat, hanya dipakai untuk finance health detail)
         ...(listMode ? {} : { budgetItems: { select: { quotedAmount: true, actualAmount: true } } }),
