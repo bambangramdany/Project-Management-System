@@ -3,16 +3,16 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
-import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, isScoredKpi, isScorableProject } from '@/lib/constants'
+import { PROJECT_SCORE_CRITERIA, resolveKpiPeriod, isScoredKpi, isScorableProject } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { canScoreKpi, seesAllDivisi } from '@/lib/rbac'
 import ScoreObligationNotice from '@/components/ScoreObligationNotice'
 import ProjectScoreBoard from '@/components/ProjectScoreBoard'
-import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiTeamBoard from '@/components/KpiTeamBoard'
 import KpiMyResultPanel from '@/components/KpiMyResultPanel'
 import AkumulasiTab from '@/components/AkumulasiTab'
-import KpiGapSummary from '@/components/KpiGapSummary'
+import KpiPerformaBoard from '@/components/KpiPerformaBoard'
+import TeamDisciplineCard from '@/components/TeamDisciplineCard'
 import clsx from 'clsx'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
@@ -104,21 +104,15 @@ function Scores() {
   const [myKpi, setMyKpi] = useState([])
   const [kpiPeriod, setKpiPeriod] = useState(resolveKpiPeriod())
   const [kpiAssessments, setKpiAssessments] = useState([])
-  const [kpiLoading, setKpiLoading] = useState(true)
-  const [kpiExpanded, setKpiExpanded] = useState(null)
-  const [kpiCriteriaMap, setKpiCriteriaMap] = useState({})
   const [team, setTeam] = useState([])
   const [teamState, setTeamState] = useState('loading') // loading | ready | error
   const [teamKpiPeriod, setTeamKpiPeriod] = useState(resolveKpiPeriod())
-  const [reminding, setReminding] = useState(false)
-  const [reminded, setReminded] = useState(null)
   const [myResultPeriod, setMyResultPeriod] = useState(resolveKpiPeriod())
   const [excuses, setExcuses] = useState([])
   const [excusesLoading, setExcusesLoading] = useState(false)
   const [excuseFilter, setExcuseFilter] = useState('PENDING')
   const [excuseReviewNote, setExcuseReviewNote] = useState({})
   const [excuseReviewing, setExcuseReviewing] = useState(null)
-  const [disiplinOpen, setDisiplinOpen] = useState(false)
   // Ringkasan tim per bulan. Bulan berjalan sudah ikut di `data`; bulan lain diambil terpisah.
   const [summaryPeriod, setSummaryPeriod] = useState(() => todayWIBStr().slice(0, 7))
   const [otherSummary, setOtherSummary] = useState(null) // { period, team, error }
@@ -204,12 +198,10 @@ function Scores() {
 
   useEffect(() => {
     if (status === 'authenticated' && KPI_SUMMARY_ROLES.includes(session.user.role)) {
-      setKpiLoading(true)
       fetch(`/api/kpi?period=${kpiPeriod}`).then(r => r.json()).then(data => {
         const viewer = session.user
         const list = Array.isArray(data) ? data : []
         setKpiAssessments(list.filter(a => seesAllDivisi(viewer) || a.user?.divisi === viewer.divisi))
-        setKpiLoading(false)
       })
     }
   }, [status, session, kpiPeriod])
@@ -351,14 +343,6 @@ function Scores() {
     XLSX.writeFile(wb, `Akumulasi_Penilaian_${period}.xlsx`)
   }
 
-  const sendReminders = async () => {
-    setReminding(true)
-    const res = await fetch('/api/kpi/remind', { method: 'POST' })
-    const result = res.ok ? await res.json() : null
-    setReminding(false)
-    setReminded(result)
-  }
-
   const submitNote = async (e) => {
     e.preventDefault()
     if (!noteForm.directorId || !noteForm.message.trim()) return
@@ -452,62 +436,8 @@ function Scores() {
           {session.user.role !== 'OWNER' && <ScoreObligationNotice period={todayWIBStr().slice(0, 7)} />}
 
           {/* Disiplin Harian Tim (admin) */}
-          {['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF'].includes(session.user.role) && (
-            <div className="card overflow-hidden">
-              <button onClick={() => setDisiplinOpen(o => !o)}
-                className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
-                <div>
-                  <p className="text-sm font-semibold text-ink-800 text-left">Disiplin Harian Tim</p>
-                  <p className="text-xs text-gray-500 text-left">Rekap check-in pagi & laporan progress sore per anggota</p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <input type="month" className="input w-auto text-xs py-1" value={checkInPeriod}
-                    onClick={e => e.stopPropagation()}
-                    onChange={e => { e.stopPropagation(); setCheckInPeriod(e.target.value) }} />
-                  <svg className={`w-4 h-4 text-gray-400 transition-transform ${disiplinOpen ? 'rotate-180' : ''}`}
-                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </button>
-              {disiplinOpen && (
-                <div className="px-4 pb-4 border-t border-gray-100">
-                  {!checkInTeam ? (
-                    <p className="text-sm text-gray-400 pt-3">Memuat data...</p>
-                  ) : checkInTeam.summary.length === 0 ? (
-                    <p className="text-sm text-gray-400 pt-3">Belum ada data check-in untuk periode {checkInPeriod}.</p>
-                  ) : (
-                    <div className="space-y-2 pt-3">
-                      {checkInTeam.summary
-                        .map(s => (
-                        <div key={s.userId} className="rounded-lg border border-gray-100 bg-white p-3">
-                          <div className="flex items-center justify-between gap-2 mb-2">
-                            <div>
-                              <p className="text-sm font-medium text-gray-800">{s.userName}</p>
-                              <p className="text-xs text-gray-400">{s.divisi || s.role} · {checkInTeam.workDays} hari kerja</p>
-                            </div>
-                            <div className="flex gap-3 text-right">
-                              <div>
-                                <p className="text-xs text-gray-400">Pagi</p>
-                                <p className="text-sm font-bold text-teal-700">{s.morning.score}%</p>
-                              </div>
-                              <div>
-                                <p className="text-xs text-gray-400">Sore</p>
-                                <p className="text-sm font-bold text-teal-700">{s.evening.score}%</p>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="grid grid-cols-2 gap-2 text-xs text-gray-500">
-                            <p>Pagi: {s.morning.onTime} tepat · {s.morning.late} terlambat · {s.morning.missed} tidak hadir</p>
-                            <p>Sore: {s.evening.onTime} tepat · {s.evening.late} terlambat · {s.evening.missed} tidak hadir</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+          {KPI_SUMMARY_ROLES.includes(session.user.role) && (
+            <TeamDisciplineCard data={checkInTeam} period={checkInPeriod} onPeriodChange={setCheckInPeriod} />
           )}
 
           {/* Ringkasan penilaian tim per bulan, sesuai divisi yang boleh dilihat */}
@@ -523,130 +453,9 @@ function Scores() {
             />
           )}
 
-          {/* Detail KPI bulanan (OWNER/DIRECTOR/FINANCE) */}
-          {KPI_SUMMARY_ROLES.includes(session.user.role) && (() => {
-            const byUser = {}
-            const scored = kpiAssessments.filter(isScoredKpi)
-            scored.forEach(a => {
-              if (['OWNER', 'DIRECTOR'].includes(a.user.role)) return
-              if (!byUser[a.userId]) byUser[a.userId] = { user: a.user, items: [] }
-              byUser[a.userId].items.push(a)
-            })
-            const users = sortByHierarchy(Object.values(byUser), x => x.user)
-            const byEvaluator = {}
-            scored.forEach(a => {
-              if (!byEvaluator[a.evaluatorId]) byEvaluator[a.evaluatorId] = { evaluator: a.evaluator, total: 0, late: 0 }
-              byEvaluator[a.evaluatorId].total += 1
-              if (a.late) byEvaluator[a.evaluatorId].late += 1
-            })
-            const evaluators = Object.values(byEvaluator).filter(e => e.late > 0)
-            return (
-              <div className="card p-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-gray-100">
-                  <div>
-                    <p className="text-sm font-semibold text-ink-800">Detail Penilaian Performa</p>
-                    <p className="text-xs text-gray-500">Rincian penilaian KPI per anggota tim</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input type="month" className="input w-auto" value={kpiPeriod} onChange={e => setKpiPeriod(e.target.value)} />
-                    <button onClick={sendReminders} disabled={reminding} className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 whitespace-nowrap">
-                      {reminding ? 'Mengirim...' : 'Reminder Belum Isi'}
-                    </button>
-                  </div>
-                </div>
-                {reminded && (
-                  <p className="text-xs text-gray-500 mb-2">
-                    {reminded.remindedCount === 0
-                      ? 'Semua penilai sudah mengisi KPI periode ini.'
-                      : `Reminder dikirim ke ${reminded.remindedCount} penilai yang belum mengisi.`}
-                  </p>
-                )}
-                {evaluators.length > 0 && (
-                  <div className="mb-3 p-3 rounded-lg border-l-4 border-red-400 bg-red-50">
-                    <p className="text-sm font-semibold text-red-600 mb-1">Ketepatan Pengisian KPI</p>
-                    <ul className="text-sm text-gray-700 space-y-0.5">
-                      {evaluators.map(e => (
-                        <li key={e.evaluator?.id}>{e.evaluator?.name} · {e.late} dari {e.total} penilaian terlambat</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {kpiLoading && <p className="text-sm text-gray-400 text-center py-8">Memuat...</p>}
-                {!kpiLoading && users.length === 0 && (
-                  <p className="text-sm text-gray-400 text-center py-8">Belum ada penilaian KPI untuk periode ini</p>
-                )}
-                <div className="space-y-3">
-                  {users.map(({ user, items }) => {
-                    const overall = items.reduce((s, a) => s + a.score, 0) / items.length
-                    const kpiDefs = kpiCriteriaMap[user.id] || KPI_BY_ROLE[user.role] || []
-                    const isOpen = kpiExpanded === user.id
-                    return (
-                      <div key={user.id} className="border border-gray-100 rounded-lg p-3 hover:shadow-sm transition-all">
-                        <button onClick={() => setKpiExpanded(isOpen ? null : user.id)} className="w-full flex items-center justify-between gap-3 text-left">
-                          <div>
-                            <p className="text-sm font-semibold text-gray-900">{user.name}</p>
-                            <p className="text-xs text-gray-500">{user.jobTitle || user.role} · Divisi {user.divisi}</p>
-                          </div>
-                          <div className="flex items-center gap-3 shrink-0">
-                            <div className="text-right">
-                              <p className="text-lg font-bold text-brand-700">{overall.toFixed(1)}</p>
-                              <p className="text-xs text-gray-400">{items.length} penilaian</p>
-                            </div>
-                            <span className="text-gray-400">{isOpen ? '▲' : '▼'}</span>
-                          </div>
-                        </button>
-                        {isOpen && (
-                          <div className="mt-3 pt-3 border-t border-gray-100 space-y-2">
-                            <KpiCriteriaEditor role={user.role} division={user.divisi} session={session} onChange={list => setKpiCriteriaMap(m => ({ ...m, [user.id]: list }))} />
-                            {kpiDefs.map(def => {
-                              const rows = items.filter(a => a.kpiKey === def.key)
-                              if (rows.length === 0) return null
-                              const avg = rows.reduce((s, a) => s + a.score, 0) / rows.length
-                              return (
-                                <div key={def.key} className="text-sm">
-                                  <div className="flex items-center justify-between">
-                                    <p className="text-gray-700">{def.label}</p>
-                                    <span className="font-semibold text-brand-700">{avg.toFixed(1)}</span>
-                                  </div>
-                                  <div className="mt-1 space-y-1">
-                                    {rows.map(r => (
-                                      <p key={r.id} className="text-xs text-gray-400 pl-3">
-                                        {r.evaluator?.name}: <span className="font-medium text-gray-600">{r.score}</span>
-                                        {r.comment && <> · {r.comment}</>}
-                                        {r.late && <span className="ml-2 px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-xs font-medium">Telat input</span>}
-                                      </p>
-                                    ))}
-                                  </div>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })()}
-
-          {/* Analisis Gap (Director/Owner only) */}
+          {/* Penilaian performa bulanan: diri vs atasan (Owner/Direksi/Finance) */}
           {KPI_SUMMARY_ROLES.includes(session.user.role) && (
-            <div className="card p-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-gray-100">
-                <div>
-                  <p className="text-sm font-semibold text-ink-800">Analisis Gap · Self vs Atasan</p>
-                  <p className="text-xs text-gray-500">Identifikasi ketidakselarasan penilaian diri dan supervisor per anggota tim</p>
-                </div>
-                <input
-                  type="month"
-                  className="input w-auto"
-                  value={kpiPeriod}
-                  onChange={e => setKpiPeriod(e.target.value)}
-                />
-              </div>
-              <KpiGapSummary session={session} period={kpiPeriod} />
-            </div>
+            <KpiPerformaBoard session={session} period={kpiPeriod} onPeriodChange={setKpiPeriod} />
           )}
 
           {/* Catatan dari tim untuk direktur */}
