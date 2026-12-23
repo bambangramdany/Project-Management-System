@@ -9,12 +9,14 @@ import { loadEventDays } from '@/lib/eventDay'
 import { loadAbsences } from '@/lib/absence'
 import { waBold } from '@/lib/teamDigest'
 import { holidayName } from '@/lib/holidays'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Cron: setiap hari 20:00 WIB (13:00 UTC) — Senin s/d Jumat
 // Pengingat 1 jam sebelum batas laporan sore (21:00 WIB, lihat lib/checkinTime.js),
 // hanya ke staf yang belum lapor, berisi rincian pekerjaannya hari ini. Rekap untuk atasan dikirim pukul 21:00 bersama
 // laporan malam tim (lihat /api/cron/team-evening-report).
 export async function GET(req) {
+  await loadHrdCalendar()
   const secret = process.env.CRON_SECRET
   const auth = req.headers.get('authorization')
   if (!secret || auth !== `Bearer ${secret}`) {

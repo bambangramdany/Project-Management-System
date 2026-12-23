@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server'
 import { ensureBriefingTable, touchAttendance, deviceLabel, todayWIB } from '@/lib/briefing'
 import { recordJaasDevice } from '@/lib/jaasUsage'
 import { MORNING_DEADLINE_HOUR_WIB, hourWIBOf } from '@/lib/checkinTime'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic'
 // POST { action: 'leave', id }       → catat jam keluar
 // Body bisa dikirim lewat navigator.sendBeacon (text/plain), jadi dibaca sebagai teks.
 export async function POST(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (session.user.impersonating) return NextResponse.json({ error: 'Mode pengawasan' }, { status: 403 })

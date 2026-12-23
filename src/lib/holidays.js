@@ -1,6 +1,8 @@
-// Hari libur untuk check-in pagi & konfirmasi selesai kerja (Disiplin Tim).
-// Sumber: SKB 3 Menteri tentang Hari Libur Nasional dan Cuti Bersama.
-// Tambahkan tahun berikutnya setelah SKB-nya terbit (biasanya sekitar September–Desember).
+// Hari libur untuk Morning Briefing, check-in, pengingat, dan skor.
+// Sumber utama: menu Hari Libur di aplikasi HRD (dikirim ke sini, lihat lib/hrdCalendar.js).
+// Semua tanggal aktif di sana dihitung libur, termasuk cuti bersama dan libur perusahaan.
+// Daftar di bawah (SKB 3 Menteri) hanya cadangan: untuk tanggal sebelum HRD_CALENDAR_SINCE,
+// dan untuk tahun yang belum dikirim HRD.
 
 // Hari libur nasional (tanggal merah)
 const LIBUR_NASIONAL = {
@@ -68,9 +70,23 @@ const CUTI_BERSAMA = {
 // Kantor tetap masuk saat cuti bersama (keputusan Owner, 19 Des 2026). Ubah ke true bila cuti bersama ikut libur.
 export const CUTI_BERSAMA_LIBUR = false
 
-/** Nama hari libur untuk tanggal YYYY-MM-DD, atau null bila bukan hari libur nasional/cuti bersama. */
+// Tanggal sebelum ini tetap memakai daftar bawaan, supaya skor yang sudah lewat tidak berubah.
+export const HRD_CALENDAR_SINCE = '2026-12-24'
+
+let hrdNames = new Map()
+let hrdYears = new Set()
+
+/** Pasang kalender HRD. `rows` = [{ date: 'YYYY-MM-DD', name, type }]; kosong = pakai daftar bawaan. */
+export function setHrdCalendar(rows = []) {
+  hrdNames = new Map(rows.map(r => [r.date, r.name]))
+  // Tahun dianggap terisi hanya bila sudah ada libur nasionalnya, bukan sekadar satu libur perusahaan
+  hrdYears = new Set(rows.filter(r => r.type === 'national').map(r => r.date.slice(0, 4)))
+}
+
+/** Nama hari libur untuk tanggal YYYY-MM-DD, atau null bila hari itu bukan hari libur. */
 export function holidayName(ymd) {
   if (!ymd) return null
+  if (ymd >= HRD_CALENDAR_SINCE && hrdYears.has(ymd.slice(0, 4))) return hrdNames.get(ymd) || null
   return LIBUR_NASIONAL[ymd] || (CUTI_BERSAMA_LIBUR ? CUTI_BERSAMA[ymd] : null) || null
 }
 

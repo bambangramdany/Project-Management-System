@@ -8,10 +8,12 @@ import { NextResponse } from 'next/server'
 import { isWorkDay } from '@/lib/holidays'
 import { isBriefingExempt } from '@/lib/briefing'
 import { HIDDEN_EMAILS } from '@/lib/teamDigest'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // GET: ringkasan check-in seluruh tim untuk periode tertentu
 // Digunakan di halaman penilaian (scores) untuk menampilkan skor disiplin
 export async function GET(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

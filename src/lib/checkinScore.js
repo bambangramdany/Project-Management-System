@@ -7,9 +7,11 @@ import { summarizeCheckins } from '@/lib/checkinTime'
 import { loadEventDays } from '@/lib/eventDay'
 import { loadAbsences } from '@/lib/absence'
 import { isWorkDay } from '@/lib/holidays'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 /** @param {string} period  YYYY-MM */
 export async function loadCheckinSummary(userId, period) {
+  await loadHrdCalendar()
   const [y, m] = period.split('-').map(Number)
   const startDate = `${period}-01`
   const endDate = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10) // tanggal 1 bulan berikutnya

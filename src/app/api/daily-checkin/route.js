@@ -7,6 +7,7 @@ import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { logAudit } from '@/lib/audit'
 import { isWorkDay, holidayName } from '@/lib/holidays'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // WIB = UTC+7
 function todayWIB() {
@@ -23,6 +24,7 @@ function hourWIB() {
 
 // GET: status check-in hari ini + ringkasan periode
 export async function GET(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -135,6 +137,7 @@ export async function GET(req) {
 
 // POST: morning acknowledgment
 export async function POST(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -162,6 +165,7 @@ export async function POST(req) {
 
 // PATCH: evening progress report
 export async function PATCH(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

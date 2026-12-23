@@ -4,6 +4,7 @@ import { sortByHierarchy } from '@/lib/teamGroups'
 import { isWorkDay, holidayName } from '@/lib/holidays'
 import { isFinanceDirector } from '@/lib/rbac'
 import { loadAbsences, ABSENCE_LABEL } from '@/lib/absence'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Meeting Morning Briefing di dalam app, lewat JaaS (Jitsi as a Service dari 8x8).
 // Kunci JaaS diisi di Vercel env: JAAS_APP_ID, JAAS_KEY_ID, JAAS_PRIVATE_KEY.
@@ -145,6 +146,7 @@ export async function markWaitingBrief(userId) {
 
 /** @returns {{ allowed: boolean, reason: string|null, todayTasks: number, direksi: boolean, configured: boolean }} */
 export async function checkBriefingGate(user) {
+  await loadHrdCalendar()
   const cfg = jaasConfig()
   const configured = !!cfg
   const direksi = isDireksi(user)
@@ -374,6 +376,7 @@ function fmtTimeWIB(d) {
  * juga mencantumkan staff aktif yang tidak masuk.
  */
 export async function buildBriefingRekap(from, to) {
+  await loadHrdCalendar()
   await ensureBriefingTable()
   const [rows, allUsers] = await Promise.all([
     prisma.briefingAttendance.findMany({
@@ -608,6 +611,7 @@ export function boardInfo(p, today) {
 
 // Isi papan: hanya nama, klien, PIC, tanggal, tahap, dan info tanggal. Tanpa angka uang.
 export async function getBoardProjects() {
+  await loadHrdCalendar()
   const projects = await prisma.project.findMany({
     where: { status: { in: BOARD_STAGES } },
     select: {

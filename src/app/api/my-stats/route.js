@@ -6,6 +6,7 @@ import { loadCheckinSummary } from '@/lib/checkinScore'
 import { checkinStreak } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Finance meeting relevance: same logic as finance-meeting API
 const FINANCE_PM_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'OWNER']
@@ -21,6 +22,7 @@ function getFinanceMeetingTypes(user) {
 }
 
 export async function GET() {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
