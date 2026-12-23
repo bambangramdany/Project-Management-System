@@ -27,7 +27,7 @@ const COLUMNS = 'sm:grid sm:grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_9rem_7rem_1re
 function PersonRow({ user, summary, labels, open, onToggle }) {
   const criteria = Object.entries(summary.byCriteria || {}).filter(([, v]) => v != null)
   const delayed = summary.delayedNotes || []
-  const hasDetail = criteria.length > 0 || summary.byProject?.length > 0 || summary.deduction > 0
+  const hasDetail = criteria.length > 0 || summary.byProject?.length > 0 || summary.deduction > 0 || delayed.length > 0
   const final = summary.combinedOverall
   return (
     <li className="border-b border-gray-100 last:border-0">
@@ -49,9 +49,7 @@ function PersonRow({ user, summary, labels, open, onToggle }) {
             {summary.deduction > 0 ? (
               <>
                 <span className="block text-sm font-semibold text-red-600 tabular-nums">-{summary.deduction}</span>
-                <span className="block text-xs text-gray-500">
-                  {[summary.lateUpdateCount && `${summary.lateUpdateCount} telat`, summary.delayedCount && `${summary.delayedCount} kendala`].filter(Boolean).join(' · ')}
-                </span>
+                <span className="block text-xs text-gray-500">{summary.lateDays} hari telat</span>
               </>
             ) : <span className="text-sm text-gray-400">-</span>}
           </Metric>
@@ -72,7 +70,7 @@ function PersonRow({ user, summary, labels, open, onToggle }) {
           {summary.deduction > 0 && summary.combinedRaw != null && (
             <p className="text-gray-700">
               Nilai sebelum potongan <span className="font-semibold">{fmt(summary.combinedRaw)}</span>, dikurangi {summary.deduction}
-              {' '}(1 per update telat, 0.5 per kendala). Hasil paling rendah 0.
+              {' '}({summary.lateDays} hari telat, 0.1 per hari, maksimal 1 per bulan).
             </p>
           )}
           {criteria.length > 0 && (
