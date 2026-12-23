@@ -1213,7 +1213,7 @@ function AddTaskForm({ projectOptions, onAdd, defaultTiming = '' }) {
     <form onSubmit={submit} className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <div className="min-w-0 flex-[1_1_100%] sm:flex-[1_1_240px]">
-          <input aria-label="Nama tugas personal" className="input min-h-[44px] placeholder:text-gray-500" placeholder="Tambah tugas personal" value={title} onChange={e => setTitle(e.target.value)} />
+          <input aria-label="Nama tugas personal" className="input add-task-blink min-h-[44px] placeholder:text-gray-500" placeholder="Tambah tugas personal" value={title} onChange={e => setTitle(e.target.value)} />
         </div>
         <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
           <select aria-label="Frekuensi tugas" className="select min-h-[44px]" value={timing} onChange={e => setTiming(e.target.value)}>
