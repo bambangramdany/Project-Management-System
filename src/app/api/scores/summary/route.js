@@ -29,6 +29,9 @@ function aggregate(scores, criteria) {
 
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 
+// 0,1 poin per hari telat, maksimal 1 poin per bulan
+const lateDeduction = days => Math.min(days, 10) / 10
+
 function getUsersPromise(me) {
   if (canViewAllScores(me) || me.role === 'OWNER') {
     return prisma.user.findMany({
@@ -173,11 +176,13 @@ export async function GET(req) {
 
       const userUpdates = monthUpdates.filter(m => m.userId === u.id)
       const delayedNotes = userUpdates.filter(m => ['DELAYED', 'HOLD', 'PROBLEM'].includes(m.status))
-      const lateCount = userUpdates.filter(m => {
-        const day = m.date.toISOString().slice(0, 10)
-        return m.late && !eventDays.get(u.id)?.has(day) && !absences.get(u.id)?.has(day) // hari event/syuting atau cuti: tidak dihitung telat
-      }).length
-      const deduction = delayedNotes.length * 0.5 + lateCount * 1
+      // Telat dihitung per hari, bukan per tugas. Hari event/syuting atau cuti tidak dihitung.
+      const lateDays = new Set(userUpdates
+        .filter(m => m.late)
+        .map(m => m.date.toISOString().slice(0, 10))
+        .filter(day => !eventDays.get(u.id)?.has(day) && !absences.get(u.id)?.has(day))
+      ).size
+      const deduction = lateDeduction(lateDays) // kendala hanya dicatat, tidak memotong
       const combinedOverall = combinedOverallRaw != null ? Math.max(0, combinedOverallRaw - deduction) : combinedOverallRaw
 
       return {
@@ -191,7 +196,7 @@ export async function GET(req) {
           combinedOverall,
           deduction,
           delayedCount: delayedNotes.length,
-          lateUpdateCount: lateCount,
+          lateDays,
           delayedNotes: delayedNotes.map(n => ({ status: n.status, note: n.note, date: n.date })),
         },
       }
