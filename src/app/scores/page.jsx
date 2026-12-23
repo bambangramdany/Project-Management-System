@@ -1,5 +1,5 @@
 'use client'
-import React, { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
@@ -15,6 +15,7 @@ import KpiGapSummary from '@/components/KpiGapSummary'
 import clsx from 'clsx'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
+import TeamScoreSummary from '@/components/TeamScoreSummary'
 import { projectLabel } from '@/lib/projectLabel'
 import { endsInMonth, periodLabel } from '@/lib/projectDates'
 import { todayWIBStr } from '@/lib/holidays'
@@ -120,7 +121,10 @@ function Scores() {
   const [excuseReviewNote, setExcuseReviewNote] = useState({})
   const [excuseReviewing, setExcuseReviewing] = useState(null)
   const [disiplinOpen, setDisiplinOpen] = useState(false)
-  const [ringkasanOpen, setRingkasanOpen] = useState(false)
+  // Ringkasan tim per bulan. Bulan berjalan sudah ikut di `data`; bulan lain diambil terpisah.
+  const [summaryPeriod, setSummaryPeriod] = useState(() => todayWIBStr().slice(0, 7))
+  const [otherSummary, setOtherSummary] = useState(null) // { period, team, error }
+  const [summaryReload, setSummaryReload] = useState(0)
 
   // Tab default: PM/Producer/Admin langsung ke "Nilai Tim"; staff lihat skor diri sendiri dulu
   // Gunakan lazy init agar konsisten saat session belum tersedia di render pertama
@@ -175,6 +179,17 @@ function Scores() {
     // Check-in score diri sendiri
     fetch(`/api/daily-checkin/scores?period=${resolveKpiPeriod()}`).then(r => r.ok ? r.json() : null).then(setMyCheckIn)
   }, [status, session, reloadKey])
+
+  useEffect(() => {
+    if (status !== 'authenticated' || !data || summaryPeriod === data.period) return
+    let stale = false
+    setOtherSummary(null)
+    fetch(`/api/scores/summary?period=${summaryPeriod}`)
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then(d => { if (!stale) setOtherSummary({ period: summaryPeriod, team: d.team || [] }) })
+      .catch(() => { if (!stale) setOtherSummary({ period: summaryPeriod, team: [], error: true }) })
+    return () => { stale = true }
+  }, [status, data?.period, summaryPeriod, summaryReload])
 
   useEffect(() => {
     if (status !== 'authenticated') return
@@ -258,7 +273,9 @@ function Scores() {
     setData(d => ({ ...d, myNotes: (d.myNotes || []).filter(n => n.id !== id) }))
     setAllNotes(list => Array.isArray(list) ? list.filter(n => n.id !== id) : list)
   }
-  const teamSorted = sortByHierarchy(data.team || [], t => t.user)
+  const isLoadedPeriod = summaryPeriod === data.period
+  const summaryReady = isLoadedPeriod || otherSummary?.period === summaryPeriod
+  const teamSorted = sortByHierarchy((isLoadedPeriod ? data.team : summaryReady && otherSummary.team) || [], t => t.user)
   // Hanya project divisi sendiri, plus project lintas divisi yang menugaskan dia (tim-nya tetap harus dinilai)
   const monthProjects = myProjects.filter(p => endsInMonth(p, projectMonth) && (
     seesAllDivisi(session.user) || p.division === session.user.divisi ||
@@ -286,7 +303,7 @@ function Scores() {
 
     // Sheet 1: Ringkasan Akumulasi
     const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'Penilaian Performa', 'Potongan', 'Gabungan']]
-    if (data?.team) {
+    if (teamSorted.length > 0) {
       teamSorted.forEach(({ user, summary }) => {
         summaryRows.push([
           user.name,
@@ -300,7 +317,7 @@ function Scores() {
       })
     }
     const ws1 = XLSX.utils.aoa_to_sheet(summaryRows)
-    XLSX.utils.book_append_sheet(wb, ws1, 'Ringkasan Penilaian')
+    XLSX.utils.book_append_sheet(wb, ws1, `Ringkasan ${summaryPeriod}`)
 
     // Sheet 2: Disiplin Check-in
     if (checkInTeam?.summary?.length > 0) {
@@ -516,135 +533,17 @@ function Scores() {
             </div>
           )}
 
-          {/* Ringkasan penilaian seluruh tim (admin) */}
+          {/* Ringkasan penilaian tim per bulan, sesuai divisi yang boleh dilihat */}
           {data.team && data.team.length > 0 && (
-            <div className="card overflow-hidden">
-              <button onClick={() => setRingkasanOpen(o => !o)}
-                className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors">
-                <p className="text-sm font-semibold text-ink-800">Ringkasan Penilaian Tim</p>
-                <svg className={`w-4 h-4 text-gray-400 transition-transform ${ringkasanOpen ? 'rotate-180' : ''}`}
-                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            {ringkasanOpen && (
-            <div className="px-4 pb-4 border-t border-gray-100">
-              <p className="text-xs text-gray-500 mt-3 mb-3">
-                "Per Project" = akumulasi dari penilaian di tiap project.
-                "Penilaian Performa" = akumulasi dari penilaian performa bulanan.
-                "Gabungan" = rata-rata keduanya.
-              </p>
-              <div className="sm:hidden space-y-3">
-                {teamSorted.map(({ user, summary }) => (
-                  <div key={user.id} className="border border-gray-100 rounded-lg p-3">
-                    <p className="font-medium text-ink-800">{user.name}</p>
-                    <p className="text-xs text-gray-400 mb-2">{user.jobTitle || user.role}</p>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      {(data.criteria || PROJECT_SCORE_CRITERIA).map(c => (
-                        <div key={c.key} className="flex justify-between gap-2">
-                          <span className="text-gray-400">{c.label}</span>
-                          <span className="text-gray-700 font-medium">{fmt(summary.byCriteria[c.key])}</span>
-                        </div>
-                      ))}
-                      <div className="flex justify-between gap-2">
-                        <span className="text-gray-400">Per Project (Event)</span>
-                        <span className="text-gray-700 font-medium">{fmt(summary.overall)}</span>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <span className="text-gray-400">Penilaian Performa</span>
-                        <span className="text-gray-700 font-medium">{fmt(summary.kpiOverall)}</span>
-                      </div>
-                      <div className="col-span-2 flex justify-between gap-2 pt-1 border-t border-gray-100">
-                        <span className="text-gray-500 font-medium">Gabungan</span>
-                        <span className="text-brand-700 font-semibold">{fmt(summary.combinedOverall)}</span>
-                      </div>
-                      {summary.deduction > 0 && (
-                        <div className="col-span-2 text-red-600 font-semibold">
-                          Potongan: -{summary.deduction} ({summary.delayedCount} catatan, {summary.lateUpdateCount} terlambat)
-                        </div>
-                      )}
-                    </div>
-                    {summary.byProject && summary.byProject.length > 0 && (
-                      <details className="mt-2 text-xs">
-                        <summary className="cursor-pointer text-brand-700 font-medium">Detail per project ({summary.byProject.length})</summary>
-                        <div className="mt-2 space-y-1.5">
-                          {summary.byProject.map(bp => (
-                            <div key={bp.project?.id || Math.random()} className="bg-gray-50 rounded-lg p-2">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-gray-700 font-medium truncate">{bp.project ? projectLabel(bp.project) : 'Tanpa project'}</span>
-                                <span className="font-semibold text-brand-700 shrink-0">{fmt(bp.overall)}</span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </details>
-                    )}
-                  </div>
-                ))}
-              </div>
-              <div className="hidden sm:block overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-gray-400 text-xs">
-                      <th className="pb-2 pr-2">Nama</th>
-                      {(data.criteria || PROJECT_SCORE_CRITERIA).map(c => (
-                        <th key={c.key} className="pb-2 px-2 text-center">{c.label}</th>
-                      ))}
-                      <th className="pb-2 px-2 text-center">Per Project</th>
-                      <th className="pb-2 px-2 text-center">Penilaian Performa</th>
-                      <th className="pb-2 px-2 text-center">Potongan</th>
-                      <th className="pb-2 pl-2 text-center">Gabungan</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {teamSorted.map(({ user, summary }) => (
-                      <React.Fragment key={user.id}>
-                      <tr className="border-t border-gray-100">
-                        <td className="py-2 pr-2">
-                          <p className="font-medium text-ink-800">{user.name}</p>
-                          <p className="text-xs text-gray-400">{user.jobTitle || user.role}</p>
-                        </td>
-                        {(data.criteria || PROJECT_SCORE_CRITERIA).map(c => (
-                          <td key={c.key} className="py-2 px-2 text-center text-gray-700">{fmt(summary.byCriteria[c.key])}</td>
-                        ))}
-                        <td className="py-2 px-2 text-center text-gray-700">{fmt(summary.overall)}</td>
-                        <td className="py-2 px-2 text-center text-gray-700">{fmt(summary.kpiOverall)}</td>
-                        <td className="py-2 px-2 text-center">
-                          {summary.deduction > 0 ? (
-                            <span className="text-xs text-red-600 font-semibold">
-                              -{summary.deduction} ({summary.delayedCount} catatan)
-                            </span>
-                          ) : <span className="text-xs text-gray-300">-</span>}
-                        </td>
-                        <td className="py-2 pl-2 text-center font-semibold text-brand-700">{fmt(summary.combinedOverall)}</td>
-                      </tr>
-                      {summary.byProject && summary.byProject.length > 0 && (
-                        <tr key={`${user.id}-detail`} className="border-t border-gray-50">
-                          <td colSpan={(data.criteria || PROJECT_SCORE_CRITERIA).length + 5} className="pb-2 px-2">
-                            <details className="text-xs">
-                              <summary className="cursor-pointer text-brand-700 font-medium">Detail per project ({summary.byProject.length})</summary>
-                              <div className="mt-2 grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                                {summary.byProject.map(bp => (
-                                  <div key={bp.project?.id || Math.random()} className="bg-gray-50 rounded-lg p-2">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="text-gray-700 font-medium truncate">{bp.project ? projectLabel(bp.project) : 'Tanpa project'}</span>
-                                      <span className="font-semibold text-brand-700 shrink-0">{fmt(bp.overall)}</span>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </details>
-                          </td>
-                        </tr>
-                      )}
-                      </React.Fragment>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            )}
-            </div>
+            <TeamScoreSummary
+              team={teamSorted}
+              criteria={data.criteria || PROJECT_SCORE_CRITERIA}
+              period={summaryPeriod}
+              onPeriodChange={setSummaryPeriod}
+              loading={!summaryReady}
+              error={!isLoadedPeriod && otherSummary?.error}
+              onRetry={() => setSummaryReload(k => k + 1)}
+            />
           )}
 
           {/* Detail KPI bulanan (OWNER/DIRECTOR/FINANCE) */}

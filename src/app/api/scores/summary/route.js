@@ -3,8 +3,10 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { loadEventDays } from '@/lib/eventDay'
 import { loadAbsences } from '@/lib/absence'
-import { CROSS_TEAM_PM_EMAIL, canViewAllScores, canScoreKpi } from '@/lib/rbac'
+import { CROSS_TEAM_PM_EMAIL, canViewAllScores, canScoreKpi, seesAllDivisi } from '@/lib/rbac'
 import { PROJECT_SCORE_CRITERIA, isScoredKpi, isScorableProject } from '@/lib/constants'
+import { endsInMonth } from '@/lib/projectDates'
+import { todayWIBStr } from '@/lib/holidays'
 import { NextResponse } from 'next/server'
 
 function aggregate(scores, criteria) {
@@ -80,11 +82,16 @@ function getUsersPromise(me) {
   return Promise.resolve(null)
 }
 
-export async function GET() {
+// ?period=YYYY-MM membatasi ringkasan tim ke satu bulan (default: bulan berjalan WIB).
+// `mine` tetap akumulasi sepanjang waktu.
+export async function GET(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const me = session.user
+  const today = todayWIBStr()
+  const requested = new URL(req.url).searchParams.get('period')
+  const period = /^\d{4}-(0[1-9]|1[0-2])$/.test(requested || '') ? requested : today.slice(0, 7)
 
   // Round 1: all independent queries in parallel
   const [customCriteria, myScores, myNotesRaw, allUsers] = await Promise.all([
@@ -110,29 +117,40 @@ export async function GET() {
 
   let team = []
   if (allUsers) {
-    const userIds = allUsers.map(u => u.id)
-    const now = new Date()
-    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
+    const users = seesAllDivisi(me) ? allUsers : allUsers.filter(u => u.divisi === me.divisi)
+    const userIds = users.map(u => u.id)
+    const [year, month] = period.split('-').map(Number)
+    const monthStart = new Date(Date.UTC(year, month - 1, 1))
+    const nextMonthStart = new Date(Date.UTC(year, month, 1))
+    const from = `${period}-01`
+    const lastDay = new Date(nextMonthStart.getTime() - 86400000).toISOString().slice(0, 10)
+    const to = today < from || today > lastDay ? lastDay : today
 
     // Round 2: team-level queries all in parallel
     const [allScores, allKpi, monthUpdates, eventDays, absences] = await Promise.all([
       prisma.projectScore.findMany({
         where: { userId: { in: userIds } },
-        include: { project: { select: { id: true, name: true, client: { select: { name: true } } } } },
+        include: { project: { select: {
+          id: true, name: true, client: { select: { name: true } },
+          startDate: true, endDate: true, projectDates: { select: { startDate: true, endDate: true } },
+        } } },
       }),
       prisma.kpiAssessment.findMany({
-        where: { userId: { in: userIds } },
+        where: { userId: { in: userIds }, period },
       }),
       prisma.progressUpdate.findMany({
-        where: { userId: { in: userIds }, date: { gte: monthStart } },
+        where: { userId: { in: userIds }, date: { gte: monthStart, lt: nextMonthStart } },
         select: { userId: true, status: true, note: true, date: true, late: true },
       }),
-      loadEventDays({ from: monthStart.toISOString().slice(0, 10), to: new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10), userIds }),
-      loadAbsences({ from: monthStart.toISOString().slice(0, 10), to: new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10), userIds }),
+      loadEventDays({ from, to, userIds }),
+      loadAbsences({ from, to, userIds }),
     ])
 
-    team = allUsers.map(u => {
-      const userScores = allScores.filter(s => s.userId === u.id)
+    // Nilai project masuk ke bulan selesainya project, sama dengan tab Penilaian Project
+    const monthScores = allScores.filter(s => s.project && endsInMonth(s.project, period))
+
+    team = users.map(u => {
+      const userScores = monthScores.filter(s => s.userId === u.id)
       const project = aggregate(userScores, criteria)
 
       const byProjectMap = {}
@@ -169,6 +187,7 @@ export async function GET() {
           byProject,
           kpiOverall,
           kpiCount,
+          combinedRaw: combinedOverallRaw,
           combinedOverall,
           deduction,
           delayedCount: delayedNotes.length,
@@ -181,5 +200,5 @@ export async function GET() {
 
   team.sort((a, b) => (a.user.divisi || '').localeCompare(b.user.divisi || '') || a.user.name.localeCompare(b.user.name))
 
-  return NextResponse.json({ mine, myNotes: myNotesRaw, team, criteria })
+  return NextResponse.json({ mine, myNotes: myNotesRaw, team, criteria, period })
 }
