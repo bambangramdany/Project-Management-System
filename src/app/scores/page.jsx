@@ -15,7 +15,7 @@ import clsx from 'clsx'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
 import { projectLabel } from '@/lib/projectLabel'
-import { isInMonth } from '@/lib/projectDates'
+import { endsInMonth } from '@/lib/projectDates'
 import { todayWIBStr } from '@/lib/holidays'
 
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
@@ -259,7 +259,7 @@ function Scores() {
   }
   const teamSorted = sortByHierarchy(data.team || [], t => t.user)
   // Hanya project divisi sendiri, plus project lintas divisi yang menugaskan dia (tim-nya tetap harus dinilai)
-  const monthProjects = myProjects.filter(p => isInMonth(p, projectMonth) && (
+  const monthProjects = myProjects.filter(p => endsInMonth(p, projectMonth) && (
     seesAllDivisi(session.user) || p.division === session.user.divisi ||
     p.pic?.id === session.user.id || p.members?.some(m => m.user?.id === session.user.id)
   ))
@@ -811,7 +811,7 @@ function Scores() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-ink-800">Penilaian Project</p>
-                <p className="text-xs text-gray-500 mt-0.5">Pilih project → nilai anggota tim yang terlibat. Penilaian bersifat anonim untuk penerima.</p>
+                <p className="text-xs text-gray-500 mt-0.5">Pilih project → nilai anggota tim yang terlibat. Event dinilai di bulan selesainya. Penilaian bersifat anonim untuk penerima.</p>
               </div>
               <input type="month" aria-label="Bulan event" className="input w-auto" value={projectMonth}
                 onChange={e => { if (e.target.value) { setProjectMonth(e.target.value); setScoreProjectId('') } }} />
