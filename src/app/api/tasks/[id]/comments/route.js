@@ -5,6 +5,7 @@ import { notifyUser } from '@/lib/notify'
 import { sendPushToUsers } from '@/lib/push'
 import { NextResponse } from 'next/server'
 import { checkProjectRead } from '@/lib/projectAccessServer'
+import { taskCommentLink, personalCommentLink } from '@/lib/commentLink'
 import { personalTaskAccess, listPersonalTaskComments, addPersonalTaskComment, commentAuthorIds } from '@/lib/personalTaskComments'
 
 // Tugas personal (Tugas Saya) memakai rute yang sama dengan ?kind=personal.
@@ -42,8 +43,8 @@ export async function GET(req, { params }) {
   return NextResponse.json(comments)
 }
 
-// Kirim ke lonceng (+ WA bila ada nomor) dan push HP. Link membuka kartu dan
-// panel komentarnya di Tugas Saya (atau halaman project untuk yang tidak memegang task).
+// Kirim ke lonceng (+ WA bila ada nomor) dan push HP. Link membuka panel komentar
+// tepat di komentarnya, di Tugas Saya atau halaman project (lib/commentLink).
 async function notifyComment(targets, authorName, content) {
   const message = `${authorName}: ${content.slice(0, 200)}`
   for (const [userId, t] of targets) {
@@ -54,10 +55,6 @@ async function notifyComment(targets, authorName, content) {
       console.error('[komentar] push gagal', e?.message || e)
     }
   }
-}
-
-function myTasksLink(kind, id) {
-  return `/my-tasks?komentar=${kind}-${id}`
 }
 
 export async function POST(req, { params }) {
@@ -76,7 +73,7 @@ export async function POST(req, { params }) {
     const earlier = await commentAuthorIds('personal', params.id)
     const comment = await addPersonalTaskComment(params.id, me, content)
 
-    const link = myTasksLink('personal', params.id)
+    const link = personalCommentLink(params.id, comment.id)
     const tag = `komentar-personal-${params.id}`
     const targets = new Map()
     if (pa.task.userId !== me) {
@@ -116,10 +113,8 @@ export async function POST(req, { params }) {
     ...task.project.members.map(m => m.user),
   ].filter(c => c.name)
 
-  const projectLink = `/projects/${task.project.id}`
-  const assigneeLink = myTasksLink('task', task.id)
   const tag = `komentar-task-${task.id}`
-  const linkFor = uid => (uid === task.assigneeId ? assigneeLink : projectLink)
+  const linkFor = userId => taskCommentLink({ task, userId, commentId: comment.id })
   const targets = new Map()
 
   for (const c of candidates) {
@@ -129,7 +124,7 @@ export async function POST(req, { params }) {
     }
   }
   if (task.assigneeId && task.assigneeId !== me && !targets.has(task.assigneeId)) {
-    targets.set(task.assigneeId, { type: 'TASK_COMMENT', title: `Komentar baru di task "${task.title}"`, link: assigneeLink, tag })
+    targets.set(task.assigneeId, { type: 'TASK_COMMENT', title: `Komentar baru di task "${task.title}"`, link: linkFor(task.assigneeId), tag })
   }
   for (const uid of earlier) {
     if (uid === me || targets.has(uid)) continue

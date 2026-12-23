@@ -17,6 +17,7 @@ import CategoryPicker, { isCategoryComplete } from '@/components/CategoryPicker'
 import { taxonomyKeyFor, categoryLabel, INVOICE_DELAY_REASONS, timingTakesCategory } from '@/lib/taskCategories'
 import { sortByHierarchy, roleStyle } from '@/lib/teamGroups'
 import { projectLabel } from '@/lib/projectLabel'
+import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget'
 
 // Kategori tugas: context untuk semua TaskCard di halaman ini
 const CategoryCtx = createContext({ categoryKey: null, recent: [], saveCategory: async () => ({ ok: false }) })
@@ -74,40 +75,22 @@ function fmtDate(d) {
 
 // Komentar kartu tugas (dipakai kartu tim dan kartu tugas sendiri)
 
-// Notifikasi komentar membuka /my-tasks?komentar=<kind>-<id>. Lonceng mengirim event
-// 'wm:komentar' setelah pindah URL karena halaman tidak dimuat ulang; push HP membuka
-// halaman baru sehingga cukup dibaca saat mount.
+// Notifikasi komentar membuka /my-tasks?komentar=<kind>-<id>&c=<id komentar>
 const itemKey = i => `${i.kind}-${i.id}`
-function useKomentarTarget() {
-  const [target, setTarget] = useState(null)
-  useEffect(() => {
-    const update = () => {
-      const key = new URLSearchParams(window.location.search).get('komentar')
-      setTarget(key ? { key, at: Date.now() } : null)
-    }
-    update()
-    window.addEventListener('wm:komentar', update)
-    window.addEventListener('popstate', update)
-    return () => {
-      window.removeEventListener('wm:komentar', update)
-      window.removeEventListener('popstate', update)
-    }
-  }, [])
-  return target
-}
 
 // Buka tab / bagian yang memuat kartu tujuan
 function useRevealTarget(items, reveal) {
   const target = useKomentarTarget()
+  const revealed = useRef(null)
+  // Ikut memantau items: tugasnya bisa baru muncul setelah data dimuat ulang
   useEffect(() => {
-    if (!target) return
+    if (!target || revealed.current === target.at) return
     const it = items.find(i => itemKey(i) === target.key)
-    if (it) reveal(it)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target])
+    if (!it) return
+    revealed.current = target.at
+    reveal(it)
+  })
 }
-
-const scrolledFor = new Set()
 
 function commentTime(d) {
   const t = new Date(d)
@@ -139,18 +122,16 @@ function useTaskComments(item) {
     if (next) load()
   }
 
-  // Dibuka dari notifikasi: panel kartu ini langsung terbuka dan kartunya digulir ke tengah
+  // Dibuka dari notifikasi: panel kartu ini langsung terbuka dan digulir ke komentarnya
   const target = useKomentarTarget()
+  const mine = target?.key === itemKey(item) ? target : null
   useEffect(() => {
-    if (!target || target.key !== itemKey(item)) return
+    if (!mine) return
     setShowComments(true)
     load()
-    // Kartu yang sama bisa tampil dua kali (Task Project + tab anggota): gulir ke yang pertama saja
-    if (scrolledFor.has(target.at)) return
-    scrolledFor.add(target.at)
-    setTimeout(() => cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target])
+  }, [mine])
+  const highlight = useScrollToComment(mine, showComments && comments ? comments.length : null, cardRef)
 
   async function send(e) {
     e.preventDefault()
@@ -178,11 +159,11 @@ function useTaskComments(item) {
   }
 
   const count = comments ? comments.length : (item.commentCount || 0)
-  return { showComments, toggleComments, comments, count, text, setText, sending, error, setError, send, cardRef, inputRef }
+  return { showComments, toggleComments, comments, count, text, setText, sending, error, setError, send, cardRef, inputRef, highlight }
 }
 
 function CommentsPanel({ cm, className = '' }) {
-  const { comments, text, setText, sending, error, setError, send, inputRef } = cm
+  const { comments, text, setText, sending, error, setError, send, inputRef, highlight } = cm
   return (
     <div className={`border-t border-gray-100 px-3 pt-2 pb-3 space-y-2 bg-gray-50/50 ${className}`}>
       {comments === null ? (
@@ -192,7 +173,7 @@ function CommentsPanel({ cm, className = '' }) {
       ) : (
         <div className="space-y-2">
           {comments.map(c => (
-            <div key={c.id} className="flex gap-2">
+            <div key={c.id} data-comment-id={c.id} className={`flex gap-2 rounded-lg transition-colors ${highlight === c.id ? 'bg-amber-100 ring-4 ring-amber-100' : ''}`}>
               <div className="w-5 h-5 rounded-full bg-brand-100 flex items-center justify-center shrink-0 mt-0.5">
                 <span className="text-xs font-bold text-brand-600">{(c.author?.name || '?').charAt(0)}</span>
               </div>
@@ -1786,6 +1767,12 @@ function MyTasksPageBody() {
     })
     load()
   }, [status, load])
+
+  // Notifikasi komentar diklik saat halaman sudah terbuka: tugasnya mungkin belum ada di data ini
+  const komentarTarget = useKomentarTarget()
+  useEffect(() => {
+    if (komentarTarget && status === 'authenticated') load()
+  }, [komentarTarget]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleEveningSubmit() {
     const res = await fetch('/api/daily-checkin', {
