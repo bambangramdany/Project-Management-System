@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { PROJECT_SCORE_CRITERIA, PROJECT_SCORE_EXTRA_BY_ROLE, KPI_SCORE_LABEL } from '@/lib/constants'
-import { canScoreProjectMember } from '@/lib/rbac'
+import { canScoreProjectMember, canScoreCriterion } from '@/lib/rbac'
 import ScoreCriteriaEditor from '@/components/ScoreCriteriaEditor'
 import { sortProjectTeam } from '@/lib/teamGroups'
 import { projectLabel } from '@/lib/projectLabel'
@@ -24,6 +24,7 @@ export default function ProjectBonusTab({ project, session, onSaved }) {
 
   // 3 kriteria universal + indikator tambahan khusus role anggota tersebut
   const criteriaFor = (member) => [...criteria, ...(PROJECT_SCORE_EXTRA_BY_ROLE[member?.role] || [])]
+    .filter(c => canScoreCriterion(session?.user, c.key))
 
   useEffect(() => {
     fetch(`/api/projects/${project.id}/scores`)
