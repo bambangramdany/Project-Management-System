@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -157,6 +158,11 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
             className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
             Hubungkan Quotation
           </button>
+          {isQuotationPreviewUser(session?.user) && (
+            <Link href={`/quotation/new?projectId=${project.id}`} className="btn-primary text-sm">
+              + Buat Quotation Baru
+            </Link>
+          )}
         </div>
       )}
 

@@ -24,6 +24,7 @@ import StageMenu from '@/components/StageMenu'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
 import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -407,6 +408,12 @@ export default function ProjectDetailPage() {
               <button aria-label="Tutup" onClick={() => setNextStepsDismissed(true)} className="text-green-700 hover:text-green-600 text-lg leading-none shrink-0">✕</button>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
+              {isQuotationPreviewUser(session?.user) && (
+                <Link href={`/quotation/new?projectId=${id}`}
+                  className="text-sm px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 font-medium">
+                  Buat Quotation Baru untuk Project Ini
+                </Link>
+              )}
               <button
                 onClick={() => { setActiveTab('finance'); setNextStepsDismissed(true) }}
                 className="text-sm px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 font-medium">
@@ -442,6 +449,12 @@ export default function ProjectDetailPage() {
                 })()}
               </div>
             </div>
+            {isQuotationPreviewUser(session?.user) && (
+              <Link href={`/quotation/new?projectId=${id}`}
+                className="shrink-0 text-xs px-3 py-1.5 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium">
+                Buat Quotation
+              </Link>
+            )}
             <button onClick={() => setActiveTab('finance')}
               className="shrink-0 text-xs px-3 py-1.5 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium">
               Upload Quotation

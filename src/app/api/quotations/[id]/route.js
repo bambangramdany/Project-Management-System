@@ -5,6 +5,7 @@ import { syncBudgetFromQuotation } from '@/lib/syncBudgetFromQuotation'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { withBillingState } from '@/lib/quotationBilling'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 function canManageQuotations(user) {
   return ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER'].includes(user.role)
@@ -249,6 +250,82 @@ export async function PATCH(req, { params }) {
     const updated = await prisma.quotation.update({
       where: { id: params.id },
       data: { projectId: body.projectId || null },
+    })
+    return NextResponse.json(updated)
+  }
+
+  // Full content update (DRAFT only)
+  if ((body.action === 'update_content' || !body.action) && isQuotationPreviewUser(session.user)) {
+    if (!['DRAFT'].includes(quotation.status)) {
+      return NextResponse.json({ error: 'Hanya quotation berstatus Draft yang bisa diedit' }, { status: 400 })
+    }
+
+    const data = {}
+    if (body.clientName !== undefined) data.clientName = body.clientName.trim()
+    if (body.eventName  !== undefined) data.eventName  = body.eventName.trim()
+    if (body.venue      !== undefined) data.venue      = body.venue      || null
+    if (body.eventDate  !== undefined) data.eventDate  = body.eventDate  || null
+    if (body.location   !== undefined) data.location   = body.location   || null
+    if (body.agencyFeePercent !== undefined) data.agencyFeePercent = parseFloat(body.agencyFeePercent) || 0
+    if (body.includesPpn      !== undefined) data.includesPpn      = !!body.includesPpn
+    if (body.ppnPercent       !== undefined) data.ppnPercent       = parseFloat(body.ppnPercent) || 11
+    if (body.dpPercent        !== undefined) data.dpPercent        = body.dpPercent  != null ? parseFloat(body.dpPercent)  : null
+    if (body.dpAmount         !== undefined) data.dpAmount         = body.dpAmount   != null ? parseFloat(body.dpAmount)   : null
+    if (body.isAddCost        !== undefined) data.isAddCost        = !!body.isAddCost
+    if (body.picQuotationId   !== undefined) data.picQuotationId   = body.picQuotationId || null
+    if (body.approver1Id      !== undefined) data.approver1Id      = body.approver1Id    || null
+    if (body.approver2Id      !== undefined) data.approver2Id      = body.approver2Id    || null
+    if (body.projectId        !== undefined) data.projectId        = body.projectId      || null
+    if (body.notes            !== undefined) data.notes            = body.notes          || null
+    if (body.termsConditions  !== undefined) data.termsConditions  = body.termsConditions || null
+
+    // Replace all sections + items if provided
+    if (body.sections !== undefined) {
+      // Delete existing sections (cascades to items)
+      await prisma.quotationSection.deleteMany({ where: { quotationId: params.id } })
+
+      data.sections = {
+        create: (body.sections || []).map((sec, si) => ({
+          letter: sec.letter || String.fromCharCode(65 + si),
+          name:   sec.name   || '',
+          order:  si,
+          items: {
+            create: (sec.items || []).map((item, ii) => ({
+              no:                  item.no ?? (ii + 1),
+              description:         item.description || '',
+              detailText:          item.detailText  || null,
+              rate:                item.rate != null ? parseFloat(item.rate) : null,
+              unitType:            item.unitType    || 'Unit',
+              qty:                 parseFloat(item.qty)  || 1,
+              days:                parseFloat(item.days) || 1,
+              subtotal:            parseFloat(item.subtotal) || 0,
+              includeAgencyFee:    !!item.includeAgencyFee,
+              showInInvoiceDetail: item.showInInvoiceDetail !== false,
+              hppRate:             item.hppRate != null && item.hppRate !== '' ? parseFloat(item.hppRate) : null,
+              hppSubtotal:         item.hppRate != null && item.hppRate !== ''
+                                     ? parseFloat(item.hppRate) * (parseFloat(item.qty) || 1) * (parseFloat(item.days) || 1)
+                                     : null,
+              marginPct:           item.marginPct != null && item.marginPct !== '' ? parseFloat(item.marginPct) : null,
+              titipanKlien:        item.titipanKlien != null && item.titipanKlien !== '' ? parseFloat(item.titipanKlien) : null,
+              vendorId:            item.vendorId || null,
+              vendorName:          item.vendorName || null,
+              order:               ii,
+            })),
+          },
+        })),
+      }
+    }
+
+    const updated = await prisma.quotation.update({
+      where: { id: params.id },
+      data,
+      include: {
+        sections: { orderBy: { order: 'asc' }, include: { items: { orderBy: { order: 'asc' } } } },
+        createdBy:    { select: { id: true, name: true } },
+        picQuotation: { select: { id: true, name: true } },
+        approver1:    { select: { id: true, name: true } },
+        approver2:    { select: { id: true, name: true } },
+      },
     })
     return NextResponse.json(updated)
   }
