@@ -896,27 +896,25 @@ function Scores() {
         {activeTab === 'penilaian-saya' && !['OWNER', 'DIRECTOR'].includes(session.user.role) && (
         <div className="space-y-5">
 
-          <div className="card p-4">
-            <p className="text-sm font-semibold text-ink-800 mb-3">Penilaian Saya (Per Project)</p>
-            {data.mine.count === 0 ? (
-              <div className="text-center py-6 text-gray-400 space-y-1">
-                <p className="text-sm">Belum ada penilaian dari tim.</p>
-                <p className="text-xs">Identitas penilai selalu dirahasiakan.</p>
+          {data.mine.count === 0 ? (
+            <div className="card px-4 py-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p className="text-sm font-semibold text-ink-800">Penilaian Saya (Per Project)</p>
+              <p className="text-xs text-gray-500">Belum ada penilaian dari tim. Identitas penilai selalu dirahasiakan.</p>
+            </div>
+          ) : (
+            <div className="card p-4">
+              <p className="text-sm font-semibold text-ink-800 mb-3">Penilaian Saya (Per Project)</p>
+              <div className="grid sm:grid-cols-3 gap-3 mb-2">
+                {(data.criteria || PROJECT_SCORE_CRITERIA).map(c => (
+                  <div key={c.key} className="bg-brand-50 rounded-lg p-3">
+                    <p className="text-xs text-gray-500 mb-1">{c.label}</p>
+                    <p className="text-lg font-bold text-brand-700">{fmt(data.mine.byCriteria[c.key])}</p>
+                  </div>
+                ))}
               </div>
-            ) : (
-              <>
-                <div className="grid sm:grid-cols-3 gap-3 mb-2">
-                  {(data.criteria || PROJECT_SCORE_CRITERIA).map(c => (
-                    <div key={c.key} className="bg-brand-50 rounded-lg p-3">
-                      <p className="text-xs text-gray-500 mb-1">{c.label}</p>
-                      <p className="text-lg font-bold text-brand-700">{fmt(data.mine.byCriteria[c.key])}</p>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-gray-400">Rata-rata: <span className="font-semibold text-ink-800">{fmt(data.mine.overall)}</span> dari {data.mine.count} penilaian · Identitas penilai dirahasiakan</p>
-              </>
-            )}
-          </div>
+              <p className="text-xs text-gray-400">Rata-rata: <span className="font-semibold text-ink-800">{fmt(data.mine.overall)}</span> dari {data.mine.count} penilaian · Identitas penilai dirahasiakan</p>
+            </div>
+          )}
 
           {/* KPI Gap — self vs supervisor */}
           {!KPI_SUMMARY_ROLES.includes(session.user.role) && (
