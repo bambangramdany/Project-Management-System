@@ -7,6 +7,7 @@ import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { projectLabel, sortProjectsByDate } from '@/lib/projectLabel'
 import { getTeamDivisions } from '@/lib/teamView'
+import { EXCLUDED_ROLES } from '@/lib/teamDigest'
 import { addCommentCounts } from '@/lib/personalTaskComments'
 import { isInvoiceTask, requiresCategory, parseCategoryInput, timingTakesCategory } from '@/lib/taskCategories'
 
@@ -108,9 +109,9 @@ export async function GET() {
         },
         orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
       }),
-      // Task tim (exclude OWNER) — assignee.divisi sudah termasuk, tidak perlu allUsers
+      // Task tim (tanpa Direktur Utama dan Direktur) — assignee.divisi sudah termasuk, tidak perlu allUsers
       prisma.task.findMany({
-        where: { ...openOrDoneToday(), assigneeId: { not: userId }, assignee: { email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } } },
+        where: { ...openOrDoneToday(), assigneeId: { not: userId }, assignee: { email: { notIn: HIDDEN_EMAILS }, role: { notIn: EXCLUDED_ROLES } } },
         select: {
           id: true, title: true, description: true, dueDate: true, status: true, createdAt: true, assigneeId: true,
           project: { select: { id: true, name: true, status: true, division: true, client: { select: { name: true } } } },
@@ -119,9 +120,9 @@ export async function GET() {
         },
         orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
       }),
-      // Personal task tim (exclude OWNER dan dirinya sendiri)
+      // Personal task tim (tanpa Direktur Utama, Direktur, dan dirinya sendiri)
       prisma.personalTask.findMany({
-        where: { ...openOrDoneToday(), userId: { not: userId }, user: { email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } } },
+        where: { ...openOrDoneToday(), userId: { not: userId }, user: { email: { notIn: HIDDEN_EMAILS }, role: { notIn: EXCLUDED_ROLES } } },
         select: {
           id: true, title: true, description: true, dueDate: true, status: true, createdAt: true, userId: true,
           timing: true, clientName: true, projectName: true,
@@ -201,7 +202,7 @@ export async function GET() {
         where: {
           ...openOrDoneToday(),
           assigneeId: { not: userId },
-          assignee: { divisi: { in: teamDivisions }, email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } },
+          assignee: { divisi: { in: teamDivisions }, email: { notIn: HIDDEN_EMAILS }, role: { notIn: EXCLUDED_ROLES } },
         },
         include: {
           project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
@@ -214,7 +215,7 @@ export async function GET() {
         where: {
           ...openOrDoneToday(),
           userId: { not: userId },
-          user: { divisi: { in: teamDivisions }, email: { notIn: HIDDEN_EMAILS }, role: { not: 'OWNER' } },
+          user: { divisi: { in: teamDivisions }, email: { notIn: HIDDEN_EMAILS }, role: { notIn: EXCLUDED_ROLES } },
         },
         include: {
           project: { select: { id: true, name: true, status: true, client: { select: { name: true } } } },
