@@ -272,6 +272,9 @@ export const MASUKAN_PREFIX = '_masukan_'
  *  Saring di JS, bukan lewat `startsWith` Prisma: "_" adalah wildcard di LIKE. */
 export const isScoredKpi = a => !a.kpiKey.startsWith('_')
 
+/** Nilai yang masuk rata-rata performa dan nilai akhir: hanya dari atasan, Penilaian Diri tidak ikut. */
+export const isSupervisorKpi = a => isScoredKpi(a) && a.evaluatorId !== a.userId
+
 // Group metadata used by KpiTeamBoard and KpiMyResultPanel for section rendering.
 export const KPI_GROUPS = {
   individu:   { label: 'Kompetensi Individu',        masukanKey: '_masukan_individu',   color: 'blue' },

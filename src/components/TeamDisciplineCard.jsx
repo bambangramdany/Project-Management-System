@@ -10,7 +10,7 @@ const SEGMENTS = [
   { key: 'missed', legend: 'Tidak check-in', short: 'kosong', swatch: 'bg-gray-200' },
 ]
 
-// Cuti sepanjang periode: API memberi workDays 1 sebagai pembagi, padahal tidak ada hari yang dinilai
+// Cuti sepanjang periode atau belum jatuh tempo: API memberi workDays 1 sebagai pembagi
 const hasDays = r => SEGMENTS.some(s => r.morning[s.key] > 0 || r.evening[s.key] > 0)
 const scoreText = v => (v >= 80 ? 'text-emerald-700' : v >= 55 ? 'text-amber-700' : 'text-red-700')
 
@@ -47,7 +47,7 @@ export default function TeamDisciplineCard({ data, period, onPeriodChange }) {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <p className="text-xs text-gray-500">Diurutkan dari yang paling perlu ditindaklanjuti</p>
+        <p className="text-xs text-gray-500">Diurutkan dari yang paling perlu ditindaklanjuti. Hari ini dihitung setelah batas waktunya lewat.</p>
         <input type="month" aria-label="Bulan disiplin" className="input w-auto" value={period}
           onChange={e => { if (e.target.value) onPeriodChange(e.target.value) }} />
       </div>
@@ -76,7 +76,7 @@ export default function TeamDisciplineCard({ data, period, onPeriodChange }) {
                 <li key={r.userId} className="grid gap-2 md:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-8 md:items-center py-3 border-b border-gray-100 last:border-0">
                   <div>
                     <p className="text-sm font-semibold text-ink-800">{r.userName}</p>
-                    <p className="text-xs text-gray-500">{manyDivisions && `${r.divisi || r.role} · `}{hasDays(r) ? `${r.workDays} hari dinilai` : 'Cuti sepanjang periode'}</p>
+                    <p className="text-xs text-gray-500">{manyDivisions && `${r.divisi || r.role} · `}{hasDays(r) ? `${r.workDays} hari kerja` : 'Belum ada hari yang dinilai'}</p>
                   </div>
                   <Session label="Pagi" data={r.morning} />
                   <Session label="Sore" data={r.evening} />

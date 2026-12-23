@@ -176,7 +176,7 @@ export default function TeamScoreSummary({ team, criteria, period, onPeriodChang
         ) : (
           <>
             <p className="text-xs text-gray-500 mb-2">
-              {scored} dari {shown.length} orang sudah punya nilai bulan ini. Gabungan adalah rata-rata semua nilai project dan performa, dikurangi penalti.
+              {scored} dari {shown.length} orang sudah punya nilai bulan ini. Gabungan adalah rata-rata semua nilai project dan performa dari atasan, dikurangi penalti. Penilaian diri tidak ikut.
             </p>
             <div aria-hidden="true" className={clsx('hidden px-2 pb-2 border-b border-gray-200 text-xs text-gray-500', COLUMNS)}>
               <span>Nama</span>

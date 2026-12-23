@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { loadEventDays } from '@/lib/eventDay'
 import { loadAbsences } from '@/lib/absence'
 import { CROSS_TEAM_PM_EMAIL, canViewAllScores, canScoreKpi, seesAllDivisi } from '@/lib/rbac'
-import { PROJECT_SCORE_CRITERIA, isScoredKpi, isScorableProject } from '@/lib/constants'
+import { PROJECT_SCORE_CRITERIA, isSupervisorKpi, isScorableProject } from '@/lib/constants'
 import { endsInMonth } from '@/lib/projectDates'
 import { loadRapor } from '@/lib/rapor'
 import { todayWIBStr } from '@/lib/holidays'
@@ -168,7 +168,7 @@ export async function GET(req) {
         .map(({ project: p, scores }) => ({ project: p, ...aggregate(scores, criteria) }))
         .sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0))
 
-      const kpiForUser = allKpi.filter(a => a.userId === u.id && isScoredKpi(a))
+      const kpiForUser = allKpi.filter(a => a.userId === u.id && isSupervisorKpi(a))
       const kpiSum = kpiForUser.reduce((sum, a) => sum + a.score, 0)
       const kpiCount = kpiForUser.length
       const kpiOverall = kpiCount ? kpiSum / kpiCount : null

@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { isScoredKpi } from '@/lib/constants'
+import { isSupervisorKpi } from '@/lib/constants'
 import { loadAbsences } from '@/lib/absence'
 import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
@@ -119,7 +119,7 @@ export async function GET(req) {
   const myKpiLocked = ratedByOthers && !!(await selfAssessmentStatus(session.user, [month]))[month]
 
   const kpiMap = {}
-  kpiScores.filter(k => isScoredKpi(k) && !(myKpiLocked && k.userId === myId)).forEach(k => {
+  kpiScores.filter(k => isSupervisorKpi(k) && !(myKpiLocked && k.userId === myId)).forEach(k => {
     if (!kpiMap[k.userId]) kpiMap[k.userId] = []
     kpiMap[k.userId].push(k)
   })
