@@ -257,7 +257,7 @@ export function canScoreProject(user, project) {
 // - Directors/Owner are not scored here (use canSubmitDirectorNote instead)
 // - OWNER and the special cross-team PM (Wulan) can score anyone, including other PMs
 // - A regular PM (PIC of the project) can score their team members, but NOT other PMs
-// - Below-PM members can peer-review each other within the same project
+// - Below-PM members can score each other and the PM of the same project
 // - The target must be on the project (PIC or member)
 export function canScoreProjectMember(evaluator, target, project) {
   if (!evaluator || !target || !project) return false
@@ -275,11 +275,8 @@ export function canScoreProjectMember(evaluator, target, project) {
 
   if (evaluator.role === 'DIRECTOR') return evaluator.divisi === project.division || project.picId === evaluator.id
 
-  // PRODUCER yang pairing dengan PM bisa menilai PM dan member lain di project yang sama
-  if (evaluator.role === 'PRODUCER') return isOnProject(evaluator, project)
-
-  // Peer review among non-PM/director/owner members of the same project
-  return isOnProject(evaluator, project) && target.role !== 'PROJECT_MANAGER'
+  // Anggota project (termasuk PRODUCER) menilai rekan dan PM di project yang sama
+  return isOnProject(evaluator, project)
 }
 
 // Anonymous notes to directors
