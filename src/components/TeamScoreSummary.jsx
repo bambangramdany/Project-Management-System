@@ -119,7 +119,7 @@ function PersonRow({ user, summary, labels, open, onToggle }) {
 }
 
 export default function TeamScoreSummary({ team, criteria, period, onPeriodChange, loading, error, onRetry }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   const [divisi, setDivisi] = useState('')
   const [expanded, setExpanded] = useState(null)
 
