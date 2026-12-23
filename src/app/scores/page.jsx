@@ -19,16 +19,25 @@ import { projectLabel } from '@/lib/projectLabel'
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 const RATER_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER', 'PRODUCTION', 'MEMBER']
 
-// Project yang menang: hasil pitching WIN atau sudah masuk tahap eksekusi, kecuali yang kalah/gagal/batal.
-function isWonProject(p) {
-  if (p.pitchResult === 'LOSE' || ['FAILED', 'CANCELED'].includes(p.status)) return false
+// Project yang bisa dinilai: menang (hasil pitching WIN atau sudah tahap eksekusi),
+// kecuali yang kalah, gagal, hold, atau batal.
+function isScorableProject(p) {
+  if (p.pitchResult === 'LOSE' || p.pitchStatus === 'CANCEL_PROJECT') return false
+  if (['HOLD', 'FAILED', 'CANCELED'].includes(p.status)) return false
   return p.pitchResult === 'WIN' || WON_STATUSES.includes(p.status)
 }
 
-// Tanggal event (mulai, atau selesai bila mulai kosong). Project tanpa tanggal di paling bawah.
-function eventTime(p) {
-  const d = p.startDate || p.endDate
-  return d ? new Date(d).getTime() : -Infinity
+// Jarak tanggal event dari hari ini (WIB), ke depan maupun ke belakang.
+// 0 bila sedang berlangsung; project tanpa tanggal di paling bawah.
+function daysFromToday(p, now = new Date()) {
+  const day = d => Math.floor((new Date(d).getTime() + 7 * 3600000) / 86400000)
+  const from = p.startDate || p.endDate
+  if (!from) return Number.MAX_SAFE_INTEGER
+  const today = day(now)
+  const start = day(from)
+  const end = Math.max(day(p.endDate || from), start)
+  if (today < start) return start - today
+  return today > end ? today - end : 0
 }
 
 function fmt(v) {
@@ -157,7 +166,7 @@ function Scores() {
     }
     fetch('/api/projects?light=1').then(r => r.json()).then(data => {
       const projects = Array.isArray(data) ? data : []
-      setMyProjects(projects.filter(isWonProject).sort((a, b) => eventTime(b) - eventTime(a)))
+      setMyProjects(projects.filter(isScorableProject).sort((a, b) => daysFromToday(a) - daysFromToday(b)))
     })
     if (!KPI_SUMMARY_ROLES.includes(session.user.role)) {
       fetch(`/api/kpi?userId=${session.user.id}`).then(r => r.json()).then(data => {
