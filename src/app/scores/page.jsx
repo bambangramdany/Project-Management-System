@@ -3,7 +3,7 @@ import React, { Suspense, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
-import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, isScoredKpi, WON_STATUSES } from '@/lib/constants'
+import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, isScoredKpi, isScorableProject } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { canScoreKpi, seesAllDivisi } from '@/lib/rbac'
 import ProjectBonusTab from '@/components/ProjectBonusTab'
@@ -18,14 +18,6 @@ import { projectLabel } from '@/lib/projectLabel'
 
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 const RATER_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER', 'PRODUCTION', 'MEMBER']
-
-// Project yang bisa dinilai: menang (hasil pitching WIN atau sudah tahap eksekusi),
-// kecuali yang kalah, gagal, hold, atau batal.
-function isScorableProject(p) {
-  if (p.pitchResult === 'LOSE' || p.pitchStatus === 'CANCEL_PROJECT') return false
-  if (['HOLD', 'FAILED', 'CANCELED'].includes(p.status)) return false
-  return p.pitchResult === 'WIN' || WON_STATUSES.includes(p.status)
-}
 
 // Jarak tanggal event dari hari ini (WIB), ke depan maupun ke belakang.
 // 0 bila sedang berlangsung; project tanpa tanggal di paling bawah.

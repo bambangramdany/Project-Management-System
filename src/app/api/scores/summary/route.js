@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { loadEventDays } from '@/lib/eventDay'
 import { loadAbsences } from '@/lib/absence'
 import { CROSS_TEAM_PM_EMAIL, canViewAllScores, canScoreKpi } from '@/lib/rbac'
-import { PROJECT_SCORE_CRITERIA, isScoredKpi } from '@/lib/constants'
+import { PROJECT_SCORE_CRITERIA, isScoredKpi, isScorableProject } from '@/lib/constants'
 import { NextResponse } from 'next/server'
 
 function aggregate(scores, criteria) {
@@ -34,12 +34,24 @@ function getUsersPromise(me) {
       select: { id: true, name: true, jobTitle: true, role: true, divisi: true },
     })
   }
-  // Wulan (PM Event): tim Event dan Creative (mengikuti canScoreKpi), tidak hanya yang satu project.
+  // Wulan (PM Event): PIC dan anggota project Event (serta project yang menugaskan dia),
+  // dari divisi mana pun, karena satu event bisa melibatkan tim PH atau Creative.
   if (me.email === CROSS_TEAM_PM_EMAIL) {
-    return prisma.user.findMany({
-      where: { role: { notIn: ['OWNER', 'DIRECTOR'] }, id: { not: me.id }, email: { notIn: HIDDEN_EMAILS } },
-      select: { id: true, name: true, jobTitle: true, role: true, divisi: true, email: true },
-    }).then(users => users.filter(u => canScoreKpi(me, u)))
+    const person = { select: { id: true, name: true, jobTitle: true, role: true, divisi: true, email: true } }
+    return prisma.project.findMany({
+      where: { OR: [{ division: 'EVENT' }, { picId: me.id }, { members: { some: { userId: me.id } } }] },
+      select: { status: true, pitchStatus: true, pitchResult: true, pic: person, members: { select: { user: person } } },
+    }).then(projects => {
+      const map = {}
+      projects.filter(isScorableProject)
+        .flatMap(p => [p.pic, ...p.members.map(m => m.user)])
+        .forEach(u => {
+          if (!u || u.id === me.id) return
+          if (['OWNER', 'DIRECTOR'].includes(u.role) || HIDDEN_EMAILS.includes(u.email)) return
+          map[u.id] = u
+        })
+      return Object.values(map)
+    })
   }
   if (me.role === 'DIRECTOR') {
     return prisma.user.findMany({
