@@ -34,12 +34,12 @@ function getUsersPromise(me) {
       select: { id: true, name: true, jobTitle: true, role: true, divisi: true },
     })
   }
-  // Wulan (PM Event): semua anggota divisinya, tidak hanya yang satu project.
+  // Wulan (PM Event): tim Event dan Creative (mengikuti canScoreKpi), tidak hanya yang satu project.
   if (me.email === CROSS_TEAM_PM_EMAIL) {
     return prisma.user.findMany({
-      where: { divisi: me.divisi, role: { notIn: ['OWNER', 'DIRECTOR'] }, id: { not: me.id }, email: { notIn: HIDDEN_EMAILS } },
-      select: { id: true, name: true, jobTitle: true, role: true, divisi: true },
-    })
+      where: { role: { notIn: ['OWNER', 'DIRECTOR'] }, id: { not: me.id }, email: { notIn: HIDDEN_EMAILS } },
+      select: { id: true, name: true, jobTitle: true, role: true, divisi: true, email: true },
+    }).then(users => users.filter(u => canScoreKpi(me, u)))
   }
   if (me.role === 'DIRECTOR') {
     return prisma.user.findMany({
