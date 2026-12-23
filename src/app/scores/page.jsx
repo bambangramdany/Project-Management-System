@@ -121,6 +121,7 @@ function Scores() {
   // Tab default: PM/Producer/Admin langsung ke "Nilai Tim"; staff lihat skor diri sendiri dulu
   // Gunakan lazy init agar konsisten saat session belum tersedia di render pertama
   const [activeTab, setActiveTab] = useState('penilaian-saya')
+  const [teamView, setTeamView] = useState(null)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -383,6 +384,14 @@ function Scores() {
   ]
   // Owner punya tab Nilai Tim saja (+ Semua Catatan), tidak ada tab diri sendiri
 
+  const isSummaryRole = KPI_SUMMARY_ROLES.includes(session.user.role)
+  const teamViews = [
+    isSummaryRole && { key: 'disiplin', label: 'Disiplin Harian Tim' },
+    data.team?.length > 0 && { key: 'project', label: 'Penilaian Project Tim' },
+    isSummaryRole && { key: 'performa', label: 'Penilaian Performa Tim' },
+  ].filter(Boolean)
+  const activeView = teamViews.some(v => v.key === teamView) ? teamView : teamViews[0]?.key
+
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
@@ -437,27 +446,42 @@ function Scores() {
 
           {session.user.role !== 'OWNER' && <ScoreObligationNotice period={todayWIBStr().slice(0, 7)} />}
 
-          {/* Disiplin Harian Tim (admin) */}
-          {KPI_SUMMARY_ROLES.includes(session.user.role) && (
-            <TeamDisciplineCard data={checkInTeam} period={checkInPeriod} onPeriodChange={setCheckInPeriod} />
-          )}
-
-          {/* Ringkasan penilaian tim per bulan, sesuai divisi yang boleh dilihat */}
-          {data.team && data.team.length > 0 && (
-            <TeamScoreSummary
-              team={teamSorted}
-              criteria={data.criteria || PROJECT_SCORE_CRITERIA}
-              period={summaryPeriod}
-              onPeriodChange={setSummaryPeriod}
-              loading={!summaryReady}
-              error={!isLoadedPeriod && otherSummary?.error}
-              onRetry={() => setSummaryReload(k => k + 1)}
-            />
-          )}
-
-          {/* Penilaian performa bulanan: diri vs atasan (Owner/Direksi/Finance) */}
-          {KPI_SUMMARY_ROLES.includes(session.user.role) && (
-            <KpiPerformaBoard session={session} period={kpiPeriod} onPeriodChange={setKpiPeriod} />
+          {/* Disiplin & performa: Owner/Direksi/Finance. Project: sesuai divisi yang boleh dilihat.
+              Panel disembunyikan, bukan dilepas, supaya filter & baris terbuka tidak hilang saat pindah tab. */}
+          {teamViews.length > 0 && (
+            <div className="card overflow-hidden">
+              <div role="tablist" className="flex border-b border-gray-200">
+                {teamViews.map(v => (
+                  <button key={v.key} type="button" role="tab" id={`tab-${v.key}`} aria-controls={`panel-${v.key}`}
+                    aria-selected={activeView === v.key} onClick={() => setTeamView(v.key)}
+                    className={clsx('flex-1 px-2 py-3 text-xs sm:text-sm font-semibold border-b-2 -mb-px transition-colors',
+                      activeView === v.key ? 'border-brand-500 text-brand-700 bg-brand-50' : 'border-transparent text-gray-500 hover:bg-gray-50')}>
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+              {teamViews.map(v => (
+                <div key={v.key} role="tabpanel" id={`panel-${v.key}`} aria-labelledby={`tab-${v.key}`} hidden={activeView !== v.key}>
+                  {v.key === 'disiplin' && (
+                    <TeamDisciplineCard data={checkInTeam} period={checkInPeriod} onPeriodChange={setCheckInPeriod} />
+                  )}
+                  {v.key === 'project' && (
+                    <TeamScoreSummary
+                      team={teamSorted}
+                      criteria={data.criteria || PROJECT_SCORE_CRITERIA}
+                      period={summaryPeriod}
+                      onPeriodChange={setSummaryPeriod}
+                      loading={!summaryReady}
+                      error={!isLoadedPeriod && otherSummary?.error}
+                      onRetry={() => setSummaryReload(k => k + 1)}
+                    />
+                  )}
+                  {v.key === 'performa' && (
+                    <KpiPerformaBoard session={session} period={kpiPeriod} onPeriodChange={setKpiPeriod} />
+                  )}
+                </div>
+              ))}
+            </div>
           )}
 
           {/* Catatan dari tim untuk direktur */}
