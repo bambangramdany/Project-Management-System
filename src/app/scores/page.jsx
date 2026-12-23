@@ -282,7 +282,7 @@ function Scores() {
     const period = checkInPeriod || kpiPeriod || resolveKpiPeriod()
 
     // Sheet 1: Ringkasan Akumulasi
-    const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'Penilaian Performa', 'Potongan', 'Gabungan', 'Rapor Merah']]
+    const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'Penilaian Performa', 'Penalti', 'Gabungan', 'Rapor Merah']]
     if (teamSorted.length > 0) {
       teamSorted.forEach(({ user, summary }) => {
         summaryRows.push([
