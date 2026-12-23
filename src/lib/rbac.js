@@ -279,6 +279,14 @@ export function canScoreProjectMember(evaluator, target, project) {
   return isOnProject(evaluator, project)
 }
 
+// Kriteria PM (profitabilitas vs RAB, kepuasan klien) bukan ranah tim: hanya diisi tier di atas PM
+const MANAGEMENT_CRITERIA = ['profitability', 'client_satisfaction_project']
+
+export function canScoreCriterion(evaluator, key) {
+  if (!MANAGEMENT_CRITERIA.includes(key)) return true
+  return ['OWNER', 'DIRECTOR'].includes(evaluator?.role) || evaluator?.email === CROSS_TEAM_PM_EMAIL
+}
+
 // Anonymous notes to directors
 
 // Anyone below Director/Owner can leave an anonymous note for a director
