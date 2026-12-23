@@ -47,8 +47,7 @@ const NAV_ITEMS = [
   { href: '/clients', label: 'Klien',  icon: BuildingOfficeIcon, group: 'Bisnis', roles: CLIENT_PAGE_ROLES },
 
   // Commercial
-  // Fitur buat quotation dihentikan (dibuat di Excel/Google Sheets, lalu di-upload di halaman project)
-  { href: '/quotation', label: 'Quotation', disabled: true, icon: DocumentTextIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
+  { href: '/quotation', label: 'Quotation', icon: DocumentTextIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
   { href: '/invoice',   label: 'Invoice',   icon: ReceiptPercentIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
 
   // Finance: Direksi + PM/Produser + Finance
@@ -235,12 +234,6 @@ function NavGroup({ label, items, isActive, pathname }) {
         <ul id={menuId} className="absolute left-0 top-full mt-1 min-w-[12rem] bg-white rounded-xl border border-brand-100 shadow-lg py-1 z-50">
           {items.map(item => (
             <li key={item.href}>
-              {item.disabled ? (
-                <span aria-disabled="true" title="Fitur buat quotation dinonaktifkan"
-                  className="block px-4 py-2 text-sm text-gray-400 opacity-60 cursor-not-allowed select-none">
-                  {item.label}
-                </span>
-              ) : (
               <Link
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
@@ -252,7 +245,6 @@ function NavGroup({ label, items, isActive, pathname }) {
               >
                 {item.label}
               </Link>
-              )}
             </li>
           ))}
         </ul>

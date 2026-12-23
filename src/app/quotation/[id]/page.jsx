@@ -4,10 +4,12 @@ import { useSession } from 'next-auth/react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
+import QuotationForm from '@/components/QuotationForm'
 import CreateInvoiceModal from '@/components/CreateInvoiceModal'
 import PDFPreviewModal from '@/components/PDFPreviewModal'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import LoadError from '@/components/LoadError'
+import { projectLabel } from '@/lib/projectLabel'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -70,6 +72,7 @@ export default function QuotationDetailPage() {
   const [q, setQ]         = useState(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [acting,  setActing]  = useState(false)
   const [showInvoiceModal, setShowInvoiceModal] = useState(false)
   const [showPreview,      setShowPreview]      = useState(false)
@@ -77,6 +80,10 @@ export default function QuotationDetailPage() {
   const [sigForm,          setSigForm]          = useState({})
   const [users,            setUsers]            = useState([])
   const [uploadingPdf,     setUploadingPdf]     = useState(false)
+  const [showDuplicate,    setShowDuplicate]    = useState(false)
+  const [dupProjects,      setDupProjects]      = useState([])
+  const [dupProjectId,     setDupProjectId]     = useState('')
+  const [duplicating,      setDuplicating]      = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -134,10 +141,40 @@ export default function QuotationDetailPage() {
     }
   }
 
+  async function openDuplicate() {
+    try {
+      const res = await fetch('/api/projects?light=true')
+      const data = await res.json()
+      setDupProjects(Array.isArray(data) ? data : [])
+    } catch {
+      setDupProjects([])
+    }
+    setDupProjectId(q?.projectId || '')
+    setShowDuplicate(true)
+  }
+
+  async function doDuplicate() {
+    setDuplicating(true)
+    const res = await fetch(`/api/quotations/${id}/duplicate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectId: dupProjectId || null }),
+    })
+    setDuplicating(false)
+    if (res.ok) {
+      const newQ = await res.json()
+      setShowDuplicate(false)
+      router.push(`/quotation/${newQ.id}`)
+    } else {
+      const d = await res.json().catch(() => ({}))
+      alert(d.error || 'Gagal menduplikasi quotation')
+    }
+  }
+
   async function deleteQ() {
     if (!confirm('Hapus quotation ini?')) return
     const res = await fetch(`/api/quotations/${id}`, { method: 'DELETE' })
-    if (res.ok) router.push(q?.projectId ? `/projects/${q.projectId}` : '/invoice')
+    if (res.ok) router.push('/quotation')
     else {
       const d = await res.json().catch(() => ({}))
       alert(d.error || 'Gagal menghapus')
@@ -187,9 +224,19 @@ export default function QuotationDetailPage() {
       <div className="min-h-screen bg-surface">
         <Navbar />
         <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">
-          Quotation tidak ditemukan. <Link href="/invoice" className="text-brand underline">Kembali</Link>
+          Quotation tidak ditemukan. <Link href="/quotation" className="text-brand underline">Kembali</Link>
         </div>
       </div>
+    )
+  }
+
+  if (editing && q.status === 'DRAFT') {
+    return (
+      <QuotationForm
+        initial={q}
+        onSaved={() => { setEditing(false); load() }}
+        onCancel={() => setEditing(false)}
+      />
     )
   }
 
@@ -205,7 +252,7 @@ export default function QuotationDetailPage() {
 
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Link href={q.projectId ? `/projects/${q.projectId}` : '/invoice'} aria-label="Kembali" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
+            <Link href="/quotation" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono text-sm text-gray-500">{q.quotationNumber}</span>
@@ -266,8 +313,16 @@ export default function QuotationDetailPage() {
               </a>
             )}
 
+            {/* Duplikasi — selalu tersedia untuk semua status */}
+            {canManage(user) && (
+              <button onClick={openDuplicate} className="btn-secondary text-sm flex items-center gap-1.5">
+                Duplikasi
+              </button>
+            )}
+
             {q.status === 'DRAFT' && canManage(user) && (
               <>
+                <button onClick={() => setEditing(true)} className="btn-secondary text-sm">Edit</button>
                 <button onClick={() => action('submit')} disabled={acting} className="btn-primary text-sm">
                   {q.division === 'PH' ? 'Ajukan ke Guna' : 'Ajukan ke Wulan'}
                 </button>
@@ -276,9 +331,15 @@ export default function QuotationDetailPage() {
             {/* Tombol revisi — semua PM/Producer bisa kembalikan ke Draft dari status apapun (kecuali terminal) */}
             {['PENDING_WULAN', 'PENDING_DIRECTOR', 'APPROVED'].includes(q.status) && canManage(user) && (
               <button onClick={() => {
-                if (!confirm('Kembalikan quotation ini ke Draft? Isinya tidak bisa diedit lagi di aplikasi. Notifikasi akan dikirim ke Senior PM dan Direktur.')) return
+                if (!confirm('Kembalikan quotation ini ke Draft untuk direvisi? Notifikasi akan dikirim ke Senior PM dan Direktur.')) return
                 action('revert_to_draft')
-              }} disabled={acting} className="btn-secondary text-sm">↩ Kembalikan ke Draft</button>
+              }} disabled={acting} className="btn-secondary text-sm">↩ Revisi</button>
+            )}
+            {q.status === 'WON' && canManage(user) && (
+              <button onClick={() => {
+                if (!confirm('Kembalikan quotation WON ke Draft? Forecast Budget tidak berubah. Notifikasi akan dikirim ke Senior PM dan Direktur.')) return
+                action('revert_to_draft')
+              }} disabled={acting} className="btn-secondary text-sm">↩ Revisi</button>
             )}
             {q.status === 'PENDING_WULAN' && canApproveWulan(user) && (
               <button onClick={() => action('approve_wulan')} disabled={acting} className="btn-primary text-sm">
@@ -591,6 +652,46 @@ export default function QuotationDetailPage() {
           title={q.quotationNumber}
           onClose={() => setShowPreview(false)}
         />
+      )}
+
+      {showDuplicate && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+            <DialogKeyboard onClose={() => setShowDuplicate(false)} />
+            <h3 className="font-bold text-lg">Duplikasi Quotation</h3>
+            <p className="text-sm text-gray-500">Semua section dan item akan di-copy sebagai Draft baru.</p>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Project Tujuan <span className="text-gray-400 font-normal">(opsional)</span>
+              </label>
+              <select
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={dupProjectId}
+                onChange={e => setDupProjectId(e.target.value)}
+              >
+                <option value="">Tanpa project (standalone)</option>
+                {dupProjects.map(p => (
+                  <option key={p.id} value={p.id}>{projectLabel(p)}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex gap-2 justify-end pt-2">
+              <button
+                onClick={() => setShowDuplicate(false)}
+                className="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
+              >
+                Batal
+              </button>
+              <button
+                onClick={doDuplicate}
+                disabled={duplicating}
+                className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {duplicating ? 'Menduplikasi...' : 'Buat Duplikasi'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
