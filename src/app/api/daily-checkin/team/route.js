@@ -6,6 +6,8 @@ import { loadEventDays } from '@/lib/eventDay'
 import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { isWorkDay } from '@/lib/holidays'
+import { isBriefingExempt } from '@/lib/briefing'
+import { HIDDEN_EMAILS } from '@/lib/teamDigest'
 
 // GET: ringkasan check-in seluruh tim untuk periode tertentu
 // Digunakan di halaman penilaian (scores) untuk menampilkan skor disiplin
@@ -43,10 +45,25 @@ export async function GET(req) {
     include: { user: { select: { id: true, name: true, divisi: true, role: true } } },
   })
 
+  // Yang wajib check-in tapi belum sekali pun tetap harus terlihat. Yang tidak wajib (mis. Office Boy)
+  // hanya muncul kalau memang mengisi.
+  const staff = await prisma.user.findMany({
+    where: {
+      employeeStatus: 'ACTIVE',
+      role: { notIn: ['OWNER', 'DIRECTOR'] },
+      email: { notIn: HIDDEN_EMAILS },
+      createdAt: { lt: end },
+    },
+    select: { id: true, name: true, email: true, divisi: true, role: true },
+  })
+
   const [eventDays, absences] = await Promise.all([loadEventDays({ from: startDate, to: today }), loadAbsences({ from: startDate, to: today })])
 
   // Group by user
   const byUser = {}
+  for (const u of staff) {
+    if (!isBriefingExempt(u)) byUser[u.id] = { user: u, records: [] }
+  }
   for (const r of records) {
     if (!byUser[r.userId]) byUser[r.userId] = { user: r.user, records: [] }
     byUser[r.userId].records.push(r)

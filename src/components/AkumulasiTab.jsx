@@ -168,7 +168,7 @@ function ScoreSummary({ result, onSelfAssess }) {
       ) : finalScore == null ? (
         <>
           <h2 className="text-2xl font-extrabold text-ink">Menunggu nilai KPI</h2>
-          <p className="text-sm leading-relaxed text-gray-600">Nilai akhir dihitung setelah KPI periode ini diisi. Komponen lain yang sudah masuk tetap bisa dilihat.</p>
+          <p className="text-sm leading-relaxed text-gray-600">Nilai akhir dihitung setelah atasan mengisi KPI periode ini. Komponen lain yang sudah masuk tetap bisa dilihat.</p>
           <p className="text-[13px] font-bold text-ink">{filled} dari {COMPONENTS.length} komponen terisi</p>
         </>
       ) : (
