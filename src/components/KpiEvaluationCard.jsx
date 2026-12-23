@@ -41,7 +41,7 @@ function Section({ title, color = 'gray', children }) {
   )
 }
 
-export default function KpiEvaluationCard({ user, assessments, canEdit = false, session }) {
+export default function KpiEvaluationCard({ user, assessments, canEdit = false, session, hideTitle = false }) {
   const [supervisorNote, setSupervisorNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -114,7 +114,7 @@ export default function KpiEvaluationCard({ user, assessments, canEdit = false, 
     <div className="space-y-4">
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-bold text-gray-700">Evaluasi & Rekomendasi Pengembangan</span>
+        {!hideTitle && <span className="text-sm font-bold text-gray-700">Evaluasi & Rekomendasi Pengembangan</span>}
         <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${levelStyle}`}>
           {overallLevel?.label ?? '-'}
         </span>
