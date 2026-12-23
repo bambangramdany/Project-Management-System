@@ -42,7 +42,7 @@ export default function PersonalStatsWidget() {
 
   useEffect(() => {
     fetch('/api/my-stats').then(r => r.ok ? r.json() : null).then(d => { if (d) setStats(d) })
-    fetch('/api/announcements').then(r => r.ok ? r.json() : null).then(d => {
+    fetch('/api/announcements?format=dashboard').then(r => r.ok ? r.json() : null).then(d => {
       if (d?.announcements) setAnnouncements(d.announcements.slice(0, 3))
     })
   }, [])

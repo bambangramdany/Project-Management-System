@@ -1,12 +1,10 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { canManageHr } from '@/lib/hrAccess'
+import { notifySharingSchedule } from '@/lib/sharingNotify'
 
 export const dynamic = 'force-dynamic'
-
-function canManage(user) {
-  return user.role === 'OWNER' || user.divisi === 'FINANCE_HRGA'
-}
 
 export async function GET() {
   const session = await getServerSession(authOptions)
@@ -25,17 +23,20 @@ export async function GET() {
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!canManage(session.user)) return Response.json({ error: 'Forbidden' }, { status: 403 })
+  if (!canManageHr(session.user)) return Response.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json()
-  const { userId, scheduledDate, notes } = body
-  if (!userId || !scheduledDate) return Response.json({ error: 'userId dan scheduledDate wajib diisi' }, { status: 400 })
+  // Satu jadwal, atau banyak sekaligus (giliran otomatis) lewat `items`
+  const items = Array.isArray(body.items) ? body.items : [body]
+  if (!items.length || items.length > 100 || items.some(i => !i?.userId || !i?.scheduledDate || isNaN(new Date(i.scheduledDate)))) {
+    return Response.json({ error: 'userId dan scheduledDate wajib diisi' }, { status: 400 })
+  }
 
-  const record = await prisma.sharingSession.create({
+  const records = await prisma.$transaction(items.map(i => prisma.sharingSession.create({
     data: {
-      userId,
-      scheduledDate: new Date(scheduledDate),
-      notes: notes || null,
+      userId: i.userId,
+      scheduledDate: new Date(i.scheduledDate),
+      notes: i.notes || null,
       status: 'UPCOMING',
       createdById: session.user.id,
     },
@@ -43,6 +44,8 @@ export async function POST(req) {
       user: { select: { id: true, name: true, role: true, jobTitle: true } },
       createdBy: { select: { id: true, name: true } },
     },
-  })
-  return Response.json(record, { status: 201 })
+  })))
+  for (const r of records) await notifySharingSchedule(r, session.user.id)
+
+  return Response.json(Array.isArray(body.items) ? records : records[0], { status: 201 })
 }
