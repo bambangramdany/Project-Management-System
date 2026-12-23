@@ -48,13 +48,13 @@ export function kpiPersonalMessage({ name, self, targets, period }) {
   const month = monthName(period)
   if (!targets.length) {
     return `Halo ${name}, Penilaian Diri kamu untuk bulan ${month} belum lengkap. ${deadlineLine(period)}\n\n` +
-      'Caranya: buka Penilaian › KPI Bulanan, lalu isi bagian Penilaian Diri.'
+      'Caranya: buka Penilaian › Penilaian Performa, lalu isi bagian Penilaian Diri.'
   }
   const more = targets.length - MAX_NAMES
   const names = targets.slice(0, MAX_NAMES).join(', ') + (more > 0 ? `, dan ${more} orang lagi` : '')
   return [
     `Halo ${name}, ada penilaian bulan ${month} yang belum lengkap:\n${self ? '- Penilaian Diri\n' : ''}- KPI tim: ${names}`,
-    `${deadlineLine(period)} Isi di Penilaian › KPI Bulanan.`,
+    `${deadlineLine(period)} Isi di Penilaian › Penilaian Performa.`,
   ].join('\n\n')
 }
 

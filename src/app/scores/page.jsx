@@ -265,7 +265,7 @@ function Scores() {
     const period = checkInPeriod || kpiPeriod || resolveKpiPeriod()
 
     // Sheet 1: Ringkasan Akumulasi
-    const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'KPI Bulanan', 'Potongan', 'Gabungan']]
+    const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'Penilaian Performa', 'Potongan', 'Gabungan']]
     if (data?.team) {
       teamSorted.forEach(({ user, summary }) => {
         summaryRows.push([
@@ -360,11 +360,11 @@ function Scores() {
     ...(canRateTeam
       ? [
           { key: 'nilai-tim', label: 'Nilai Tim', desc: 'Lihat penilaian anggota tim' },
-          { key: 'per-project', label: 'Nilai Per Project', desc: 'Nilai tim di project bulan berjalan' },
+          { key: 'per-project', label: 'Penilaian Project', desc: 'Nilai tim di project bulan berjalan' },
         ]
       : []),
     // Satu-satunya tempat mengisi KPI bulanan (diri sendiri dan tim)
-    { key: 'kpi', label: 'KPI Bulanan', desc: 'Isi penilaian diri & KPI tim' },
+    { key: 'kpi', label: 'Penilaian Performa', desc: 'Isi penilaian diri & KPI tim' },
     // Semua (kecuali Owner & Director yang fokus ke penilaian tim) → lihat skor diri
     ...(!['OWNER', 'DIRECTOR'].includes(session.user.role)
       ? [{ key: 'penilaian-saya', label: 'Penilaian Saya', desc: 'Skor, KPI & disiplin saya sendiri' }]
@@ -392,7 +392,7 @@ function Scores() {
                   ? 'Nilai tim di project Anda & pantau kinerja anggota'
                   : KPI_SUMMARY_ROLES.includes(session.user.role)
                   ? 'Ringkasan penilaian seluruh tim'
-                  : 'Penilaian per project & KPI bulanan'}
+                  : 'Penilaian project & performa'}
               </p>
             </div>
             {KPI_SUMMARY_ROLES.includes(session.user.role) && (
@@ -433,7 +433,7 @@ function Scores() {
           {RATER_ROLES.includes(session.user.role) && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-sm text-emerald-700">
               <span className="font-semibold">Cara memberi penilaian:</span>{' '}
-              Penilaian per project ada di tab "Nilai Per Project". Penilaian KPI bulanan ada di tab "KPI Bulanan".
+              Penilaian per project ada di tab "Penilaian Project". Penilaian bulanan ada di tab "Penilaian Performa".
             </div>
           )}
 
@@ -511,7 +511,7 @@ function Scores() {
             <div className="px-4 pb-4 border-t border-gray-100">
               <p className="text-xs text-gray-500 mt-3 mb-3">
                 "Per Project" = akumulasi dari penilaian di tiap project.
-                "KPI Bulanan" = akumulasi dari penilaian KPI.
+                "Penilaian Performa" = akumulasi dari penilaian performa bulanan.
                 "Gabungan" = rata-rata keduanya.
               </p>
               <div className="sm:hidden space-y-3">
@@ -531,7 +531,7 @@ function Scores() {
                         <span className="text-gray-700 font-medium">{fmt(summary.overall)}</span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-gray-400">Kinerja General (Bulanan)</span>
+                        <span className="text-gray-400">Penilaian Performa</span>
                         <span className="text-gray-700 font-medium">{fmt(summary.kpiOverall)}</span>
                       </div>
                       <div className="col-span-2 flex justify-between gap-2 pt-1 border-t border-gray-100">
@@ -571,7 +571,7 @@ function Scores() {
                         <th key={c.key} className="pb-2 px-2 text-center">{c.label}</th>
                       ))}
                       <th className="pb-2 px-2 text-center">Per Project</th>
-                      <th className="pb-2 px-2 text-center">KPI Bulanan</th>
+                      <th className="pb-2 px-2 text-center">Penilaian Performa</th>
                       <th className="pb-2 px-2 text-center">Potongan</th>
                       <th className="pb-2 pl-2 text-center">Gabungan</th>
                     </tr>
@@ -648,7 +648,7 @@ function Scores() {
               <div className="card p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-gray-100">
                   <div>
-                    <p className="text-sm font-semibold text-ink-800">Detail KPI Bulanan</p>
+                    <p className="text-sm font-semibold text-ink-800">Detail Penilaian Performa</p>
                     <p className="text-xs text-gray-500">Rincian penilaian KPI per anggota tim</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -801,12 +801,12 @@ function Scores() {
         </div>
         )}
 
-        {/* TAB: NILAI PER PROJECT */}
+        {/* TAB: PENILAIAN PROJECT */}
         {activeTab === 'per-project' && (
           <div className="card p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-ink-800">Nilai Per Project / Event</p>
+                <p className="text-sm font-semibold text-ink-800">Penilaian Project</p>
                 <p className="text-xs text-gray-500 mt-0.5">Pilih project → nilai anggota tim yang terlibat. Penilaian bersifat anonim untuk penerima.</p>
               </div>
               <input type="month" aria-label="Bulan event" className="input w-auto" value={projectMonth}
@@ -844,7 +844,7 @@ function Scores() {
           </div>
         )}
 
-        {/* TAB: KPI BULANAN */}
+        {/* TAB: PENILAIAN PERFORMA */}
         {activeTab === 'kpi' && (
           teamState === 'error' ? (
             <div className="card"><LoadError what="daftar tim" onRetry={() => setReloadKey(k => k + 1)} /></div>
@@ -897,7 +897,7 @@ function Scores() {
             <div className="card p-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <p className="text-sm font-semibold text-ink-800">KPI Bulanan Saya</p>
+                  <p className="text-sm font-semibold text-ink-800">Penilaian Performa Saya</p>
                   <p className="text-xs text-gray-500 mt-0.5">Perbandingan penilaian diri & atasan per kriteria</p>
                 </div>
                 <input

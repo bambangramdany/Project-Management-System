@@ -79,7 +79,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
       <p className="text-sm font-medium">Belum ada penilaian untuk periode ini</p>
       {onSelfAssess
         ? <button onClick={onSelfAssess} className="text-xs text-brand-600 underline hover:text-brand-800">Isi self-assessment sekarang</button>
-        : <p className="text-xs">Isi self-assessment di tab "KPI Bulanan" dan tunggu supervisor mengisi penilaian mereka.</p>
+        : <p className="text-xs">Isi self-assessment di tab "Penilaian Performa" dan tunggu supervisor mengisi penilaian mereka.</p>
       }
     </div>
   )

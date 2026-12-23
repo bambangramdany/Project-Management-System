@@ -52,7 +52,7 @@ export async function POST() {
     return notifyUser({
       userId: evaluator.id,
       type: 'KPI_REMINDER',
-      title: 'Pengingat Penilaian KPI Bulanan',
+      title: 'Pengingat Penilaian Performa',
       message: `Anda belum mengisi penilaian KPI periode ${period} untuk: ${names}.`,
       link: '/scores?tab=kpi',
     })
