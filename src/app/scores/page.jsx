@@ -5,19 +5,17 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, isScoredKpi, isScorableProject } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
-import { canScoreKpi, canScoreProjectMember, seesAllDivisi } from '@/lib/rbac'
-import ProjectBonusTab from '@/components/ProjectBonusTab'
+import { canScoreKpi, seesAllDivisi } from '@/lib/rbac'
+import ProjectScoreBoard from '@/components/ProjectScoreBoard'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiTeamBoard from '@/components/KpiTeamBoard'
-import PeriodSummary, { SummaryProgress } from '@/components/PeriodSummary'
 import KpiMyResultPanel from '@/components/KpiMyResultPanel'
 import KpiGapSummary from '@/components/KpiGapSummary'
 import clsx from 'clsx'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
 import TeamScoreSummary from '@/components/TeamScoreSummary'
-import { projectLabel } from '@/lib/projectLabel'
-import { endsInMonth, periodLabel } from '@/lib/projectDates'
+import { endsInMonth } from '@/lib/projectDates'
 import { todayWIBStr } from '@/lib/holidays'
 
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
@@ -99,10 +97,8 @@ function Scores() {
   const [noteForm, setNoteForm] = useState({ directorId: '', message: '' })
   const [noteSent, setNoteSent] = useState(false)
   const [myProjects, setMyProjects] = useState([])
-  const [scoreProjectId, setScoreProjectId] = useState('')
   const [projectMonth, setProjectMonth] = useState(() => todayWIBStr().slice(0, 7))
   const [projectsState, setProjectsState] = useState('loading') // loading | ready | error
-  const [scoreProject, setScoreProject] = useState(null)
   const [myKpi, setMyKpi] = useState([])
   const [kpiPeriod, setKpiPeriod] = useState(resolveKpiPeriod())
   const [kpiAssessments, setKpiAssessments] = useState([])
@@ -216,11 +212,6 @@ function Scores() {
     }
   }, [status, session, kpiPeriod])
 
-  useEffect(() => {
-    if (!scoreProjectId) { setScoreProject(null); return }
-    fetch(`/api/projects/${scoreProjectId}`).then(r => r.json()).then(setScoreProject)
-  }, [scoreProjectId])
-
   // Fetch excuses ketika tab review-alasan aktif atau filter berubah
   useEffect(() => {
     if (activeTab !== 'review-alasan') return
@@ -282,18 +273,6 @@ function Scores() {
     p.pic?.id === session.user.id || p.members?.some(m => m.user?.id === session.user.id)
   ))
 
-  // Jumlah orang di project, yang boleh dinilai user ini, dan yang sudah ia nilai
-  const teamProgress = (p) => {
-    const people = new Map([p.pic, ...(p.members || []).map(m => m.user)].filter(Boolean).map(u => [u.id, u]))
-    const targets = [...people.values()].filter(u => canScoreProjectMember(session.user, u, p))
-    const rated = new Set((p.scores || []).map(s => s.userId))
-    return { total: people.size, targets: targets.length, done: targets.filter(u => rated.has(u.id)).length }
-  }
-  // Ringkasan bulan ini: hanya project yang punya orang untuk dinilai user ini
-  const ratingProgress = monthProjects.map(teamProgress).filter(x => x.targets > 0)
-  const projectSegments = ratingProgress.map(x => x.done === x.targets ? 0 : x.done > 0 ? 1 : 2)
-  const peopleDone = ratingProgress.reduce((n, x) => n + x.done, 0)
-  const peopleTotal = ratingProgress.reduce((n, x) => n + x.targets, 0)
   const markRated = (projectId, userId) => setMyProjects(list => list.map(p =>
     p.id === projectId ? { ...p, scores: [...(p.scores || []), { userId }] } : p))
 
@@ -722,73 +701,15 @@ function Scores() {
 
         {/* TAB: PENILAIAN PROJECT */}
         {activeTab === 'per-project' && (
-          <div className="space-y-6">
-          <PeriodSummary id="project-bulan" label="Bulan event" period={projectMonth}
-            onPeriodChange={month => { setProjectMonth(month); setScoreProjectId('') }}>
-            {projectsState === 'error' ? (
-              <p className="text-sm text-amber-300">Penilaian bulan ini belum bisa dimuat.</p>
-            ) : projectsState === 'loading' ? (
-              <p className="text-sm text-brand-200">Memuat penilaian bulan ini...</p>
-            ) : ratingProgress.length === 0 ? (
-              <p className="text-sm text-brand-200">Tidak ada yang perlu Anda nilai di bulan ini.</p>
-            ) : (
-              <SummaryProgress
-                done={projectSegments.filter(s => s === 0).length}
-                total={ratingProgress.length}
-                unit="project selesai dinilai"
-                segments={projectSegments}
-                note={`${projectSegments.filter(s => s === 1).length} baru sebagian · ${projectSegments.filter(s => s === 2).length} belum dimulai · ${peopleDone} dari ${peopleTotal} penilaian anggota terisi`}
-              />
-            )}
-          </PeriodSummary>
-          <div className="card p-4 space-y-3">
-            <div>
-              <p className="text-sm font-semibold text-ink-800">Penilaian Project</p>
-              <p className="text-xs text-gray-500 mt-0.5">Pilih project → nilai anggota tim yang terlibat. Event dinilai di bulan selesainya. Penilaian bersifat anonim untuk penerima.</p>
-            </div>
-            {projectsState === 'error' ? (
-              <LoadError what="daftar project" onRetry={() => setReloadKey(k => k + 1)} />
-            ) : projectsState === 'loading' ? (
-              <p className="text-sm text-gray-500">Memuat daftar project...</p>
-            ) : monthProjects.length === 0 ? (
-              <p className="text-sm text-gray-500">Tidak ada project yang bisa dinilai di bulan ini.</p>
-            ) : (
-              <ul className="space-y-2">
-                {monthProjects.map(p => {
-                  const open = scoreProjectId === p.id
-                  const progress = teamProgress(p)
-                  return (
-                    <li key={p.id} className="rounded-lg border border-gray-100">
-                      <button type="button" aria-expanded={open} onClick={() => setScoreProjectId(open ? '' : p.id)}
-                        className="w-full flex items-center justify-between gap-3 px-3 py-3 text-left hover:bg-gray-50 transition-colors">
-                        <span className="min-w-0">
-                          <span className="block text-sm font-medium text-ink-800">{projectLabel(p)}</span>
-                          <span className="flex flex-wrap gap-x-2 text-xs text-gray-500 mt-0.5">
-                            <span>{periodLabel(p)}</span>
-                            <span aria-hidden="true">|</span>
-                            <span>Tim terlibat: {progress.total} orang</span>
-                            <span aria-hidden="true">|</span>
-                            <span className={progress.targets > 0 && progress.done === progress.targets ? 'text-emerald-700 font-medium' : ''}>
-                              {progress.targets > 0 ? `Sudah dinilai ${progress.done} dari ${progress.targets}` : 'Tidak ada yang perlu Anda nilai'}
-                            </span>
-                          </span>
-                        </span>
-                        <span className="text-xs text-gray-400 shrink-0">{open ? '▲' : '▼'}</span>
-                      </button>
-                      {open && (
-                        <div className="px-3 pb-3 pt-3 border-t border-gray-100">
-                          {scoreProject?.id === p.id
-                            ? <ProjectBonusTab key={p.id} project={scoreProject} session={session} onSaved={userId => markRated(p.id, userId)} />
-                            : <p className="text-sm text-gray-500">Memuat...</p>}
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </div>
-          </div>
+          <ProjectScoreBoard
+            projects={monthProjects}
+            state={projectsState}
+            month={projectMonth}
+            onMonthChange={setProjectMonth}
+            session={session}
+            onRated={markRated}
+            onRetry={() => setReloadKey(k => k + 1)}
+          />
         )}
 
         {/* TAB: PENILAIAN PERFORMA */}
