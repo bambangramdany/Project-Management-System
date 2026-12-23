@@ -6,6 +6,7 @@ import { loadAbsences } from '@/lib/absence'
 import { CROSS_TEAM_PM_EMAIL, canViewAllScores, canScoreKpi, seesAllDivisi } from '@/lib/rbac'
 import { PROJECT_SCORE_CRITERIA, isScoredKpi, isScorableProject } from '@/lib/constants'
 import { endsInMonth } from '@/lib/projectDates'
+import { loadRapor } from '@/lib/rapor'
 import { todayWIBStr } from '@/lib/holidays'
 import { NextResponse } from 'next/server'
 
@@ -130,7 +131,7 @@ export async function GET(req) {
     const to = today < from || today > lastDay ? lastDay : today
 
     // Round 2: team-level queries all in parallel
-    const [allScores, allKpi, monthUpdates, eventDays, absences] = await Promise.all([
+    const [allScores, allKpi, monthUpdates, eventDays, absences, rapor] = await Promise.all([
       prisma.projectScore.findMany({
         where: { userId: { in: userIds } },
         include: { project: { select: {
@@ -147,6 +148,7 @@ export async function GET(req) {
       }),
       loadEventDays({ from, to, userIds }),
       loadAbsences({ from, to, userIds }),
+      loadRapor(period),
     ])
 
     // Nilai project masuk ke bulan selesainya project, sama dengan tab Penilaian Project
@@ -195,6 +197,7 @@ export async function GET(req) {
           combinedRaw: combinedOverallRaw,
           combinedOverall,
           deduction,
+          rapor: rapor.get(u.id) || null,
           delayedCount: delayedNotes.length,
           lateDays,
           delayedNotes: delayedNotes.map(n => ({ status: n.status, note: n.note, date: n.date })),

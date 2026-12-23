@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar'
 import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, isScoredKpi, isScorableProject } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
 import { canScoreKpi, seesAllDivisi } from '@/lib/rbac'
+import ScoreObligationNotice from '@/components/ScoreObligationNotice'
 import ProjectScoreBoard from '@/components/ProjectScoreBoard'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiTeamBoard from '@/components/KpiTeamBoard'
@@ -281,7 +282,7 @@ function Scores() {
     const period = checkInPeriod || kpiPeriod || resolveKpiPeriod()
 
     // Sheet 1: Ringkasan Akumulasi
-    const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'Penilaian Performa', 'Potongan', 'Gabungan']]
+    const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'Penilaian Performa', 'Potongan', 'Gabungan', 'Rapor Merah']]
     if (teamSorted.length > 0) {
       teamSorted.forEach(({ user, summary }) => {
         summaryRows.push([
@@ -292,6 +293,7 @@ function Scores() {
           summary.kpiOverall != null ? +summary.kpiOverall.toFixed(2) : '',
           summary.deduction || 0,
           summary.combinedOverall != null ? +summary.combinedOverall.toFixed(2) : '',
+          summary.rapor?.join('; ') || '',
         ])
       })
     }
@@ -446,12 +448,7 @@ function Scores() {
         {(activeTab === 'nilai-tim' || tabs.length === 1) && (
         <div className="space-y-5">
 
-          {RATER_ROLES.includes(session.user.role) && (
-            <div className="rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-sm text-emerald-700">
-              <span className="font-semibold">Cara memberi penilaian:</span>{' '}
-              Penilaian per project ada di tab "Penilaian Project". Penilaian bulanan ada di tab "Penilaian Performa".
-            </div>
-          )}
+          {session.user.role !== 'OWNER' && <ScoreObligationNotice period={todayWIBStr().slice(0, 7)} />}
 
           {/* Disiplin Harian Tim (admin) */}
           {['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF'].includes(session.user.role) && (

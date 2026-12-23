@@ -1,3 +1,5 @@
+import { isWorkDay } from './holidays'
+
 export const STATUS_PIPELINE = [
   'HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION',
   'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE', 'FAILED', 'CANCELED',
@@ -402,29 +404,59 @@ export function getKpiByRole(role) {
 
 export const KPI_SCORE_LABEL = { 1: 'Kurang', 2: 'Cukup', 3: 'Baik', 4: 'Sangat Baik', 5: 'Istimewa' }
 
-// Batas pengisian Penilaian Diri & KPI bulanan: tanggal 23 bulan periode, pukul 23.59 WIB,
-// supaya data sudah lengkap sebelum gajian tanggal 25.
-// Periode sebelum KPI_DEADLINE_DAY_FROM memakai aturan lama (hari terakhir bulan).
-export const KPI_DEADLINE_DAY = 23
-export const KPI_DEADLINE_DAY_FROM = '2027-01'
+// Batas pengisian Penilaian Diri, KPI, dan Penilaian Project: pukul 23.59 WIB pada
+//   - 3 hari kerja sebelum tanggal terakhir bulan;
+//   - Desember: 7 hari kerja sebelum 25 Desember (dipakai untuk penilaian akhir tahun).
+// Periode sebelum DEADLINE_RULE_FROM memakai aturan lama (hari terakhir bulan).
+export const DEADLINE_RULE_FROM = '2027-01'
+// Sejak periode ini, yang terlambat atau tidak mengisi berstatus Rapor Merah
+export const RAPOR_FROM = '2026-12'
+
+function workDaysBefore(ymd, n) {
+  const d = new Date(`${ymd}T00:00:00Z`)
+  while (n > 0) {
+    d.setUTCDate(d.getUTCDate() - 1)
+    if (isWorkDay(d.toISOString().slice(0, 10))) n--
+  }
+  return d.toISOString().slice(0, 10)
+}
+
+/** Tanggal batas pengisian periode YYYY-MM, sebagai YYYY-MM-DD. */
+export function kpiDeadlineYmd(period) {
+  const [y, m] = period.split('-').map(Number)
+  const lastDay = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)
+  if (period < DEADLINE_RULE_FROM) return lastDay
+  return m === 12 ? workDaysBefore(`${period}-25`, 7) : workDaysBefore(lastDay, 3)
+}
 
 export function kpiDeadlineDay(period) {
-  if (period >= KPI_DEADLINE_DAY_FROM) return KPI_DEADLINE_DAY
-  const [y, m] = period.split('-').map(Number)
-  return new Date(Date.UTC(y, m, 0)).getUTCDate()
+  return Number(kpiDeadlineYmd(period).slice(8))
 }
 
 /** Saat batas pengisian periode YYYY-MM (23.59 WIB = 16.59 UTC). */
 export function kpiDeadline(period) {
-  const [y, m] = period.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, kpiDeadlineDay(period), 16, 59, 59, 999))
+  return new Date(`${kpiDeadlineYmd(period)}T16:59:59.999Z`)
 }
 
-/** Mis. "23 Januari pukul 23.59 WIB". */
+/** Mis. "27 Januari pukul 23.59 WIB". */
 export function kpiDeadlineText(period) {
-  const [y, m] = period.split('-').map(Number)
-  const month = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('id-ID', { month: 'long', timeZone: 'UTC' })
+  const month = new Date(`${period}-01T00:00:00Z`).toLocaleDateString('id-ID', { month: 'long', timeZone: 'UTC' })
   return `${kpiDeadlineDay(period)} ${month} pukul 23.59 WIB`
+}
+
+/**
+ * Periode batas Penilaian Project: bulan selesainya project. Bila selesai pada atau sesudah
+ * batas bulan itu, ikut batas bulan berikutnya. null bila project belum bertanggal.
+ */
+export function projectScorePeriod(project) {
+  const spans = project.projectDates?.length ? project.projectDates : [project]
+  const ends = spans.map(s => s.endDate || s.startDate).filter(Boolean).map(d => new Date(d).getTime())
+  if (!ends.length) return null
+  const end = new Date(Math.max(...ends) + 7 * 3600000).toISOString().slice(0, 10)
+  const month = end.slice(0, 7)
+  if (end < kpiDeadlineYmd(month)) return month
+  const [y, m] = month.split('-').map(Number)
+  return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7)
 }
 
 export function resolveKpiPeriod(date = new Date()) {

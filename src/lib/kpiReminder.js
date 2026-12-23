@@ -3,22 +3,20 @@ import { notifyUser } from '@/lib/notify'
 import { sendToDailyGroup } from '@/lib/waGroup'
 import { canScoreKpi } from '@/lib/rbac'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
-import { KPI_BY_ROLE, kpiDeadlineDay } from '@/lib/constants'
+import { KPI_BY_ROLE, DEADLINE_RULE_FROM, kpiDeadlineYmd } from '@/lib/constants'
 
-// Pengingat Penilaian Diri & KPI bulanan: tanggal 18 (H-7 gajian tanggal 25, 5 hari sebelum batas
-// tanggal 23; bila akhir pekan/tanggal merah, hari kerja sebelumnya). WA pribadi hanya ke yang belum lengkap,
-// ditambah satu pesan ke grup WA terpilih.
+// Pengingat Penilaian Diri & KPI bulanan: 5 hari sebelum batas pengisian (bila akhir pekan/tanggal
+// merah, hari kerja sebelumnya). WA pribadi hanya ke yang belum lengkap, ditambah satu pesan ke grup WA terpilih.
 
-const REMINDER_DAY = 18
+const REMINDER_DAYS_BEFORE = 5
 const MAX_NAMES = 8
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 const SCORES_LINK = '/scores?tab=kpi'
 const SCORES_URL = `https://team.watermark.co.id${SCORES_LINK}`
 
 const fmt = (ymd, opts) => new Date(`${ymd}T00:00:00Z`).toLocaleDateString('id-ID', { ...opts, timeZone: 'UTC' })
-const deadlineYmd = period => `${period}-${String(kpiDeadlineDay(period)).padStart(2, '0')}`
 const monthName = period => fmt(`${period}-01`, { month: 'long' })
-const deadlineLine = period => `Batas pengisian ${fmt(deadlineYmd(period), { weekday: 'long' })}, ${fmt(deadlineYmd(period), { day: 'numeric', month: 'long' })}, pukul 23.59 WIB.`
+const deadlineLine = period => `Batas pengisian ${fmt(kpiDeadlineYmd(period), { weekday: 'long' })}, ${fmt(kpiDeadlineYmd(period), { day: 'numeric', month: 'long' })}, pukul 23.59 WIB.`
 
 function addDays(ymd, n) {
   const d = new Date(`${ymd}T00:00:00Z`)
@@ -28,17 +26,19 @@ function addDays(ymd, n) {
 
 /** Tanggal kirim untuk periode YYYY-MM. */
 export function kpiReminderDate(period) {
-  let day = `${period}-${REMINDER_DAY}`
+  // Sebelum aturan batas baru, pengingat tetap tanggal 18
+  let day = period < DEADLINE_RULE_FROM ? `${period}-18` : addDays(kpiDeadlineYmd(period), -REMINDER_DAYS_BEFORE)
   while (!isWorkDay(day)) day = addDays(day, -1)
   return day
 }
 
 export function kpiGroupMessage(period, today) {
-  const left = Math.round((new Date(`${deadlineYmd(period)}T00:00:00Z`) - new Date(`${today}T00:00:00Z`)) / 86400000)
+  const left = Math.round((new Date(`${kpiDeadlineYmd(period)}T00:00:00Z`) - new Date(`${today}T00:00:00Z`)) / 86400000)
   return [
     `*Penilaian bulan ${monthName(period)}: ${left} hari lagi*`,
     `Waktunya mengisi Penilaian Diri dan KPI bulan ${monthName(period)}. Yang punya anggota tim, isi juga KPI timnya.`,
-    `${deadlineLine(period)} Kalau sudah lengkap, abaikan pesan ini.`,
+    `${deadlineLine(period)} Penilaian Project bulan ini juga dilengkapi.`,
+    'Yang terlambat atau tidak mengisi berstatus Rapor Merah. Kalau sudah lengkap, abaikan pesan ini.',
     `Buka Penilaian:\n${SCORES_URL}`,
   ].join('\n\n')
 }
@@ -47,14 +47,14 @@ export function kpiGroupMessage(period, today) {
 export function kpiPersonalMessage({ name, self, targets, period }) {
   const month = monthName(period)
   if (!targets.length) {
-    return `Halo ${name}, Penilaian Diri kamu untuk bulan ${month} belum lengkap. ${deadlineLine(period)}\n\n` +
+    return `Halo ${name}, Penilaian Diri kamu untuk bulan ${month} belum lengkap. ${deadlineLine(period)} Terlambat mengisi berarti Rapor Merah.\n\n` +
       'Caranya: buka Penilaian › Penilaian Performa, lalu isi bagian Penilaian Diri.'
   }
   const more = targets.length - MAX_NAMES
   const names = targets.slice(0, MAX_NAMES).join(', ') + (more > 0 ? `, dan ${more} orang lagi` : '')
   return [
     `Halo ${name}, ada penilaian bulan ${month} yang belum lengkap:\n${self ? '- Penilaian Diri\n' : ''}- KPI tim: ${names}`,
-    `${deadlineLine(period)} Isi di Penilaian › Penilaian Performa.`,
+    `${deadlineLine(period)} Isi di Penilaian › Penilaian Performa. Terlambat mengisi berarti Rapor Merah.`,
   ].join('\n\n')
 }
 
