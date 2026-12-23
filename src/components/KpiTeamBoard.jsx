@@ -4,6 +4,7 @@ import { KPI_SCORE_LABEL, KPI_GROUPS, MASUKAN_PREFIX, getKpiByRole, kpiDeadline,
 import { canScoreKpi } from '@/lib/rbac'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiProjectInvolvement from '@/components/KpiProjectInvolvement'
+import PeriodSummary, { SummaryProgress } from '@/components/PeriodSummary'
 import { useKpiProjects } from '@/hooks/useKpiProjects'
 
 const GROUP_ORDER = ['individu', 'tim', 'leadership', 'role', 'auto']
@@ -145,14 +146,12 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange, in
   const draftCount = scorable.filter(u => dirty[u.id] || (stats[u.id].savedCount > 0 && stats[u.id].savedCount < stats[u.id].total)).length
   const emptyCount = scorable.length - doneCount - draftCount
 
-  const barSegments = scorable
-    .map(u => {
-      const s = stats[u.id]
-      if (!dirty[u.id] && s.total > 0 && s.savedCount >= s.total) return 0
-      if (dirty[u.id] || s.savedCount > 0) return 1
-      return 2
-    })
-    .sort((a, b) => a - b)
+  const barSegments = scorable.map(u => {
+    const s = stats[u.id]
+    if (!dirty[u.id] && s.total > 0 && s.savedCount >= s.total) return 0
+    if (dirty[u.id] || s.savedCount > 0) return 1
+    return 2
+  })
 
   const now = new Date()
   const deadline = kpiDeadline(period)
@@ -233,54 +232,40 @@ export default function KpiTeamBoard({ team, session, period, onPeriodChange, in
   return (
     <div className="space-y-6">
       {/* Ringkasan periode: titik fokus halaman */}
-      <section className="rounded-2xl bg-ink-800 text-white px-6 py-6 sm:px-8 flex flex-wrap items-center gap-x-14 gap-y-6">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="kpi-periode" className="text-[13px] font-medium text-brand-200">Periode penilaian</label>
-          <input
-            id="kpi-periode"
-            type="month"
-            value={period}
-            onChange={e => e.target.value && onPeriodChange(e.target.value)}
-            className="min-h-[44px] rounded-[10px] border border-white/25 bg-white/10 px-3.5 text-base font-semibold text-white [color-scheme:dark] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      <PeriodSummary
+        id="kpi-periode"
+        label="Periode penilaian"
+        period={period}
+        onPeriodChange={onPeriodChange}
+        aside={
+          <div className="flex flex-col gap-1">
+            <span className="text-[13px] font-medium text-brand-200">Batas pengisian</span>
+            <span className="text-xl font-bold">{deadlineLabel(period)}</span>
+            {isPastDeadline
+              ? <span className="text-[13px] font-semibold text-amber-300">Sudah lewat batas</span>
+              : <span className="text-[13px] font-semibold text-amber-300">{daysLeft} hari lagi</span>}
+          </div>
+        }
+      >
+        {loadState === 'loading' && <p className="text-sm text-brand-200">Memuat penilaian periode ini...</p>}
+        {loadState === 'error' && (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-amber-300">Penilaian periode ini belum bisa dimuat.</p>
+            <button onClick={() => loadAssessments(true)} className="min-h-[44px] rounded-[10px] border border-white/30 px-4 text-sm font-semibold hover:bg-white/10 active:scale-[0.97] transition-transform duration-150 motion-reduce:transition-none">
+              Coba lagi
+            </button>
+          </div>
+        )}
+        {loadState === 'ready' && (
+          <SummaryProgress
+            done={doneCount}
+            total={scorable.length}
+            unit="orang sudah dinilai"
+            segments={barSegments}
+            note={`${draftCount} masih draft · ${emptyCount} belum dimulai`}
           />
-        </div>
-
-        <div className="flex-1 basis-80 min-w-0 flex flex-col gap-3">
-          {loadState === 'loading' && <p className="text-sm text-brand-200">Memuat penilaian periode ini...</p>}
-          {loadState === 'error' && (
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm text-amber-300">Penilaian periode ini belum bisa dimuat.</p>
-              <button onClick={() => loadAssessments(true)} className="min-h-[44px] rounded-[10px] border border-white/30 px-4 text-sm font-semibold hover:bg-white/10 active:scale-[0.97] transition-transform duration-150 motion-reduce:transition-none">
-                Coba lagi
-              </button>
-            </div>
-          )}
-          {loadState === 'ready' && (
-            <>
-              <div className="flex items-baseline gap-2.5">
-                <span className="text-5xl leading-none font-extrabold tracking-tight">
-                  {doneCount}<span className="text-2xl font-semibold text-brand-300">/{scorable.length}</span>
-                </span>
-                <span className="text-[15px] text-brand-200">orang sudah dinilai</span>
-              </div>
-              <div className="flex gap-1.5" aria-hidden="true">
-                {barSegments.map((s, i) => (
-                  <div key={i} className={`h-2 flex-1 rounded ${s === 0 ? 'bg-brand-300' : s === 1 ? 'bg-amber-400' : 'bg-white/15'}`} />
-                ))}
-              </div>
-              <p className="text-[13px] text-brand-200">{draftCount} masih draft · {emptyCount} belum dimulai</p>
-            </>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-medium text-brand-200">Batas pengisian</span>
-          <span className="text-xl font-bold">{deadlineLabel(period)}</span>
-          {isPastDeadline
-            ? <span className="text-[13px] font-semibold text-amber-300">Sudah lewat batas</span>
-            : <span className="text-[13px] font-semibold text-amber-300">{daysLeft} hari lagi</span>}
-        </div>
-      </section>
+        )}
+      </PeriodSummary>
 
       <div className="flex flex-wrap items-start gap-6">
         {/* Daftar anggota */}
