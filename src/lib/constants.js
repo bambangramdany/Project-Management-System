@@ -142,6 +142,14 @@ export const ACTIVE_STATUSES = ['HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PRE
 export const CLOSED_STATUSES = ['DONE', 'FAILED', 'CANCELED']
 export const WON_STATUSES = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
 
+// Project yang bisa dinilai: menang (hasil pitching WIN atau sudah tahap eksekusi),
+// kecuali yang kalah, gagal, hold, atau batal.
+export function isScorableProject(p) {
+  if (p.pitchResult === 'LOSE' || p.pitchStatus === 'CANCEL_PROJECT') return false
+  if (['HOLD', 'FAILED', 'CANCELED'].includes(p.status)) return false
+  return p.pitchResult === 'WIN' || WON_STATUSES.includes(p.status)
+}
+
 // Workload scoring
 // Default weight each project stage contributes to a person's workload score —
 // separate weights for the PIC (PM/owner of the project) vs. other members,
