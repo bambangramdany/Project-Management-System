@@ -4,8 +4,8 @@ import { isPhoneScreen } from '@/lib/jitsiEmbed'
 import { micIssueFromError, microphonePermission } from '@/lib/micCheck'
 
 const TOAST_MS = 4000
-// Tinggi toolbar bawah Jitsi. Toolbar selalu tampil, jadi layar yang dibagikan diberi ruang di atasnya.
-const TOOLBAR_PHONE_PX = 68
+// Tinggi toolbar bawah Jitsi di laptop. Selalu tampil, jadi layar yang dibagikan diberi ruang di atasnya.
+// Di HP menunya di luar iframe (MeetingBottomBar), jadi tidak perlu disisakan.
 const TOOLBAR_DESKTOP_PX = 80
 
 // Tambahan di atas ruang Jitsi: pop up chat kecil (satu saja, di atas), tombol layar penuh,
@@ -60,7 +60,7 @@ export function useJitsiExtras(wrapperRef) {
     const api = apiRef.current
     const height = api?.getIFrame?.()?.clientHeight || 0
     if (!height) return
-    const toolbar = isPhoneScreen() ? TOOLBAR_PHONE_PX : TOOLBAR_DESKTOP_PX
+    const toolbar = isPhoneScreen() ? 0 : TOOLBAR_DESKTOP_PX
     const fit = sharersRef.current.length > 0 ? Math.max(height - toolbar, 0) : 0
     try { api.executeCommand('resizeLargeVideo', 0, fit) } catch {}
   }, [])

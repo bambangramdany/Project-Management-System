@@ -24,7 +24,7 @@ function fmtDate(d) {
   return new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })
 }
 
-export default function BriefingBoard({ state, projects, canControl, iAmPresenter, onSelect }) {
+export default function BriefingBoard({ state, projects, canControl, iAmPresenter, onSelect, stageRowRef, onStageScroll }) {
   const listRef = useRef(null)
   const division = DIVISIONS.some(d => d.key === state?.division) ? state.division : 'ALL'
   // Alur EO tidak memakai Post Production
@@ -43,7 +43,18 @@ export default function BriefingBoard({ state, projects, canControl, iAmPresente
     if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [selectedId, stage])
 
-  // Peserta tidak bisa mengetuk apa pun di papan (pointer-events-none); gulir papan dikunci dan ikut pemimpin
+  // Tahap yang aktif selalu terlihat di deretan, juga untuk peserta yang baru masuk
+  useEffect(() => {
+    const row = stageRowRef?.current
+    const chip = row?.querySelector('[aria-selected="true"]')
+    if (!chip) return
+    const box = row.getBoundingClientRect()
+    const at = chip.getBoundingClientRect()
+    if (at.left < box.left) row.scrollBy({ left: at.left - box.left - 12, behavior: 'smooth' })
+    else if (at.right > box.right) row.scrollBy({ left: at.right - box.right + 12, behavior: 'smooth' })
+  }, [stage, division, stageRowRef])
+
+  // Peserta tidak bisa mengetuk apa pun di papan (pointer-events-none); gulir dan geser papan dikunci, ikut pemimpin
   const select = (next) => { if (canControl) onSelect({ division, stage, projectId: null, ...next }) }
 
   return (
@@ -69,7 +80,7 @@ export default function BriefingBoard({ state, projects, canControl, iAmPresente
             )
           })}
         </div>
-        <div className="flex gap-1.5 overflow-x-auto border-b px-3 py-2" role="tablist" aria-label="Tahap project">
+        <div ref={stageRowRef} onScroll={onStageScroll} className={`flex gap-1.5 border-b px-3 py-2 ${canControl ? 'overflow-x-auto' : 'overflow-x-hidden'}`} role="tablist" aria-label="Tahap project">
           {stages.map(s => {
             const active = s === stage
             return (
