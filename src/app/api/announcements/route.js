@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { canManageHr } from '@/lib/hrAccess'
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -10,9 +11,7 @@ export async function GET(req) {
   const { searchParams } = new URL(req.url)
   const all = searchParams.get('all') === '1' // for HR admin view
 
-  const isAdmin = ['OWNER'].includes(session.user.role) ||
-    (session.user.role === 'DIRECTOR' && session.user.divisi === 'FINANCE_HRGA') ||
-    session.user.canHrAnnounce
+  const isAdmin = canManageHr(session.user)
 
   const now = new Date()
 
@@ -74,9 +73,7 @@ export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const isAdmin = ['OWNER'].includes(session.user.role) ||
-    (session.user.role === 'DIRECTOR' && session.user.divisi === 'FINANCE_HRGA') ||
-    session.user.canHrAnnounce
+  const isAdmin = canManageHr(session.user)
   if (!isAdmin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json()

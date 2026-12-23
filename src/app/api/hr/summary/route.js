@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { canManageHr } from '@/lib/hrAccess'
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -14,7 +15,7 @@ export async function GET(req) {
   const all = searchParams.get('all') === '1'
   const now = new Date()
 
-  if (all && isAdmin) {
+  if (all && canManageHr(session.user)) {
     const [announcements, disciplinary, users] = await Promise.all([
       prisma.announcement.findMany({
         include: {
@@ -24,7 +25,7 @@ export async function GET(req) {
         },
         orderBy: [{ pinned: 'desc' }, { publishedAt: 'desc' }],
       }),
-      prisma.disciplinaryRecord.findMany({
+      !isAdmin ? [] : prisma.disciplinaryRecord.findMany({
         include: {
           user: { select: { id: true, name: true, role: true, divisi: true } },
           author: { select: { id: true, name: true } },

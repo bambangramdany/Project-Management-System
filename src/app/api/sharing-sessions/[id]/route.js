@@ -1,15 +1,14 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { canManageHr } from '@/lib/hrAccess'
+import { isFinanceDirector } from '@/lib/rbac'
+import { notifySharingSchedule } from '@/lib/sharingNotify'
 
 export const dynamic = 'force-dynamic'
 
-function canManage(user) {
-  return user.role === 'OWNER' || user.divisi === 'FINANCE_HRGA'
-}
-
 function canScore(user) {
-  return user?.canHrdEvaluate || user?.role === 'OWNER'
+  return user?.canHrdEvaluate || user?.role === 'OWNER' || isFinanceDirector(user)
 }
 
 export async function PATCH(req, { params }) {
@@ -21,7 +20,7 @@ export async function PATCH(req, { params }) {
 
   const body = await req.json()
   const isOwner = record.userId === session.user.id
-  const isManager = canManage(session.user)
+  const isManager = canManageHr(session.user)
 
   if (!isOwner && !isManager) return Response.json({ error: 'Forbidden' }, { status: 403 })
 
@@ -32,6 +31,7 @@ export async function PATCH(req, { params }) {
   }
   // HRD/Owner bisa update semua field
   if (isManager) {
+    if (body.userId) data.userId = body.userId
     if (body.scheduledDate !== undefined) data.scheduledDate = new Date(body.scheduledDate)
     if (body.notes !== undefined) data.notes = body.notes
     if (body.status !== undefined) data.status = body.status
@@ -60,13 +60,15 @@ export async function PATCH(req, { params }) {
       createdBy: { select: { id: true, name: true } },
     },
   })
+  const moved = updated.userId !== record.userId || updated.scheduledDate.getTime() !== record.scheduledDate.getTime()
+  if (moved && updated.status === 'UPCOMING') await notifySharingSchedule(updated, session.user.id)
   return Response.json(updated)
 }
 
 export async function DELETE(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!canManage(session.user)) return Response.json({ error: 'Forbidden' }, { status: 403 })
+  if (!canManageHr(session.user)) return Response.json({ error: 'Forbidden' }, { status: 403 })
 
   await prisma.sharingSession.delete({ where: { id: params.id } })
   return Response.json({ ok: true })

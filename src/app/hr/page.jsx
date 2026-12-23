@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useCallback } from 'react'
 import Navbar from '@/components/Navbar'
 import { isFinanceDirector } from '@/lib/rbac'
+import { canManageHr } from '@/lib/hrAccess'
+import SharingCalendar from '@/components/SharingCalendar'
 import DialogKeyboard from '@/components/DialogKeyboard'
 
 // Shared helpers
@@ -307,6 +309,7 @@ function AdminView({ session }) {
   const [disciplinary, setDisciplinary] = useState([])
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
+  const canDiscipline = session.user.role === 'OWNER' || isFinanceDirector(session.user)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -322,7 +325,7 @@ function AdminView({ session }) {
   return (
     <div className="space-y-4">
       <div className="flex gap-2 border-b border-gray-200">
-        {[['announcements','Pengumuman'],['disciplinary','Surat Pembinaan']].map(([id, label]) => (
+        {[['announcements','Pengumuman'], ...(canDiscipline ? [['disciplinary','Surat Pembinaan']] : [])].map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)}
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${tab===id ? 'border-brand text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
             {label}
@@ -337,18 +340,13 @@ function AdminView({ session }) {
   )
 }
 
-function EmployeeView({ session }) {
+function EmployeeView() {
   const [announcements, setAnnouncements] = useState([])
-  const [jadwal, setJadwal] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    Promise.all([
-      fetch('/api/hr/summary').then(r => r.ok ? r.json() : {}),
-      fetch('/api/sharing-sessions').then(r => r.ok ? r.json() : []),
-    ]).then(([hrData, jadwalData]) => {
+    fetch('/api/hr/summary').then(r => r.ok ? r.json() : {}).then(hrData => {
       setAnnouncements(Array.isArray(hrData.announcements) ? hrData.announcements : [])
-      setJadwal(Array.isArray(jadwalData) ? jadwalData : [])
       setLoading(false)
     })
   }, [])
@@ -361,11 +359,6 @@ function EmployeeView({ session }) {
   if (loading) return <Spinner />
 
   const unread = announcements.filter(a => !a.reads?.length)
-  const jadwalMendatang = jadwal
-    .filter(s => s.status === 'UPCOMING')
-    .sort((a, b) => new Date(a.scheduledDate) - new Date(b.scheduledDate))
-    .slice(0, 5)
-
   return (
     <div className="space-y-6">
       <div>
@@ -402,29 +395,6 @@ function EmployeeView({ session }) {
             )
           })}
         </div>
-      </div>
-
-      <div>
-        <h2 className="text-sm font-semibold text-gray-700 mb-3">Jadwal Sharing Session Mendatang</h2>
-        {jadwalMendatang.length === 0
-          ? <Empty text="Tidak ada jadwal sharing session mendatang" />
-          : (
-            <div className="space-y-2">
-              {jadwalMendatang.map(s => (
-                <div key={s.id} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm flex items-center gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800">{s.user?.name}</p>
-                    <p className="text-xs text-gray-500">
-                      {new Date(s.scheduledDate).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                    </p>
-                    {s.topic && <p className="text-xs text-gray-400 mt-0.5">{s.topic}</p>}
-                    {s.notes && <p className="text-xs text-gray-400 mt-0.5">{s.notes}</p>}
-                  </div>
-                  <span className="text-xs px-2 py-0.5 rounded-full border bg-brand-100 text-brand-700 border-brand-200 shrink-0">Mendatang</span>
-                </div>
-              ))}
-            </div>
-          )}
       </div>
     </div>
   )
@@ -531,119 +501,6 @@ function BobotSection() {
           className="btn-primary text-sm py-1.5 px-4 disabled:opacity-40 disabled:cursor-not-allowed">
           {saving ? 'Menyimpan...' : 'Simpan Bobot'}
         </button>
-      </div>
-    </HrdSection>
-  )
-}
-
-function JadwalSection() {
-  const [sessions, setSessions] = useState([])
-  const [allUsers, setAllUsers] = useState([])
-  const [form, setForm] = useState({ userId: '', scheduledDate: '', notes: '' })
-  const [saving, setSaving] = useState(false)
-  const [showForm, setShowForm] = useState(false)
-  const [filterStatus, setFilterStatus] = useState('UPCOMING')
-
-  const load = useCallback(() => {
-    fetch('/api/sharing-sessions').then(r => r.json()).then(data => {
-      if (Array.isArray(data)) setSessions(data)
-    })
-  }, [])
-
-  useEffect(() => {
-    load()
-    fetch('/api/team').then(r => r.json()).then(data => { if (Array.isArray(data)) setAllUsers(data) })
-  }, [load])
-
-  async function create() {
-    if (!form.userId || !form.scheduledDate) return
-    setSaving(true)
-    await fetch('/api/sharing-sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
-    setSaving(false); setShowForm(false); setForm({ userId: '', scheduledDate: '', notes: '' }); load()
-  }
-
-  async function markDone(id) {
-    await fetch(`/api/sharing-sessions/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'DONE' }) }); load()
-  }
-
-  async function del(id) {
-    if (!confirm('Hapus jadwal ini?')) return
-    await fetch(`/api/sharing-sessions/${id}`, { method: 'DELETE' }); load()
-  }
-
-  const STATUS_LABEL = { UPCOMING: 'Mendatang', DONE: 'Selesai', CANCELLED: 'Dibatalkan' }
-  const STATUS_COLOR = {
-    UPCOMING: 'bg-brand-100 text-brand-700 border-brand-200',
-    DONE: 'bg-green-100 text-green-700 border-green-200',
-    CANCELLED: 'bg-gray-100 text-gray-500 border-gray-200',
-  }
-
-  const list = sessions.filter(s => filterStatus === 'ALL' ? true : s.status === filterStatus)
-    .sort((a, b) => new Date(a.scheduledDate) - new Date(b.scheduledDate))
-
-  return (
-    <HrdSection title="Jadwal Sharing Session">
-      <div className="mt-3 flex flex-wrap gap-2 items-center justify-between mb-3">
-        <div className="flex rounded-lg border border-gray-200 overflow-hidden text-xs">
-          {['UPCOMING', 'DONE', 'ALL'].map(s => (
-            <button key={s} onClick={() => setFilterStatus(s)}
-              className={`px-3 py-1.5 transition-colors ${filterStatus === s ? 'bg-brand-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>
-              {s === 'UPCOMING' ? 'Mendatang' : s === 'DONE' ? 'Selesai' : 'Semua'}
-            </button>
-          ))}
-        </div>
-        <button onClick={() => setShowForm(f => !f)} className="btn-primary text-xs px-3 py-1.5">
-          {showForm ? 'Tutup' : '+ Jadwalkan'}
-        </button>
-      </div>
-
-      {showForm && (
-        <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 space-y-3 mb-4">
-          <p className="text-xs font-semibold text-brand-700">Jadwal Baru</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs text-gray-500 mb-1 block">Presenter</label>
-              <select aria-label="Presenter" className="select w-full text-sm" value={form.userId} onChange={e => setForm(f => ({ ...f, userId: e.target.value }))}>
-                <option value="">Pilih anggota tim...</option>
-                {allUsers.sort((a, b) => a.name.localeCompare(b.name)).map(u => (
-                  <option key={u.id} value={u.id}>{u.name} ({u.jobTitle || u.role})</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="text-xs text-gray-500 mb-1 block">Tanggal</label>
-              <input aria-label="Tanggal" type="date" className="input w-full text-sm" value={form.scheduledDate} onChange={e => setForm(f => ({ ...f, scheduledDate: e.target.value }))} />
-            </div>
-          </div>
-          <input className="input w-full text-sm" placeholder="Catatan HRD (opsional)" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
-          <div className="flex gap-2">
-            <button onClick={create} disabled={saving || !form.userId || !form.scheduledDate} className="btn-primary text-xs px-4 py-1.5 disabled:opacity-40">
-              {saving ? 'Menyimpan...' : 'Simpan Jadwal'}
-            </button>
-            <button onClick={() => setShowForm(false)} className="text-xs text-gray-500 hover:text-gray-700">Batal</button>
-          </div>
-        </div>
-      )}
-
-      {list.length === 0 && <p className="text-sm text-gray-400 py-4 text-center">Tidak ada jadwal</p>}
-      <div className="space-y-2">
-        {list.map(s => (
-          <div key={s.id} className="border border-gray-100 rounded-lg p-3 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-gray-800">{s.user?.name}</p>
-              <p className="text-xs text-gray-500">{new Date(s.scheduledDate).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</p>
-              {s.topic && <p className="text-xs text-gray-600 mt-0.5">{s.topic}</p>}
-              {s.notes && <p className="text-xs text-gray-400 mt-0.5">{s.notes}</p>}
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className={`text-xs font-medium px-1.5 py-0.5 rounded border ${STATUS_COLOR[s.status]}`}>{STATUS_LABEL[s.status]}</span>
-              {s.status === 'UPCOMING' && (
-                <button onClick={() => markDone(s.id)} className="text-xs px-1.5 py-0.5 rounded bg-green-50 text-green-700 hover:bg-green-100 border border-green-100 whitespace-nowrap">✓ Selesai</button>
-              )}
-              <button aria-label="Hapus" onClick={() => del(s.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-50 text-red-500 hover:bg-red-100 border border-red-100">✕</button>
-            </div>
-          </div>
-        ))}
       </div>
     </HrdSection>
   )
@@ -1068,108 +925,6 @@ function BirthdaySection() {
   )
 }
 
-const HRD_ANN_TYPES = { INFO: { label: 'Info', color: 'bg-blue-100 text-blue-700' }, EVENT: { label: 'Event', color: 'bg-purple-100 text-purple-700' }, WARNING: { label: 'Perhatian', color: 'bg-amber-100 text-amber-700' }, BIRTHDAY: { label: 'Ulang Tahun', color: 'bg-pink-100 text-pink-700' } }
-
-function HrdAnnouncementSection() {
-  const [announcements, setAnnouncements] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [form, setForm] = useState({ title: '', content: '', type: 'INFO', expiresAt: '', pinned: false })
-  const [saving, setSaving] = useState(false)
-  const [showForm, setShowForm] = useState(false)
-
-  const load = useCallback(() => {
-    fetch('/api/announcements').then(r => r.json()).then(data => { if (data.announcements) setAnnouncements(data.announcements); setLoading(false) })
-  }, [])
-
-  useEffect(() => { load() }, [load])
-
-  async function saveAnn() {
-    if (!form.title.trim()) return
-    setSaving(true)
-    try {
-      const res = await fetch('/api/announcements', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, expiresAt: form.expiresAt || null }) })
-      if (res.ok) { setForm({ title: '', content: '', type: 'INFO', expiresAt: '', pinned: false }); setShowForm(false); load() }
-    } finally { setSaving(false) }
-  }
-
-  async function deleteAnn(id) {
-    if (!confirm('Hapus pengumuman ini?')) return
-    await fetch(`/api/announcements/${id}`, { method: 'DELETE' }); load()
-  }
-
-  async function togglePin(ann) {
-    await fetch(`/api/announcements/${ann.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pinned: !ann.pinned }) }); load()
-  }
-
-  return (
-    <HrdSection title="Pengumuman HRD">
-      <div className="mt-3 space-y-3">
-        {!showForm ? (
-          <button onClick={() => setShowForm(true)} className="btn-primary text-sm py-1.5 px-4">+ Buat Pengumuman</button>
-        ) : (
-          <div className="border border-gray-200 rounded-lg p-4 space-y-3 bg-blue-50">
-            <div className="flex gap-3">
-              <div className="flex-1 min-w-0">
-                <label className="text-xs text-gray-500 block mb-1">Judul *</label>
-                <input aria-label="Judul" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Judul pengumuman" className="w-full border border-gray-200 rounded px-3 py-1.5 text-sm" />
-              </div>
-              <div>
-                <label className="text-xs text-gray-500 block mb-1">Tipe</label>
-                <select aria-label="Tipe" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} className="border border-gray-200 rounded px-2 py-1.5 text-sm">
-                  {Object.entries(HRD_ANN_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-                </select>
-              </div>
-            </div>
-            <textarea value={form.content} onChange={e => setForm(f => ({ ...f, content: e.target.value }))} rows={3} placeholder="Detail pengumuman..." className="w-full border border-gray-200 rounded px-3 py-1.5 text-sm resize-none" />
-            <div className="flex gap-4 items-center flex-wrap">
-              <div>
-                <label className="text-xs text-gray-500 block mb-1">Berlaku sampai (opsional)</label>
-                <input aria-label="Berlaku sampai (opsional)" type="date" value={form.expiresAt} onChange={e => setForm(f => ({ ...f, expiresAt: e.target.value }))} className="border border-gray-200 rounded px-2 py-1 text-sm" />
-              </div>
-              <label className="flex items-center gap-2 text-sm text-gray-600 mt-4">
-                <input type="checkbox" checked={form.pinned} onChange={e => setForm(f => ({ ...f, pinned: e.target.checked }))} />
-                Pinned (tampil di atas)
-              </label>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={saveAnn} disabled={saving || !form.title.trim()} className="btn-primary text-sm py-1.5 px-4 disabled:opacity-40">{saving ? 'Menyimpan...' : 'Simpan'}</button>
-              <button onClick={() => setShowForm(false)} className="btn-outline text-sm py-1.5 px-4">Batal</button>
-            </div>
-          </div>
-        )}
-        {loading ? <p className="text-sm text-gray-400">Memuat...</p> : announcements.length === 0 ? (
-          <p className="text-sm text-gray-400 py-2">Belum ada pengumuman aktif.</p>
-        ) : (
-          <div className="space-y-2">
-            {announcements.map(ann => {
-              const tl = HRD_ANN_TYPES[ann.type] || HRD_ANN_TYPES.INFO
-              return (
-                <div key={ann.id} className="flex items-start gap-3 border border-gray-200 rounded-lg px-3 py-2.5 bg-white">
-                  {ann.pinned && <span className="text-xs mt-0.5 text-amber-700 font-semibold">Disematkan</span>}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${tl.color}`}>{tl.label}</span>
-                      <p className="text-sm font-medium text-gray-800">{ann.title}</p>
-                    </div>
-                    {ann.content && <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{ann.content}</p>}
-                    <p className="text-xs text-gray-400 mt-1">
-                      {ann.author?.name} · {new Date(ann.publishedAt).toLocaleDateString('id-ID')}
-                      {ann.expiresAt && ` · s/d ${new Date(ann.expiresAt).toLocaleDateString('id-ID')}`}
-                    </p>
-                  </div>
-                  <div className="flex gap-1 flex-shrink-0">
-                    <button onClick={() => togglePin(ann)} className="text-gray-400 hover:text-gray-600 text-xs px-1.5 py-1 rounded hover:bg-gray-100">{ann.pinned ? 'Lepas pin' : 'Pin'}</button>
-                    <button aria-label="Hapus" onClick={() => deleteAnn(ann.id)} className="text-red-600 hover:text-red-600 text-xs px-1.5 py-1 rounded hover:bg-red-50">✕</button>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
-    </HrdSection>
-  )
-}
 
 const DIVISI_LABEL_EMP = { EVENT: 'Event', PH: 'PH', CREATIVE: 'Creative', FINANCE_HRGA: 'Finance', MARKETING: 'Marketing' }
 const DIVISI_FULL_EMP  = { EVENT: 'Event Organizer', PH: 'Production House', CREATIVE: 'Creative', FINANCE_HRGA: 'Finance & HRGA', MARKETING: 'Marketing' }
@@ -1485,9 +1240,7 @@ export default function HrPage() {
 
   if (status !== 'authenticated') return null
 
-  const isAdmin = session.user.role === 'OWNER' ||
-    (session.user.role === 'DIRECTOR' && session.user.divisi === 'FINANCE_HRGA') ||
-    session.user.canHrAnnounce
+  const isAdmin = canManageHr(session.user)
 
   const canHrd = session.user?.canHrdEvaluate || session.user?.role === 'OWNER' || isFinanceDirector(session.user)
 
@@ -1517,7 +1270,10 @@ export default function HrPage() {
         )}
 
         {activeTab === 'pengumuman' && (
-          isAdmin ? <AdminView session={session} /> : <EmployeeView session={session} />
+          <>
+            {isAdmin ? <AdminView session={session} /> : <EmployeeView />}
+            <SharingCalendar canManage={isAdmin} />
+          </>
         )}
 
         {activeTab === 'hrd' && canHrd && (
@@ -1525,8 +1281,6 @@ export default function HrPage() {
             <BobotSection />
             <RingkasanTimSection />
             <BirthdaySection />
-            <HrdAnnouncementSection />
-            <JadwalSection />
             <SharingScoringSection />
             <PenilaianBulananSection />
             <DataKaryawanSection />
