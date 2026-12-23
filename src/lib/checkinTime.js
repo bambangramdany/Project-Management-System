@@ -74,3 +74,21 @@ export function summarizeCheckins(allWorkDays, records, eventDays, absences) {
   }
   return { morning: tally(rec => morningStatus(rec)), evening: tally((rec, wd) => eveningStatus(rec, !!eventDays?.has(wd))), totalDays: total }
 }
+
+/**
+ * Streak check-in: hari kerja berturut-turut dengan check-in pagi (atau alasan yang disetujui),
+ * dihitung mundur. Akhir pekan, libur, dan cuti tidak ada di `workDays`, jadi tidak memutus.
+ * Hari ini yang belum check-in juga tidak memutus: harinya belum selesai.
+ * @param {string[]} workDays  tanggal YYYY-MM-DD, urut lama → baru, tanpa tanggal mendatang
+ */
+export function checkinStreak(workDays, records, today) {
+  const byDate = Object.fromEntries(records.map(r => [r.date, r]))
+  let streak = 0
+  for (let i = workDays.length - 1; i >= 0; i--) {
+    const rec = byDate[workDays[i]]
+    if (rec?.morningReasonStatus === 'APPROVED') continue // izin disetujui: tidak memutus, tidak menambah
+    if (rec?.morningAckAt) streak++
+    else if (workDays[i] !== today) break
+  }
+  return streak
+}

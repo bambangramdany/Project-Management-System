@@ -1,11 +1,9 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { summarizeCheckins, morningStatus, eveningStatus } from '@/lib/checkinTime'
-import { loadEventDays } from '@/lib/eventDay'
-import { loadAbsences } from '@/lib/absence'
+import { morningStatus, eveningStatus } from '@/lib/checkinTime'
+import { loadCheckinSummary } from '@/lib/checkinScore'
 import { NextResponse } from 'next/server'
-import { isWorkDay } from '@/lib/holidays'
 
 // Konversi skor 0-100 ke skala 1-5 (konsisten dengan KPI)
 function toKpiScale(pct) {
@@ -36,31 +34,7 @@ export async function GET(req) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const [y, m] = period.split('-').map(Number)
-  const startDate = `${period}-01`
-  const nextM = m + 1 > 12 ? 1 : m + 1
-  const nextY = m + 1 > 12 ? y + 1 : y
-  const endDate   = `${nextY}-${String(nextM).padStart(2, '0')}-01`
-
-  const today = new Date().toISOString().slice(0, 10)
-
-  // Hitung hari kerja yang sudah lewat (Mon–Fri) dalam periode
-  const workDays = []
-  const d = new Date(startDate + 'T00:00:00Z')
-  const end = new Date(endDate + 'T00:00:00Z')
-  while (d < end) {
-    const dateStr = d.toISOString().slice(0, 10)
-    if (isWorkDay(dateStr) && dateStr <= today) workDays.push(dateStr) // Senin–Jumat, bukan libur nasional/cuti bersama
-    d.setUTCDate(d.getUTCDate() + 1)
-  }
-
-  const records = await prisma.dailyCheckIn.findMany({
-    where: { userId, date: { gte: startDate, lt: endDate } },
-  })
-
-  const eventDays = (await loadEventDays({ from: startDate, to: today, userIds: [userId] })).get(userId)
-  const absences = (await loadAbsences({ from: startDate, to: today, userIds: [userId] })).get(userId)
-  const sum = summarizeCheckins(workDays, records, eventDays, absences)
+  const { workDays, records, eventDays, summary: sum } = await loadCheckinSummary(userId, period)
   const byDate = Object.fromEntries(records.map(r => [r.date, r]))
   const mo = sum.morning, ev = sum.evening
   const morningPct = mo.score
@@ -79,7 +53,7 @@ export async function GET(req) {
       kpiScore: toKpiScale(eveningPct),   // 1–5
     },
     // Data harian untuk grafik mini
-    daily: workDays.filter(wd => !absences?.has(wd)).map(wd => {
+    daily: workDays.map(wd => {
       const rec = byDate[wd]
       const ms = morningStatus(rec), es = eveningStatus(rec, !!eventDays?.has(wd))
       return {
