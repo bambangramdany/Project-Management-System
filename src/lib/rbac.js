@@ -279,12 +279,14 @@ export function canScoreProjectMember(evaluator, target, project) {
   return isOnProject(evaluator, project)
 }
 
-// Kriteria PM (profitabilitas vs RAB, kepuasan klien) bukan ranah tim: hanya diisi tier di atas PM
+// Soal budget dan klien bukan ranah tim. Kriteria PM diisi tier di atas PM;
+// kriteria crew & budget Producer juga boleh diisi PM.
 const MANAGEMENT_CRITERIA = ['profitability', 'client_satisfaction_project']
 
 export function canScoreCriterion(evaluator, key) {
-  if (!MANAGEMENT_CRITERIA.includes(key)) return true
-  return ['OWNER', 'DIRECTOR'].includes(evaluator?.role) || evaluator?.email === CROSS_TEAM_PM_EMAIL
+  const above = ['OWNER', 'DIRECTOR'].includes(evaluator?.role) || evaluator?.email === CROSS_TEAM_PM_EMAIL
+  if (key === 'crew_budget_management') return above || evaluator?.role === 'PROJECT_MANAGER'
+  return above || !MANAGEMENT_CRITERIA.includes(key)
 }
 
 // Anonymous notes to directors
