@@ -183,10 +183,11 @@ export function canScoreKpi(evaluator, target) {
   }
 
   // Event division
-  // Wulan (PM Event): nilai tim EVENT + CREATIVE saja, tidak termasuk Finance/PH/GA
+  // Wulan (PM Event): KPI bulanan hanya untuk tim EVENT. Divisi lain (termasuk Creative)
+  // ia nilai lewat penilaian project (canScoreProjectMember).
   if (eEmail === CROSS_TEAM_PM_EMAIL) {
     if (['OWNER', 'DIRECTOR'].includes(target.role)) return false
-    return ['EVENT', 'CREATIVE'].includes(target.divisi)
+    return target.divisi === 'EVENT' && !CREATIVE_PEER_EMAILS.includes(tEmail)
   }
 
   // Irham: nilai semua tim EVENT di bawah level PM (kecuali Wulan dan David)
