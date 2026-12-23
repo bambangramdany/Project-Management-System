@@ -79,6 +79,17 @@ export function sortByHierarchy(list = [], get = x => x) {
     .map(x => x.item)
 }
 
+/**
+ * Divisi yang dipilih saat halaman dibuka; '' = semua divisi.
+ * Owner, direktur Finance/HRGA, dan tim Finance melihat semua divisi.
+ */
+export function defaultDivisiFor(user) {
+  if (!user) return ''
+  if (['OWNER', 'FINANCE', 'FINANCE_STAFF'].includes(user.role)) return ''
+  if (user.role === 'DIRECTOR' && user.divisi === 'FINANCE_HRGA') return ''
+  return user.divisi || ''
+}
+
 // Warna per jabatan untuk nama/label di daftar tugas tim.
 // Kelas Tailwind ditulis lengkap supaya ikut ter-build.
 const ROLE_STYLE = {

@@ -9,6 +9,7 @@ import WorkloadWeightsEditor from '@/components/WorkloadWeightsEditor'
 import WorkloadTimeline from '@/components/WorkloadTimeline'
 import MonthlyRecap from '@/components/MonthlyRecap'
 import LoadError from '@/components/LoadError'
+import { defaultDivisiFor } from '@/lib/teamGroups'
 
 const MANAGER_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 
@@ -26,13 +27,6 @@ const PERIODS = [
   { key: '90', label: '90 hari terakhir' },
   { key: 'custom', label: 'Pilih tanggal' },
 ]
-
-function defaultDivisiFor(user) {
-  if (!user) return ''
-  if (['OWNER', 'FINANCE', 'FINANCE_STAFF'].includes(user.role)) return ''
-  if (user.role === 'DIRECTOR' && user.divisi === 'FINANCE_HRGA') return ''
-  return FILTER_DIVISI.includes(user.divisi) ? user.divisi : ''
-}
 
 export default function WorkloadPage() {
   const { data: session, status } = useSession()
@@ -99,12 +93,12 @@ export default function WorkloadPage() {
     if (status === 'unauthenticated') router.push('/login')
   }, [status, router])
 
-  // Pilihan divisi awal mengikuti divisi pengguna. Owner, direktur Finance/HRGA,
-  // dan tim Finance tetap melihat semua divisi.
+  // Pilihan divisi awal mengikuti divisi pengguna.
   useEffect(() => {
     if (status !== 'authenticated' || filterDivisiSet.current) return
     filterDivisiSet.current = true
-    setFilterDivisi(defaultDivisiFor(session?.user))
+    const divisi = defaultDivisiFor(session?.user)
+    setFilterDivisi(FILTER_DIVISI.includes(divisi) ? divisi : '')
   }, [status, session])
 
   useEffect(() => {
