@@ -904,15 +904,15 @@ function Scores() {
           ) : (
             <div className="card p-4">
               <p className="text-sm font-semibold text-ink-800 mb-3">Penilaian Saya (Per Project)</p>
-                <div className="grid sm:grid-cols-3 gap-3 mb-2">
-                  {(data.criteria || PROJECT_SCORE_CRITERIA).map(c => (
-                    <div key={c.key} className="bg-brand-50 rounded-lg p-3">
-                      <p className="text-xs text-gray-500 mb-1">{c.label}</p>
-                      <p className="text-lg font-bold text-brand-700">{fmt(data.mine.byCriteria[c.key])}</p>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-gray-400">Rata-rata: <span className="font-semibold text-ink-800">{fmt(data.mine.overall)}</span> dari {data.mine.count} penilaian · Identitas penilai dirahasiakan</p>
+              <div className="grid sm:grid-cols-3 gap-3 mb-2">
+                {(data.criteria || PROJECT_SCORE_CRITERIA).map(c => (
+                  <div key={c.key} className="bg-brand-50 rounded-lg p-3">
+                    <p className="text-xs text-gray-500 mb-1">{c.label}</p>
+                    <p className="text-lg font-bold text-brand-700">{fmt(data.mine.byCriteria[c.key])}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-gray-400">Rata-rata: <span className="font-semibold text-ink-800">{fmt(data.mine.overall)}</span> dari {data.mine.count} penilaian · Identitas penilai dirahasiakan</p>
             </div>
           )}
 
