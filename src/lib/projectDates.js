@@ -29,17 +29,12 @@ export async function fillEmptyProjectDates(db) {
 }
 
 /**
- * Apakah project punya jadwal di bulan 'YYYY-MM' (WIB). Jadwal multi-tanggal dicek satu per satu,
- * supaya bulan jeda di antara dua jadwal tidak ikut. Project tanpa tanggal selalu false.
+ * Apakah project dinilai di bulan 'YYYY-MM' (WIB): bulan tanggal selesainya. Event 29 Nov - 2 Des
+ * masuk Desember; multi-jadwal mengikuti jadwal yang paling akhir. Project tanpa tanggal selalu false.
  */
-export function isInMonth(project, month) {
-  const monthOf = d => new Date(new Date(d).getTime() + 7 * 3600000).toISOString().slice(0, 7)
+export function endsInMonth(project, month) {
   const spans = project.projectDates?.length ? project.projectDates : [project]
-  return spans.some(s => {
-    const from = s.startDate || s.endDate
-    if (!from) return false
-    const start = monthOf(from)
-    const end = monthOf(s.endDate || from)
-    return start <= month && month <= (end < start ? start : end)
-  })
+  const ends = spans.map(s => s.endDate || s.startDate).filter(Boolean).map(d => new Date(d).getTime())
+  if (!ends.length) return false
+  return new Date(Math.max(...ends) + 7 * 3600000).toISOString().slice(0, 7) === month
 }
