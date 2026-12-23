@@ -9,15 +9,6 @@ export function isPhoneScreen() {
   return typeof window !== 'undefined' && Math.min(window.innerWidth || 0, window.screen?.width || Infinity) < 768
 }
 
-// Di HP share layar tidak jalan dengan baik, jadi tombolnya tidak ditampilkan.
-// Sisanya (Tampilan ubin, Bagikan video, Angkat tangan, Pengaturan) ada di menu titik tiga.
-const PHONE_TOOLBAR = JITSI_TOOLBAR.filter(b => b !== 'desktop')
-const PHONE_MAIN_BUTTONS = [
-  ['microphone', 'camera', 'chat', 'participants-pane', 'tileview'],
-  ['microphone', 'camera', 'chat', 'participants-pane'],
-  ['microphone', 'camera', 'chat'],
-]
-
 export function jitsiConfigOverwrite(subject) {
   const phone = isPhoneScreen()
   return {
@@ -30,8 +21,9 @@ export function jitsiConfigOverwrite(subject) {
     disableInviteFunctions: true,
     // Emoji bawaan Jitsi selalu ikut masuk kolom chat. Diganti tombol emoji kita (useMeetingEmoji).
     disableReactions: true,
-    toolbarButtons: phone ? PHONE_TOOLBAR : JITSI_TOOLBAR,
-    // Toolbar bawah selalu tampil, tidak hilang sendiri.
+    // Di HP toolbar Jitsi dimatikan karena menumpang di atas video; diganti MeetingBottomBar di luar iframe.
+    toolbarButtons: phone ? [] : JITSI_TOOLBAR,
+    // Di laptop toolbar bawah selalu tampil, tidak hilang sendiri.
     toolbarConfig: { alwaysVisible: true, autoHideWhileChatIsOpen: false },
     // Pilihan "Show subtitles on stage" di Pengaturan > Umum ikut hilang. Fitur teks/terjemahan otomatis memang tidak dipakai.
     transcription: { enabled: false, disableClosedCaptions: true },
@@ -39,7 +31,6 @@ export function jitsiConfigOverwrite(subject) {
     // Pemberitahuan "X dikeluarkan oleh Y" juga dimatikan: sambungan lama yang tertinggal dikeluarkan
     // otomatis (lib/jitsiSession.js), dan pemberitahuan itu hanya membingungkan.
     disabledNotifications: ['notify.chatMessages', 'notify.kickParticipant'],
-    ...(phone ? { mainToolbarButtons: PHONE_MAIN_BUTTONS } : {}),
   }
 }
 
