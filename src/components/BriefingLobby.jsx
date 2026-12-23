@@ -26,7 +26,7 @@ export default function BriefingLobby({ info, loadError, onRetry, now, joinError
     <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
       <BackLink href="/meeting">Semua meeting</BackLink>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <PageHeading title="Morning Briefing WTM">Setiap hari kerja. Sabtu, Minggu, dan tanggal merah tidak ada briefing.</PageHeading>
+        <PageHeading title="Morning Briefing WTM">Setiap hari kerja. Sabtu, Minggu, dan hari libur di kalender HRD tidak ada briefing.</PageHeading>
         {info?.canSeeRekap && (
           <Link href="/briefing/rekap" className="btn-secondary inline-flex min-h-[44px] items-center">Rekap kehadiran</Link>
         )}

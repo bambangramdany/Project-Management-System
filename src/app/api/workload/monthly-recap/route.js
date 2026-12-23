@@ -5,6 +5,7 @@ import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { isValidMonth, recapPeriod, recapUser } from '@/lib/monthlyRecap'
 import { todayWIBStr } from '@/lib/holidays'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 const ALLOWED_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF', 'PROJECT_MANAGER', 'PRODUCER']
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
@@ -12,6 +13,7 @@ const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 const EXCLUDED_ROLES = ['OWNER', 'DIRECTOR']
 
 export async function GET(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!ALLOWED_ROLES.includes(session.user.role)) {

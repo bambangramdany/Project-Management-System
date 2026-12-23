@@ -3,6 +3,7 @@ import { findIncomplete } from '@/lib/kpiReminder'
 import { canScoreProject, canScoreProjectMember } from '@/lib/rbac'
 import { RAPOR_FROM, isScorableProject, isScoredKpi, kpiDeadline, projectScorePeriod } from '@/lib/constants'
 import { projectLabel } from '@/lib/projectLabel'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 const person = { select: { id: true, role: true, divisi: true, email: true } }
@@ -12,6 +13,7 @@ const person = { select: { id: true, role: true, divisi: true, email: true } }
  * Hasil: Map userId -> daftar alasan. Kosong selama batas pengisian periode itu belum lewat.
  */
 export async function loadRapor(period, now = new Date()) {
+  await loadHrdCalendar()
   const rapor = new Map()
   const deadline = kpiDeadline(period)
   if (period < RAPOR_FROM || now <= deadline) return rapor

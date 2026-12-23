@@ -4,6 +4,7 @@ import { loadAbsences } from '@/lib/absence'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { ensureBriefingTable, isBriefingExempt } from '@/lib/briefing'
 import { sendToDailyGroup, dailyGroupMessage } from '@/lib/waGroup'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Web Push dari PWA (tanpa layanan pihak ketiga). Kunci VAPID dibuat otomatis sekali dan
 // disimpan di AppSetting, kecuali VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY diisi di Vercel env.
@@ -163,6 +164,7 @@ export async function dailyPushRecipients(slot, date) {
 }
 
 export async function runDailyPush(slot, { now = Date.now(), dryRun = false } = {}) {
+  await loadHrdCalendar()
   const cfg = DAILY_PUSH[slot]
   if (!cfg) throw new Error('UNKNOWN_SLOT')
   const date = todayWIBStr(now)

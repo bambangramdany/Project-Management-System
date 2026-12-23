@@ -6,12 +6,14 @@ import { loadEventDays } from '@/lib/eventDay'
 import { loadAbsences } from '@/lib/absence'
 import { NextResponse } from 'next/server'
 import { isWorkDay } from '@/lib/holidays'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 export const dynamic = 'force-dynamic'
 
 // Semua karyawan aktif bisa melihat leaderboard disiplin tim.
 // OWNER dan DIRECTOR dikecualikan dari ranking (manajemen senior).
 export async function GET(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

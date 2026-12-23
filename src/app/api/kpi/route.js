@@ -5,8 +5,10 @@ import { canScoreKpi, canViewKpiSummary } from '@/lib/rbac'
 import { kpiDeadline } from '@/lib/constants'
 import { hideSupervisorScores } from '@/lib/kpiLock'
 import { NextResponse } from 'next/server'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 export async function GET(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -38,6 +40,7 @@ export async function GET(req) {
 }
 
 export async function POST(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

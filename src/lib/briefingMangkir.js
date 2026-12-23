@@ -3,6 +3,7 @@ import { buildBriefingRekap, isDireksi, todayWIB } from '@/lib/briefing'
 import { isWorkDay } from '@/lib/holidays'
 import { sendToDailyGroup } from '@/lib/waGroup'
 import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Pengingat grup WA 13.00: nama yang statusnya masih Mangkir di Rekap Briefing hari ini, supaya
 // yang sebenarnya sedang event/shooting minta HRD mengubah statusnya sebelum batas laporan sore.
@@ -28,6 +29,7 @@ export function mangkirMessage(people) {
 
 /** Direksi tidak didaftar (tidak wajib briefing). Hari tanpa briefing di app tidak punya rekap, jadi dilewati. */
 export async function runMangkirReminder({ dryRun = false } = {}) {
+  await loadHrdCalendar()
   const date = todayWIB()
   if (!isWorkDay(date)) return { date, skipped: 'bukan hari kerja' }
   const { days } = await buildBriefingRekap(date, date)

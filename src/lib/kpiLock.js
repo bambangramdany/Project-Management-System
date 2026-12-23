@@ -1,10 +1,12 @@
 import { prisma } from '@/lib/prisma'
 import { canViewKpiSummary } from '@/lib/rbac'
 import { criteriaKeysResolver } from '@/lib/kpiReminder'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Nilai atasan tertutup bagi yang dinilai sampai Penilaian Diri periode itu lengkap.
 // Direksi dan Finance dikecualikan: mereka memang melihat penilaian semua orang.
 export async function selfAssessmentStatus(user, periods) {
+  await loadHrdCalendar()
   const wanted = [...new Set(periods)]
   if (canViewKpiSummary(user) || !wanted.length) return {}
 

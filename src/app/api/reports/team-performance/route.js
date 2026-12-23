@@ -8,6 +8,7 @@ import { NextResponse } from 'next/server'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { isFinanceDirector } from '@/lib/rbac'
 import { selfAssessmentStatus } from '@/lib/kpiLock'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
@@ -28,6 +29,7 @@ function workDayList(startStr, endStr) {
 const toWIBDate = (date) => new Date(new Date(date).getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
 export async function GET(req) {
+  await loadHrdCalendar()
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!VIEWER_ROLES.includes(session.user.role)) {

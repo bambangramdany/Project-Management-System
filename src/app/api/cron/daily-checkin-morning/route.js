@@ -7,6 +7,7 @@ import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinReca
 import { startWaPacing } from '@/lib/notify'
 import { MORNING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
 import { holidayName } from '@/lib/holidays'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Cron: setiap hari 08:11 WIB (01:11 UTC, lewat /api/cron/morning) — Senin s/d Jumat.
 // Batas check-in 08:10 WIB (08:10:59 masih tepat waktu): rekap "belum check-in" hanya
@@ -14,6 +15,7 @@ import { holidayName } from '@/lib/holidays'
 // Isi: ringkasan pagi tim + rekap "belum check-in" untuk atasan. Atasan yang menerima ringkasan
 // tim mendapat rekap di bagian atas ringkasannya (satu pesan); atasan lain (Owner) terpisah.
 export async function GET(req) {
+  await loadHrdCalendar()
   const secret = process.env.CRON_SECRET
   const auth = req.headers.get('authorization')
   if (!secret || auth !== `Bearer ${secret}`) {

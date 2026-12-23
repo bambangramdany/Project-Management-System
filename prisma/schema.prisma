@@ -236,6 +236,15 @@ model EmployeeAbsence {
   @@index([date])
 }
 
+// Hari libur dari menu Hari Libur aplikasi HRD.
+// Tabel dibuat otomatis oleh lib/hrdCalendar.js; diisi lewat /api/integrations/hrd-holidays.
+model HrdHoliday {
+  date     String   @id // YYYY-MM-DD (WIB)
+  name     String
+  type     String   // national | joint_leave | company
+  syncedAt DateTime @default(now())
+}
+
 model BriefingAttendance {
   id         String    @id @default(cuid())
   userId     String

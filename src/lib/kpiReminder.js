@@ -4,6 +4,7 @@ import { sendToDailyGroup } from '@/lib/waGroup'
 import { canScoreKpi } from '@/lib/rbac'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { KPI_BY_ROLE, DEADLINE_RULE_FROM, kpiDeadlineYmd } from '@/lib/constants'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Pengingat Penilaian Diri & KPI bulanan: 5 hari sebelum batas pengisian (bila akhir pekan/tanggal
 // merah, hari kerja sebelumnya). WA pribadi hanya ke yang belum lengkap, ditambah satu pesan ke grup WA terpilih.
@@ -81,6 +82,7 @@ export function findIncomplete({ users, criteriaRows, assessments }) {
 }
 
 export async function runKpiReminder({ now = Date.now(), dryRun = false } = {}) {
+  await loadHrdCalendar()
   const date = todayWIBStr(now)
   const period = date.slice(0, 7)
   const sendDate = kpiReminderDate(period)
