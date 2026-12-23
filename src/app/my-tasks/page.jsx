@@ -1371,116 +1371,88 @@ function ProjectSubGroup({ projectKey, items, onSave }) {
   )
 }
 
-// Read-only tab view for one member's personal tasks (used in monitoring)
-// Tab "Project" untuk tugas yang terhubung ke project, di depan tab rutin
-const PROJECT_TAB_DEF = { key: 'project', label: 'Project',
-  active: 'border-brand-500 text-brand-700 bg-brand-50',
-  badge:  'bg-brand-100 text-brand-700' }
+// Satu kartu per orang: tugasnya terlihat tanpa dibuka, yang belum di-update di atas.
+// Ketuk satu tugas untuk melihat detail dan komentarnya.
+const MEMBER_TASKS_SHOWN = 4
 
-// Kelompokkan tugas per project, urut sesuai kemunculan pertama
-function groupByProject(items) {
-  const out = []
-  const byKey = {}
-  for (const item of items) {
-    const key = item.project?.id || 'none'
-    if (!byKey[key]) { byKey[key] = { key, project: item.project || { id: '', name: 'Tanpa project' }, items: [] }; out.push(byKey[key]) }
-    byKey[key].items.push(item)
-  }
-  return out
-}
+function MemberDayCard({ name, tasks }) {
+  const [showAll, setShowAll] = useState(false)
+  const [openKey, setOpenKey] = useState(null)
+  useRevealTarget(tasks, it => { setShowAll(true); setOpenKey(itemKey(it)) })
 
-function MemberPersonalTaskTabs({ name, tasks }) {
-  const role = roleStyle(tasks[0]?.assignee?.role)
-  const isProjectItem = i => i.kind === 'task' || !!i.project
-  const routine = tasks.filter(i => !isProjectItem(i))
-  const groups = {
-    project:  tasks.filter(isProjectItem),
-    daily:    routine.filter(i => i.timing === 'daily'),
-    weekly:   routine.filter(i => i.timing === 'weekly'),
-    monthly:  routine.filter(i => i.timing === 'monthly'),
-    yearly:   routine.filter(i => i.timing === 'yearly'),
-    periodic: routine.filter(i => i.timing === 'periodic'),
-    other:    routine.filter(i => !i.timing),
-  }
-  const tabDefs = [PROJECT_TAB_DEF, ...TIMING_TAB_DEFS].filter(t => groups[t.key].length > 0)
-  const [activeTab, setActiveTab] = useState(tabDefs[0]?.key || 'other')
-  useRevealTarget(tasks, it => setActiveTab(isProjectItem(it) ? 'project' : (it.timing || 'other')))
-  const resolvedTab = tabDefs.find(t => t.key === activeTab) ? activeTab : tabDefs[0]?.key
-  const items = groups[resolvedTab] || []
-  const allDoneAll = tasks.length > 0 && tasks.every(i => i.hasTodayUpdate)
+  const role = roleStyle(tasks[0].assignee?.role)
+  const excuse = tasks[0].onLeave ? 'Cuti' : tasks[0].onEventDay ? 'Event / syuting' : null
+  const doneCount = tasks.filter(i => i.hasTodayUpdate).length
+  const allDone = doneCount === tasks.length
+  const sorted = [...tasks].sort((a, b) => a.hasTodayUpdate - b.hasTodayUpdate)
+  const shown = showAll ? sorted : sorted.slice(0, MEMBER_TASKS_SHOWN)
 
   return (
-    <div className={`rounded-xl border overflow-hidden ${role?.card || 'bg-white border-gray-100'}`}>
-      <div className={`flex items-center justify-between px-3 py-2 border-b border-black/5 ${role?.head || 'bg-gray-50'}`}>
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className={`text-xs font-bold ${role?.text || 'text-gray-700'}`}>{name}</span>
-          {role && <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${role.chip}`}>{role.label}</span>}
+    <div className="min-w-0 rounded-xl border border-gray-200 bg-white">
+      <div className="flex items-start justify-between gap-3 px-3 pt-3 pb-2">
+        <div className="min-w-0">
+          <p className="text-sm font-bold leading-snug text-ink">{name}</p>
+          {role && <p className={`text-xs font-medium ${role.text}`}>{role.label}</p>}
         </div>
-        {allDoneAll && <span className="text-xs font-bold bg-green-100 text-green-700 px-2 py-0.5 rounded-full">✓ Semua selesai</span>}
+        <span className={`shrink-0 text-right text-xs font-bold ${allDone ? 'text-green-700' : excuse ? 'text-gray-500' : 'text-amber-800'}`}>
+          {doneCount}/{tasks.length} update
+          {excuse && !allDone && <span className="block font-medium">{excuse}, tidak ditagih</span>}
+        </span>
       </div>
-      {tabDefs.length > 0 && (
-        <div className="flex overflow-x-auto border-b border-black/5 bg-white/60">
-          {tabDefs.map(tab => {
-            const isActive = tab.key === resolvedTab
-            const count = groups[tab.key].length
-            const allDone = count > 0 && groups[tab.key].every(i => i.hasTodayUpdate)
-            return (
-              <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-                className={`flex-shrink-0 flex items-center gap-1 px-3 py-2 text-xs font-medium transition-all border-b-2 ${
-                  isActive ? tab.active : 'border-transparent text-gray-400 hover:text-gray-600'
-                }`}>
-                <span>{tab.label}</span>
-                <span className={`text-xs rounded-full px-1 py-0.5 font-semibold ${
-                  allDone ? 'bg-green-100 text-green-700' : isActive ? tab.badge : 'bg-gray-100 text-gray-400'
-                }`}>{allDone ? '✓' : count}</span>
+      <ul className="divide-y divide-gray-100 border-t border-gray-100">
+        {shown.map(item => {
+          const key = itemKey(item)
+          const status = item.hasTodayUpdate ? STATUS_MAP[item.latestUpdate?.status] : null
+          const overdue = item.dueDate ? Math.floor((Date.now() - new Date(item.dueDate)) / 86400000) : 0
+          const open = openKey === key
+          return (
+            <li key={key}>
+              <button type="button" aria-expanded={open} onClick={() => setOpenKey(open ? null : key)}
+                className="flex min-h-[44px] w-full items-start gap-2 px-3 py-2 text-left hover:bg-brand-50">
+                <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${status ? status.color : 'border border-gray-400'}`} aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 break-words text-[13px] leading-5 text-gray-900">{item.title}</span>
+                  <span className="block truncate text-xs text-gray-500">
+                    {overdue > 0 && <span className="font-semibold text-red-600">Lewat {overdue} hari · </span>}
+                    {item.project ? projectLabel(item.project, item.clientName) : 'Tanpa project'}
+                  </span>
+                </span>
+                <span className={`shrink-0 text-xs font-semibold ${status ? status.text : 'text-gray-500'}`}>{status?.label || 'Belum'}</span>
               </button>
-            )
-          })}
-        </div>
+              {open && <div className="px-2 pb-2"><ReadOnlyTaskCard item={item} hideAssignee /></div>}
+            </li>
+          )
+        })}
+      </ul>
+      {tasks.length > MEMBER_TASKS_SHOWN && (
+        <button type="button" aria-expanded={showAll} onClick={() => setShowAll(v => !v)}
+          className="min-h-[44px] w-full rounded-b-xl border-t border-gray-100 px-3 text-left text-[13px] font-semibold text-brand-600 hover:bg-brand-50">
+          {showAll ? 'Ringkas' : `${tasks.length - MEMBER_TASKS_SHOWN} tugas lagi`}
+        </button>
       )}
-      <div className="divide-y divide-black/5">
-        {items.length === 0
-          ? <p className="text-xs text-gray-400 text-center py-4">Belum ada tugas di kategori ini</p>
-          : resolvedTab === 'project'
-            ? groupByProject(items).map(({ key, project, items: pItems }) => (
-                <div key={key}>
-                  <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-white/50">
-                    <Link href={`/projects/${project.id}`} className="text-xs font-bold text-gray-700 hover:underline truncate">
-                      {project.id ? projectLabel(project) : project.name}
-                    </Link>
-                    <span className="text-xs text-gray-400 shrink-0">{pItems.filter(i => i.hasTodayUpdate).length}/{pItems.length}</span>
-                  </div>
-                  <div className="divide-y divide-black/5 pl-6">
-                    {pItems.map(item => <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideAssignee hideProject tint="bg-transparent border-transparent" />)}
-                  </div>
-                </div>
-              ))
-            : items.map(item => <ReadOnlyTaskCard key={`${item.kind}-${item.id}`} item={item} hideAssignee tint="bg-transparent border-transparent" />)
-        }
-      </div>
     </div>
   )
 }
 
-// Anggota yang masih punya tugas belum di-update hari ini. Yang wajib update di atas,
-// yang sedang event/syuting atau cuti di bawah karena tidak ditagih.
-function pendingMembers(items) {
+// Kelompokkan per orang, urut sesuai struktur: PM, Project Officer, Producer, Production, ..., Internship
+function groupByMember(items) {
   const byId = {}
-  for (const i of items) {
-    if (i.hasTodayUpdate) continue
-    const key = i.assignee?.id || 'none'
-    if (!byId[key]) byId[key] = { key, name: i.assignee?.name || 'Tanpa penanggung jawab', count: 0, excuse: i.onLeave ? 'Cuti' : i.onEventDay ? 'Sedang event atau syuting' : null }
-    byId[key].count++
+  for (const item of items) {
+    const key = item.assignee?.id || 'none'
+    if (!byId[key]) byId[key] = { key, name: item.assignee?.name || 'Tanpa penanggung jawab', user: item.assignee || {}, tasks: [] }
+    byId[key].tasks.push(item)
   }
-  return Object.values(byId).sort((a, b) => !!a.excuse - !!b.excuse || b.count - a.count || a.name.localeCompare(b.name, 'id'))
+  const members = Object.values(byId).sort((a, b) => a.name.localeCompare(b.name, 'id'))
+  return sortByHierarchy(members, m => m.user)
 }
 
-// Daftar divisi: divisi pertama yang masih punya tugas belum di-update langsung terbuka.
+// Daftar divisi: divisi pertama yang masih punya tugas belum di-update langsung terbuka,
+// kalau semua sudah update yang terbuka divisi pertama.
 function TeamUpdates({ groups, onSave }) {
-  const firstPending = groups.find(g => g.items.some(i => !i.hasTodayUpdate))?.divisi
+  const firstOpen = (groups.find(g => g.items.some(i => !i.hasTodayUpdate)) || groups[0])?.divisi
   return (
     <div className="divide-y divide-gray-200 overflow-hidden rounded-xl border border-gray-200 bg-white">
-      {groups.map(g => <DivisionGroup key={g.divisi} group={g} onSave={onSave} defaultOpen={g.divisi === firstPending} />)}
+      {groups.map(g => <DivisionGroup key={g.divisi} group={g} onSave={onSave} defaultOpen={g.divisi === firstOpen} />)}
     </div>
   )
 }
@@ -1494,18 +1466,16 @@ function TeamCount({ items }) {
   )
 }
 
-const PENDING_SHOWN = 6
-
 function DivisionGroup({ group, onSave, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen)
   const [showAll, setShowAll] = useState(false)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all') // all | updated | pending
-  useRevealTarget(group.items, () => { setOpen(true); setShowAll(true); setSearch(''); setStatusFilter('all') })
+  useRevealTarget(group.items, () => setOpen(true))
   const doneCount  = group.items.filter(i => i.hasTodayUpdate).length
   const totalCount = group.items.length
   const pendingCount = totalCount - doneCount
-  const pending = pendingMembers(group.items)
+  const members = groupByMember(group.items)
 
   // Task Project: task biasa + personal task dengan project, dikelompokkan per project
   const projectItems      = group.items.filter(i => i.kind === 'task' || (i.kind === 'personal' && i.project))
@@ -1528,18 +1498,6 @@ function DivisionGroup({ group, onSave, defaultOpen = false }) {
     seen[key].push(item)
   }
 
-  // Kelompokkan personal tasks per anggota
-  // Urut sesuai struktur: PM, Project Officer, Producer, Production, ..., Internship
-  const memberMap = {}
-  const memberUser = {}
-  // Semua tugas per orang (rutin + project), supaya tugas satu orang terlihat di satu tempat
-  for (const item of group.items) {
-    const name = item.assignee?.name || 'Anggota'
-    if (!memberMap[name]) { memberMap[name] = []; memberUser[name] = item.assignee || {} }
-    memberMap[name].push(item)
-  }
-  const memberNames = sortByHierarchy(Object.keys(memberMap).sort(), name => memberUser[name])
-
   return (
     <div>
       <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)}
@@ -1555,28 +1513,20 @@ function DivisionGroup({ group, onSave, defaultOpen = false }) {
       </button>
       {open && (
         <div className="space-y-3 px-4 pb-4 sm:px-6">
-          {pending.length > 0 && (
-            <ul>
-              {pending.slice(0, PENDING_SHOWN).map(m => (
-                <li key={m.key} className="flex items-baseline justify-between gap-3 border-t border-gray-200 py-2.5 text-sm">
-                  <span className="min-w-0 font-semibold text-ink">{m.name}</span>
-                  <span className="text-right text-gray-500">{m.excuse ? `${m.excuse}, tidak ditagih` : `${m.count} tugas belum update`}</span>
-                </li>
-              ))}
-              {pending.length > PENDING_SHOWN && (
-                <li className="border-t border-gray-200 py-2.5 text-sm text-gray-500">{pending.length - PENDING_SHOWN} orang lagi</li>
-              )}
-            </ul>
-          )}
-          {totalCount > 0 && (
+          {members.length === 0
+            ? <p className="py-2 text-sm text-gray-500">Tidak ada tugas aktif.</p>
+            : (
+              <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
+                {members.map(m => <MemberDayCard key={m.key} name={m.name} tasks={m.tasks} />)}
+              </div>
+            )}
+          {projectItems.length > 0 && (
             <button type="button" aria-expanded={showAll} onClick={() => setShowAll(v => !v)}
               className="-ml-2 min-h-[44px] rounded-lg px-2 text-sm font-semibold text-brand-600 hover:bg-brand-50">
-              {showAll ? 'Sembunyikan daftar tugas' : `Lihat semua ${totalCount} tugas`}
+              {showAll ? 'Sembunyikan tampilan per project' : 'Lihat per project'}
             </button>
           )}
-          {(showAll || totalCount === 0) && (<>
-
-          {/* Search bar — selalu tampil di atas */}
+          {showAll && (<>
           <div className="flex gap-2 flex-wrap">
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari nama anggota / tugas / project..."
               className="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder-gray-300" />
@@ -1589,38 +1539,13 @@ function DivisionGroup({ group, onSave, defaultOpen = false }) {
               ))}
             </div>
           </div>
-
-          {projectItems.length > 0 && (
-            <div>
-              <p className="text-xs font-bold text-gray-400 mb-2">Task Project</p>
-              <div className="space-y-2">
-                {projectGroups.length === 0
-                  ? <p className="text-sm text-gray-400 text-center py-4">{search || statusFilter !== 'all' ? 'Tidak ada yang cocok.' : ''}</p>
-                  : projectGroups.map(key => (
-                      <ProjectSubGroup key={key} projectKey={key} items={seen[key]} onSave={onSave} />
-                    ))
-                }
-              </div>
-            </div>
-          )}
-
-          {/* Semua tugas per anggota: tab Project + tab rutin */}
-          {memberNames.length > 0 && (
-            <div>
-              <p className="text-xs font-bold text-gray-400 mb-2 mt-1">Tugas Individu Anggota</p>
-              <div className="space-y-2">
-                {memberNames
-                  .filter(name => !search || name.toLowerCase().includes(search.toLowerCase()))
-                  .map(name => (
-                    <MemberPersonalTaskTabs key={name} name={name} tasks={memberMap[name]} />
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {memberNames.length === 0 && projectGroups.length === 0 && (
-            <p className="text-sm text-gray-400 text-center py-4">Tidak ada tugas aktif.</p>
-          )}
+          <div className="space-y-2">
+            {projectGroups.length === 0
+              ? <p className="text-sm text-gray-400 text-center py-4">Tidak ada yang cocok.</p>
+              : projectGroups.map(key => (
+                  <ProjectSubGroup key={key} projectKey={key} items={seen[key]} onSave={onSave} />
+                ))}
+          </div>
           </>)}
         </div>
       )}
