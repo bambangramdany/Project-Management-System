@@ -273,12 +273,9 @@ export default function KpiPerformaBoard({ session, period, onPeriodChange }) {
   const lateEvaluators = Object.values(lateByEvaluator).filter(e => e.late > 0)
 
   return (
-    <div className="card p-4">
+    <div className="p-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-ink-800">Penilaian Performa</p>
-          <p className="text-xs text-gray-500">Penilaian diri dibanding penilaian atasan</p>
-        </div>
+        <p className="text-xs text-gray-500">Penilaian diri dibanding penilaian atasan</p>
         <div className="flex flex-wrap items-center gap-2">
           <input type="month" aria-label="Bulan penilaian performa" className="input w-auto" value={period}
             onChange={e => { if (e.target.value) onPeriodChange(e.target.value) }} />

@@ -128,7 +128,6 @@ function PersonRow({ user, summary, labels, open, onToggle }) {
 }
 
 export default function TeamScoreSummary({ team, criteria, period, onPeriodChange, loading, error, onRetry }) {
-  const [open, setOpen] = useState(true)
   const [divisi, setDivisi] = useState('')
   const [expanded, setExpanded] = useState(null)
 
@@ -144,74 +143,63 @@ export default function TeamScoreSummary({ team, criteria, period, onPeriodChang
   const monthLabel = new Date(`${period}-01T00:00:00Z`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
   return (
-    <div className="card overflow-hidden">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors">
-        <span>
-          <span className="block text-sm font-semibold text-ink-800">Ringkasan Penilaian Tim</span>
-          <span className="block text-xs text-gray-500">
+    <div>
+      <div className="px-4 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+          <p className="text-xs text-gray-500">
             {monthLabel}
             {divisions.length === 1 && ` · Divisi ${DIVISI_LABEL[divisions[0]]}`}
             {!loading && redCount > 0 && <span className="font-semibold text-red-700"> · {redCount} orang Rapor Merah</span>}
-          </span>
-        </span>
-        <svg className={clsx('w-4 h-4 text-gray-400 transition-transform', open && 'rotate-180')} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-
-      {open && (
-        <div className="px-4 pb-4 border-t border-gray-100">
-          <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-            {divisions.length > 1 ? (
-              <div className="flex flex-wrap gap-1" role="group" aria-label="Filter divisi">
-                {['', ...divisions].map(d => (
-                  <button key={d || 'all'} type="button" onClick={() => setDivisi(d)} aria-pressed={divisi === d}
-                    className={clsx('px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors',
-                      divisi === d ? 'bg-brand text-white border-brand' : 'border-gray-200 text-gray-600 hover:bg-gray-50')}>
-                    {d ? DIVISI_LABEL[d] : 'Semua'}
-                  </button>
-                ))}
-              </div>
-            ) : <span />}
-            <input type="month" aria-label="Bulan penilaian" className="input w-auto" value={period}
-              onChange={e => { if (e.target.value) { onPeriodChange(e.target.value); setExpanded(null) } }} />
-          </div>
-
-          {error ? (
-            <LoadError what="ringkasan penilaian" onRetry={onRetry} />
-          ) : loading ? (
-            <p className="text-sm text-gray-500 text-center py-8">Memuat...</p>
-          ) : shown.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-8">Tidak ada anggota tim untuk ditampilkan.</p>
-          ) : (
-            <>
-              <p className="text-xs text-gray-500 mb-2">
-                {scored} dari {shown.length} orang sudah punya nilai bulan ini. Gabungan adalah rata-rata semua nilai project dan performa, dikurangi penalti.
-              </p>
-              <div aria-hidden="true" className={clsx('hidden px-2 pb-2 border-b border-gray-200 text-xs text-gray-500', COLUMNS)}>
-                <span>Nama</span>
-                <span className="text-center">Project</span>
-                <span className="text-center">Performa</span>
-                <span className="text-center">Penalti</span>
-                <span className="text-center">Gabungan</span>
-                <span />
-              </div>
-              {groups.map(g => (
-                <section key={g.key}>
-                  {groups.length > 1 && <h3 className="px-2 pt-3 pb-1 text-xs font-semibold text-brand-700">{g.label}</h3>}
-                  <ul>
-                    {g.rows.map(({ user, summary }) => (
-                      <PersonRow key={user.id} user={user} summary={summary} labels={labels}
-                        open={expanded === user.id} onToggle={() => setExpanded(expanded === user.id ? null : user.id)} />
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </>
-          )}
+          </p>
+          <input type="month" aria-label="Bulan penilaian" className="input w-auto" value={period}
+            onChange={e => { if (e.target.value) { onPeriodChange(e.target.value); setExpanded(null) } }} />
         </div>
-      )}
+
+        {divisions.length > 1 && (
+          <div className="flex flex-wrap gap-1 pb-3" role="group" aria-label="Filter divisi">
+            {['', ...divisions].map(d => (
+              <button key={d || 'all'} type="button" onClick={() => setDivisi(d)} aria-pressed={divisi === d}
+                className={clsx('px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors',
+                  divisi === d ? 'bg-brand text-white border-brand' : 'border-gray-200 text-gray-600 hover:bg-gray-50')}>
+                {d ? DIVISI_LABEL[d] : 'Semua'}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {error ? (
+          <LoadError what="ringkasan penilaian" onRetry={onRetry} />
+        ) : loading ? (
+          <p className="text-sm text-gray-500 text-center py-8">Memuat...</p>
+        ) : shown.length === 0 ? (
+          <p className="text-sm text-gray-500 text-center py-8">Tidak ada anggota tim untuk ditampilkan.</p>
+        ) : (
+          <>
+            <p className="text-xs text-gray-500 mb-2">
+              {scored} dari {shown.length} orang sudah punya nilai bulan ini. Gabungan adalah rata-rata semua nilai project dan performa, dikurangi penalti.
+            </p>
+            <div aria-hidden="true" className={clsx('hidden px-2 pb-2 border-b border-gray-200 text-xs text-gray-500', COLUMNS)}>
+              <span>Nama</span>
+              <span className="text-center">Project</span>
+              <span className="text-center">Performa</span>
+              <span className="text-center">Penalti</span>
+              <span className="text-center">Gabungan</span>
+              <span />
+            </div>
+            {groups.map(g => (
+              <section key={g.key}>
+                {groups.length > 1 && <h3 className="px-2 pt-3 pb-1 text-xs font-semibold text-brand-700">{g.label}</h3>}
+                <ul>
+                  {g.rows.map(({ user, summary }) => (
+                    <PersonRow key={user.id} user={user} summary={summary} labels={labels}
+                      open={expanded === user.id} onToggle={() => setExpanded(expanded === user.id ? null : user.id)} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
     </div>
   )
 }
