@@ -64,8 +64,8 @@ export async function GET(req) {
       role: user.role,
       period,
       workDays: userDays,
-      morning: { onTime: m.onTime, late: m.late, excused: m.excused, missed: m.missed, score: m.score },
-      evening: { onTime: e.onTime, late: e.late, excused: e.excused, missed: e.missed, score: e.score },
+      morning: { onTime: m.onTime, late: m.late, excused: m.excused, early: m.early, missed: m.missed, score: m.score },
+      evening: { onTime: e.onTime, late: e.late, excused: e.excused, early: e.early, missed: e.missed, score: e.score },
     }
   })
 
