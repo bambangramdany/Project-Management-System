@@ -22,7 +22,7 @@ export async function GET(req) {
   // list=1  : untuk halaman list project — include tasks (health) tapi skip budgetItems (paling berat)
   const light = searchParams.get('light') === '1'
   const listMode = searchParams.get('list') === '1'
-  // dates=1 : (bersama light) sertakan jadwal multi-tanggal, untuk menyaring per bulan
+  // dates=1 : (bersama light) sertakan jadwal multi-tanggal dan anggota yang sudah dinilai user ini
   const withDates = searchParams.get('dates') === '1'
 
   const where = {}
@@ -51,12 +51,16 @@ export async function GET(req) {
     where,
     include: {
       client: { select: { id: true, name: true, industry: true } },
-      pic: { select: { id: true, name: true } },
+      pic: { select: { id: true, name: true, role: true } },
       // list mode: cukup userId saja (untuk filter "project saya"), bukan full user object
       members: listMode
         ? { select: { userId: true } }
         : { include: { user: { select: { id: true, name: true, role: true } } } },
-      ...(light && withDates ? { projectDates: { select: { startDate: true, endDate: true } } } : {}),
+      ...(light && withDates ? {
+        projectDates: { select: { startDate: true, endDate: true } },
+        // vendor_rating_project terisi otomatis dari rating vendor, jadi tidak dihitung "sudah dinilai"
+        scores: { where: { evaluatorId: session.user.id, score: { gt: 0 }, criteria: { not: 'vendor_rating_project' } }, select: { userId: true } },
+      } : {}),
       ...(light ? {} : {
         _count: { select: { tasks: true, projectDates: true } },
         tasks: { select: { status: true, dueDate: true } },

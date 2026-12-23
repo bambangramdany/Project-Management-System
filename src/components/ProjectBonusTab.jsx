@@ -6,7 +6,7 @@ import ScoreCriteriaEditor from '@/components/ScoreCriteriaEditor'
 import { sortProjectTeam } from '@/lib/teamGroups'
 import { projectLabel } from '@/lib/projectLabel'
 
-export default function ProjectBonusTab({ project, session }) {
+export default function ProjectBonusTab({ project, session, onSaved }) {
   const [scores, setScores] = useState([])
   const [loading, setLoading] = useState(true)
   const [drafts, setDrafts] = useState({})
@@ -64,12 +64,14 @@ export default function ProjectBonusTab({ project, session }) {
       score: drafts[userId]?.[c.key]?.score || 0,
       comment: drafts[userId]?.[c.key]?.comment || '',
     }))
-    await fetch(`/api/projects/${project.id}/scores`, {
+    const res = await fetch(`/api/projects/${project.id}/scores`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, items }),
     })
     setSaving(null)
+    if (!res.ok) { window.alert('Penilaian gagal disimpan. Coba lagi.'); return }
+    if (items.some(i => i.score > 0 && i.criteria !== 'vendor_rating_project')) onSaved?.(userId)
     setEditing(e => ({ ...e, [userId]: false }))
     setConfirming(null)
     setSaved(s => ({ ...s, [userId]: true }))

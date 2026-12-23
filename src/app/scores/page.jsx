@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, isScoredKpi, isScorableProject } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
-import { canScoreKpi, seesAllDivisi } from '@/lib/rbac'
+import { canScoreKpi, canScoreProjectMember, seesAllDivisi } from '@/lib/rbac'
 import ProjectBonusTab from '@/components/ProjectBonusTab'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiTeamBoard from '@/components/KpiTeamBoard'
@@ -15,7 +15,7 @@ import clsx from 'clsx'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
 import { projectLabel } from '@/lib/projectLabel'
-import { endsInMonth } from '@/lib/projectDates'
+import { endsInMonth, periodLabel } from '@/lib/projectDates'
 import { todayWIBStr } from '@/lib/holidays'
 
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
@@ -263,6 +263,16 @@ function Scores() {
     seesAllDivisi(session.user) || p.division === session.user.divisi ||
     p.pic?.id === session.user.id || p.members?.some(m => m.user?.id === session.user.id)
   ))
+
+  // Jumlah orang di project, yang boleh dinilai user ini, dan yang sudah ia nilai
+  const teamProgress = (p) => {
+    const people = new Map([p.pic, ...(p.members || []).map(m => m.user)].filter(Boolean).map(u => [u.id, u]))
+    const targets = [...people.values()].filter(u => canScoreProjectMember(session.user, u, p))
+    const rated = new Set((p.scores || []).map(s => s.userId))
+    return { total: people.size, targets: targets.length, done: targets.filter(u => rated.has(u.id)).length }
+  }
+  const markRated = (projectId, userId) => setMyProjects(list => list.map(p =>
+    p.id === projectId ? { ...p, scores: [...(p.scores || []), { userId }] } : p))
 
   const exportExcel = () => {
     const wb = XLSX.utils.book_new()
@@ -826,17 +836,29 @@ function Scores() {
               <ul className="space-y-2">
                 {monthProjects.map(p => {
                   const open = scoreProjectId === p.id
+                  const progress = teamProgress(p)
                   return (
                     <li key={p.id} className="rounded-lg border border-gray-100">
                       <button type="button" aria-expanded={open} onClick={() => setScoreProjectId(open ? '' : p.id)}
                         className="w-full flex items-center justify-between gap-3 px-3 py-3 text-left hover:bg-gray-50 transition-colors">
-                        <span className="text-sm font-medium text-ink-800">{projectLabel(p)}</span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-medium text-ink-800">{projectLabel(p)}</span>
+                          <span className="flex flex-wrap gap-x-2 text-xs text-gray-500 mt-0.5">
+                            <span>{periodLabel(p)}</span>
+                            <span aria-hidden="true">|</span>
+                            <span>Tim terlibat: {progress.total} orang</span>
+                            <span aria-hidden="true">|</span>
+                            <span className={progress.targets > 0 && progress.done === progress.targets ? 'text-emerald-700 font-medium' : ''}>
+                              {progress.targets > 0 ? `Sudah dinilai ${progress.done} dari ${progress.targets}` : 'Tidak ada yang perlu Anda nilai'}
+                            </span>
+                          </span>
+                        </span>
                         <span className="text-xs text-gray-400 shrink-0">{open ? '▲' : '▼'}</span>
                       </button>
                       {open && (
                         <div className="px-3 pb-3 pt-3 border-t border-gray-100">
                           {scoreProject?.id === p.id
-                            ? <ProjectBonusTab key={p.id} project={scoreProject} session={session} />
+                            ? <ProjectBonusTab key={p.id} project={scoreProject} session={session} onSaved={userId => markRated(p.id, userId)} />
                             : <p className="text-sm text-gray-500">Memuat...</p>}
                         </div>
                       )}
