@@ -15,6 +15,7 @@ export function usePresentasi({ endpoint, enabled, apiRef, user }) {
   const [boardProjects, setBoardProjects] = useState([])
   const [hideBoard, setHideBoard] = useState(false)
   const boardScrollRef = useRef(null)
+  const stageRowRef = useRef(null) // deretan tahap yang digeser kanan-kiri
   const iAmPresenterRef = useRef(false)
   const lastScrollAtRef = useRef(0)
   const scrollSendRef = useRef({ lastMsg: 0, lastSave: 0, msgTimer: null, saveTimer: null, ratio: 0, at: 0 })
@@ -49,24 +50,28 @@ export function usePresentasi({ endpoint, enabled, apiRef, user }) {
   }, [enabled, endpoint, loadBoard, applyPresentasi])
 
   // Peserta ikut gulir papan pemimpin. Gulir manual tetap boleh; gerakan pemimpin berikutnya menarik lagi.
-  const applyBoardScroll = useCallback((ratio, at) => {
+  const applyBoardScroll = useCallback((ratio, at, ratioX) => {
     if (iAmPresenterRef.current) return
-    const r = Number(ratio)
     const t = Number(at)
-    if (!Number.isFinite(r) || !Number.isFinite(t) || t <= lastScrollAtRef.current) return
+    if (!Number.isFinite(t) || t <= lastScrollAtRef.current) return
     lastScrollAtRef.current = t
-    const el = boardScrollRef.current
-    if (!el) return
-    const max = el.scrollHeight - el.clientHeight
-    if (max <= 0) return
-    el.scrollTo({ top: Math.round(Math.min(1, Math.max(0, r)) * max), behavior: 'smooth' })
+    // Posisi dikirim sebagai perbandingan 0-1, karena lebar dan tinggi layar tiap HP berbeda
+    const follow = (el, value, side, size, view) => {
+      const r = Number(value)
+      const max = el ? el[size] - el[view] : 0
+      if (!Number.isFinite(r) || max <= 0) return
+      el.scrollTo({ [side]: Math.round(Math.min(1, Math.max(0, r)) * max), behavior: 'smooth' })
+    }
+    follow(boardScrollRef.current, ratio, 'top', 'scrollHeight', 'clientHeight')
+    // Cadangan server tidak menyimpan geser kanan-kiri (ratioX kosong), jadi dilewati
+    if (ratioX !== undefined) follow(stageRowRef.current, ratioX, 'left', 'scrollWidth', 'clientWidth')
   }, [])
 
   // Pasang di api Jitsi: api.addListener('endpointTextMessageReceived', handleEndpointMessage)
   const handleEndpointMessage = useCallback(e => {
     let m = null
     try { m = JSON.parse(e?.data?.eventData?.text || '') } catch {}
-    if (m?.t === BOARD_SCROLL_MSG) applyBoardScroll(m.r, m.at)
+    if (m?.t === BOARD_SCROLL_MSG) applyBoardScroll(m.r, m.at, m.x)
   }, [applyBoardScroll])
 
   const saveBoardScroll = useCallback(async (ratio, at) => {
@@ -83,8 +88,11 @@ export function usePresentasi({ endpoint, enabled, apiRef, user }) {
     const s = scrollSendRef.current
     const max = el.scrollHeight - el.clientHeight
     s.ratio = max > 0 ? el.scrollTop / max : 0
+    const row = stageRowRef.current
+    const maxX = row ? row.scrollWidth - row.clientWidth : 0
+    const x = maxX > 0 ? row.scrollLeft / maxX : 0
     s.at = Date.now()
-    try { apiRef.current?.executeCommand('sendEndpointTextMessage', '', JSON.stringify({ t: BOARD_SCROLL_MSG, r: s.ratio, at: s.at })) } catch {}
+    try { apiRef.current?.executeCommand('sendEndpointTextMessage', '', JSON.stringify({ t: BOARD_SCROLL_MSG, r: s.ratio, x, at: s.at })) } catch {}
     const wait = SCROLL_SAVE_MS - (s.at - s.lastSave)
     if (wait <= 0) {
       s.lastSave = s.at
@@ -135,6 +143,6 @@ export function usePresentasi({ endpoint, enabled, apiRef, user }) {
 
   return {
     pres, active: !!pres?.active, canPresent, boardProjects, hideBoard, setHideBoard,
-    iAmPresenter, send, boardScrollRef, onBoardScroll, handleEndpointMessage,
+    iAmPresenter, send, boardScrollRef, stageRowRef, onBoardScroll, handleEndpointMessage,
   }
 }

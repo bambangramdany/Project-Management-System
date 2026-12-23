@@ -12,6 +12,8 @@ import { useJitsiExtras } from '@/components/useJitsiExtras'
 import { JITSI_INTERFACE, jitsiConfigOverwrite, loadJitsiScript, meetingDeviceId } from '@/lib/jitsiEmbed'
 import { leaveJitsi, watchDuplicateSessions } from '@/lib/jitsiSession'
 import MeetingBarButton from '@/components/MeetingBarButton'
+import MeetingBottomBar from '@/components/MeetingBottomBar'
+import { useMeetingBar } from '@/components/useMeetingBar'
 import { MeetingEmojiButton, MeetingEmojiLayer } from '@/components/MeetingEmoji'
 import { useMeetingEmoji } from '@/components/useMeetingEmoji'
 import MeetingMicHelp from '@/components/MeetingMicHelp'
@@ -53,6 +55,7 @@ export default function MeetingRoomPage() {
   const wrapperRef = useRef(null)
   const extras = useJitsiExtras(wrapperRef)
   const emoji = useMeetingEmoji()
+  const bar = useMeetingBar()
   const presentasi = usePresentasi({ endpoint: `/api/meetings/${id}/presentasi`, enabled: phase === 'meeting' && !!meeting?.presentasi, apiRef, user: session?.user })
 
   useEffect(() => {
@@ -143,6 +146,7 @@ export default function MeetingRoomPage() {
     apiRef.current = api
     extras.attach(api)
     emoji.attachEmoji(api)
+    bar.attach(api)
     watchDuplicateSessions(api)
     // Gulir papan presentasi dari pemimpin, lewat jalur data ruang meeting (cepat)
     api.addListener('endpointTextMessageReceived', presentasi.handleEndpointMessage)
@@ -246,7 +250,7 @@ export default function MeetingRoomPage() {
   if (authStatus !== 'authenticated') return null
 
   if (inMeeting) {
-    const { pres, canPresent: canPresentState, boardProjects, hideBoard, setHideBoard, send: sendPresentasi, boardScrollRef, onBoardScroll, iAmPresenter } = presentasi
+    const { pres, canPresent: canPresentState, boardProjects, hideBoard, setHideBoard, send: sendPresentasi, boardScrollRef, stageRowRef, onBoardScroll, iAmPresenter } = presentasi
     const presOn = !!meeting?.presentasi
     const presActive = presOn && !!pres?.active
     const isDireksiUser = ['OWNER', 'DIRECTOR'].includes(session?.user?.role)
@@ -278,6 +282,8 @@ export default function MeetingRoomPage() {
               projects={boardProjects}
               canControl={iAmPresenter}
               iAmPresenter={iAmPresenter}
+              stageRowRef={stageRowRef}
+              onStageScroll={onBoardScroll}
               onSelect={({ division, stage, projectId }) => sendPresentasi({ action: 'set', division, stage, projectId })}
             />
           </div>
@@ -287,6 +293,7 @@ export default function MeetingRoomPage() {
           <MeetingEmojiLayer floating={emoji.floating} />
           <JitsiChatToast toast={extras.toast} onOpen={extras.openChat} onClose={extras.dismissToast} />
         </div>
+        {bar.phone && <MeetingBottomBar bar={bar} onHangup={exitMeeting} />}
       </div>
     )
   }
