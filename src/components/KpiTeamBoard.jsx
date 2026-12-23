@@ -378,7 +378,7 @@ function Detail({
   const shown = grouped[group] || []
 
   const avgByKey = (key) => {
-    const vals = existing.filter(a => a.userId === user.id && a.kpiKey === key)
+    const vals = existing.filter(a => a.userId === user.id && a.kpiKey === key && !a.locked)
     return vals.length ? vals.reduce((s, a) => s + a.score, 0) / vals.length : null
   }
   const tabCount = (g) => {

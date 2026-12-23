@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { canScoreKpi, canViewKpiSummary } from '@/lib/rbac'
 import { kpiDeadline } from '@/lib/constants'
+import { hideSupervisorScores } from '@/lib/kpiLock'
 import { NextResponse } from 'next/server'
 
 export async function GET(req) {
@@ -33,7 +34,7 @@ export async function GET(req) {
     orderBy: { updatedAt: 'desc' },
   })
 
-  return NextResponse.json(assessments)
+  return NextResponse.json(await hideSupervisorScores(session.user, assessments))
 }
 
 export async function POST(req) {

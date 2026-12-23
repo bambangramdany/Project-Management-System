@@ -14,6 +14,9 @@ const scalePos = v => ((v - 1) / 4) * 100
 
 const fmtScore = v => (v == null ? '-' : String(Math.round(v * 10) / 10))
 
+// Isi samaran untuk nilai yang terkunci. Angka aslinya tidak dikirim server.
+const Blurred = ({ children }) => <span aria-hidden="true" className="inline-block blur-[5px] select-none">{children}</span>
+
 const average = values => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null)
 
 function monthLabel(period) {
@@ -23,7 +26,7 @@ function monthLabel(period) {
 
 // Grafik titik: atasan = bulatan penuh, diri sendiri = lingkaran, garis = selisih.
 // Angkanya sudah tertulis di kolom sebelah, jadi grafik disembunyikan dari pembaca layar.
-function ScoreTrack({ self, sup }) {
+function ScoreTrack({ self, sup, locked }) {
   return (
     <div aria-hidden="true" className="relative h-5 mx-2.5">
       <span className="absolute inset-x-0 top-[9px] h-0.5 bg-gray-200" />
@@ -36,6 +39,7 @@ function ScoreTrack({ self, sup }) {
       {sup != null && (
         <span className="absolute top-1 w-3 h-3 -translate-x-1/2 rounded-full bg-brand" style={{ left: `${scalePos(sup)}%` }} />
       )}
+      {locked && <span className="absolute top-1 w-3 h-3 -translate-x-1/2 rounded-full bg-brand blur-[3px]" style={{ left: '50%' }} />}
       {self != null && (
         <span className="absolute top-px w-[18px] h-[18px] -translate-x-1/2 rounded-full border-[3px] border-amber-600" style={{ left: `${scalePos(self)}%` }} />
       )}
@@ -118,7 +122,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
     <div className="text-center py-6 text-gray-500 space-y-1">
       <p className="text-sm font-medium">Belum ada penilaian untuk periode ini</p>
       {onSelfAssess
-        ? <button onClick={onSelfAssess} className="text-xs text-brand-600 underline hover:text-brand-800">Isi self-assessment sekarang</button>
+        ? <button onClick={() => onSelfAssess(period)} className="text-xs text-brand-600 underline hover:text-brand-800">Isi self-assessment sekarang</button>
         : <p className="text-xs">Isi self-assessment di tab "Penilaian Performa" dan tunggu supervisor mengisi penilaian mereka.</p>
       }
     </div>
@@ -128,7 +132,12 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
 
   // Split by evaluator: self vs supervisors
   const selfRecords = assessments.filter(a => a.evaluatorId === session.user.id)
-  const supRecords  = assessments.filter(a => a.evaluatorId !== session.user.id && isScoredKpi(a))
+  const othersRecords = assessments.filter(a => a.evaluatorId !== session.user.id && isScoredKpi(a))
+  const supRecords  = othersRecords.filter(a => !a.locked)
+  const lockedRecords = othersRecords.filter(a => a.locked)
+  const locked = lockedRecords.length > 0
+  const lockedKeys = new Set(lockedRecords.map(a => a.kpiKey))
+  const selfProgress = lockedRecords[0]?.selfProgress
   const masukanRecords = assessments.filter(a => a.kpiKey.startsWith(MASUKAN_PREFIX) && a.evaluatorId !== session.user.id)
 
   // Build score maps: key → score
@@ -146,6 +155,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
 
   const hasSelf = selfRecords.some(isScoredKpi)
   const hasSup  = supRecords.length > 0
+  const hasRating = hasSup || locked
 
   const priority = priorityFromGaps(selfMap, supMap, kpiDefs)
 
@@ -157,7 +167,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
     grouped[g].push(it)
   })
 
-  const supervisorNames = [...new Set(supRecords.map(a => a.evaluator?.name).filter(Boolean))]
+  const supervisorNames = [...new Set(othersRecords.map(a => a.evaluator?.name).filter(Boolean))]
 
   const selfValues = kpiDefs.map(d => selfMap[d.key]).filter(v => v != null)
   const supValues = kpiDefs.map(d => supMap[d.key]).filter(v => v != null)
@@ -175,8 +185,22 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
         </p>
       )}
 
+      {locked && (
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          <p>
+            <strong>Nilai atasan masih tertutup.</strong> Lengkapi Penilaian Diri {monthLabel(shown)} untuk membukanya
+            {selfProgress && ` (${selfProgress.missing} dari ${selfProgress.total} kriteria belum diisi)`}.
+          </p>
+          {onSelfAssess && (
+            <button type="button" onClick={() => onSelfAssess(shown)} className="btn-primary text-xs shrink-0">
+              Isi Penilaian Diri
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-gray-200 border border-gray-200 rounded-xl overflow-hidden">
-        <Stat label="Nilai atasan (rata-rata)" value={average(supValues)?.toFixed(1) ?? '-'} unit="/ 5" note={`${supValues.length} dari ${kpiDefs.length} kriteria`} />
+        <Stat label="Nilai atasan (rata-rata)" value={locked ? <Blurred>3.0</Blurred> : average(supValues)?.toFixed(1) ?? '-'} unit="/ 5" note={locked ? 'Terkunci' : `${supValues.length} dari ${kpiDefs.length} kriteria`} />
         <Stat label="Nilai diri (rata-rata)" value={average(selfValues)?.toFixed(1) ?? '-'} unit="/ 5" note={`${selfValues.length} dari ${kpiDefs.length} kriteria`} />
         <Stat label="Selisih terbesar" value={signed(widestGap)} color={Math.abs(widestGap) >= 2 ? 'text-red-700' : 'text-ink'} />
         <Stat label="Prioritas evaluasi" value={priority?.level ?? '-'} color={priority?.color} />
@@ -185,12 +209,12 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500">
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full border-2 border-amber-600" />Diri sendiri</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-brand" />Atasan</span>
-        {hasSup
+        {hasRating
           ? <span>Dinilai oleh: <span className="font-medium text-gray-700">{supervisorNames.join(', ')}</span></span>
           : <span>Menunggu penilaian atasan</span>}
-        {!hasSelf && (
+        {!hasSelf && !locked && (
           onSelfAssess
-            ? <button onClick={onSelfAssess} className="text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 hover:bg-amber-100 transition-colors">
+            ? <button onClick={() => onSelfAssess(shown)} className="text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 hover:bg-amber-100 transition-colors">
                 ⚠ Belum isi self-assessment, klik untuk mengisi
               </button>
             : <span className="text-amber-800">⚠ Belum isi self-assessment</span>
@@ -214,7 +238,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
         const meta = KPI_GROUPS[groupKey]
         const groupDefs = grouped[groupKey]
         const masukanKey = `${MASUKAN_PREFIX}${groupKey}`
-        const masukanList = masukanRecords.filter(a => a.kpiKey === masukanKey && a.comment)
+        const masukanList = masukanRecords.filter(a => a.kpiKey === masukanKey && (a.comment || a.locked))
 
         return (
           <div key={groupKey}>
@@ -225,15 +249,16 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
                 const supScore  = supMap[def.key]
                 const gap = (selfScore != null && supScore != null) ? selfScore - supScore : null
                 const isHighGap = gap != null && Math.abs(gap) >= 2
+                const isLocked = lockedKeys.has(def.key)
                 const supComments = supRecords.filter(a => a.kpiKey === def.key && a.comment)
 
                 return (
                   <div key={def.key} className={`py-1.5 ${isHighGap ? 'bg-red-50' : ''}`}>
                     <div className={ROW_GRID}>
                       <p className="col-span-full sm:col-span-1 text-xs text-gray-700 leading-snug">{def.label}</p>
-                      <ScoreTrack self={selfScore} sup={supScore} />
+                      <ScoreTrack self={selfScore} sup={supScore} locked={isLocked} />
                       <span className="text-center text-sm tabular-nums text-gray-600">{fmtScore(selfScore)}</span>
-                      <span className="text-center text-sm tabular-nums font-bold text-ink">{fmtScore(supScore)}</span>
+                      <span className="text-center text-sm tabular-nums font-bold text-ink">{isLocked ? <><Blurred>3</Blurred><span className="sr-only">terkunci</span></> : fmtScore(supScore)}</span>
                       <span className={`text-center text-sm tabular-nums ${isHighGap ? 'font-bold text-red-700' : gap ? 'font-bold text-ink' : 'text-gray-500'}`}>{signed(gap)}</span>
                     </div>
 
@@ -251,10 +276,17 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
               })}
             </div>
 
-            {masukanList.length > 0 && (
+            {masukanList.some(a => a.locked) && (
               <div className="px-3 py-2 bg-brand-50 border border-brand-100 rounded-md">
                 <p className="text-xs font-semibold text-brand-700 mb-0.5">Masukan Atasan</p>
-                {masukanList.map(a => (
+                <p className="text-xs text-gray-700"><Blurred>Masukan dari atasan untuk bagian ini masih tertutup.</Blurred><span className="sr-only">terkunci</span></p>
+              </div>
+            )}
+
+            {masukanList.some(a => !a.locked) && (
+              <div className="px-3 py-2 bg-brand-50 border border-brand-100 rounded-md">
+                <p className="text-xs font-semibold text-brand-700 mb-0.5">Masukan Atasan</p>
+                {masukanList.filter(a => !a.locked).map(a => (
                   <p key={a.id} className="text-xs text-gray-700">
                     {a.evaluator?.name && <span className="font-medium">{a.evaluator.name}: </span>}
                     {a.comment}
@@ -289,7 +321,7 @@ export default function KpiMyResultPanel({ session, period: periodProp, onSelfAs
       })()}
 
       {/* Evaluation & recommendations — visible to member for their own data */}
-      {hasSup && (
+      {hasSup && !locked && (
         <div className="border border-brand-100 rounded-xl overflow-hidden">
           <button
             type="button"

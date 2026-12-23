@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { isScoredKpi } from '@/lib/constants'
 import { loadAbsences } from '@/lib/absence'
 import { isFinanceDirector } from '@/lib/rbac'
+import { selfAssessmentStatus } from '@/lib/kpiLock'
 import { hourWIBOf, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 
 export const dynamic = 'force-dynamic'
@@ -129,6 +130,17 @@ export async function GET(req) {
     kpiScore = null
   }
 
+  // Rata-rata KPI memuat nilai atasan, jadi ikut tertutup untuk diri sendiri (lib/kpiLock)
+  let kpiLocked = false
+  if (targetUserId === session.user.id) {
+    const scored = await prisma.kpiAssessment.findMany({
+      where: { userId: targetUserId, evaluatorId: { not: targetUserId }, period: { in: periods } },
+      select: { period: true },
+    })
+    kpiLocked = Object.keys(await selfAssessmentStatus(session.user, scored.map(a => a.period))).length > 0
+    if (kpiLocked) kpiScore = null
+  }
+
   // Attendance from morning check-in. date is YYYY-MM-DD string.
   // Direksi (Owner, Director) tidak dihitung absensinya, meski mengisi check-in.
   let attendanceScore = null
@@ -164,7 +176,8 @@ export async function GET(req) {
       weightedSum += score * weightKeys[key]
     }
   }
-  const finalScore = totalWeight > 0 ? weightedSum / totalWeight : null
+  // Tanpa KPI, skor akhir akan menyesatkan
+  const finalScore = !kpiLocked && totalWeight > 0 ? weightedSum / totalWeight : null
 
   // Collect HRD notes
   const notes = hrdEvals.flatMap(e => [e.attitudeNotes, e.skillNotes, e.skillActivities ? `Skill activities: ${e.skillActivities}` : null].filter(Boolean))
@@ -175,6 +188,7 @@ export async function GET(req) {
     type,
     periodLabel: periodLabel(period, type),
     finalScore,
+    kpiLocked,
     weights,
     components,
     notes,
