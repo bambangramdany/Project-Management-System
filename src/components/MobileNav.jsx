@@ -80,6 +80,15 @@ export default function MobileNav({ mainItems, groups, isActive, pathname, user,
                     const Icon = item.icon || Squares2X2Icon
                     return (
                       <li key={item.href}>
+                        {item.disabled ? (
+                          <span aria-disabled="true" title="Fitur buat quotation dinonaktifkan"
+                            className="flex flex-col items-center gap-1.5 py-1 text-center opacity-40 cursor-not-allowed select-none">
+                            <span className="w-12 h-12 rounded-2xl flex items-center justify-center bg-gray-100 border border-gray-200 text-gray-500">
+                              <Icon className="w-6 h-6" aria-hidden="true" />
+                            </span>
+                            <span className="text-xs leading-tight text-gray-500">{item.short || item.label}</span>
+                          </span>
+                        ) : (
                         <Link
                           href={item.href}
                           onClick={() => setOpen(false)}
@@ -96,6 +105,7 @@ export default function MobileNav({ mainItems, groups, isActive, pathname, user,
                             {item.short || item.label}
                           </span>
                         </Link>
+                        )}
                       </li>
                     )
                   })}

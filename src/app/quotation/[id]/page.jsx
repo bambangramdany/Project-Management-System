@@ -10,6 +10,7 @@ import PDFPreviewModal from '@/components/PDFPreviewModal'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import LoadError from '@/components/LoadError'
 import { projectLabel } from '@/lib/projectLabel'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -174,7 +175,7 @@ export default function QuotationDetailPage() {
   async function deleteQ() {
     if (!confirm('Hapus quotation ini?')) return
     const res = await fetch(`/api/quotations/${id}`, { method: 'DELETE' })
-    if (res.ok) router.push('/quotation')
+    if (res.ok) router.push(isQuotationPreviewUser(session?.user) ? '/quotation' : q?.projectId ? `/projects/${q.projectId}` : '/invoice')
     else {
       const d = await res.json().catch(() => ({}))
       alert(d.error || 'Gagal menghapus')
@@ -224,13 +225,13 @@ export default function QuotationDetailPage() {
       <div className="min-h-screen bg-surface">
         <Navbar />
         <div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">
-          Quotation tidak ditemukan. <Link href="/quotation" className="text-brand underline">Kembali</Link>
+          Quotation tidak ditemukan. <Link href={isQuotationPreviewUser(session?.user) ? '/quotation' : '/invoice'} className="text-brand underline">Kembali</Link>
         </div>
       </div>
     )
   }
 
-  if (editing && q.status === 'DRAFT') {
+  if (editing && q.status === 'DRAFT' && isQuotationPreviewUser(session?.user)) {
     return (
       <QuotationForm
         initial={q}
@@ -243,6 +244,7 @@ export default function QuotationDetailPage() {
   const st = STATUS_META[q.status] || STATUS_META.DRAFT
   const totals = calcTotals(q)
   const user = session?.user
+  const preview = isQuotationPreviewUser(user)
   const canSeeHpp = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'].includes(user?.role)
 
   return (
@@ -252,7 +254,7 @@ export default function QuotationDetailPage() {
 
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Link href="/quotation" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
+            <Link href={preview ? '/quotation' : q.projectId ? `/projects/${q.projectId}` : '/invoice'} aria-label="Kembali" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono text-sm text-gray-500">{q.quotationNumber}</span>
@@ -314,7 +316,7 @@ export default function QuotationDetailPage() {
             )}
 
             {/* Duplikasi — selalu tersedia untuk semua status */}
-            {canManage(user) && (
+            {preview && canManage(user) && (
               <button onClick={openDuplicate} className="btn-secondary text-sm flex items-center gap-1.5">
                 Duplikasi
               </button>
@@ -322,7 +324,7 @@ export default function QuotationDetailPage() {
 
             {q.status === 'DRAFT' && canManage(user) && (
               <>
-                <button onClick={() => setEditing(true)} className="btn-secondary text-sm">Edit</button>
+                {preview && <button onClick={() => setEditing(true)} className="btn-secondary text-sm">Edit</button>}
                 <button onClick={() => action('submit')} disabled={acting} className="btn-primary text-sm">
                   {q.division === 'PH' ? 'Ajukan ke Guna' : 'Ajukan ke Wulan'}
                 </button>
@@ -331,11 +333,13 @@ export default function QuotationDetailPage() {
             {/* Tombol revisi — semua PM/Producer bisa kembalikan ke Draft dari status apapun (kecuali terminal) */}
             {['PENDING_WULAN', 'PENDING_DIRECTOR', 'APPROVED'].includes(q.status) && canManage(user) && (
               <button onClick={() => {
-                if (!confirm('Kembalikan quotation ini ke Draft untuk direvisi? Notifikasi akan dikirim ke Senior PM dan Direktur.')) return
+                if (!confirm(preview
+                  ? 'Kembalikan quotation ini ke Draft untuk direvisi? Notifikasi akan dikirim ke Senior PM dan Direktur.'
+                  : 'Kembalikan quotation ini ke Draft? Isinya tidak bisa diedit lagi di aplikasi. Notifikasi akan dikirim ke Senior PM dan Direktur.')) return
                 action('revert_to_draft')
-              }} disabled={acting} className="btn-secondary text-sm">↩ Revisi</button>
+              }} disabled={acting} className="btn-secondary text-sm">{preview ? '↩ Revisi' : '↩ Kembalikan ke Draft'}</button>
             )}
-            {q.status === 'WON' && canManage(user) && (
+            {preview && q.status === 'WON' && canManage(user) && (
               <button onClick={() => {
                 if (!confirm('Kembalikan quotation WON ke Draft? Forecast Budget tidak berubah. Notifikasi akan dikirim ke Senior PM dan Direktur.')) return
                 action('revert_to_draft')

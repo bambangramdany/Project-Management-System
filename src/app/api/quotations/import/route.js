@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import * as XLSX from 'xlsx'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -289,6 +290,7 @@ function parseBulkTemplate(rows) {
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!isQuotationPreviewUser(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   if (!canManage(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const formData = await req.formData()

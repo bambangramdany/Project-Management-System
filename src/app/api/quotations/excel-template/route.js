@@ -6,6 +6,7 @@ import { authOptions }      from '@/lib/auth'
 import { prisma }           from '@/lib/prisma'
 import { NextResponse }     from 'next/server'
 import * as XLSX            from 'xlsx'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 const ALLOWED = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER']
 
@@ -31,6 +32,7 @@ const ITEM_COLS = [
 export async function GET(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!isQuotationPreviewUser(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   if (!ALLOWED.includes(session.user.role)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const wb = XLSX.utils.book_new()
@@ -118,6 +120,7 @@ export async function GET(req) {
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!isQuotationPreviewUser(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   if (!ALLOWED.includes(session.user.role)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   // Terima multipart form-data

@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 const fmt = (n) => n == null ? '-' : 'Rp ' + Math.round(n).toLocaleString('id-ID')
 const fmtShort = (n) => {
@@ -233,10 +234,12 @@ export default function AuditPage() {
                       </div>
                     </div>
                     <div className="shrink-0 flex gap-2">
-                      <Link href={`/quotation/new?projectId=${p.id}`}
-                        className="text-xs px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700">
-                        + Buat Quotation
-                      </Link>
+                      {isQuotationPreviewUser(session?.user) && (
+                        <Link href={`/quotation/new?projectId=${p.id}`}
+                          className="text-xs px-3 py-1.5 bg-brand-600 text-white rounded-lg hover:bg-brand-700">
+                          + Buat Quotation
+                        </Link>
+                      )}
                       <Link href={`/projects/${p.id}`}
                         className="text-xs px-3 py-1.5 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50">
                         Lihat

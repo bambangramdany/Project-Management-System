@@ -5,6 +5,7 @@ import { syncBudgetFromQuotation } from '@/lib/syncBudgetFromQuotation'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
 import { withBillingState } from '@/lib/quotationBilling'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 function canManageQuotations(user) {
   return ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER'].includes(user.role)
@@ -254,7 +255,7 @@ export async function PATCH(req, { params }) {
   }
 
   // Full content update (DRAFT only)
-  if (body.action === 'update_content' || !body.action) {
+  if ((body.action === 'update_content' || !body.action) && isQuotationPreviewUser(session.user)) {
     if (!['DRAFT'].includes(quotation.status)) {
       return NextResponse.json({ error: 'Hanya quotation berstatus Draft yang bisa diedit' }, { status: 400 })
     }

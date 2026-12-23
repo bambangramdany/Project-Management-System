@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 // Who can create / manage quotations
 function canManageQuotations(user) {
@@ -104,6 +105,7 @@ export async function GET(req) {
 export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!isQuotationPreviewUser(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   if (!canManageQuotations(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json()

@@ -24,6 +24,7 @@ import StageMenu from '@/components/StageMenu'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
 import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -402,15 +403,22 @@ export default function ProjectDetailPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-green-800">Project berhasil dibuat! Langkah selanjutnya:</p>
-                <p className="text-sm text-green-700 mt-0.5">Pastikan quotation dibuat dan dihubungkan ke project ini agar anggaran dan laporan keuangan akurat.</p>
+                <p className="text-sm text-green-700 mt-0.5">Upload file quotation (dibuat di Excel/Google Sheets) ke project ini agar anggaran dan laporan keuangan akurat.</p>
               </div>
               <button aria-label="Tutup" onClick={() => setNextStepsDismissed(true)} className="text-green-700 hover:text-green-600 text-lg leading-none shrink-0">✕</button>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
-              <Link href={`/quotation/new?projectId=${id}`}
+              {isQuotationPreviewUser(session?.user) && (
+                <Link href={`/quotation/new?projectId=${id}`}
+                  className="text-sm px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 font-medium">
+                  Buat Quotation Baru untuk Project Ini
+                </Link>
+              )}
+              <button
+                onClick={() => { setActiveTab('finance'); setNextStepsDismissed(true) }}
                 className="text-sm px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 font-medium">
-                Buat Quotation Baru untuk Project Ini
-              </Link>
+                Upload Quotation
+              </button>
               <button
                 onClick={() => { setActiveTab('finance'); setNextStepsDismissed(true) }}
                 className="text-sm px-4 py-2 rounded-lg border border-green-300 text-green-700 hover:bg-green-100">
@@ -425,14 +433,14 @@ export default function ProjectDetailPage() {
         )}
 
         {/* Reminder: project lama tanpa quotation sama sekali */}
-        {!isNewProject && project && !(project.quotations?.length > 0) &&
+        {!isNewProject && project && !(project.quotations?.length > 0) && !project.quotationFileUrl &&
          ['ACTIVE','PITCHING','HOLD','WAITING_PITCH_RESULT','PREPARATION'].includes(project.status) &&
          ['OWNER','DIRECTOR','PROJECT_MANAGER','PRODUCER'].includes(session?.user?.role) && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-2 text-sm text-amber-800 flex-[1_1_16rem] min-w-0">
               <span className="shrink-0">⚠</span>
               <div>
-                <span>Project ini belum memiliki quotation. Budget dan omset tidak akan terhitung di laporan keuangan.</span>
+                <span>Project ini belum memiliki quotation. Upload filenya dan catat nilai project agar masuk laporan keuangan.</span>
                 {project.quotationDeadline && (() => {
                   const diff = Math.ceil((new Date(project.quotationDeadline) - new Date()) / 86400000)
                   return diff < 0
@@ -441,10 +449,16 @@ export default function ProjectDetailPage() {
                 })()}
               </div>
             </div>
-            <Link href={`/quotation/new?projectId=${id}`}
+            {isQuotationPreviewUser(session?.user) && (
+              <Link href={`/quotation/new?projectId=${id}`}
+                className="shrink-0 text-xs px-3 py-1.5 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium">
+                Buat Quotation
+              </Link>
+            )}
+            <button onClick={() => setActiveTab('finance')}
               className="shrink-0 text-xs px-3 py-1.5 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium">
-              Buat Quotation
-            </Link>
+              Upload Quotation
+            </button>
           </div>
         )}
 
@@ -1468,9 +1482,9 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
   )
 
   // Blok upload file quotation (muncul selalu setelah nilai ada)
-  const fileSection = sudahAda && (
+  const fileSection = (
     <div className="mt-3 pt-3 border-t border-gray-100">
-      <p className="text-xs font-semibold text-gray-600 mb-2">File Quotation Final</p>
+      <p className="text-xs font-semibold text-gray-600 mb-2">File Quotation</p>
       {project.quotationFileUrl ? (
         <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2">
           <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1585,6 +1599,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
           + Catat Nilai & Estimasi Budget
         </button>
       ) : formModal('Catat Nilai Penawaran & Estimasi Budget')}
+      {fileSection}
     </div>
   )
 }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -157,11 +158,11 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
             className="text-sm px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
             Hubungkan Quotation
           </button>
-          <Link
-            href={`/quotation/new?projectId=${project.id}`}
-            className="btn-primary text-sm">
-            + Buat Quotation Baru
-          </Link>
+          {isQuotationPreviewUser(session?.user) && (
+            <Link href={`/quotation/new?projectId=${project.id}`} className="btn-primary text-sm">
+              + Buat Quotation Baru
+            </Link>
+          )}
         </div>
       )}
 
@@ -213,7 +214,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
           <p className="text-gray-400 text-sm">Belum ada quotation untuk project ini.</p>
           {canManage && (
             <p className="text-xs text-gray-400">
-              Buat quotation baru atau hubungkan quotation yang sudah ada.
+              Upload file quotation di atas, atau hubungkan quotation yang sudah tercatat.
             </p>
           )}
         </div>
