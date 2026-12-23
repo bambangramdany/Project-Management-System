@@ -56,7 +56,7 @@ function nameList(names, max = 3) {
 }
 
 export default function WorkloadTimeline({ workload, initialDivisi = '' }) {
-  const [view, setView] = useState('project') // 'project' | 'orang'
+  const [view, setView] = useState('orang') // 'project' | 'orang'
   const [divisi, setDivisi] = useState(initialDivisi)
   const [pickedWeeks, setPickedWeeks] = useState(8)
   const [offset, setOffset] = useState(0) // dalam minggu, relatif terhadap jendela awal
