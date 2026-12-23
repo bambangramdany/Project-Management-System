@@ -852,7 +852,7 @@ function Scores() {
                   onChange={e => setMyResultPeriod(e.target.value)}
                 />
               </div>
-              <KpiMyResultPanel session={session} period={myResultPeriod} onSelfAssess={() => setActiveTab('kpi')} />
+              <KpiMyResultPanel session={session} period={myResultPeriod} onSelfAssess={p => { setTeamKpiPeriod(p); setActiveTab('kpi') }} />
             </div>
           )}
 
@@ -1075,6 +1075,9 @@ function AkumulasiTab({ userId, isOwner, canHrdEvaluate }) {
                 {scoreLabel(result.finalScore)}
               </p>
               <p className="text-xs text-gray-400 mt-1">{result.periodLabel}</p>
+              {result.kpiLocked && (
+                <p className="text-xs text-amber-800 mt-2">KPI dan nilai akhir tertutup sampai Penilaian Diri periode ini lengkap.</p>
+              )}
             </div>
 
             <div className="space-y-2">

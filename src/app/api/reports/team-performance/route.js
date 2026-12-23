@@ -7,6 +7,7 @@ import { EVENING_DEADLINE_HOUR_UTC } from '@/lib/checkinTime'
 import { NextResponse } from 'next/server'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { isFinanceDirector } from '@/lib/rbac'
+import { selfAssessmentStatus } from '@/lib/kpiLock'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
@@ -80,7 +81,7 @@ export async function GET(req) {
     }),
     prisma.kpiAssessment.findMany({
       where: { userId: { in: userIds }, period: month },
-      select: { userId: true, kpiKey: true, score: true },
+      select: { userId: true, evaluatorId: true, kpiKey: true, score: true },
     }),
     prisma.hrdMonthlyEvaluation.findMany({
       where: { userId: { in: userIds }, period: month },
@@ -112,8 +113,13 @@ export async function GET(req) {
     updateMap[u.userId].push(u)
   })
 
+  // PM/Producer juga dinilai atasan: baris miliknya sendiri ikut aturan lib/kpiLock
+  const myId = session.user.id
+  const ratedByOthers = kpiScores.some(k => k.userId === myId && k.evaluatorId !== myId)
+  const myKpiLocked = ratedByOthers && !!(await selfAssessmentStatus(session.user, [month]))[month]
+
   const kpiMap = {}
-  kpiScores.filter(isScoredKpi).forEach(k => {
+  kpiScores.filter(k => isScoredKpi(k) && !(myKpiLocked && k.userId === myId)).forEach(k => {
     if (!kpiMap[k.userId]) kpiMap[k.userId] = []
     kpiMap[k.userId].push(k)
   })
@@ -166,7 +172,7 @@ export async function GET(req) {
     // sharing: capped at 100% if ≥1 session, 50% if 0
     // attitude: attitudeScore/5*100
     // skill: skillScore/5*100
-    const hasEnoughData = kpiAvg !== null || attitudeScore !== null
+    const hasEnoughData = !(myKpiLocked && uid === myId) && (kpiAvg !== null || attitudeScore !== null)
     let totalScore = null
     if (hasEnoughData) {
       const kpiPct       = kpiAvg !== null ? (kpiAvg / 5) * 100 : 0
