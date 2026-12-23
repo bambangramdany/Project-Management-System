@@ -16,6 +16,24 @@ function StatBar({ value, color = 'bg-brand-500' }) {
   )
 }
 
+const rateColor = v => (v >= 80 ? 'bg-green-500' : v >= 55 ? 'bg-amber-500' : 'bg-red-400')
+
+function StatCard({ label, value, color, note }) {
+  return (
+    <div className="bg-gray-100 rounded-xl px-3 py-2.5">
+      <p className="text-xs text-gray-400 font-medium">{label}</p>
+      <p className="text-xl font-black text-gray-900">{value}<span className="text-xs text-gray-400">%</span></p>
+      <StatBar value={value} color={color} />
+      <p className="text-xs text-gray-400 mt-1">{note}</p>
+    </div>
+  )
+}
+
+// Rincian check-in: angka yang sama dengan kartu "Disiplin Harian" di halaman Penilaian
+function checkinNote(c, workDays) {
+  return [`${c.onTime} tepat`, `${c.late} telat`, c.excused > 0 && `${c.excused} izin`].filter(Boolean).join(' · ') + ` / ${workDays} hari`
+}
+
 export default function PersonalStatsWidget() {
   const [stats, setStats] = useState(null)
   const [announcements, setAnnouncements] = useState([])
@@ -55,7 +73,7 @@ export default function PersonalStatsWidget() {
                 <div className="flex items-center justify-between px-4 py-3 bg-gray-100 rounded-xl">
                   <div>
                     <p className="text-xs font-semibold text-gray-700">Streak check-in</p>
-                    <p className="text-xs text-gray-400 mt-0.5">Hari berturut-turut</p>
+                    <p className="text-xs text-gray-400 mt-0.5">Hari kerja berturut-turut</p>
                   </div>
                   <p className="text-2xl font-black text-gray-900">
                     {stats.streak} <span className="text-xs font-semibold text-gray-400">hari</span>
@@ -63,31 +81,14 @@ export default function PersonalStatsWidget() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-gray-100 rounded-xl px-3 py-2.5">
-                    <p className="text-xs text-gray-400 font-medium">Morning Briefing</p>
-                    <p className="text-xl font-black text-gray-900">
-                      {stats.briefingRate !== null ? stats.briefingRate : stats.checkInRate}
-                      <span className="text-xs text-gray-400">%</span>
-                    </p>
-                    <StatBar
-                      value={stats.briefingRate !== null ? stats.briefingRate : stats.checkInRate}
-                      color={(stats.briefingRate ?? stats.checkInRate) >= 80 ? 'bg-green-500' : (stats.briefingRate ?? stats.checkInRate) >= 50 ? 'bg-amber-500' : 'bg-red-400'} />
-                    {stats.briefingRate !== null ? (
-                      <p className="text-xs text-gray-400 mt-1">
-                        {stats.briefingOnTime} tepat · {stats.briefingLate} telat / {stats.briefingTotal} hari
-                      </p>
-                    ) : (
-                      <p className="text-xs text-gray-400 mt-1">{stats.workDaysThisMonth} hari kerja</p>
-                    )}
-                  </div>
-                  <div className="bg-gray-100 rounded-xl px-3 py-2.5">
-                    <p className="text-xs text-gray-400 font-medium">Update Tugas</p>
-                    <p className="text-xl font-black text-gray-900">{stats.updateRate}<span className="text-xs text-gray-400">%</span></p>
-                    <StatBar value={stats.updateRate}
-                      color={stats.updateRate >= 80 ? 'bg-brand-500' : stats.updateRate >= 50 ? 'bg-amber-500' : 'bg-red-400'} />
-                    <p className="text-xs text-gray-400 mt-1">{stats.totalUpdatesThisMonth} hari aktif</p>
-                  </div>
+                  <StatCard label="Check-in Pagi" value={stats.morning.score} color={rateColor(stats.morning.score)}
+                    note={checkinNote(stats.morning, stats.workDaysThisMonth)} />
+                  <StatCard label="Laporan Sore" value={stats.evening.score} color={rateColor(stats.evening.score)}
+                    note={checkinNote(stats.evening, stats.workDaysThisMonth)} />
                 </div>
+
+                <StatCard label="Update Tugas" value={stats.updateRate} color={rateColor(stats.updateRate)}
+                  note={`Ada update di ${stats.updateDayCount} dari ${stats.workDaysThisMonth} hari kerja`} />
 
                 {stats.needsFinance && stats.financeMeetingRate !== null && (
                   <div className="flex items-center justify-between px-3 py-2.5 bg-emerald-50 rounded-xl border border-emerald-100">
@@ -106,9 +107,9 @@ export default function PersonalStatsWidget() {
                 <div className="flex items-center justify-between px-3 py-2.5 bg-gray-100 rounded-xl">
                   <div>
                     <p className="text-xs font-semibold text-gray-700">Update tepat waktu</p>
-                    <p className="text-xs text-gray-400">Sebelum pukul 21:00 WIB</p>
+                    <p className="text-xs text-gray-400">Sebelum pukul 21:00 WIB, bulan ini</p>
                   </div>
-                  <p className="text-lg font-black text-gray-900">{stats.onTimeCount} <span className="text-xs text-gray-400">kali</span></p>
+                  <p className="text-lg font-black text-gray-900">{stats.onTimeCount} <span className="text-xs text-gray-400">dari {stats.updateCount}</span></p>
                 </div>
               </>
             )}
