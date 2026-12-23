@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import clsx from 'clsx'
 import * as XLSX from 'xlsx'
+import { useSession } from 'next-auth/react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
 import LoadError from '@/components/LoadError'
 import { DIVISION_LABEL } from '@/lib/constants'
 import { todayWIBStr } from '@/lib/holidays'
 import { ATTENTION, attentionReasons } from '@/lib/monthlyRecap'
-import { sortByHierarchy } from '@/lib/teamGroups'
+import { defaultDivisiFor, sortByHierarchy } from '@/lib/teamGroups'
 
 const divisionLabel = d => DIVISION_LABEL[d] || (d === 'MARKETING' ? 'Marketing' : d === '-' ? 'Tanpa divisi' : d)
 const sortTeam = list => sortByHierarchy(list, r => ({ role: r.role, divisi: r.divisi === '-' ? null : r.divisi }))
@@ -102,7 +103,8 @@ export default function MonthlyRecap() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
   const [reload, setReload] = useState(0)
-  const [divisi, setDivisi] = useState('')
+  const { data: session } = useSession()
+  const [divisi, setDivisi] = useState(null) // null = belum dipilih, ikut divisi pengguna
   const [sort, setSort] = useState(null)
   const [onlyFlagged, setOnlyFlagged] = useState(false)
 
@@ -119,7 +121,8 @@ export default function MonthlyRecap() {
 
   const team = useMemo(() => sortTeam(data?.recap || []).map(r => ({ ...r, reasons: attentionReasons(r) })), [data])
   const divisions = [...new Set(team.map(r => r.divisi))]
-  const activeDivisi = divisions.includes(divisi) ? divisi : ''
+  const chosenDivisi = divisi ?? defaultDivisiFor(session?.user)
+  const activeDivisi = divisions.includes(chosenDivisi) ? chosenDivisi : ''
   const scope = team.filter(r => !activeDivisi || r.divisi === activeDivisi)
   const flagged = scope.filter(r => r.reasons.length).sort((a, b) => b.terlambat - a.terlambat || b.reasons.length - a.reasons.length)
   const only = onlyFlagged && flagged.length > 0
