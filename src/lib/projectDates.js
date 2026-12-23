@@ -38,3 +38,13 @@ export function endsInMonth(project, month) {
   if (!ends.length) return false
   return new Date(Math.max(...ends) + 7 * 3600000).toISOString().slice(0, 7) === month
 }
+
+/** Periode kegiatan (WIB), mis. "29 Nov – 2 Des 2026". Multi-jadwal: dari paling awal sampai paling akhir. */
+export function periodLabel(project) {
+  const spans = project.projectDates?.length ? project.projectDates : [project]
+  const times = spans.flatMap(s => [s.startDate, s.endDate]).filter(Boolean).map(d => new Date(d).getTime())
+  if (!times.length) return ''
+  const fmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' })
+  const range = fmt.formatRange(Math.min(...times), Math.max(...times))
+  return spans.length > 1 ? `${range} (${spans.length} jadwal)` : range
+}
