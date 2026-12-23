@@ -23,6 +23,7 @@ import ProjectEditDialog from '@/components/ProjectEditDialog'
 import StageMenu from '@/components/StageMenu'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
+import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -59,6 +60,29 @@ export default function ProjectDetailPage() {
   const [linkedPersonalTasks, setLinkedPersonalTasks] = useState([])
   const [confirmRemoveMemberId, setConfirmRemoveMemberId] = useState(null)
   const [projectDates, setProjectDates] = useState([])
+
+  // Dibuka dari notifikasi komentar: tab Tasks, diskusi task terbuka, digulir ke komentarnya
+  const komentarTarget = useKomentarTarget()
+  const targetTaskId = komentarTarget?.key.startsWith('task-') ? komentarTarget.key.slice(5) : null
+  const targetCardRef = useRef(null)
+  useEffect(() => {
+    if (!targetTaskId || status !== 'authenticated') return
+    setActiveTab('tasks')
+    setOpenCommentsTaskId(targetTaskId)
+    fetch(`/api/tasks/${targetTaskId}/comments`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data) setComments(c => ({ ...c, [targetTaskId]: data })) })
+      .catch(() => {})
+    // Task bisa baru dibuat setelah halaman ini dimuat
+    if (project && !project.tasks?.some(t => t.id === targetTaskId)) fetchProject()
+  }, [komentarTarget, status]) // eslint-disable-line react-hooks/exhaustive-deps
+  const highlight = useScrollToComment(
+    targetTaskId ? komentarTarget : null,
+    !loading && activeTab === 'tasks' && openCommentsTaskId === targetTaskId && project?.tasks?.some(t => t.id === targetTaskId)
+      ? comments[targetTaskId]?.length ?? null
+      : null,
+    targetCardRef,
+  )
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -461,7 +485,7 @@ export default function ProjectDetailPage() {
         {activeTab === 'tasks' && (
           <div className="space-y-2">
             {project.tasks?.map(task => (
-              <div key={task.id} className={`card px-4 py-3 ${task.status === 'BLOCKED' ? 'opacity-60' : ''}`}>
+              <div key={task.id} ref={task.id === targetTaskId ? targetCardRef : undefined} className={`card px-4 py-3 ${task.status === 'BLOCKED' ? 'opacity-60' : ''}`}>
               <div className="flex items-start gap-3 hover:shadow-sm transition-all duration-200">
                 <button
                   onClick={() => { if (!limited && canTouchTask(task)) toggleTask(task.id, task.status) }}
@@ -522,7 +546,7 @@ export default function ProjectDetailPage() {
                 {openCommentsTaskId === task.id && (
                   <div className="mt-2 space-y-2">
                     {(comments[task.id] || []).map(c => (
-                      <div key={c.id} className="bg-gray-50 rounded-lg px-3 py-2">
+                      <div key={c.id} data-comment-id={c.id} className={`rounded-lg px-3 py-2 transition-colors ${highlight === c.id ? 'bg-amber-100 ring-2 ring-amber-300' : 'bg-gray-50'}`}>
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-medium text-gray-700">{c.author?.name}</span>
                           <span className="text-xs text-gray-400">{new Date(c.createdAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>

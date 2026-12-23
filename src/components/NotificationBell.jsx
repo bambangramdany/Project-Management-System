@@ -3,6 +3,7 @@ import { useRef, useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import clsx from 'clsx'
 import { useNotifications } from '@/hooks/useNotifications'
+import { announceKomentar } from '@/hooks/useKomentarTarget'
 
 export default function NotificationBell() {
   const { notifications: items, mutate } = useNotifications()
@@ -36,10 +37,17 @@ export default function NotificationBell() {
       mutate(items.map(i => i.id === n.id ? { ...i, read: true } : i), false)
     }
     setOpen(false)
-    if (n.link) {
-      router.push(n.link)
-      // Komentar tugas: halaman Tugas Saya tidak dimuat ulang, jadi beri tahu kartunya untuk membuka panel
-      if (n.link.includes('komentar=')) [150, 700].forEach(ms => setTimeout(() => window.dispatchEvent(new Event('wm:komentar')), ms))
+    let link = n.link
+    // Komentar: tujuan dihitung server dari keadaan task sekarang (juga untuk notifikasi lama)
+    if (n.type?.startsWith('TASK_COMMENT')) {
+      try {
+        const res = await fetch(`/api/notifications/${n.id}`)
+        if (res.ok) link = (await res.json()).link || link
+      } catch { /* pakai link tersimpan */ }
+    }
+    if (link) {
+      router.push(link)
+      announceKomentar(link)
     }
   }
 
