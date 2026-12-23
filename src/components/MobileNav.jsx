@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import { signOut } from 'next-auth/react'
 import { useEffect, useRef, useState } from 'react'
 import { Squares2X2Icon, ChevronRightIcon, ArrowRightStartOnRectangleIcon } from '@heroicons/react/24/outline'
+import { useIosKeyboardReset } from './useIosKeyboardReset'
 
 // Navigasi HP (di bawah lg): bar 5 tombol di bawah layar + halaman Menu berisi kotak per kelompok.
 // mainItems = menu tanpa group (Beranda, Tugas, Kalender, Projects); groups = menu lain yang sudah tersaring per jabatan.
@@ -12,6 +13,7 @@ export default function MobileNav({ mainItems, groups, isActive, pathname, user,
   const [top, setTop] = useState(48)
   const menuButtonRef = useRef(null)
   const headingRef = useRef(null)
+  useIosKeyboardReset()
 
   useEffect(() => { setOpen(false) }, [pathname])
 
