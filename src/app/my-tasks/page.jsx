@@ -1345,6 +1345,7 @@ function FilterSort({ items, children }) {
 
 // Kartu monitoring tim, dipakai untuk tampilan per project dan per orang: tugasnya terlihat
 // tanpa dibuka, yang belum di-update di atas. Ketuk satu tugas untuk detail dan komentarnya.
+// Per project: tugas dikelompokkan di bawah nama PIC-nya dan tampil semua.
 const CARD_TASKS_SHOWN = 4
 
 const excuseOf = i => i.onLeave ? 'Cuti' : i.onEventDay ? 'Event / syuting' : null
@@ -1357,8 +1358,35 @@ function TeamTaskCard({ title, subtitle, note, tasks, byProject }) {
   const doneCount = tasks.filter(i => i.hasTodayUpdate).length
   const allDone = doneCount === tasks.length
   const chased = tasks.some(i => !i.hasTodayUpdate && !excuseOf(i))
-  const sorted = [...tasks].sort((a, b) => a.hasTodayUpdate - b.hasTodayUpdate)
+  const pendingFirst = list => [...list].sort((a, b) => a.hasTodayUpdate - b.hasTodayUpdate)
+  const sorted = pendingFirst(tasks)
   const shown = showAll ? sorted : sorted.slice(0, CARD_TASKS_SHOWN)
+
+  function taskRow(item) {
+    const key = itemKey(item)
+    const status = item.hasTodayUpdate ? STATUS_MAP[item.latestUpdate?.status] : null
+    const overdue = item.dueDate ? Math.floor((Date.now() - new Date(item.dueDate)) / 86400000) : 0
+    const open = openKey === key
+    return (
+      <li key={key}>
+        <button type="button" aria-expanded={open} onClick={() => setOpenKey(open ? null : key)}
+          className={`flex min-h-[44px] w-full items-start gap-2 py-2 pr-3 text-left hover:bg-brand-50 ${byProject ? 'pl-6' : 'pl-3'}`}>
+          <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${status ? status.color : 'border border-gray-400'}`} aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="line-clamp-2 break-words text-[13px] leading-5 text-gray-900">{item.title}</span>
+            {(!byProject || overdue > 0) && (
+              <span className="block truncate text-xs text-gray-500">
+                {overdue > 0 && <span className="font-semibold text-red-600">Lewat {overdue} hari</span>}
+                {!byProject && <>{overdue > 0 && ' · '}{item.project ? projectLabel(item.project, item.clientName) : 'Tanpa project'}</>}
+              </span>
+            )}
+          </span>
+          <span className={`shrink-0 text-xs font-semibold ${status ? status.text : 'text-gray-500'}`}>{status?.label || 'Belum'}</span>
+        </button>
+        {open && <div className="px-2 pb-2"><ReadOnlyTaskCard item={item} hideAssignee hideProject={byProject} /></div>}
+      </li>
+    )
+  }
 
   return (
     <div className="min-w-0 rounded-xl border border-gray-200 bg-white">
@@ -1372,35 +1400,22 @@ function TeamTaskCard({ title, subtitle, note, tasks, byProject }) {
           {note && !allDone && <span className="block font-medium">{note}</span>}
         </span>
       </div>
-      <ul className="divide-y divide-gray-100 border-t border-gray-100">
-        {shown.map(item => {
-          const key = itemKey(item)
-          const status = item.hasTodayUpdate ? STATUS_MAP[item.latestUpdate?.status] : null
-          const overdue = item.dueDate ? Math.floor((Date.now() - new Date(item.dueDate)) / 86400000) : 0
-          const open = openKey === key
-          const excuse = !item.hasTodayUpdate && excuseOf(item)
-          return (
-            <li key={key}>
-              <button type="button" aria-expanded={open} onClick={() => setOpenKey(open ? null : key)}
-                className="flex min-h-[44px] w-full items-start gap-2 px-3 py-2 text-left hover:bg-brand-50">
-                <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${status ? status.color : 'border border-gray-400'}`} aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 break-words text-[13px] leading-5 text-gray-900">{item.title}</span>
-                  <span className="block truncate text-xs text-gray-500">
-                    {overdue > 0 && <span className="font-semibold text-red-600">Lewat {overdue} hari · </span>}
-                    {byProject
-                      ? <>{item.assignee?.name || 'Tanpa penanggung jawab'}{excuse && ` (${excuse.toLowerCase()})`}</>
-                      : item.project ? projectLabel(item.project, item.clientName) : 'Tanpa project'}
-                  </span>
-                </span>
-                <span className={`shrink-0 text-xs font-semibold ${status ? status.text : 'text-gray-500'}`}>{status?.label || 'Belum'}</span>
-              </button>
-              {open && <div className="px-2 pb-2"><ReadOnlyTaskCard item={item} hideAssignee={!byProject} hideProject={byProject} /></div>}
-            </li>
-          )
-        })}
-      </ul>
-      {tasks.length > CARD_TASKS_SHOWN && (
+      {byProject
+        ? groupByMember(tasks).map(m => {
+            const excuse = excuseOf(m.tasks[0])
+            const role = roleStyle(m.user.role)
+            return (
+              <div key={m.key} className="border-t border-gray-100">
+                <p className={`px-3 pt-2 text-[13px] font-bold leading-5 ${role?.text || 'text-ink'}`}>
+                  {m.name}
+                  {excuse && <span className="ml-1 text-xs font-medium text-gray-500">({excuse.toLowerCase()})</span>}
+                </p>
+                <ul>{pendingFirst(m.tasks).map(taskRow)}</ul>
+              </div>
+            )
+          })
+        : <ul className="divide-y divide-gray-100 border-t border-gray-100">{shown.map(taskRow)}</ul>}
+      {!byProject && tasks.length > CARD_TASKS_SHOWN && (
         <button type="button" aria-expanded={showAll} onClick={() => setShowAll(v => !v)}
           className="min-h-[44px] w-full rounded-b-xl border-t border-gray-100 px-3 text-left text-[13px] font-semibold text-brand-600 hover:bg-brand-50">
           {showAll ? 'Ringkas' : `${tasks.length - CARD_TASKS_SHOWN} tugas lagi`}
@@ -1425,7 +1440,7 @@ function groupByMember(items) {
 // Kelompokkan per project: yang paling banyak belum di-update di atas, "Tanpa project" paling bawah
 function groupByProject(items) {
   const byKey = {}
-  for (const item of sortByHierarchy(items, i => i.assignee || {})) {
+  for (const item of items) {
     const key = item.project?.id || 'none'
     if (!byKey[key]) byKey[key] = { key, name: item.project ? projectLabel(item.project, item.clientName) : 'Tanpa project', tasks: [] }
     byKey[key].tasks.push(item)
