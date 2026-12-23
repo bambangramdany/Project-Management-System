@@ -1350,7 +1350,7 @@ const CARD_TASKS_SHOWN = 4
 
 const excuseOf = i => i.onLeave ? 'Cuti' : i.onEventDay ? 'Event / syuting' : null
 
-function TeamTaskCard({ title, subtitle, note, tasks, byProject }) {
+function TeamTaskCard({ title, subtitle, note, tasks, byProject, fullWidth }) {
   const [showAll, setShowAll] = useState(false)
   const [openKey, setOpenKey] = useState(null)
   useRevealTarget(tasks, it => { setShowAll(true); setOpenKey(itemKey(it)) })
@@ -1389,7 +1389,7 @@ function TeamTaskCard({ title, subtitle, note, tasks, byProject }) {
   }
 
   return (
-    <div className="min-w-0 rounded-xl border border-gray-200 bg-white">
+    <div className={`min-w-0 rounded-xl border border-gray-200 bg-white ${fullWidth ? 'md:col-span-2' : ''}`}>
       <div className="flex items-start justify-between gap-3 px-3 pt-3 pb-2">
         <div className="min-w-0">
           <p className="break-words text-sm font-bold leading-snug text-ink">{title}</p>
@@ -1507,7 +1507,7 @@ function DivisionGroup({ group, view, defaultOpen = false }) {
           {totalCount === 0 ? <p className="py-2 text-sm text-gray-500">Tidak ada tugas aktif.</p> : (
             <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
               {view === 'project'
-                ? groupByProject(group.items).map(g => <TeamTaskCard key={`p-${g.key}`} title={g.name} tasks={g.tasks} byProject />)
+                ? groupByProject(group.items).map(g => <TeamTaskCard key={`p-${g.key}`} title={g.name} tasks={g.tasks} byProject fullWidth={g.key === 'none'} />)
                 : groupByMember(group.items).map(m => {
                     const role = roleStyle(m.user.role)
                     const excuse = excuseOf(m.tasks[0])
