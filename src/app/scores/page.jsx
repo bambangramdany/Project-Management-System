@@ -9,6 +9,7 @@ import { canScoreKpi, canScoreProjectMember, seesAllDivisi } from '@/lib/rbac'
 import ProjectBonusTab from '@/components/ProjectBonusTab'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
 import KpiTeamBoard from '@/components/KpiTeamBoard'
+import PeriodSummary, { SummaryProgress } from '@/components/PeriodSummary'
 import KpiMyResultPanel from '@/components/KpiMyResultPanel'
 import KpiGapSummary from '@/components/KpiGapSummary'
 import clsx from 'clsx'
@@ -271,6 +272,11 @@ function Scores() {
     const rated = new Set((p.scores || []).map(s => s.userId))
     return { total: people.size, targets: targets.length, done: targets.filter(u => rated.has(u.id)).length }
   }
+  // Ringkasan bulan ini: hanya project yang punya orang untuk dinilai user ini
+  const ratingProgress = monthProjects.map(teamProgress).filter(x => x.targets > 0)
+  const projectSegments = ratingProgress.map(x => x.done === x.targets ? 0 : x.done > 0 ? 1 : 2)
+  const peopleDone = ratingProgress.reduce((n, x) => n + x.done, 0)
+  const peopleTotal = ratingProgress.reduce((n, x) => n + x.targets, 0)
   const markRated = (projectId, userId) => setMyProjects(list => list.map(p =>
     p.id === projectId ? { ...p, scores: [...(p.scores || []), { userId }] } : p))
 
@@ -817,14 +823,29 @@ function Scores() {
 
         {/* TAB: PENILAIAN PROJECT */}
         {activeTab === 'per-project' && (
+          <div className="space-y-6">
+          <PeriodSummary id="project-bulan" label="Bulan event" period={projectMonth}
+            onPeriodChange={month => { setProjectMonth(month); setScoreProjectId('') }}>
+            {projectsState === 'error' ? (
+              <p className="text-sm text-amber-300">Penilaian bulan ini belum bisa dimuat.</p>
+            ) : projectsState === 'loading' ? (
+              <p className="text-sm text-brand-200">Memuat penilaian bulan ini...</p>
+            ) : ratingProgress.length === 0 ? (
+              <p className="text-sm text-brand-200">Tidak ada yang perlu Anda nilai di bulan ini.</p>
+            ) : (
+              <SummaryProgress
+                done={projectSegments.filter(s => s === 0).length}
+                total={ratingProgress.length}
+                unit="project selesai dinilai"
+                segments={projectSegments}
+                note={`${projectSegments.filter(s => s === 1).length} baru sebagian · ${projectSegments.filter(s => s === 2).length} belum dimulai · ${peopleDone} dari ${peopleTotal} penilaian anggota terisi`}
+              />
+            )}
+          </PeriodSummary>
           <div className="card p-4 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-ink-800">Penilaian Project</p>
-                <p className="text-xs text-gray-500 mt-0.5">Pilih project → nilai anggota tim yang terlibat. Event dinilai di bulan selesainya. Penilaian bersifat anonim untuk penerima.</p>
-              </div>
-              <input type="month" aria-label="Bulan event" className="input w-auto" value={projectMonth}
-                onChange={e => { if (e.target.value) { setProjectMonth(e.target.value); setScoreProjectId('') } }} />
+            <div>
+              <p className="text-sm font-semibold text-ink-800">Penilaian Project</p>
+              <p className="text-xs text-gray-500 mt-0.5">Pilih project → nilai anggota tim yang terlibat. Event dinilai di bulan selesainya. Penilaian bersifat anonim untuk penerima.</p>
             </div>
             {projectsState === 'error' ? (
               <LoadError what="daftar project" onRetry={() => setReloadKey(k => k + 1)} />
@@ -867,6 +888,7 @@ function Scores() {
                 })}
               </ul>
             )}
+          </div>
           </div>
         )}
 
