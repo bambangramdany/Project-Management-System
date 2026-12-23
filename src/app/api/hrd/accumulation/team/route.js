@@ -117,7 +117,8 @@ export async function GET(req) {
       for (const [key, score] of Object.entries(components)) {
         if (score != null) { totalWeight += weightKeys[key]; weightedSum += score * weightKeys[key] }
       }
-      const finalScore = totalWeight > 0 ? weightedSum / totalWeight : null
+      // Tanpa KPI, skor akhir akan menyesatkan (sama dengan tab Akumulasi)
+      const finalScore = kpiScore != null && totalWeight > 0 ? weightedSum / totalWeight : null
 
       return { user, components, finalScore }
     })

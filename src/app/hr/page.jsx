@@ -951,7 +951,7 @@ function RingkasanTimSection() {
               { label: 'Rata-rata Tim', value: teamAvg },
               { label: 'Tertinggi', value: top?.finalScore, sub: top?.user.name },
               { label: 'Perlu Pengembangan', value: needDev.length, isCount: true, sub: needDev.length ? needDev.map(r => r.user.name.split(' ')[0]).join(', ') : null },
-              { label: 'Data tersedia', value: withScore.length, isCount: true, sub: `dari ${sorted.length} anggota` },
+              { label: 'Nilai akhir tersedia', value: withScore.length, isCount: true, sub: `dari ${sorted.length} anggota` },
             ].map(({ label, value, sub, icon, isCount }) => (
               <div key={label} className="card p-3 text-center">
                 <p className={`text-xl font-bold mt-1 ${isCount ? 'text-gray-700' : sc(value) || 'text-gray-400'}`}>
@@ -987,6 +987,7 @@ function RingkasanTimSection() {
                       </td>
                       <td className="px-3 py-2.5 text-center">
                         <span className={`text-sm font-bold ${sc(finalScore) || 'text-gray-300'}`}>{finalScore != null ? finalScore.toFixed(2) : '-'}</span>
+                        {components.kpi == null && <p className="text-xs text-gray-500 whitespace-nowrap">Menunggu KPI</p>}
                         {finalScore != null && (
                           <div className="w-12 mx-auto mt-1 bg-gray-100 rounded-full h-1 overflow-hidden">
                             <div className={`h-full rounded-full ${finalScore >= 4 ? 'bg-green-400' : finalScore >= 3 ? 'bg-amber-400' : 'bg-red-400'}`} style={{ width: `${(finalScore / 5) * 100}%` }} />
