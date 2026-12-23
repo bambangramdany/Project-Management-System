@@ -51,11 +51,11 @@ export async function GET(req) {
     where,
     include: {
       client: { select: { id: true, name: true, industry: true } },
-      pic: { select: { id: true, name: true, role: true } },
+      pic: { select: { id: true, name: true, role: true, divisi: true } },
       // list mode: cukup userId saja (untuk filter "project saya"), bukan full user object
       members: listMode
         ? { select: { userId: true } }
-        : { include: { user: { select: { id: true, name: true, role: true } } } },
+        : { include: { user: { select: { id: true, name: true, role: true, divisi: true } } } },
       ...(light && withDates ? {
         projectDates: { select: { startDate: true, endDate: true } },
         // vendor_rating_project terisi otomatis dari rating vendor, jadi tidak dihitung "sudah dinilai"
