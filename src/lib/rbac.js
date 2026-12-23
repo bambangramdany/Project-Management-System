@@ -234,6 +234,12 @@ export function canViewKpiSummary(user) {
 
 // Project bonus scoring RBAC
 
+// PIC atau anggota project
+function isOnProject(user, project) {
+  if (project.picId === user.id || project.pic?.id === user.id) return true
+  return !!project.members?.some(m => m.userId === user.id || m.user?.id === user.id)
+}
+
 // Can the user open the bonus-scoring tab at all for this project?
 export function canScoreProject(user, project) {
   if (!user || !project) return false
@@ -241,9 +247,8 @@ export function canScoreProject(user, project) {
   if (user.email === CROSS_TEAM_PM_EMAIL) return true
   if (project.picId === user.id) return true
   if (user.role === 'DIRECTOR' && user.divisi === project.division) return true
-  // PRODUCER yang terdaftar sebagai member project bisa buka tab scoring
-  if (user.role === 'PRODUCER' && project.members?.some(m => m.userId === user.id || m.user?.id === user.id)) return true
-  return false
+  // Anggota project (termasuk PRODUCER) menilai rekannya. PM dan Direktur hanya lewat aturan di atas.
+  return !['PROJECT_MANAGER', 'DIRECTOR'].includes(user.role) && isOnProject(user, project)
 }
 
 // Can `evaluator` score this specific `target` member for this `project`?
@@ -253,10 +258,12 @@ export function canScoreProject(user, project) {
 // - OWNER and the special cross-team PM (Wulan) can score anyone, including other PMs
 // - A regular PM (PIC of the project) can score their team members, but NOT other PMs
 // - Below-PM members can peer-review each other within the same project
+// - The target must be on the project (PIC or member)
 export function canScoreProjectMember(evaluator, target, project) {
   if (!evaluator || !target || !project) return false
   if (evaluator.id === target.id) return false
   if (['OWNER', 'DIRECTOR'].includes(target.role)) return false
+  if (!isOnProject(target, project)) return false
 
   if (evaluator.role === 'OWNER') return true
   if (evaluator.email === CROSS_TEAM_PM_EMAIL) return true
@@ -266,16 +273,13 @@ export function canScoreProjectMember(evaluator, target, project) {
     return target.role !== 'PROJECT_MANAGER'
   }
 
-  if (evaluator.role === 'DIRECTOR' && evaluator.divisi === project.division) return true
+  if (evaluator.role === 'DIRECTOR') return evaluator.divisi === project.division || project.picId === evaluator.id
 
   // PRODUCER yang pairing dengan PM bisa menilai PM dan member lain di project yang sama
-  if (evaluator.role === 'PRODUCER') {
-    const isMember = project.members?.some(m => m.userId === evaluator.id || m.user?.id === evaluator.id)
-    return isMember
-  }
+  if (evaluator.role === 'PRODUCER') return isOnProject(evaluator, project)
 
   // Peer review among non-PM/director/owner members of the same project
-  return target.role !== 'PROJECT_MANAGER'
+  return isOnProject(evaluator, project) && target.role !== 'PROJECT_MANAGER'
 }
 
 // Anonymous notes to directors
