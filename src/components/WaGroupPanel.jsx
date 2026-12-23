@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 
-// Pengaturan › Grup WA: grup yang menerima pengingat 08.00 & 17.00, daftar Mangkir 13.00, ringkasan laporan malam 21.00, dan pengingat Penilaian Diri & KPI tanggal 18 lewat Fonnte.
+// Pengaturan › Grup WA: grup yang menerima pengingat 08.00 & 17.00, daftar Mangkir 13.00, ringkasan laporan malam 21.00, dan pengingat Penilaian Diri & KPI lewat Fonnte.
 export default function WaGroupPanel() {
   const [selected, setSelected] = useState(undefined)
   const [list, setList] = useState(null) // { ok, groups, reason, device }
@@ -75,7 +75,7 @@ export default function WaGroupPanel() {
             Pengingat Morning Briefing jam 08.00 dan update progres jam 17.00 dikirim juga ke satu grup WhatsApp, setiap hari kerja.
             Jam 13.00 dikirim daftar nama yang status briefing-nya masih Mangkir, supaya HRD diingatkan bila ada yang sedang event atau shooting.
             Ringkasan Laporan Malam semua divisi jam 21.00 (rekap belum laporan sore dan angka per tim) juga dikirim ke grup ini. Rincian per orang tetap ke WA pribadi atasan.
-            Setiap tanggal 18 (atau hari kerja sebelumnya) dikirim pengingat mengisi Penilaian Diri dan KPI, batas tanggal 23.
+            5 hari sebelum batas pengisian (atau hari kerja sebelumnya) dikirim pengingat mengisi Penilaian Diri dan KPI. Batasnya 3 hari kerja sebelum akhir bulan; Desember 7 hari kerja sebelum tanggal 25.
           </p>
         </div>
 

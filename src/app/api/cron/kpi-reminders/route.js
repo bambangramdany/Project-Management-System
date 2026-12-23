@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server'
 import { startWaPacing } from '@/lib/notify'
 import { runKpiReminder } from '@/lib/kpiReminder'
 
-// Cron tanggal 10–18: hanya mengirim di tanggal pengingat (18, atau hari kerja sebelumnya).
+// Cron tanggal 5–25: hanya mengirim di tanggal pengingat (lihat kpiReminderDate).
 // ?dry=1 menampilkan penerima dan teksnya untuk bulan ini tanpa mengirim.
 export async function GET(req) {
   const secret = process.env.CRON_SECRET

@@ -29,7 +29,7 @@
     },
     {
       "path": "/api/cron/kpi-reminders",
-      "schedule": "0 2 10-18 * *"
+      "schedule": "0 2 5-25 * *"
     }
   ]
 }

@@ -219,13 +219,13 @@ const WF_SELF_ASSESS = {
   icon:'⭐', title:'ALUR SELF-ASSESSMENT BULANAN',
   steps:[
     'Buka menu <strong>Scores (Penilaian)</strong> → tab <strong>Penilaian Saya</strong>',
-    'Pilih bulan penilaian — biasanya minggu terakhir bulan (deadline tanggal 23)',
+    'Pilih bulan penilaian — biasanya minggu terakhir bulan (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))',
     'Nilai dirimu sendiri secara objektif untuk setiap indikator KPI (skala 1–5)',
     'Tambahkan catatan pencapaian bulan ini dan rencana pengembangan diri',
     'Klik <strong>Submit Self-Assessment</strong>',
     'Nilai akhirmu = rata-rata antara self-assessment dan penilaian dari atasanmu',
   ],
-  tip:'Skor 1=Sangat Kurang, 2=Kurang, 3=Cukup, 4=Baik, 5=Sangat Baik. Deadline: tanggal 23 setiap bulan.',
+  tip:'Skor 1=Sangat Kurang, 2=Kurang, 3=Cukup, 4=Baik, 5=Sangat Baik. Deadline: 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25).',
 }
 
 const WF_PR_SUBMIT = {
@@ -273,13 +273,13 @@ const WF_SCORE_TEAM = (teamDesc) => ({
   icon:'📊', title:'ALUR PENILAIAN KPI TIM',
   steps:[
     'Buka menu <strong>Scores (Penilaian)</strong> → tab <strong>Nilai Tim</strong>',
-    'Pilih bulan penilaian — deadline tanggal 23 setiap bulan',
+    'Pilih bulan penilaian — deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25)',
     `Pilih karyawan yang akan dinilai: ${teamDesc}`,
     'Isi setiap indikator KPI (skala 1–5): Kecepatan Respons, Ketepatan Waktu, Kualitas Kerja, Tanggung Jawab, Kolaborasi',
     'Tambahkan catatan pendukung — feedback spesifik lebih berguna untuk pengembangan karyawan',
     'Klik <strong>Simpan Nilai</strong> untuk setiap karyawan yang dinilai',
   ],
-  tip:'Deadline penilaian tim: tanggal 23 setiap bulan. Nilai yang kamu berikan diakumulasikan dengan evaluasi HRD dan disiplin harian otomatis.',
+  tip:'Deadline penilaian tim: 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25). Nilai yang kamu berikan diakumulasikan dengan evaluasi HRD dan disiplin harian otomatis.',
 })
 
 const WF_MOM = {
@@ -354,7 +354,7 @@ const PEOPLE = [
       ]},
       {icon:'📈',name:'Targets',url:'/targets',desc:'Pantau target revenue per divisi.',steps:['Lihat target revenue tahunan vs realisasi dari quotation WON','Set atau update target per divisi jika ada perubahan']},
       {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Nilai tim FINANCE_HRGA dan pantau akumulasi seluruh karyawan.',steps:[
-        'Tab <strong>Nilai Tim</strong>: nilai Antoni, Henri, Sutrisna, Bima (deadline tanggal 23)',
+        'Tab <strong>Nilai Tim</strong>: nilai Antoni, Henri, Sutrisna, Bima (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))',
         'Tab <strong>Akumulasi</strong>: pantau nilai tertimbang akhir SELURUH karyawan perusahaan',
         'Tab <strong>Analisis Gap</strong>: lihat selisih self-assessment vs penilaian atasan per karyawan',
       ]},
@@ -379,7 +379,7 @@ const PEOPLE = [
         'Tambah catatan evaluasi dan <strong>skill activities</strong> yang dilakukan karyawan bulan ini',
         'Klik <strong>Simpan</strong> → data masuk ke akumulasi skor karyawan',
         'Kamu bisa mengevaluasi SEMUA karyawan perusahaan — bukan hanya divisimu',
-        'Deadline: tanggal 23 setiap bulan',
+        'Deadline: 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25)',
         'Komponen HRD dalam akumulasi: Attitude (15%) + Skill (10%)',
       ]},
       {icon:'⚙️',name:'Pengaturan',url:'/settings',desc:'Audit log sistem.',steps:['Lihat Audit Log: riwayat seluruh aktivitas sistem — siapa mengubah apa dan kapan']},
@@ -451,7 +451,7 @@ const PEOPLE = [
       {icon:'🤝',name:'Vendor',url:'/vendors',desc:'Database vendor dan penilaian.',steps:['Lihat database vendor, tier, dan riwayat transaksi','Beri rating vendor setelah project selesai: kualitas, ketepatan waktu, nilai for money']},
       {icon:'💰',name:'Finance',url:'/finance',desc:'Approval PR tahap 1 untuk project PH.',steps:['Tab <strong>Perlu Ditindaki</strong>: review PR dari Bastya dan Jamal','<strong>Setujui</strong> atau <strong>Tolak</strong> dengan keterangan — yang disetujui naik ke Direktur Finance','Pantau status pembayaran project PH']},
       {icon:'📈',name:'Workload Tim',url:'/workload',desc:'Pantau distribusi beban kerja tim PH.',steps:['Cek distribusi task Bastya dan Jamal','Pastikan tidak ada anggota yang overload']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Nilai Bastya dan Jamal.',steps:['Tab <strong>Nilai Tim</strong>: nilai Bastya dan Jamal setiap bulan (deadline tanggal 23)','Tab <strong>Akumulasi</strong>: pantau nilai tertimbang akhir tim PH']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Nilai Bastya dan Jamal.',steps:['Tab <strong>Nilai Tim</strong>: nilai Bastya dan Jamal setiap bulan (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Tab <strong>Akumulasi</strong>: pantau nilai tertimbang akhir tim PH']},
     ],
     workflows:[
       WF_MORNING,
@@ -506,7 +506,7 @@ const PEOPLE = [
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
       {icon:'💰',name:'Finance',url:'/finance',desc:'Approval PR tahap 1 untuk project Event.',steps:['Tab <strong>Perlu Ditindaki</strong>: review PR dari tim Event','<strong>Setujui</strong> atau <strong>Tolak</strong> dengan keterangan → yang disetujui naik ke Direktur Finance','Pantau status pembayaran project Event']},
       {icon:'📈',name:'Workload Tim',url:'/workload',desc:'Pantau distribusi beban kerja tim Event.',steps:['Cek distribusi task seluruh anggota tim Event','Pastikan tidak ada yang overload menjelang event']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Nilai tim Event.',steps:['Tab <strong>Nilai Tim</strong>: nilai semua anggota divisi Event (PM Event Senior, Irham, Doddi, Reghy, Putra, Eca, Sultan, Boni) — deadline tanggal 23','Tab <strong>Akumulasi</strong>: pantau nilai tertimbang akhir tim Event','Koordinasikan dengan PM Event Senior yang juga memiliki kewenangan menilai tim Event + Creative']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Nilai tim Event.',steps:['Tab <strong>Nilai Tim</strong>: nilai semua anggota divisi Event (PM Event Senior, Irham, Doddi, Reghy, Putra, Eca, Sultan, Boni) — deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25)','Tab <strong>Akumulasi</strong>: pantau nilai tertimbang akhir tim Event','Koordinasikan dengan PM Event Senior yang juga memiliki kewenangan menilai tim Event + Creative']},
     ],
     workflows:[
       WF_MORNING,
@@ -549,7 +549,7 @@ const PEOPLE = [
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task']},
       {icon:'💰',name:'Finance',url:'/finance',desc:'Approval PR tahap 1 untuk kebutuhan Creative.',steps:['Tab <strong>Perlu Ditindaki</strong>: review PR dari tim Creative','<strong>Setujui</strong> atau <strong>Tolak</strong> → yang disetujui naik ke Direktur Finance (Direktur Finance)']},
       {icon:'📈',name:'Workload Tim',url:'/workload',desc:'Pantau distribusi beban kerja tim Creative.',steps:['Cek distribusi task Kres, Saffira, Kukuh, Noval','Pastikan beban kreatif tersebar merata dan tidak ada yang overload']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Nilai tim Creative.',steps:['Tab <strong>Nilai Tim</strong>: nilai Kres, Saffira, Kukuh, Noval (deadline tanggal 23)','Catatan: PM Event Senior juga memiliki kewenangan menilai tim Creative','Tab <strong>Akumulasi</strong>: pantau nilai tertimbang akhir tim Creative']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Nilai tim Creative.',steps:['Tab <strong>Nilai Tim</strong>: nilai Kres, Saffira, Kukuh, Noval (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Catatan: PM Event Senior juga memiliki kewenangan menilai tim Creative','Tab <strong>Akumulasi</strong>: pantau nilai tertimbang akhir tim Creative']},
     ],
     workflows:[
       WF_MORNING,
@@ -595,7 +595,7 @@ const PEOPLE = [
       ]},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress harian']},
       {icon:'💰',name:'Finance',url:'/finance',desc:'Ajukan Payment Request untuk project Event.',steps:['+ Ajukan PR: pilih project, vendor, isi nominal dan deskripsi, upload lampiran (invoice/kwitansi)','Pantau status PR — disetujui Direktur Event (tahap 1) lalu Direktur Finance (tahap 2)','Lihat riwayat PR yang pernah kamu ajukan']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Nilai tim Event + Creative, dan self-assessment.',steps:['Tab <strong>Nilai Tim</strong>: nilai tim EVENT (Irham, Doddi, Reghy, Putra, Eca, Sultan, Boni) DAN tim CREATIVE (Kres, Saffira, Kukuh, Noval) — deadline tanggal 23','Tab <strong>Penilaian Saya</strong>: isi self-assessment bulananmu']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Nilai tim Event + Creative, dan self-assessment.',steps:['Tab <strong>Nilai Tim</strong>: nilai tim EVENT (Irham, Doddi, Reghy, Putra, Eca, Sultan, Boni) DAN tim CREATIVE (Kres, Saffira, Kukuh, Noval) — deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25)','Tab <strong>Penilaian Saya</strong>: isi self-assessment bulananmu']},
     ],
     workflows:[
       WF_MORNING,
@@ -651,7 +651,7 @@ const PEOPLE = [
       ]},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
       {icon:'💰',name:'Finance',url:'/finance',desc:'Ajukan Payment Request.',steps:['+ Ajukan PR: pilih project, vendor, isi nominal dan deskripsi, upload lampiran','Pantau status PR — disetujui Direktur Event (tahap 1) lalu Direktur Finance (tahap 2)']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment bulanan (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment bulanan (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
     workflows:[
       WF_MORNING,
@@ -697,7 +697,7 @@ const PEOPLE = [
       ]},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
       {icon:'💰',name:'Finance',url:'/finance',desc:'Ajukan Payment Request.',steps:['+ Ajukan PR: pilih project, vendor, isi nominal dan deskripsi, upload lampiran','Pantau status PR — disetujui Direktur PH (tahap 1) lalu Direktur Finance (tahap 2)']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment bulanan (deadline tanggal 23)','Kamu dinilai oleh Direktur PH']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment bulanan (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur PH']},
     ],
     workflows:[
       WF_MORNING,
@@ -749,7 +749,7 @@ const PEOPLE = [
         'Lihat data evaluasi HRD yang sudah diinput Direktur Finance',
         'Bantu Direktur Finance jika diperlukan untuk input evaluasi bulanan karyawan',
       ]},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Finance']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Finance']},
     ],
     workflows:[
       WF_MORNING,
@@ -806,7 +806,7 @@ const PEOPLE = [
         'Deadline input: tanggal 23 setiap bulan — koordinasikan dengan Direktur Finance',
       ]},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Finance']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Finance']},
     ],
     workflows:[
       WF_MORNING,
@@ -853,7 +853,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan harianmu.',steps:['Cek notifikasi dan task hari ini','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task setelah selesai']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Finance']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Finance']},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[
@@ -880,7 +880,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan kegiatan harian.',steps:['Cek notifikasi dan task','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task setelah selesai']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Finance']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Finance']},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[
@@ -909,7 +909,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task dan kegiatan harianmu.',steps:['Cek task dan brief yang masuk','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress output']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment dan peer review.',steps:[`Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)`,`Tab <strong>Nilai Tim</strong>: kamu bisa menilai sesama anggota tim Creative (peer review)`,`Kamu dinilai oleh ${c.penilai}`]},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment dan peer review.',steps:[`Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))`,`Tab <strong>Nilai Tim</strong>: kamu bisa menilai sesama anggota tim Creative (peer review)`,`Kamu dinilai oleh ${c.penilai}`]},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[
@@ -936,7 +936,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[
@@ -963,7 +963,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[
@@ -990,7 +990,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur PH']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur PH']},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[
@@ -1017,7 +1017,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[
@@ -1044,7 +1044,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan notifikasi','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[
@@ -1071,7 +1071,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task harian.',steps:['Cek task dan brief konten','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress konten']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[
@@ -1098,7 +1098,7 @@ const PEOPLE = [
     menus:[
       {icon:'🏠',name:'Dashboard',url:'/dashboard',desc:'Ringkasan task dan kegiatan harian.',steps:['Cek task yang diberikan','Check-in pagi sebelum 08:05 WIB dan laporan sore 17:00–21:00 WIB']},
       {icon:'📋',name:'Tugas Saya',url:'/my-tasks',desc:'Task dan check-in harian.',steps:['Lihat task yang di-assign kepadamu','Update status task dan progress']},
-      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline tanggal 23)','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
+      {icon:'⭐',name:'Scores / Penilaian',url:'/scores',desc:'Self-assessment bulanan.',steps:['Tab <strong>Penilaian Saya</strong>: isi self-assessment (deadline 3 hari kerja sebelum akhir bulan (Desember: 7 hari kerja sebelum tanggal 25))','Kamu dinilai oleh Direktur Event dan PM Event Senior']},
     ],
     workflows:[WF_MORNING, WF_EVENING, WF_SELF_ASSESS],
     kpiIndicators:[

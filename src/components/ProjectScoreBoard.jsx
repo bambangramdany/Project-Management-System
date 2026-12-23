@@ -6,6 +6,7 @@ import LoadError from '@/components/LoadError'
 import { canScoreProjectMember } from '@/lib/rbac'
 import { projectLabel } from '@/lib/projectLabel'
 import { periodLabel } from '@/lib/projectDates'
+import { kpiDeadline, kpiDeadlineText, projectScorePeriod } from '@/lib/constants'
 
 // Jumlah orang di project, yang boleh dinilai user ini, dan yang sudah ia nilai
 function teamProgress(user, p) {
@@ -38,6 +39,7 @@ export default function ProjectScoreBoard({ projects, state, month, onMonthChang
   ].filter(g => g.rows.length)
   const selected = rows.find(r => r.p.id === selectedId) || null
   const firstId = groups[0]?.rows[0].p.id
+  const duePeriod = selected ? projectScorePeriod(selected.p) : null
 
   useEffect(() => {
     if (!selected && firstId) setSelectedId(firstId)
@@ -155,6 +157,13 @@ export default function ProjectScoreBoard({ projects, state, month, onMonthChang
                   </div>
                 )}
               </div>
+
+              {duePeriod && selected.targets > 0 && (
+                <p className={`mx-5 mt-3 text-xs sm:mx-7 ${selected.done < selected.targets && new Date() > kpiDeadline(duePeriod) ? 'rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-red-700' : 'text-gray-500'}`}>
+                  Batas pengisian: {kpiDeadlineText(duePeriod)}.
+                  {selected.done < selected.targets && new Date() > kpiDeadline(duePeriod) && ' Sudah lewat, penilaian berstatus Rapor Merah.'}
+                </p>
+              )}
 
               {projects.filter(p => details[p.id] && details[p.id] !== 'error').map(p => (
                 <div key={p.id} hidden={p.id !== selectedId}>

@@ -486,7 +486,7 @@ Halaman **Penilaian** untuk menilai kinerja tim setiap bulan.
 
 **Skala Penilaian:** 1 (Kurang) → 2 (Cukup) → 3 (Baik) → 4 (Sangat Baik) → 5 (Istimewa)
 
-**Deadline penilaian:** Tanggal **23** setiap bulan pukul 23.59 WIB, supaya data lengkap sebelum gajian tanggal 25. Penilaian yang baru diisi setelah itu tetap masuk bulan yang sama, tetapi tercatat terlambat.
+**Deadline penilaian:** **3 hari kerja sebelum akhir bulan**, pukul 23.59 WIB. Khusus Desember, **7 hari kerja sebelum 25 Desember**. Berlaku untuk Penilaian Diri, KPI tim, dan Penilaian Project (Desember 2026 masih memakai hari terakhir bulan). Yang terlambat atau tidak mengisi berstatus **Rapor Merah** dan terlihat oleh atasan; Penilaian Project yang tidak diisi berpotensi membuat bonus project tersebut tidak diterima.
 
 ### Penilaian Per-Project
 

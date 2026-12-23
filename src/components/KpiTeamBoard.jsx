@@ -394,7 +394,7 @@ function Detail({
 
       {canScore && isPastDeadline && (
         <p className="mx-5 mt-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700 sm:mx-7">
-          Sudah lewat batas pengisian ({kpiDeadlineText(period)}). Penilaian baru tercatat terlambat.
+          Sudah lewat batas pengisian ({kpiDeadlineText(period)}). Penilaian baru tercatat terlambat dan berstatus Rapor Merah.
         </p>
       )}
 

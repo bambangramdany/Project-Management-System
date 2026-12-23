@@ -27,7 +27,7 @@ const COLUMNS = 'sm:grid sm:grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_9rem_7rem_1re
 function PersonRow({ user, summary, labels, open, onToggle }) {
   const criteria = Object.entries(summary.byCriteria || {}).filter(([, v]) => v != null)
   const delayed = summary.delayedNotes || []
-  const hasDetail = criteria.length > 0 || summary.byProject?.length > 0 || summary.deduction > 0 || delayed.length > 0
+  const hasDetail = criteria.length > 0 || summary.byProject?.length > 0 || summary.deduction > 0 || delayed.length > 0 || !!summary.rapor
   const final = summary.combinedOverall
   return (
     <li className="border-b border-gray-100 last:border-0">
@@ -40,6 +40,7 @@ function PersonRow({ user, summary, labels, open, onToggle }) {
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-ink-800 truncate">{user.name}</span>
             <span className="block text-xs text-gray-500 truncate">{user.jobTitle || user.role}</span>
+            {summary.rapor && <span className="mt-0.5 inline-block rounded bg-red-100 px-1.5 py-0.5 text-xs font-semibold text-red-700">Rapor Merah</span>}
           </span>
         </span>
         <span className="mt-2 grid grid-cols-4 gap-2 sm:contents">
@@ -67,6 +68,14 @@ function PersonRow({ user, summary, labels, open, onToggle }) {
 
       {open && hasDetail && (
         <div className="mx-2 mb-3 rounded-xl bg-surface p-3 space-y-3 text-xs">
+          {summary.rapor && (
+            <div>
+              <p className="font-semibold text-red-700 mb-1">Rapor Merah</p>
+              <ul className="space-y-1">
+                {summary.rapor.map(reason => <li key={reason} className="text-gray-700">{reason}</li>)}
+              </ul>
+            </div>
+          )}
           {summary.deduction > 0 && summary.combinedRaw != null && (
             <p className="text-gray-700">
               Nilai sebelum potongan <span className="font-semibold">{fmt(summary.combinedRaw)}</span>, dikurangi {summary.deduction}
@@ -131,6 +140,7 @@ export default function TeamScoreSummary({ team, criteria, period, onPeriodChang
   const groups = [...divisions, null]
     .map(d => ({ key: d || 'lain', label: DIVISI_LABEL[d] || 'Tanpa divisi', rows: shown.filter(t => d ? t.user.divisi === d : !DIVISI_LABEL[t.user.divisi]) }))
     .filter(g => g.rows.length)
+  const redCount = shown.filter(t => t.summary.rapor).length
   const monthLabel = new Date(`${period}-01T00:00:00Z`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
   return (
@@ -142,6 +152,7 @@ export default function TeamScoreSummary({ team, criteria, period, onPeriodChang
           <span className="block text-xs text-gray-500">
             {monthLabel}
             {divisions.length === 1 && ` · Divisi ${DIVISI_LABEL[divisions[0]]}`}
+            {!loading && redCount > 0 && <span className="font-semibold text-red-700"> · {redCount} orang Rapor Merah</span>}
           </span>
         </span>
         <svg className={clsx('w-4 h-4 text-gray-400 transition-transform', open && 'rotate-180')} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
