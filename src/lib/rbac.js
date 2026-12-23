@@ -241,15 +241,26 @@ function isOnProject(user, project) {
   return !!project.members?.some(m => m.userId === user.id || m.user?.id === user.id)
 }
 
+// Level PM/supervisor. Direktur hanya menilai level ini di divisinya sendiri;
+// staf di bawahnya dinilai berjenjang oleh PM dan rekan satu project.
+const SUPERVISOR_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'CREATIVE_LEAD']
+
+function isDirectorTarget(director, target) {
+  return SUPERVISOR_ROLES.includes(target?.role) && target.divisi === director.divisi
+}
+
 // Can the user open the bonus-scoring tab at all for this project?
 export function canScoreProject(user, project) {
   if (!user || !project) return false
   if (user.role === 'OWNER') return true
   if (user.email === CROSS_TEAM_PM_EMAIL) return true
+  if (user.role === 'DIRECTOR') {
+    const people = [project.pic, ...(project.members || []).map(m => m.user)]
+    return people.some(u => isDirectorTarget(user, u))
+  }
   if (project.picId === user.id) return true
-  if (user.role === 'DIRECTOR' && user.divisi === project.division) return true
-  // Anggota project (termasuk PRODUCER) menilai rekannya. PM dan Direktur hanya lewat aturan di atas.
-  return !['PROJECT_MANAGER', 'DIRECTOR'].includes(user.role) && isOnProject(user, project)
+  // Anggota project (termasuk PRODUCER) menilai rekannya. PM hanya lewat aturan di atas.
+  return user.role !== 'PROJECT_MANAGER' && isOnProject(user, project)
 }
 
 // Can `evaluator` score this specific `target` member for this `project`?
@@ -257,6 +268,7 @@ export function canScoreProject(user, project) {
 // - Nobody scores themselves
 // - Directors/Owner are not scored here (use canSubmitDirectorNote instead)
 // - OWNER and the special cross-team PM (Wulan) can score anyone, including other PMs
+// - A Director only scores PM/supervisor level from their own division, on any project
 // - A regular PM (PIC of the project) can score their team members, but NOT other PMs
 // - Below-PM members can score each other and the PM of the same project
 // - The target must be on the project (PIC or member)
@@ -274,7 +286,7 @@ export function canScoreProjectMember(evaluator, target, project) {
     return target.role !== 'PROJECT_MANAGER'
   }
 
-  if (evaluator.role === 'DIRECTOR') return evaluator.divisi === project.division || project.picId === evaluator.id
+  if (evaluator.role === 'DIRECTOR') return isDirectorTarget(evaluator, target)
 
   // Anggota project (termasuk PRODUCER) menilai rekan dan PM di project yang sama
   return isOnProject(evaluator, project)

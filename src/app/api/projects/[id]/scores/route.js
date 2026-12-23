@@ -31,7 +31,10 @@ export async function POST(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const project = await prisma.project.findUnique({ where: { id: params.id }, include: { members: { select: { userId: true } } } })
+  const project = await prisma.project.findUnique({ where: { id: params.id }, include: {
+    pic: { select: { id: true, role: true, divisi: true } },
+    members: { select: { userId: true, user: { select: { id: true, role: true, divisi: true } } } },
+  } })
   if (!project) return NextResponse.json({ error: 'Tidak ditemukan' }, { status: 404 })
 
   if (!canScoreProject(session.user, project)) {

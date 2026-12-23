@@ -25,6 +25,7 @@ export async function GET(req) {
         id: true, name: true, status: true, picId: true, createdAt: true,
         briefDate: true, submitDate: true, submitDate2: true, startDate: true, endDate: true,
         client: { select: { name: true } },
+        pic: { select: { name: true } },
         members: { select: { userId: true } },
         projectDates: { select: { startDate: true, endDate: true } },
       },
@@ -44,7 +45,7 @@ export async function GET(req) {
   const items = projects.flatMap(p => {
     const c = classifyForPeriod(p, changes[p.id] || [], bounds)
     if (!c) return []
-    return [{ id: p.id, name: p.name, client: p.client, picId: p.picId, memberIds: p.members.map(m => m.userId), ...c }]
+    return [{ id: p.id, name: p.name, client: p.client, picId: p.picId, picName: p.pic?.name || null, memberIds: p.members.map(m => m.userId), ...c }]
   })
 
   return NextResponse.json({ period, ...bounds, asOf: now.toISOString(), projects: items })
