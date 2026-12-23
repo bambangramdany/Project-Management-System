@@ -258,7 +258,11 @@ function Scores() {
     setAllNotes(list => Array.isArray(list) ? list.filter(n => n.id !== id) : list)
   }
   const teamSorted = sortByHierarchy(data.team || [], t => t.user)
-  const monthProjects = myProjects.filter(p => isInMonth(p, projectMonth))
+  // Hanya project divisi sendiri, plus project lintas divisi yang menugaskan dia (tim-nya tetap harus dinilai)
+  const monthProjects = myProjects.filter(p => isInMonth(p, projectMonth) && (
+    seesAllDivisi(session.user) || p.division === session.user.divisi ||
+    p.pic?.id === session.user.id || p.members?.some(m => m.user?.id === session.user.id)
+  ))
 
   const exportExcel = () => {
     const wb = XLSX.utils.book_new()
