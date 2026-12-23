@@ -46,7 +46,7 @@ function PersonRow({ user, summary, labels, open, onToggle }) {
         <span className="mt-2 grid grid-cols-4 gap-2 sm:contents">
           <Metric label="Project"><span className="text-sm text-gray-700 tabular-nums">{fmt(summary.overall)}</span></Metric>
           <Metric label="Performa"><span className="text-sm text-gray-700 tabular-nums">{fmt(summary.kpiOverall)}</span></Metric>
-          <Metric label="Potongan">
+          <Metric label="Penalti">
             {summary.deduction > 0 ? (
               <>
                 <span className="block text-sm font-semibold text-red-600 tabular-nums">-{summary.deduction}</span>
@@ -78,7 +78,7 @@ function PersonRow({ user, summary, labels, open, onToggle }) {
           )}
           {summary.deduction > 0 && summary.combinedRaw != null && (
             <p className="text-gray-700">
-              Nilai sebelum potongan <span className="font-semibold">{fmt(summary.combinedRaw)}</span>, dikurangi {summary.deduction}
+              Nilai sebelum penalti <span className="font-semibold">{fmt(summary.combinedRaw)}</span>, dikurangi {summary.deduction}
               {' '}({summary.lateDays} hari telat, 0.1 per hari, maksimal 1 per bulan).
             </p>
           )}
@@ -187,13 +187,13 @@ export default function TeamScoreSummary({ team, criteria, period, onPeriodChang
           ) : (
             <>
               <p className="text-xs text-gray-500 mb-2">
-                {scored} dari {shown.length} orang sudah punya nilai bulan ini. Gabungan adalah rata-rata semua nilai project dan performa, dikurangi potongan.
+                {scored} dari {shown.length} orang sudah punya nilai bulan ini. Gabungan adalah rata-rata semua nilai project dan performa, dikurangi penalti.
               </p>
               <div aria-hidden="true" className={clsx('hidden px-2 pb-2 border-b border-gray-200 text-xs text-gray-500', COLUMNS)}>
                 <span>Nama</span>
                 <span className="text-center">Project</span>
                 <span className="text-center">Performa</span>
-                <span className="text-center">Potongan</span>
+                <span className="text-center">Penalti</span>
                 <span className="text-center">Gabungan</span>
                 <span />
               </div>
