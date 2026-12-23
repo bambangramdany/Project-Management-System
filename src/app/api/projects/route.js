@@ -22,6 +22,8 @@ export async function GET(req) {
   // list=1  : untuk halaman list project — include tasks (health) tapi skip budgetItems (paling berat)
   const light = searchParams.get('light') === '1'
   const listMode = searchParams.get('list') === '1'
+  // dates=1 : (bersama light) sertakan jadwal multi-tanggal, untuk menyaring per bulan
+  const withDates = searchParams.get('dates') === '1'
 
   const where = {}
   if (status) where.status = status
@@ -54,6 +56,7 @@ export async function GET(req) {
       members: listMode
         ? { select: { userId: true } }
         : { include: { user: { select: { id: true, name: true, role: true } } } },
+      ...(light && withDates ? { projectDates: { select: { startDate: true, endDate: true } } } : {}),
       ...(light ? {} : {
         _count: { select: { tasks: true, projectDates: true } },
         tasks: { select: { status: true, dueDate: true } },
