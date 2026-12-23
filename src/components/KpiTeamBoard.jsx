@@ -513,7 +513,7 @@ function Detail({
         </div>
       )}
 
-      <KpiProjectInvolvement userId={user.id} source={kpiProjects} className="mx-5 mb-6 sm:mx-7" />
+      <KpiProjectInvolvement user={user} source={kpiProjects} className="mx-5 mb-6 sm:mx-7" />
 
       {canScore && (
         <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-brand-100 bg-brand-50 px-5 py-4 sm:px-7">

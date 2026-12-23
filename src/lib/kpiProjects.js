@@ -21,6 +21,23 @@ const LOST = ['FAILED', 'CANCELED']
 const PITCHING = ['PITCHING', 'WAITING_PITCH_RESULT']
 const RUNNING = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
 
+export const INVOLVEMENT_ROLES = [
+  { key: 'MAIN', label: 'Main PIC' },
+  { key: 'SUPPORT', label: 'Support' },
+  { key: 'MEMBER', label: 'Anggota' },
+  { key: 'NO_PIC', label: 'PIC belum diisi' },
+]
+
+// Hanya PM/Producer yang disebut Support saat bukan PIC; jabatan lain adalah anggota tim.
+const SUPPORT_ROLES = ['PROJECT_MANAGER', 'PRODUCER']
+
+/** Peran satu orang di project yang melibatkannya. */
+export function involvementRole(project, user) {
+  if (!project.picId) return 'NO_PIC'
+  if (project.picId === user.id) return 'MAIN'
+  return SUPPORT_ROLES.includes(user.role) ? 'SUPPORT' : 'MEMBER'
+}
+
 export const isPeriod = (s) => /^\d{4}-(0[1-9]|1[0-2])$/.test(s || '')
 
 /** Batas periode; `cutoff` = akhir bulan atau hari ini, mana yang lebih dulu. */
