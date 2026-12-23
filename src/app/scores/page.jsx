@@ -15,6 +15,8 @@ import clsx from 'clsx'
 import * as XLSX from 'xlsx'
 import LoadError from '@/components/LoadError'
 import { projectLabel } from '@/lib/projectLabel'
+import { isInMonth } from '@/lib/projectDates'
+import { todayWIBStr } from '@/lib/holidays'
 
 const KPI_SUMMARY_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF']
 const RATER_ROLES = ['PROJECT_MANAGER', 'PRODUCER', 'STAGE_DESIGNER', 'INTERNSHIP', 'PROJECT_OFFICER', 'PRODUCTION', 'MEMBER']
@@ -96,6 +98,8 @@ function Scores() {
   const [noteSent, setNoteSent] = useState(false)
   const [myProjects, setMyProjects] = useState([])
   const [scoreProjectId, setScoreProjectId] = useState('')
+  const [projectMonth, setProjectMonth] = useState(() => todayWIBStr().slice(0, 7))
+  const [projectsState, setProjectsState] = useState('loading') // loading | ready | error
   const [scoreProject, setScoreProject] = useState(null)
   const [myKpi, setMyKpi] = useState([])
   const [kpiPeriod, setKpiPeriod] = useState(resolveKpiPeriod())
@@ -156,10 +160,12 @@ function Scores() {
     if (session.user.role === 'OWNER') {
       fetch('/api/director-notes').then(r => r.json()).then(setAllNotes)
     }
-    fetch('/api/projects?light=1').then(r => r.json()).then(data => {
+    setProjectsState('loading')
+    fetch('/api/projects?light=1&dates=1').then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() }).then(data => {
       const projects = Array.isArray(data) ? data : []
       setMyProjects(projects.filter(isScorableProject).sort((a, b) => daysFromToday(a) - daysFromToday(b)))
-    })
+      setProjectsState('ready')
+    }).catch(() => setProjectsState('error'))
     if (!KPI_SUMMARY_ROLES.includes(session.user.role)) {
       fetch(`/api/kpi?userId=${session.user.id}`).then(r => r.json()).then(data => {
         setMyKpi(Array.isArray(data) ? data : [])
@@ -252,13 +258,14 @@ function Scores() {
     setAllNotes(list => Array.isArray(list) ? list.filter(n => n.id !== id) : list)
   }
   const teamSorted = sortByHierarchy(data.team || [], t => t.user)
+  const monthProjects = myProjects.filter(p => isInMonth(p, projectMonth))
 
   const exportExcel = () => {
     const wb = XLSX.utils.book_new()
     const period = checkInPeriod || kpiPeriod || resolveKpiPeriod()
 
     // Sheet 1: Ringkasan Akumulasi
-    const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'KPI Bulanan', 'Potongan', 'Gabungan']]
+    const summaryRows = [['Nama', 'Divisi', 'Jabatan', 'Skor Per Project', 'Penilaian Performa', 'Potongan', 'Gabungan']]
     if (data?.team) {
       teamSorted.forEach(({ user, summary }) => {
         summaryRows.push([
@@ -347,13 +354,17 @@ function Scores() {
   }
 
   // Tabs yang tersedia sesuai role
+  const canRateTeam = team.length > 0 || KPI_SUMMARY_ROLES.includes(session.user.role) || RATER_ROLES.includes(session.user.role)
   const tabs = [
     // PM/Producer/Admin/Ops → bisa nilai tim atau per project
-    ...(team.length > 0 || KPI_SUMMARY_ROLES.includes(session.user.role) || RATER_ROLES.includes(session.user.role)
-      ? [{ key: 'nilai-tim', label: 'Nilai Tim', desc: 'Beri & lihat penilaian anggota tim' }]
+    ...(canRateTeam
+      ? [
+          { key: 'nilai-tim', label: 'Nilai Tim', desc: 'Lihat penilaian anggota tim' },
+          { key: 'per-project', label: 'Penilaian Project', desc: 'Nilai tim di project bulan berjalan' },
+        ]
       : []),
     // Satu-satunya tempat mengisi KPI bulanan (diri sendiri dan tim)
-    { key: 'kpi', label: 'KPI Bulanan', desc: 'Isi penilaian diri & KPI tim' },
+    { key: 'kpi', label: 'Penilaian Performa', desc: 'Isi penilaian diri & KPI tim' },
     // Semua (kecuali Owner & Director yang fokus ke penilaian tim) → lihat skor diri
     ...(!['OWNER', 'DIRECTOR'].includes(session.user.role)
       ? [{ key: 'penilaian-saya', label: 'Penilaian Saya', desc: 'Skor, KPI & disiplin saya sendiri' }]
@@ -381,7 +392,7 @@ function Scores() {
                   ? 'Nilai tim di project Anda & pantau kinerja anggota'
                   : KPI_SUMMARY_ROLES.includes(session.user.role)
                   ? 'Ringkasan penilaian seluruh tim'
-                  : 'Penilaian per project & KPI bulanan'}
+                  : 'Penilaian project & performa'}
               </p>
             </div>
             {KPI_SUMMARY_ROLES.includes(session.user.role) && (
@@ -394,13 +405,13 @@ function Scores() {
             )}
           </div>
           {tabs.length > 1 && (
-            <div className="flex gap-1 border-b border-gray-200">
+            <div className="flex gap-1 border-b border-gray-200 overflow-x-auto">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={clsx(
-                    'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
+                    'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap',
                     activeTab === tab.key
                       ? 'border-brand-500 text-brand-600'
                       : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -422,41 +433,9 @@ function Scores() {
           {RATER_ROLES.includes(session.user.role) && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-sm text-emerald-700">
               <span className="font-semibold">Cara memberi penilaian:</span>{' '}
-              Pilih project di bawah → nilai anggota tim yang terlibat (per project). Penilaian KPI bulanan ada di tab "KPI Bulanan".
+              Penilaian per project ada di tab "Penilaian Project". Penilaian bulanan ada di tab "Penilaian Performa".
             </div>
           )}
-
-          <details className="card overflow-hidden">
-            <summary className="px-4 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
-              <div>
-                <p className="text-sm font-semibold text-ink-800">Nilai Per Project / Event</p>
-                <p className="text-xs text-gray-500 mt-0.5">Pilih project → nilai anggota tim yang terlibat. Penilaian bersifat anonim untuk penerima.</p>
-              </div>
-              <span className="text-xs text-gray-400 ml-3 shrink-0">▼</span>
-            </summary>
-            <div className="p-4 pt-2 border-t border-gray-100">
-            {myProjects.length === 0 ? (
-              <p className="text-sm text-gray-400">Belum ada project WIN/DONE yang dapat dinilai.</p>
-            ) : (
-              <>
-                <select className="select" value={scoreProjectId} onChange={e => setScoreProjectId(e.target.value)}>
-                  <option value="">Pilih project...</option>
-                  {myProjects.map(p => (
-                    <option key={p.id} value={p.id}>{projectLabel(p)}</option>
-                  ))}
-                </select>
-                {scoreProject && (
-                  <div className="mt-3">
-                    <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1">
-                      {projectLabel(scoreProject)}
-                    </div>
-                    <ProjectBonusTab project={scoreProject} session={session} />
-                  </div>
-                )}
-              </>
-            )}
-            </div>
-          </details>
 
           {/* Disiplin Harian Tim (admin) */}
           {['OWNER', 'DIRECTOR', 'FINANCE', 'FINANCE_STAFF'].includes(session.user.role) && (
@@ -532,7 +511,7 @@ function Scores() {
             <div className="px-4 pb-4 border-t border-gray-100">
               <p className="text-xs text-gray-500 mt-3 mb-3">
                 "Per Project" = akumulasi dari penilaian di tiap project.
-                "KPI Bulanan" = akumulasi dari penilaian KPI.
+                "Penilaian Performa" = akumulasi dari penilaian performa bulanan.
                 "Gabungan" = rata-rata keduanya.
               </p>
               <div className="sm:hidden space-y-3">
@@ -552,7 +531,7 @@ function Scores() {
                         <span className="text-gray-700 font-medium">{fmt(summary.overall)}</span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-gray-400">Kinerja General (Bulanan)</span>
+                        <span className="text-gray-400">Penilaian Performa</span>
                         <span className="text-gray-700 font-medium">{fmt(summary.kpiOverall)}</span>
                       </div>
                       <div className="col-span-2 flex justify-between gap-2 pt-1 border-t border-gray-100">
@@ -592,7 +571,7 @@ function Scores() {
                         <th key={c.key} className="pb-2 px-2 text-center">{c.label}</th>
                       ))}
                       <th className="pb-2 px-2 text-center">Per Project</th>
-                      <th className="pb-2 px-2 text-center">KPI Bulanan</th>
+                      <th className="pb-2 px-2 text-center">Penilaian Performa</th>
                       <th className="pb-2 px-2 text-center">Potongan</th>
                       <th className="pb-2 pl-2 text-center">Gabungan</th>
                     </tr>
@@ -669,7 +648,7 @@ function Scores() {
               <div className="card p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-2 border-b border-gray-100">
                   <div>
-                    <p className="text-sm font-semibold text-ink-800">Detail KPI Bulanan</p>
+                    <p className="text-sm font-semibold text-ink-800">Detail Penilaian Performa</p>
                     <p className="text-xs text-gray-500">Rincian penilaian KPI per anggota tim</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -819,18 +798,53 @@ function Scores() {
             </div>
           )}
 
-          {/* Empty state: PM/Producer belum punya project */}
-          {RATER_ROLES.includes(session.user.role) && myProjects.length === 0 && team.length === 0 && (
-            <div className="card p-8 text-center text-gray-400 space-y-2">
-              <p className="font-medium">Belum ada yang bisa dinilai</p>
-              <p className="text-xs">Project yang sudah WIN/DONE akan muncul di sini untuk dinilai tim-nya.</p>
-            </div>
-          )}
-
         </div>
         )}
 
-        {/* TAB: KPI BULANAN */}
+        {/* TAB: PENILAIAN PROJECT */}
+        {activeTab === 'per-project' && (
+          <div className="card p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-ink-800">Penilaian Project</p>
+                <p className="text-xs text-gray-500 mt-0.5">Pilih project → nilai anggota tim yang terlibat. Penilaian bersifat anonim untuk penerima.</p>
+              </div>
+              <input type="month" aria-label="Bulan event" className="input w-auto" value={projectMonth}
+                onChange={e => { if (e.target.value) { setProjectMonth(e.target.value); setScoreProjectId('') } }} />
+            </div>
+            {projectsState === 'error' ? (
+              <LoadError what="daftar project" onRetry={() => setReloadKey(k => k + 1)} />
+            ) : projectsState === 'loading' ? (
+              <p className="text-sm text-gray-500">Memuat daftar project...</p>
+            ) : monthProjects.length === 0 ? (
+              <p className="text-sm text-gray-500">Tidak ada project yang bisa dinilai di bulan ini.</p>
+            ) : (
+              <ul className="space-y-2">
+                {monthProjects.map(p => {
+                  const open = scoreProjectId === p.id
+                  return (
+                    <li key={p.id} className="rounded-lg border border-gray-100">
+                      <button type="button" aria-expanded={open} onClick={() => setScoreProjectId(open ? '' : p.id)}
+                        className="w-full flex items-center justify-between gap-3 px-3 py-3 text-left hover:bg-gray-50 transition-colors">
+                        <span className="text-sm font-medium text-ink-800">{projectLabel(p)}</span>
+                        <span className="text-xs text-gray-400 shrink-0">{open ? '▲' : '▼'}</span>
+                      </button>
+                      {open && (
+                        <div className="px-3 pb-3 pt-3 border-t border-gray-100">
+                          {scoreProject?.id === p.id
+                            ? <ProjectBonusTab key={p.id} project={scoreProject} session={session} />
+                            : <p className="text-sm text-gray-500">Memuat...</p>}
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {/* TAB: PENILAIAN PERFORMA */}
         {activeTab === 'kpi' && (
           teamState === 'error' ? (
             <div className="card"><LoadError what="daftar tim" onRetry={() => setReloadKey(k => k + 1)} /></div>
@@ -883,7 +897,7 @@ function Scores() {
             <div className="card p-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
-                  <p className="text-sm font-semibold text-ink-800">KPI Bulanan Saya</p>
+                  <p className="text-sm font-semibold text-ink-800">Penilaian Performa Saya</p>
                   <p className="text-xs text-gray-500 mt-0.5">Perbandingan penilaian diri & atasan per kriteria</p>
                 </div>
                 <input

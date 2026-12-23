@@ -27,3 +27,19 @@ export async function fillEmptyProjectDates(db) {
   }
   return projects.length
 }
+
+/**
+ * Apakah project punya jadwal di bulan 'YYYY-MM' (WIB). Jadwal multi-tanggal dicek satu per satu,
+ * supaya bulan jeda di antara dua jadwal tidak ikut. Project tanpa tanggal selalu false.
+ */
+export function isInMonth(project, month) {
+  const monthOf = d => new Date(new Date(d).getTime() + 7 * 3600000).toISOString().slice(0, 7)
+  const spans = project.projectDates?.length ? project.projectDates : [project]
+  return spans.some(s => {
+    const from = s.startDate || s.endDate
+    if (!from) return false
+    const start = monthOf(from)
+    const end = monthOf(s.endDate || from)
+    return start <= month && month <= (end < start ? start : end)
+  })
+}
