@@ -54,25 +54,43 @@ export function eveningStatus(rec, eventDay = false) {
   return 'early'
 }
 
+// Batas sudah lewat? Jam dihitung dari 00:00 WIB tanggal itu; batasnya inklusif sampai menit tersebut.
+const isPast = (ymd, deadlineHourWIB, now) =>
+  new Date(now).getTime() >= Date.parse(`${ymd}T00:00:00+07:00`) + deadlineHourWIB * 3600000 + 60000
+
 /**
- * Ringkas satu user untuk daftar hari kerja.
+ * Ringkas satu user untuk daftar hari kerja. Hari yang batas waktunya belum lewat dan belum
+ * diisi tidak dihitung dulu, jadi jumlah hari pagi dan sore bisa berbeda.
  * @param {string[]} workDays  tanggal YYYY-MM-DD yang dinilai
  * @param {object[]} records   DailyCheckIn milik user tsb
  * @param {Map}      eventDays tanggal event/syuting user tsb (loadEventDays)
  * @param {Set}      absences  tanggal cuti/ganti hari user tsb (loadAbsences): tidak dihitung sama sekali
  */
-export function summarizeCheckins(allWorkDays, records, eventDays, absences) {
+export function summarizeCheckins(allWorkDays, records, eventDays, absences, now = new Date()) {
   const workDays = allWorkDays.filter(d => !absences?.has(d))
-  const allAway = !workDays.length && allWorkDays.length > 0 // cuti sepanjang periode: tidak ada yang dinilai, jangan jadi 0
   const byDate = Object.fromEntries(records.map(r => [r.date, r]))
-  const total = workDays.length || 1
-  const tally = statusFn => {
+  const tally = (statusFn, deadlineOf) => {
     const c = { onTime: 0, late: 0, excused: 0, early: 0, missed: 0 }
-    for (const wd of workDays) c[statusFn(byDate[wd], wd)]++
+    let counted = 0
+    for (const wd of workDays) {
+      const status = statusFn(byDate[wd], wd)
+      if ((status === 'missed' || status === 'early') && !isPast(wd, deadlineOf(wd), now)) continue
+      c[status]++
+      counted++
+    }
     const points = Object.entries(c).reduce((s, [k, n]) => s + DAY_POINTS[k] * n, 0)
-    return { ...c, score: allAway ? 100 : Math.round(points / total) }
+    // Tidak ada yang bisa dinilai (cuti sepanjang periode, atau hari pertama belum jatuh tempo): jangan jadi 0
+    const nothingYet = !counted && allWorkDays.length > 0
+    return { ...c, score: nothingYet ? 100 : Math.round(points / (counted || 1)) }
   }
-  return { morning: tally(rec => morningStatus(rec)), evening: tally((rec, wd) => eveningStatus(rec, !!eventDays?.has(wd))), totalDays: total }
+  return {
+    morning: tally(rec => morningStatus(rec), () => MORNING_DEADLINE_HOUR_WIB),
+    evening: tally(
+      (rec, wd) => eveningStatus(rec, !!eventDays?.has(wd)),
+      wd => (eventDays?.has(wd) ? 24 + EVENT_GRACE_HOUR_WIB : EVENING_DEADLINE_HOUR_WIB),
+    ),
+    totalDays: workDays.length || 1,
+  }
 }
 
 /**
