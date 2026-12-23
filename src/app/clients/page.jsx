@@ -47,6 +47,8 @@ const COLUMNS = [
 const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_auto_1rem] md:grid-cols-[minmax(0,1fr)_5rem_5rem_8rem_8rem_1rem] items-center gap-3 px-4'
 const ROW_GRID_NO_REVENUE = 'grid grid-cols-[minmax(0,1fr)_1rem] md:grid-cols-[minmax(0,1fr)_5rem_5rem_8rem_1rem] items-center gap-3 px-4'
 
+const SHARE_COLORS = ['bg-brand-900', 'bg-brand-500', 'bg-brand-300', 'bg-brand-100']
+
 const REVENUE_SORT = { key: 'totalRevenue', dir: 'desc' }
 const LATEST_SORT = { key: 'lastDate', dir: 'desc' }
 
@@ -168,7 +170,8 @@ export default function ClientsPage() {
   // Summary stats
   const totalRevenue = clients.reduce((s, c) => s + (c.totalRevenue || 0), 0)
   const repeatClients = clients.filter(c => c.repeatOrder).length
-  const earningClients = clients.filter(c => c.totalRevenue > 0).length
+  const dealClients = clients.filter(c => c.wonProjects > 0).length
+  const shares = showRevenue ? revenueShares(clients, totalRevenue) : []
 
   if (!allowed) return null
 
@@ -176,24 +179,42 @@ export default function ClientsPage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="max-w-screen-xl mx-auto px-4 py-6">
-        <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="flex items-center justify-between gap-3 mb-4">
           <h1 className="text-2xl font-bold text-gray-900">Client Database</h1>
-          <button onClick={openAdd} className="btn-primary whitespace-nowrap">+ Tambah Klien</button>
+          <button onClick={openAdd} aria-label="Tambah Klien" className="btn-primary whitespace-nowrap">+ <span className="hidden sm:inline">Tambah </span>Klien</button>
         </div>
 
-        <dl className="flex flex-wrap gap-x-10 gap-y-3 mb-5">
-          {[
-            { label: 'Total klien', value: clients.length },
-            showRevenue && { label: 'Total revenue', value: fmtRp(totalRevenue) },
-            { label: 'Repeat order', value: repeatClients },
-            showRevenue && { label: 'Rata-rata per klien aktif', value: earningClients ? fmtRp(totalRevenue / earningClients) : '–' },
-          ].filter(Boolean).map(s => (
-            <div key={s.label}>
-              <dt className="text-xs text-gray-500">{s.label}</dt>
-              <dd className="text-xl font-bold text-gray-900 tabular-nums">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        {!loading && (
+          <section aria-label="Ringkasan klien" className="card p-4 mb-4 max-w-xl">
+            {showRevenue && (
+              <div className="mb-3 pb-3 border-b border-gray-100">
+                <p className="text-xs text-gray-500">Total revenue</p>
+                <p className="text-4xl font-extrabold tracking-tight text-gray-900 tabular-nums">{fmtRp(totalRevenue)}</p>
+                {shares.length > 0 && (
+                  <>
+                    <div aria-hidden="true" className="flex gap-0.5 h-3 mt-2 mb-3 rounded-full overflow-hidden">
+                      {shares.map(s => <span key={s.key} className={s.color} style={{ flexGrow: s.value, flexBasis: 0 }} />)}
+                    </div>
+                    <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-gray-900">
+                      {shares.map(s => (
+                        <li key={s.key} className="flex items-center gap-1.5 min-w-0">
+                          <span aria-hidden="true" className={`w-2 h-2 shrink-0 rounded-sm ${s.color}`} />
+                          <span className="truncate" title={s.name}>{s.name}</span>
+                          <span className="ml-auto font-bold tabular-nums">{s.percent ? `${s.percent}%` : '<1%'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+            <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+              {[[clients.length, 'klien'], [dealClients, 'sudah deal'], [repeatClients, 'repeat order']].map(([n, label]) => (
+                <span key={label}><b className="text-sm text-gray-900 tabular-nums">{n}</b> {label}</span>
+              ))}
+            </p>
+          </section>
+        )}
 
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <input aria-label="Cari klien" className="input w-full sm:w-80" placeholder="Cari nama klien, industri, PIC…" value={q} onChange={e => setQ(e.target.value)} />
@@ -458,6 +479,22 @@ export default function ClientsPage() {
       )}
     </div>
   )
+}
+
+// Porsi revenue: 3 klien terbesar, sisanya digabung. Persen dibulatkan dengan
+// sisa terbesar supaya jumlahnya tetap 100.
+function revenueShares(clients, total) {
+  const earning = clients.filter(c => c.totalRevenue > 0).sort((a, b) => b.totalRevenue - a.totalRevenue)
+  const parts = earning.slice(0, 3).map((c, i) => ({ key: c.id, name: c.name, value: c.totalRevenue, color: SHARE_COLORS[i] }))
+  const rest = earning.slice(3)
+  if (rest.length) {
+    parts.push({ key: 'rest', name: `${rest.length} klien lain`, value: rest.reduce((s, c) => s + c.totalRevenue, 0), color: SHARE_COLORS[3] })
+  }
+  const exact = parts.map(p => (p.value / total) * 100)
+  const percent = exact.map(Math.floor)
+  const leftover = parts.length ? 100 - percent.reduce((s, n) => s + n, 0) : 0
+  exact.map((n, i) => [n - percent[i], i]).sort((a, b) => b[0] - a[0]).slice(0, leftover).forEach(([, i]) => percent[i]++)
+  return parts.map((p, i) => ({ ...p, percent: percent[i] }))
 }
 
 function Dash() {
