@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { canScoreProject, canScoreProjectMember, canViewAllScores } from '@/lib/rbac'
+import { canScoreProject, canScoreProjectMember, canScoreCriterion, canViewAllScores } from '@/lib/rbac'
 import { NextResponse } from 'next/server'
 
 export async function GET(req, { params }) {
@@ -48,6 +48,10 @@ export async function POST(req, { params }) {
 
   if (!canScoreProjectMember(session.user, target, project)) {
     return NextResponse.json({ error: 'Anda tidak berhak menilai anggota ini' }, { status: 403 })
+  }
+
+  if (!body.items.every(item => canScoreCriterion(session.user, item.criteria))) {
+    return NextResponse.json({ error: 'Anda tidak berhak mengisi kriteria ini' }, { status: 403 })
   }
 
   const results = await Promise.all(body.items.map(item =>
