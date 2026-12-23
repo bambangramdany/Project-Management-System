@@ -15,6 +15,7 @@ export default function ProjectBonusTab({ project, session, onSaved }) {
   const [editing, setEditing] = useState({})
   const [confirming, setConfirming] = useState(null)
   const [saved, setSaved] = useState({})
+  const [noteOpen, setNoteOpen] = useState({})
 
   const members = [
     ...(project.pic ? [project.pic] : []),
@@ -56,6 +57,15 @@ export default function ProjectBonusTab({ project, session, onSaved }) {
   if (loading) return <p className="text-sm text-gray-500">Memuat...</p>
   if (members.length === 0) return <p className="text-sm text-gray-500">Tidak ada anggota tim yang bisa Anda nilai pada project ini.</p>
 
+  const setDraft = (userId, key, patch) =>
+    setDrafts(d => ({ ...d, [userId]: { ...d[userId], [key]: { ...d[userId]?.[key], ...patch } } }))
+
+  // Minimal satu nilai terisi, dan setiap catatan harus punya nilai (catatan tanpa nilai tidak tersimpan)
+  const canSave = (member) => {
+    const items = criteriaFor(member).map(c => drafts[member.id]?.[c.key] || {})
+    return items.some(i => i.score > 0) && items.every(i => i.score > 0 || !i.comment?.trim())
+  }
+
   const handleSave = async (userId) => {
     setSaving(userId)
     const member = members.find(m => m.id === userId)
@@ -63,7 +73,7 @@ export default function ProjectBonusTab({ project, session, onSaved }) {
       criteria: c.key,
       score: drafts[userId]?.[c.key]?.score || 0,
       comment: drafts[userId]?.[c.key]?.comment || '',
-    }))
+    })).filter(i => i.score > 0)
     const res = await fetch(`/api/projects/${project.id}/scores`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -102,30 +112,55 @@ export default function ProjectBonusTab({ project, session, onSaved }) {
               ) : !editing[m.id] ? (
                 <button
                   onClick={() => handleSave(m.id)}
-                  disabled={saving === m.id}
+                  disabled={saving === m.id || !canSave(m)}
                   className="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50"
                 >
                   {saving === m.id ? 'Menyimpan...' : 'Simpan'}
                 </button>
               ) : null}
             </div>
-            <div className="grid sm:grid-cols-3 gap-3">
+            <div className="divide-y divide-gray-100 border-t border-gray-100">
               {criteriaFor(m).map(c => {
-                const filled = (drafts[m.id]?.[c.key]?.score || 0) > 0
+                const val = drafts[m.id]?.[c.key]?.score || 0
+                const note = drafts[m.id]?.[c.key]?.comment || ''
+                const noteKey = `${m.id}:${c.key}`
+                const open = !!noteOpen[noteKey]
                 return (
-                  <div key={c.key}>
-                    <p className="text-xs text-gray-500 mb-1">{c.label}</p>
-                    <select
-                      value={drafts[m.id]?.[c.key]?.score || 0}
-                      disabled={locked}
-                      onChange={e => setDrafts(d => ({ ...d, [m.id]: { ...d[m.id], [c.key]: { ...d[m.id]?.[c.key], score: Number(e.target.value) } } }))}
-                      className={`w-full text-sm border rounded-lg px-2 py-1.5 ${locked ? 'border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed' : filled ? 'border-green-200 bg-green-50' : 'border-amber-300 bg-amber-50'}`}
-                    >
-                      <option value={0}>- Pilih -</option>
-                      {Object.entries(KPI_SCORE_LABEL).map(([val, label]) => (
-                        <option key={val} value={val}>{val} - {label}</option>
-                      ))}
-                    </select>
+                  <div key={c.key} className="py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex min-w-[200px] flex-1 flex-col gap-1">
+                        <p className="text-sm font-semibold text-ink-800">{c.label}</p>
+                        {(!locked || note) && (
+                          <button type="button" aria-expanded={open}
+                            onClick={() => setNoteOpen(n => ({ ...n, [noteKey]: !open }))}
+                            className="min-h-[24px] self-start text-[13px] font-semibold text-brand-500 underline underline-offset-4 hover:text-ink-800">
+                            {open ? 'Tutup catatan' : note ? 'Lihat catatan' : 'Tambah catatan'}
+                          </button>
+                        )}
+                      </div>
+                      <div role="group" aria-label={`Nilai untuk ${c.label}`} className="grid min-w-0 max-w-full flex-[1_1_288px] sm:flex-[0_1_430px] grid-cols-5 gap-1.5">
+                        {[1, 2, 3, 4, 5].map(n => {
+                          const on = val === n
+                          return (
+                            <button key={n} type="button" disabled={locked} aria-pressed={on}
+                              aria-label={`Nilai ${n}, ${KPI_SCORE_LABEL[n]}`}
+                              onClick={() => setDraft(m.id, c.key, { score: n })}
+                              className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[10px] border px-0.5 py-2 transition-colors disabled:cursor-not-allowed ${on ? 'border-brand bg-brand text-white' : 'border-brand-200 bg-white text-ink-700 enabled:hover:bg-brand-100 disabled:opacity-50'}`}>
+                              <span className="text-base font-extrabold leading-none">{n}</span>
+                              <span className="text-xs font-medium leading-tight">{KPI_SCORE_LABEL[n]}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                    {open && (
+                      <textarea className="input mt-2 w-full text-sm" rows={2} aria-label={`Catatan untuk ${c.label}`}
+                        placeholder="Tulis catatan..." readOnly={locked} value={note}
+                        onChange={e => setDraft(m.id, c.key, { comment: e.target.value })} />
+                    )}
+                    {!locked && note.trim() && val === 0 && (
+                      <p className="mt-1 text-xs text-amber-700">Pilih nilai 1–5 supaya catatan ini tersimpan.</p>
+                    )}
                   </div>
                 )
               })}
@@ -140,7 +175,7 @@ export default function ProjectBonusTab({ project, session, onSaved }) {
                     <span className="text-xs text-gray-500">Simpan perubahan penilaian?</span>
                     <button
                       onClick={() => handleSave(m.id)}
-                      disabled={saving === m.id}
+                      disabled={saving === m.id || !canSave(m)}
                       className="text-xs px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50"
                     >
                       {saving === m.id ? 'Menyimpan...' : 'Ya, Simpan'}
