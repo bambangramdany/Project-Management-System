@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { PROJECT_SCORE_CRITERIA, KPI_BY_ROLE, resolveKpiPeriod, isScoredKpi, isScorableProject } from '@/lib/constants'
 import { sortByHierarchy } from '@/lib/teamGroups'
-import { canScoreKpi, seesAllDivisi } from '@/lib/rbac'
+import { canScoreKpi, canScoreProject, seesAllDivisi } from '@/lib/rbac'
 import ScoreObligationNotice from '@/components/ScoreObligationNotice'
 import ProjectScoreBoard from '@/components/ProjectScoreBoard'
 import KpiCriteriaEditor from '@/components/KpiCriteriaEditor'
@@ -270,9 +270,11 @@ function Scores() {
   const summaryReady = isLoadedPeriod || otherSummary?.period === summaryPeriod
   const teamSorted = sortByHierarchy((isLoadedPeriod ? data.team : summaryReady && otherSummary.team) || [], t => t.user)
   // Hanya project divisi sendiri, plus project lintas divisi yang menugaskan dia (tim-nya tetap harus dinilai)
+  // atau, untuk direktur, yang melibatkan PM/supervisor divisinya
   const monthProjects = myProjects.filter(p => endsInMonth(p, projectMonth) && (
     seesAllDivisi(session.user) || p.division === session.user.divisi ||
-    p.pic?.id === session.user.id || p.members?.some(m => m.user?.id === session.user.id)
+    p.pic?.id === session.user.id || p.members?.some(m => m.user?.id === session.user.id) ||
+    (session.user.role === 'DIRECTOR' && canScoreProject(session.user, p))
   ))
 
   const markRated = (projectId, userId) => setMyProjects(list => list.map(p =>
