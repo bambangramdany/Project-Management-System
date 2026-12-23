@@ -132,12 +132,17 @@ export async function GET(req) {
 
   // Rata-rata KPI memuat nilai atasan, jadi ikut tertutup untuk diri sendiri (lib/kpiLock)
   let kpiLocked = false
+  let selfProgress = []
   if (targetUserId === session.user.id) {
     const scored = await prisma.kpiAssessment.findMany({
       where: { userId: targetUserId, evaluatorId: { not: targetUserId }, period: { in: periods } },
       select: { period: true },
     })
-    kpiLocked = Object.keys(await selfAssessmentStatus(session.user, scored.map(a => a.period))).length > 0
+    const status = await selfAssessmentStatus(session.user, scored.map(a => a.period))
+    selfProgress = Object.entries(status)
+      .map(([p, { missing, total }]) => ({ period: p, filled: total - missing, total }))
+      .sort((a, b) => a.period.localeCompare(b.period))
+    kpiLocked = selfProgress.length > 0
     if (kpiLocked) kpiScore = null
   }
 
@@ -177,7 +182,7 @@ export async function GET(req) {
     }
   }
   // Tanpa KPI, skor akhir akan menyesatkan
-  const finalScore = !kpiLocked && totalWeight > 0 ? weightedSum / totalWeight : null
+  const finalScore = kpiScore != null && totalWeight > 0 ? weightedSum / totalWeight : null
 
   // Collect HRD notes
   const notes = hrdEvals.flatMap(e => [e.attitudeNotes, e.skillNotes, e.skillActivities ? `Skill activities: ${e.skillActivities}` : null].filter(Boolean))
@@ -189,6 +194,7 @@ export async function GET(req) {
     periodLabel: periodLabel(period, type),
     finalScore,
     kpiLocked,
+    selfProgress,
     weights,
     components,
     notes,
