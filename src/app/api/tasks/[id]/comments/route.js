@@ -43,12 +43,16 @@ export async function GET(req, { params }) {
   return NextResponse.json(comments)
 }
 
-// Kirim ke lonceng (+ WA bila ada nomor) dan push HP. Link membuka panel komentar
-// tepat di komentarnya, di Tugas Saya atau halaman project (lib/commentLink).
-async function notifyComment(targets, authorName, content) {
-  const message = `${authorName}: ${content.slice(0, 200)}`
+// WA hanya untuk komentar dari direksi dan manajemen; balasan staf tidak perlu dikirim ke WA.
+const WA_AUTHOR_ROLES = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER']
+
+// Kirim ke lonceng dan push HP (+ WA bila penulisnya direksi/manajemen dan penerima punya nomor).
+// Link membuka panel komentar tepat di komentarnya, di Tugas Saya atau halaman project (lib/commentLink).
+async function notifyComment(targets, author, content) {
+  const message = `${author.name}: ${content.slice(0, 200)}`
+  const whatsapp = WA_AUTHOR_ROLES.includes(author.role)
   for (const [userId, t] of targets) {
-    await notifyUser({ userId, type: t.type, title: t.title, message, link: t.link })
+    await notifyUser({ userId, type: t.type, title: t.title, message, link: t.link, whatsapp })
     try {
       await sendPushToUsers([userId], { title: t.title, body: message, url: t.link, tag: t.tag })
     } catch (e) {
@@ -84,7 +88,7 @@ export async function POST(req, { params }) {
       if (uid === me || targets.has(uid)) continue
       targets.set(uid, { type: 'TASK_COMMENT_REPLY', title: `Balasan di tugas "${pa.task.title}"`, link, tag })
     }
-    await notifyComment(targets, session.user.name, content)
+    await notifyComment(targets, session.user, content)
     return NextResponse.json(comment)
   }
 
@@ -130,7 +134,7 @@ export async function POST(req, { params }) {
     if (uid === me || targets.has(uid)) continue
     targets.set(uid, { type: 'TASK_COMMENT_REPLY', title: `Balasan di task "${task.title}"`, link: linkFor(uid), tag })
   }
-  await notifyComment(targets, session.user.name, content)
+  await notifyComment(targets, session.user, content)
 
   return NextResponse.json(comment)
 }
