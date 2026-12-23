@@ -34,9 +34,10 @@ function getUsersPromise(me) {
       select: { id: true, name: true, jobTitle: true, role: true, divisi: true },
     })
   }
+  // Wulan (PM Event): semua anggota divisinya, tidak hanya yang satu project.
   if (me.email === CROSS_TEAM_PM_EMAIL) {
     return prisma.user.findMany({
-      where: { role: { notIn: ['OWNER', 'DIRECTOR'] }, id: { not: me.id }, email: { notIn: HIDDEN_EMAILS } },
+      where: { divisi: me.divisi, role: { notIn: ['OWNER', 'DIRECTOR'] }, id: { not: me.id }, email: { notIn: HIDDEN_EMAILS } },
       select: { id: true, name: true, jobTitle: true, role: true, divisi: true },
     })
   }
