@@ -1,6 +1,7 @@
 'use client'
 // Gambar poster "CALENDAR OF EVENT" ke <canvas> → PNG (tanpa library tambahan).
 import { MONTHS_ID, divStyle, eventTitle, PROSPECT_STYLE } from '@/lib/eventCalendar'
+import { calendarHoliday, isRedDate } from '@/lib/holidays'
 
 const DAYS_EN = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
 const FONT = '"Inter", "Segoe UI", Arial, sans-serif'
@@ -74,7 +75,7 @@ export async function renderCalendarPng({ year, month, weeks, prospectMonth = []
   let y = HEAD
   ctx.fillStyle = '#f3f4f6'; ctx.fillRect(M, y, W - 2 * M, DAYHEAD)
   ctx.font = `700 24px ${FONT}`; ctx.textAlign = 'center'
-  DAYS_EN.forEach((d, i) => { ctx.fillStyle = i === 0 ? '#dc2626' : '#374151'; ctx.fillText(d, M + colW * i + colW / 2, y + 37) })
+  DAYS_EN.forEach((d, i) => { ctx.fillStyle = i === 0 || i === 6 ? '#dc2626' : '#374151'; ctx.fillText(d, M + colW * i + colW / 2, y + 37) })
   ctx.textAlign = 'left'; y += DAYHEAD
 
   weeks.forEach((w, wi) => {
@@ -85,8 +86,12 @@ export async function renderCalendarPng({ year, month, weeks, prospectMonth = []
       ctx.fillStyle = d.inMonth ? '#ffffff' : '#f9fafb'; ctx.fillRect(x, y, colW, h)
       ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 2; ctx.strokeRect(x, y, colW, h)
       ctx.font = `700 30px ${FONT}`
-      ctx.fillStyle = !d.inMonth ? '#d1d5db' : i === 0 ? '#dc2626' : '#111827'
+      ctx.fillStyle = !d.inMonth ? '#d1d5db' : isRedDate(d.ymd) ? '#dc2626' : '#111827'
       ctx.fillText(String(d.day), x + 14, y + 36)
+      if (d.inMonth && calendarHoliday(d.ymd)) {
+        ctx.font = `600 19px ${FONT}`; ctx.fillStyle = '#dc2626'
+        ctx.fillText(wrap(ctx, calendarHoliday(d.ymd), colW - 74, 1)[0] || '', x + 60, y + 35)
+      }
     })
     // bar acara
     for (const b of w.bars) {

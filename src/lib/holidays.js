@@ -90,6 +90,22 @@ export function holidayName(ymd) {
   return LIBUR_NASIONAL[ymd] || (CUTI_BERSAMA_LIBUR ? CUTI_BERSAMA[ymd] : null) || null
 }
 
+// ── Tampilan kalender ──
+// Beda dengan holidayName: tanggal yang sudah lewat pun mengikuti HRD, karena ini hanya tampilan.
+
+/** Nama libur untuk ditulis di kalender, atau null. */
+export function calendarHoliday(ymd) {
+  if (!ymd) return null
+  if (hrdYears.has(ymd.slice(0, 4))) return hrdNames.get(ymd) || null
+  return LIBUR_NASIONAL[ymd] || CUTI_BERSAMA[ymd] || null
+}
+
+/** true bila tanggal ditulis merah: Sabtu, Minggu, atau hari libur. */
+export function isRedDate(ymd) {
+  const dow = new Date(ymd + 'T00:00:00Z').getUTCDay()
+  return dow === 0 || dow === 6 || !!calendarHoliday(ymd)
+}
+
 /** true bila YYYY-MM-DD adalah hari kerja: Senin–Jumat dan bukan hari libur. */
 export function isWorkDay(ymd) {
   if (!ymd) return false

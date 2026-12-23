@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import clsx from 'clsx'
 import { MONTHS_ID, DAYS_ID, divStyle, daySpan, eventTitle, monthGrid } from '@/lib/eventCalendar'
+import { calendarHoliday, isRedDate } from '@/lib/holidays'
+import MonthHolidays from './MonthHolidays'
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500'
 
@@ -128,7 +130,7 @@ export function MonthView({ weeks, today, busy, onProspect, fitKey }) {
   return (
     <div className="border-t border-gray-200" aria-busy={busy}>
       <div className="grid grid-cols-7 border-b border-gray-200">
-        {DAYS_ID.map((d, i) => <div key={d} className={clsx('px-2.5 py-2 text-[13px] font-semibold', i === 0 ? 'text-red-700' : 'text-gray-600')}>{d}</div>)}
+        {DAYS_ID.map((d, i) => <div key={d} className={clsx('px-2.5 py-2 text-[13px] font-semibold', i === 0 || i === 6 ? 'text-red-700' : 'text-gray-600')}>{d}</div>)}
       </div>
       <div ref={ref} className="flex flex-col" style={{ minHeight: fit > 0 ? fit : undefined }}>
         {weeks.map(w => (
@@ -137,13 +139,16 @@ export function MonthView({ weeks, today, busy, onProspect, fitKey }) {
               {w.days.map(d => <div key={d.ymd} className={clsx('border-r border-gray-100 last:border-r-0', d.ymd === today ? 'bg-brand-50' : !d.inMonth && 'bg-gray-50')} />)}
             </div>
             <div className="relative grid h-[34px] grid-cols-7">
-              {w.days.map((d, i) => (
-                <div key={d.ymd} className="px-1.5 pt-1.5">
+              {w.days.map(d => (
+                <div key={d.ymd} className="flex min-w-0 items-center gap-1 px-1.5 pt-1.5">
                   <span aria-current={d.ymd === today ? 'date' : undefined}
-                    className={clsx('inline-flex h-6 items-center justify-center rounded-full px-1 text-[13px] tabular-nums',
-                      d.ymd === today ? 'min-w-[1.5rem] bg-brand-600 font-bold text-white' : !d.inMonth ? 'text-gray-500' : clsx('font-semibold', i === 0 ? 'text-red-700' : 'text-gray-900'))}>
+                    className={clsx('inline-flex h-6 shrink-0 items-center justify-center rounded-full px-1 text-[13px] tabular-nums',
+                      d.ymd === today ? clsx('min-w-[1.5rem] font-bold text-white', isRedDate(d.ymd) ? 'bg-red-700' : 'bg-brand-600') : !d.inMonth ? 'text-gray-500' : clsx('font-semibold', isRedDate(d.ymd) ? 'text-red-700' : 'text-gray-900'))}>
                     {d.day}
                   </span>
+                  {d.inMonth && calendarHoliday(d.ymd) && (
+                    <span title={calendarHoliday(d.ymd)} className="min-w-0 truncate text-[11px] font-medium text-red-700">{calendarHoliday(d.ymd)}</span>
+                  )}
                 </div>
               ))}
             </div>
@@ -199,15 +204,15 @@ export function YearView({ year, events, prospectMonth, today, busy, onPickMonth
               <span className="truncate text-[13px] text-gray-500" title={mo.prospects.map(p => `Potensi: ${p.clientName}, ${p.projectName}`).join('\n') || undefined}>{count}</span>
             </span>
             <span className="mt-1 grid w-full grid-cols-7 text-center text-[11px] text-gray-500">
-              {DAYS_ID.map((d, i) => <span key={d} className={i === 0 ? 'text-red-700' : undefined}>{d[0]}</span>)}
+              {DAYS_ID.map((d, i) => <span key={d} className={i === 0 || i === 6 ? 'text-red-700' : undefined}>{d[0]}</span>)}
             </span>
             <span className="grid w-full grid-cols-7">
               {mo.days.map((d, i) => {
                 if (!d.inMonth) return <span key={d.ymd} />
                 const on = mo.list.filter(e => e.start <= d.ymd && e.end >= d.ymd)
                 return (
-                  <span key={d.ymd} title={on.map(e => `${e.clientName ? `${e.clientName}: ` : ''}${eventTitle(e)}`).join('\n') || undefined} className="flex min-h-[34px] flex-col items-center sm:min-h-[27px]">
-                    <span className={clsx('rounded px-1 text-[13px] leading-[18px] tabular-nums sm:text-xs sm:leading-4', d.ymd === today ? 'bg-brand-600 font-bold text-white' : i % 7 === 0 ? 'text-red-700' : 'text-gray-900')}>{d.day}</span>
+                  <span key={d.ymd} title={[calendarHoliday(d.ymd), ...on.map(e => `${e.clientName ? `${e.clientName}: ` : ''}${eventTitle(e)}`)].filter(Boolean).join('\n') || undefined} className="flex min-h-[34px] flex-col items-center sm:min-h-[27px]">
+                    <span className={clsx('rounded px-1 text-[13px] leading-[18px] tabular-nums sm:text-xs sm:leading-4', d.ymd === today ? clsx('font-bold text-white', isRedDate(d.ymd) ? 'bg-red-700' : 'bg-brand-600') : isRedDate(d.ymd) ? 'text-red-700' : 'text-gray-900')}>{d.day}</span>
                     <span className="mt-px flex w-full flex-col gap-px">
                       {marksOn(on).map(e => (
                         <span key={e.id} className="block" style={{ borderTop: `3px ${{ won: 'solid', pitching: 'dashed', prospect: 'dotted' }[kindOf(e)]} ${divStyle(e.division).fill}` }} />
@@ -245,16 +250,16 @@ export function MobileStrip({ grid, events, today }) {
   return (
     <div className="border-t border-gray-200 px-2 py-2.5">
       <div className="grid grid-cols-7 text-center text-xs font-medium text-gray-500">
-        {DAYS_ID.map((d, i) => <span key={d} className={i === 0 ? 'text-red-700' : undefined}>{d}</span>)}
+        {DAYS_ID.map((d, i) => <span key={d} className={i === 0 || i === 6 ? 'text-red-700' : undefined}>{d}</span>)}
       </div>
       <div className="mt-1 grid grid-cols-7 text-center">
-        {days.map((d, i) => {
+        {days.map(d => {
           if (!d.inMonth) return <span key={d.ymd} />
           const on = events.filter(e => e.start <= d.ymd && e.end >= d.ymd)
           const inner = (
             <>
               <span className={clsx('mx-auto flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums',
-                d.ymd === today ? 'bg-brand-600 font-bold text-white' : clsx(i % 7 === 0 ? 'text-red-700' : 'text-gray-900', on.length > 0 && 'font-bold'))}>{d.day}</span>
+                d.ymd === today ? clsx('font-bold text-white', isRedDate(d.ymd) ? 'bg-red-700' : 'bg-brand-600') : clsx(isRedDate(d.ymd) ? 'text-red-700' : 'text-gray-900', on.length > 0 && 'font-bold'))}>{d.day}</span>
               <span className="mt-0.5 flex h-1.5 justify-center gap-0.5">
                 {marksOn(on).map(e => {
                   const c = divStyle(e.division).fill
@@ -268,6 +273,7 @@ export function MobileStrip({ grid, events, today }) {
             : <span key={d.ymd} className="flex min-h-[44px] flex-col">{inner}</span>
         })}
       </div>
+      <MonthHolidays days={days} className="mt-1.5 space-y-0.5 px-2" />
     </div>
   )
 }
@@ -284,7 +290,7 @@ export function MobileAgenda({ grid, events, today, onProspect }) {
       <section key={k} id={`agenda-${k}`} className={clsx('grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 border-t border-gray-200 px-4 py-3', k === today && 'bg-brand-50')} style={{ scrollMarginTop: 'calc(env(safe-area-inset-top) + 3.5rem)' }}>
         <h2 className="pt-0.5">
           <span className="block text-xl font-extrabold leading-6 tabular-nums text-ink">{+k.slice(8)}</span>
-          <span className={clsx('block text-[13px] leading-5', dow === 0 ? 'text-red-700' : 'text-gray-500')}>{DAYS_ID[dow]}</span>
+          <span className={clsx('block text-[13px] leading-5', isRedDate(k) ? 'text-red-700' : 'text-gray-500')}>{DAYS_ID[dow]}</span>
         </h2>
         {list.length === 0
           ? <p className="self-center text-sm text-gray-600">{events.some(e => e.start <= k && e.end >= k) ? 'Hari ini, tidak ada acara baru mulai.' : 'Hari ini, tidak ada acara.'}</p>

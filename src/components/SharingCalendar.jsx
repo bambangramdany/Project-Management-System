@@ -3,12 +3,16 @@ import { useCallback, useEffect, useState } from 'react'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { STATUS_LABEL, STATUS_COLOR } from '@/components/SharingSessionCard'
 import { monthGrid, addDaysYmd, MONTHS_ID, DAYS_ID } from '@/lib/eventCalendar'
+import { calendarHoliday, isRedDate } from '@/lib/holidays'
+import MonthHolidays from './MonthHolidays'
 
 // Tanggal jadwal disimpan sebagai tanggal saja (00:00 UTC)
 const ymdOfSession = s => s.scheduledDate.slice(0, 10)
 const todayYmd = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
 const longDate = ymd => new Date(ymd + 'T00:00:00Z').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const firstName = name => (name || '').split(' ')[0]
+const offNote = ymd => calendarHoliday(ymd) || (isRedDate(ymd) ? 'akhir pekan' : null)
+const dayColor = (day, today) => !day.inMonth ? 'text-gray-300' : isRedDate(day.ymd) ? `text-red-700 ${day.ymd === today ? 'font-bold underline' : ''}` : day.ymd === today ? 'font-bold text-brand-700' : 'text-gray-600'
 
 // Urutan giliran: belum pernah presentasi dulu, lalu yang paling lama
 function rotation(users, sessions) {
@@ -70,6 +74,7 @@ function SessionForm({ initial, users, onClose, onSaved }) {
       <label className="block text-xs text-gray-500">Tanggal
         <input type="date" className="input w-full text-sm mt-1" value={f.scheduledDate} onChange={e => set('scheduledDate', e.target.value)} />
       </label>
+      {f.scheduledDate && offNote(f.scheduledDate) && <p className="text-xs text-red-700">Tanggal ini libur: {offNote(f.scheduledDate)}</p>}
       <label className="block text-xs text-gray-500">Catatan HRD (opsional)
         <input className="input w-full text-sm mt-1" value={f.notes} onChange={e => set('notes', e.target.value)} />
       </label>
@@ -136,7 +141,12 @@ function AutoForm({ queue, onClose, onSaved }) {
       </div>
       {preview.length > 0 && (
         <div className="bg-brand-50 rounded-lg p-3 text-xs text-gray-700 max-h-40 overflow-y-auto space-y-1">
-          {preview.map(p => <p key={p.userId}>{longDate(p.scheduledDate)}: <b>{p.name}</b></p>)}
+          {preview.map(p => (
+            <p key={p.userId}>
+              {longDate(p.scheduledDate)}: <b>{p.name}</b>
+              {offNote(p.scheduledDate) && <span className="text-red-700"> (libur: {offNote(p.scheduledDate)})</span>}
+            </p>
+          ))}
         </div>
       )}
       {error && <p className="text-xs text-red-600">{error}</p>}
@@ -195,7 +205,7 @@ export default function SharingCalendar({ canManage }) {
           <button aria-label="Bulan berikutnya" onClick={() => shift(1)} className="px-3 py-1 text-gray-500">›</button>
         </div>
         <div className="grid grid-cols-7 text-center text-xs text-gray-400 border-b border-gray-100">
-          {DAYS_ID.map(d => <div key={d} className="py-1">{d}</div>)}
+          {DAYS_ID.map((d, i) => <div key={d} className={`py-1 ${i === 0 || i === 6 ? 'text-red-700' : ''}`}>{d}</div>)}
         </div>
         <div className="grid grid-cols-7">
           {grid.weeks.flatMap(w => w.days).map(day => {
@@ -204,8 +214,9 @@ export default function SharingCalendar({ canManage }) {
               <div key={day.ymd} className={`min-h-[3.75rem] min-w-0 border-b border-r border-gray-50 p-0.5 ${day.inMonth ? '' : 'bg-gray-50/60'}`}>
                 {canManage
                   ? <button aria-label={`Jadwalkan ${longDate(day.ymd)}`} onClick={() => setForm({ date: day.ymd })}
-                      className={`w-full text-left text-xs px-1 rounded hover:bg-brand-50 ${day.ymd === today ? 'font-bold text-brand-700' : day.inMonth ? 'text-gray-600' : 'text-gray-300'}`}>{day.day}</button>
-                  : <p className={`text-xs px-1 ${day.ymd === today ? 'font-bold text-brand-700' : day.inMonth ? 'text-gray-600' : 'text-gray-300'}`}>{day.day}</p>}
+                      title={calendarHoliday(day.ymd) || undefined} className={`w-full text-left text-xs px-1 rounded hover:bg-brand-50 ${dayColor(day, today)}`}>{day.day}</button>
+                  : <p title={calendarHoliday(day.ymd) || undefined} className={`text-xs px-1 ${dayColor(day, today)}`}>{day.day}</p>}
+                {day.inMonth && calendarHoliday(day.ymd) && <p className="hidden truncate px-1 text-[11px] leading-tight text-red-700 sm:block">{calendarHoliday(day.ymd)}</p>}
                 {items.map(s => {
                   const cls = `block w-full truncate text-left text-[11px] leading-tight px-1 py-0.5 mt-0.5 rounded border ${STATUS_COLOR[s.status]}`
                   return canManage
@@ -216,6 +227,7 @@ export default function SharingCalendar({ canManage }) {
             )
           })}
         </div>
+        <MonthHolidays days={grid.weeks.flatMap(w => w.days)} className="space-y-0.5 px-3 py-2" />
       </div>
 
       {inMonth.length === 0
