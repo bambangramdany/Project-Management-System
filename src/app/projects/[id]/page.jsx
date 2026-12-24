@@ -23,8 +23,11 @@ import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
 import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget'
 import { isQuotationPreviewUser } from '@/lib/quotationPreview'
-import { INPUT_VIA_HRD } from '@/lib/hrdInput'
+import { INPUT_VIA_HRD, isWaitingHrd } from '@/lib/hrdInput'
+import HrdWaitingCard from '@/components/HrdWaitingCard'
 import HrdQuotationInfo from '@/components/HrdQuotationInfo'
+import HrdFinanceSummary from '@/components/HrdFinanceSummary'
+import { canRecordQuotation } from '@/lib/quotationAccess'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -307,6 +310,7 @@ export default function ProjectDetailPage() {
 
   // Nomor & penawaran sudah ada di HRD → tidak perlu upload quotation
   const quotedInHrd = !!project.hrdLink?.offerValue
+  const waitingHrd = isWaitingHrd(project)
 
   const doneTasks = project.tasks?.filter(t => t.status === 'DONE').length || 0
   const totalTasks = project.tasks?.length || 0
@@ -401,7 +405,7 @@ export default function ProjectDetailPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
         {/* "Langkah Selanjutnya" banner — muncul setelah buat project baru */}
-        {isNewProject && !nextStepsDismissed && project && !quotedInHrd && (
+        {isNewProject && !nextStepsDismissed && project && !quotedInHrd && !waitingHrd && (
           <div className="rounded-xl border border-green-300 bg-green-50 p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -436,7 +440,7 @@ export default function ProjectDetailPage() {
         )}
 
         {/* Reminder: project lama tanpa quotation sama sekali */}
-        {!isNewProject && project && !(project.quotations?.length > 0) && !project.quotationFileUrl && !quotedInHrd &&
+        {!isNewProject && project && !(project.quotations?.length > 0) && !project.quotationFileUrl && !quotedInHrd && !waitingHrd &&
          ['ACTIVE','PITCHING','HOLD','WAITING_PITCH_RESULT','PREPARATION'].includes(project.status) &&
          ['OWNER','DIRECTOR','PROJECT_MANAGER','PRODUCER'].includes(session?.user?.role) && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 flex flex-wrap items-start justify-between gap-3">
@@ -466,9 +470,9 @@ export default function ProjectDetailPage() {
         )}
 
         {/* Finance: quotation dibuat PM di Excel → catat dari PDF-nya */}
-        {project && !(project.quotations || []).some(q => q.status === 'WON') &&
+        {project && !(project.quotations || []).some(q => q.status === 'WON') && !(quotedInHrd && activeTab === 'finance') && !waitingHrd &&
          ['PREPARATION','EVENT_DAY','POST_PRODUCTION','REPORTING','INVOICING','DONE'].includes(project.status) &&
-         (['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
+         canRecordQuotation(session?.user) && (
           <div className="rounded-xl border border-brand-200 bg-brand-50 p-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-brand-900 flex-[1_1_16rem] min-w-0">
               Project ini belum punya quotation <strong>WON</strong> di aplikasi, jadi invoice belum bisa dibuat dari sini.
@@ -701,7 +705,27 @@ export default function ProjectDetailPage() {
         )}
 
         {/* TAB: Finance (Quotation + Profitabilitas) */}
-        {activeTab === 'finance' && (
+        {activeTab === 'finance' && (project.hrdLink?.offerValue ? (
+          <div className="space-y-5">
+            <HrdFinanceSummary
+              project={project}
+              canEdit={isManager || ['OWNER','FINANCE','DIRECTOR'].includes(session?.user?.role)}
+              showUsage={isManager}
+              canRecordQuotation={canRecordQuotation(session?.user)}
+              fetchProject={fetchProject}
+            />
+            {/* Quotation aplikasi yang sudah terhubung (kosong = tidak tampil) */}
+            <QuotationProjectTab project={project} session={session} onProjectUpdated={fetchProject} hideInvoiceLink />
+            {/* Data budget lama di PM tetap bisa dilihat */}
+            {isManager && <ProjectProfitabilityTab project={project} detailOnly />}
+          </div>
+        ) : waitingHrd ? (
+          <div className="space-y-5">
+            <HrdWaitingCard project={project} />
+            <QuotationProjectTab project={project} session={session} onProjectUpdated={fetchProject} hideInvoiceLink fromHrd />
+            {isManager && <ProjectProfitabilityTab project={project} detailOnly />}
+          </div>
+        ) : (
           <div className="space-y-4">
             <CatatNilaiFinalCard
               project={project}
@@ -724,7 +748,7 @@ export default function ProjectDetailPage() {
               <ProjectProfitabilityTab project={project} />
             )}
           </div>
-        )}
+        ))}
 
         {/* TAB: Team */}
         {activeTab === 'team' && (

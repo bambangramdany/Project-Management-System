@@ -14,7 +14,7 @@ function Bar({ value, max, color = 'bg-brand-500' }) {
   )
 }
 
-export default function ProjectProfitabilityTab({ project }) {
+export default function ProjectProfitabilityTab({ project, detailOnly }) {
   const [budget, setBudget] = useState([])
   const [expenses, setExpenses] = useState([])
   const [payments, setPayments] = useState([])
@@ -60,6 +60,7 @@ export default function ProjectProfitabilityTab({ project }) {
     return { revenue, rab: forecastCost, titipan, paidPayments, directExpenses, actualCost, actualBudget, forecastMargin, actualMargin }
   }, [budget, expenses, payments, project.projectValue, project.hrd])
 
+  if (detailOnly && (loading || !budget.some(i => !i.isTitipan))) return null
   if (loading) return <div className="p-6 text-center text-gray-400 text-sm">Memuat data profitabilitas…</div>
 
   const { revenue, rab, titipan, paidPayments, directExpenses, actualCost, actualBudget, forecastMargin, actualMargin } = calc
@@ -68,7 +69,8 @@ export default function ProjectProfitabilityTab({ project }) {
   const hppLeft = project.hrd?.hpp > 0 ? project.hrd.hpp - actualCost : null
 
   return (
-    <div className="p-4 space-y-5">
+    <div className={detailOnly ? '' : 'p-4 space-y-5'}>
+      {!detailOnly && <>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: 'Nilai Project', value: fmtRp(revenue), sub: 'Project value', color: 'text-gray-900' },
@@ -136,6 +138,8 @@ export default function ProjectProfitabilityTab({ project }) {
           )}
         </div>
       </div>
+
+      </>}
 
       {budget.filter(i => !i.isTitipan).length > 0 && (
         <div className="card overflow-hidden">
