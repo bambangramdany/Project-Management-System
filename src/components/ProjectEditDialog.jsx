@@ -88,7 +88,7 @@ export default function ProjectEditDialog({ project, clients, team, hasSchedule,
         <div className="col-span-2 sm:col-span-1">
           <label htmlFor="edit-client" className="label">Client</label>
           <select id="edit-client" className="select" value={form.clientId} onChange={set('clientId')}>
-            <option value="">Pilih client</option>
+            <option value="" disabled={!!initial.clientId}>Pilih client</option>
             {project.client && !clients.some(c => c.id === project.client.id) && <option value={project.client.id}>{project.client.name}</option>}
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>

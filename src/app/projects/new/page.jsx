@@ -36,8 +36,12 @@ export default function NewProjectPage() {
 
   useEffect(() => {
     if (status === 'authenticated') {
-      fetch('/api/clients?simple=1').then(r => r.json()).then(setClients)
+      const loadClients = () => fetch('/api/clients?simple=1').then(r => (r.ok ? r.json() : null)).then(list => list && setClients(list)).catch(() => {})
+      loadClients()
       fetch('/api/team').then(r => r.json()).then(setTeam)
+      // Klien yang baru ditambah di tab lain langsung muncul saat kembali ke form ini
+      window.addEventListener('focus', loadClients)
+      return () => window.removeEventListener('focus', loadClients)
     }
   }, [status])
 
@@ -89,7 +93,8 @@ export default function NewProjectPage() {
       // Pass ?new=1 so project detail page shows the "Next Steps" banner
       router.push(`/projects/${project.id}?new=1`)
     } else {
-      alert('Gagal membuat project')
+      const { error } = await res.json().catch(() => ({}))
+      alert(error || 'Gagal membuat project')
       setLoading(false)
     }
   }
@@ -168,11 +173,15 @@ export default function NewProjectPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="label">Client</label>
-              <select aria-label="Client" className="select" value={form.clientId} onChange={e => set('clientId', e.target.value)}>
+              <label className="label">Client *</label>
+              <select aria-label="Client" className="select" value={form.clientId} onChange={e => set('clientId', e.target.value)} required>
                 <option value="">Pilih client</option>
                 {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
+              <p className="text-xs text-gray-500 mt-1">
+                Belum ada di daftar?{' '}
+                <Link href="/clients" target="_blank" className="font-semibold text-brand-700 underline">Tambah klien</Link>
+              </p>
             </div>
             <div>
               <label className="label">PIC</label>
