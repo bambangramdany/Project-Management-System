@@ -3,29 +3,30 @@ export const maxDuration = 30
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { NextResponse } from 'next/server'
+import { canManageWaGroup } from '@/lib/rbac'
 import { listWaGroups, fonnteDeviceInfo, isWaGroupId } from '@/lib/whatsapp'
 import { getDailyGroup, setDailyGroup, clearDailyGroup, sendToDailyGroup } from '@/lib/waGroup'
 import { groupSummaryNow } from '@/lib/eveningReport'
 
-// Grup WA untuk pengingat harian 08.00 & 17.00, daftar Mangkir 13.00, dan ringkasan laporan malam semua divisi 21.00. Hanya Direksi (OWNER/DIRECTOR).
-async function direksi() {
+// Grup WA untuk pengingat harian 08.00 & 17.00, daftar Mangkir 13.00, dan ringkasan laporan malam semua divisi 21.00. Hanya akun David.
+async function waAdmin() {
   const session = await getServerSession(authOptions)
   if (!session) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) }
   if (session.user.impersonating) return { error: NextResponse.json({ error: 'Nonaktif di mode pengawasan' }, { status: 403 }) }
-  if (!['OWNER', 'DIRECTOR'].includes(session.user.role)) return { error: NextResponse.json({ error: 'Hanya Direksi' }, { status: 403 }) }
+  if (!canManageWaGroup(session.user)) return { error: NextResponse.json({ error: 'Tidak punya akses' }, { status: 403 }) }
   return { session }
 }
 
 // GET: grup yang sedang dipilih
 export async function GET() {
-  const { error } = await direksi()
+  const { error } = await waAdmin()
   if (error) return error
   return NextResponse.json({ selected: await getDailyGroup() })
 }
 
 // POST { action: 'list' | 'select' | 'clear' | 'test' | 'evening-preview' | 'evening-send', id?, name? }
 export async function POST(req) {
-  const { session, error } = await direksi()
+  const { session, error } = await waAdmin()
   if (error) return error
   let body = {}
   try { body = await req.json() } catch { /* kosong */ }
