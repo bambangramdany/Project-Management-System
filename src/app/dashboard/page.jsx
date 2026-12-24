@@ -426,8 +426,11 @@ export default function DashboardPage() {
 
   const uid = session?.user?.id
   const role = session?.user?.role
+  // PM/Producer yang dibatasi ke satu divisi: Pencapaian Saya ikut divisi itu, supaya sebanding dengan total tim.
+  const scope = teamStats?.scope
   const myProjects = thisYearProjects.filter(p =>
-    p.picId === uid || p.members?.some(m => m.user?.id === uid)
+    (!scope || (p.division === 'PH') === (scope === 'PH')) &&
+    (p.picId === uid || p.members?.some(m => m.user?.id === uid))
   )
   const myActive   = myProjects.filter(p => ACTIVE_STATUSES.includes(p.status))
   const myWon      = myProjects.filter(p => p.pitchResult === 'WIN')
@@ -491,8 +494,8 @@ export default function DashboardPage() {
               </SummaryRow>
             )}
             {teamStats && (
-              <SummaryRow storageKey="dash_stats_open" defaultOpen="desktop" icon={UsersIcon} title="Statistik Tim"
-                figure={`${teamStats.year} · ${teamStats.all.active} project aktif · win rate ${teamStats.all.winRate !== null && teamStats.all.winRate !== undefined ? `${teamStats.all.winRate}%` : '-'}`}>
+              <SummaryRow storageKey="dash_stats_open" defaultOpen={['PROJECT_MANAGER', 'PRODUCER'].includes(role) ? true : 'desktop'} icon={UsersIcon} title="Statistik Tim"
+                figure={statsFigure(teamStats)}>
                 <TeamStatsBody data={teamStats} />
                 {/* Personal — hidden for Direksi and Finance/HRD */}
                 {!isFinanceHrd && !isDireksi && (
@@ -596,24 +599,44 @@ const STAGE_COLUMNS = [
   ['EVENT_DAY', 'Project Day'], ['POST_PRODUCTION', 'Post Production'], ['REPORTING', 'Reporting'], ['INVOICING', 'Invoicing'],
 ]
 
+const percent = rate => (rate !== null && rate !== undefined ? `${rate}%` : '-')
+
+// Ringkasan di judul Statistik Tim. Tanpa batasan divisi, win rate EO dan PH ikut ditulis.
+function statsFigure({ year, scope, all, eo, ph }) {
+  const team = scope ? `${scope === 'PH' ? 'PH' : 'EO'} · ` : ''
+  const split = scope ? '' : ` (EO ${percent(eo.winRate)} · PH ${percent(ph.winRate)})`
+  return `${year} · ${team}${all.active} project aktif · win rate ${percent(all.winRate)}${split}`
+}
+
 // Isi Statistik Tim: satu baris angka utama, lalu tabel posisi project aktif per tahap.
 // Laptop: baris = tim. HP: baris = tahap, supaya muat tanpa geser ke samping.
 function TeamStatsBody({ data }) {
-  const { all, eo, ph, year } = data
-  const teams = [
-    { key: 'ALL', label: 'Keseluruhan', short: 'Semua', stats: all },
-    { key: 'EVENT', label: 'Event Organizer', short: 'EO', stats: eo },
-    { key: 'PH', label: 'Production House', short: 'PH', stats: ph },
-  ]
+  const { all, eo, ph, year, scope } = data
+  // Dengan batasan divisi, `all` sudah berisi angka divisi itu saja dan eo/ph tidak dikirim.
+  const teams = scope
+    ? [{ key: scope, label: scope === 'PH' ? 'Production House' : 'Event Organizer', short: scope === 'PH' ? 'PH' : 'EO', stats: all }]
+    : [
+        { key: 'ALL', label: 'Keseluruhan', short: 'Semua', stats: all },
+        { key: 'EVENT', label: 'Event Organizer', short: 'EO', stats: eo },
+        { key: 'PH', label: 'Production House', short: 'PH', stats: ph },
+      ]
   // Sisa di luar aktif dan selesai hanya bisa FAILED atau CANCELED.
   const closed = s => s.total - s.active - s.done
-  const split = pick => `EO ${pick(eo)} · PH ${pick(ph)}`
+  const split = pick => (scope ? null : `EO ${pick(eo)} · PH ${pick(ph)}`)
+  const winSub = scope
+    ? (all.pitched > 0 ? `${all.won} menang dari ${all.pitched} pitch` : 'belum ada hasil pitch')
+    : [['EO', eo], ['PH', ph]].map(([name, s]) => (
+        <span key={name} className="block">
+          <span className="font-semibold text-gray-900">{name} {percent(s.winRate)}</span>
+          {s.pitched > 0 ? ` · ${s.won}/${s.pitched} pitch` : ' · belum ada pitch'}
+        </span>
+      ))
   const metrics = [
     { label: 'Total project', value: all.total, sub: split(s => s.total) },
     { label: 'Sedang berjalan', value: all.active, sub: split(s => s.active) },
     { label: 'Selesai', value: all.done, sub: split(s => s.done) },
     { label: 'Gagal / batal', value: closed(all), sub: split(closed) },
-    { label: 'Win rate', value: all.winRate !== null ? `${all.winRate}%` : '-', sub: all.pitched > 0 ? <>{split(s => `${s.won}/${s.pitched}`)}<span className="max-sm:sr-only"> pitch</span></> : 'belum ada hasil pitch' },
+    { label: 'Win rate', value: percent(all.winRate), sub: winSub },
   ]
   const [topKey, topLabel] = STAGE_COLUMNS.reduce((best, s) => (all.pipeline[s[0]] > all.pipeline[best[0]] ? s : best))
   const cell = (team, stage, label) => <StageCell team={team} stage={stage} label={label} year={year} />
