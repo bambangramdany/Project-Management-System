@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
+import { INPUT_VIA_HRD, HRD_INPUT_MESSAGE } from '@/lib/hrdInput'
 
 function canManageOpex(user) {
   return user.role === 'OWNER' || user.role === 'FINANCE' || user.role === 'FINANCE_STAFF' || isFinanceDirector(user)
@@ -72,6 +73,7 @@ export async function POST(req) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!canManageOpex(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  if (INPUT_VIA_HRD) return NextResponse.json({ error: HRD_INPUT_MESSAGE }, { status: 403 })
 
   const body = await req.json()
   const amount = parseFloat(body.amount)
