@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma'
 import { loadAbsences } from '@/lib/absence'
 import { EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { resolveEveningDay } from '@/lib/eventDay'
+import { isWorkDay, holidayName } from '@/lib/holidays'
+import { loadHrdCalendar } from '@/lib/hrdCalendar'
 import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -21,6 +23,7 @@ function hourWIB() {
 
 function shapeCheckIn(record, { date, eventDay = null, afterMidnight = false, onLeave = false }) {
   const currentHour = hourWIB()
+  const workDay = isWorkDay(date)
   const morningLate = record?.morningAckAt
     ? (() => { const wib = new Date(record.morningAckAt.getTime() + 7*3600000); return (wib.getUTCHours() + wib.getUTCMinutes()/60) > MORNING_DEADLINE_HOUR_WIB })()
     : false
@@ -32,8 +35,10 @@ function shapeCheckIn(record, { date, eventDay = null, afterMidnight = false, on
     eventDay,
     afterMidnight,
     onLeave,
-    showEveningForm: !onLeave && !record?.eveningAt,
-    eveningOverdue: !onLeave && !eventDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !record?.eveningAt,
+    isWorkDay: workDay,
+    holidayName: holidayName(date),
+    showEveningForm: workDay && !onLeave && !record?.eveningAt,
+    eveningOverdue: workDay && !onLeave && !eventDay && currentHour >= EVENING_DEADLINE_HOUR_WIB && !record?.eveningAt,
   }
 }
 
@@ -52,6 +57,7 @@ function hasFinanceMeeting(user) {
 // Combined init payload: checkin + briefing + finMeeting + sharingSessions + eventDay
 // Replaces 5 separate fetch() calls on page mount with 1 request and 1 session check.
 export async function GET() {
+  await loadHrdCalendar() // tidak pernah melempar error
   let session = null
   let userId = null
   try {
