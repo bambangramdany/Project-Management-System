@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
+import { salaryByPeriod } from '@/lib/salaryOpex'
 import { NextResponse } from 'next/server'
 import { INPUT_VIA_HRD, HRD_INPUT_MESSAGE } from '@/lib/hrdInput'
 
@@ -10,15 +11,7 @@ function canManageOpex(user) {
   return user.role === 'OWNER' || user.role === 'FINANCE' || user.role === 'FINANCE_STAFF' || isFinanceDirector(user)
 }
 
-const HIDDEN_EMAILS = ['hrdwatermark@gmail.com']
 
-function calcTHP(r) {
-  const income = (r.gajiPokok || 0) + (r.tunjanganJabatan || 0) + (r.tunjanganKinerja || 0)
-    + (r.tunjanganTransport || 0) + (r.tunjanganProject || 0) + (r.bonusProject || 0) + (r.thrBonus || 0)
-  const deduct = (r.bpjsTk || 0) + (r.bpjsKes || 0) + (r.bpjsKesKeluarga || 0)
-    + (r.pph21 || 0) + (r.kasbon || 0) + (r.absen || 0)
-  return income - deduct
-}
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -39,13 +32,7 @@ export async function GET(req) {
   // Hitung total THP dari salary records untuk period ini (auto-inject sebagai virtual entry)
   let salaryTotal = 0
   if (period) {
-    const salaryRecords = await prisma.salaryRecord.findMany({
-      where: { period },
-      include: { user: { select: { email: true } } },
-    })
-    salaryTotal = salaryRecords
-      .filter(r => !HIDDEN_EMAILS.includes(r.user?.email))
-      .reduce((s, r) => s + calcTHP(r), 0)
+    salaryTotal = (await salaryByPeriod([period]))[period] || 0
   }
 
   // Virtual entry "Beban Project Reguler" — selalu ada jika ada data gaji

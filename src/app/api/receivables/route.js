@@ -1,4 +1,5 @@
 import { getServerSession } from 'next-auth'
+import { getHrdFigures, billableValue } from '@/lib/hrdFigures'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
@@ -66,6 +67,8 @@ export async function GET(req) {
     },
   })
 
+  const hrd = await getHrdFigures()
+
   // Jadikan sebagai draft receivable virtual (belum tersimpan di DB)
   // Finance bisa klik "Buat Invoice" untuk confirm → save ke DB
   const drafts = autoProjects.map(p => ({
@@ -78,7 +81,7 @@ export async function GET(req) {
     invoiceNumber:     null,
     poNumber:          null,
     taxInvoiceNumber:  null,
-    amount:            p.projectValue,
+    amount:            billableValue(p, hrd),
     issueDate:         null,
     dueDate:           null,
     status:            'UNPAID',

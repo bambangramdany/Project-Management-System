@@ -1,3 +1,4 @@
+import { getHrdFigures } from '@/lib/hrdFigures'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -181,7 +182,8 @@ export async function PUT(req, { params }) {
       return created
     }))
 
-    if (body.projectValue !== undefined && canEditProjectValue(session.user, project)) {
+    const valueFromHrd = body.projectValue !== undefined && !!(await getHrdFigures()).get(params.id)?.value
+    if (body.projectValue !== undefined && !valueFromHrd && canEditProjectValue(session.user, project)) {
       const newValue = body.projectValue === '' || body.projectValue === null ? null : parseFloat(body.projectValue) || 0
       if (newValue !== project.projectValue) {
         await prisma.project.update({

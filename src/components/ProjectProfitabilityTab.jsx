@@ -46,16 +46,19 @@ export default function ProjectProfitabilityTab({ project }) {
       .filter(p => p.paidAt)
       .reduce((s, p) => s + (p.amount || 0), 0)
     const directExpenses = expenses.reduce((s, e) => s + (e.amount || 0), 0)
-    const actualCost = paidPayments + directExpenses
+    // Project yang sudah tersambung ke HRD: biaya & forecast dari sana
+    const hrd = project.hrd
+    const actualCost = hrd ? hrd.actual : paidPayments + directExpenses
 
     // Budget item realisasi (from actualAmount field)
     const actualBudget = budget.filter(i => !i.isTitipan).reduce((s, i) => s + (i.actualAmount || 0), 0)
 
-    const forecastMargin = revenue - rab - titipan
+    const forecastCost = hrd?.hpp || rab
+    const forecastMargin = revenue - forecastCost - titipan
     const actualMargin = actualCost > 0 ? revenue - actualCost - titipan : null
 
-    return { revenue, rab, titipan, paidPayments, directExpenses, actualCost, actualBudget, forecastMargin, actualMargin }
-  }, [budget, expenses, payments, project.projectValue])
+    return { revenue, rab: forecastCost, titipan, paidPayments, directExpenses, actualCost, actualBudget, forecastMargin, actualMargin }
+  }, [budget, expenses, payments, project.projectValue, project.hrd])
 
   if (loading) return <div className="p-6 text-center text-gray-400 text-sm">Memuat data profitabilitas…</div>
 
@@ -66,7 +69,7 @@ export default function ProjectProfitabilityTab({ project }) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: 'Nilai Project', value: fmtRp(revenue), sub: 'Project value', color: 'text-gray-900' },
-          { label: 'RAB (Forecast Cost)', value: fmtRp(rab), sub: `${pct(rab, revenue)} dari nilai`, color: 'text-blue-700' },
+          { label: project.hrd?.hpp ? 'HPP (dari HRD)' : 'RAB (Forecast Cost)', value: fmtRp(rab), sub: `${pct(rab, revenue)} dari nilai`, color: 'text-blue-700' },
           { label: 'Margin Forecast', value: fmtRp(forecastMargin), sub: pct(forecastMargin, revenue), color: cls(forecastMargin) },
           { label: 'Realisasi Pengeluaran', value: actualCost > 0 ? fmtRp(actualCost) : '–', sub: actualCost > 0 ? pct(actualCost, revenue) + ' dari nilai' : 'Belum ada realisasi', color: actualCost > 0 ? 'text-orange-600' : 'text-gray-400' },
         ].map(c => (

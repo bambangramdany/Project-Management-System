@@ -3,9 +3,10 @@
  *
  * HRD mengirim potret lengkap tiap 10 menit ke /api/integrations/hrd-projects
  * (supabase/add-project-push-to-pm.sql di repo HRD). Di sini hanya disimpan dan ditampilkan;
- * tabel Project milik PM tidak diubah. Keduanya dihubungkan lewat nomor quotation saat dibaca.
+ * di tabel Project milik PM hanya nomor quotation dan nilai project yang diisi dari sini.
  */
 import { prisma } from '@/lib/prisma'
+import { figuresFromRows } from '@/lib/hrdFigures'
 
 export const SYNCED_AT_KEY = 'hrdProjectsSyncedAt'
 
@@ -38,6 +39,13 @@ export async function ensureHrdProjectTables() {
   }
   // Kolom susulan untuk tabel yang sudah terlanjur dibuat
   await prisma.$executeRawUnsafe('ALTER TABLE "HrdProject" ADD COLUMN IF NOT EXISTS "pmProjectId" TEXT')
+  await prisma.$executeRawUnsafe('ALTER TABLE "HrdOpex" ADD COLUMN IF NOT EXISTS "approved" DOUBLE PRECISION NOT NULL DEFAULT 0')
+  await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "HrdProjectCost" (
+    "projectId" TEXT NOT NULL,
+    "month" TEXT NOT NULL,
+    "amount" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    PRIMARY KEY ("projectId", "month"))`)
+  await prisma.$executeRawUnsafe('ALTER TABLE "HrdProjectCost" ENABLE ROW LEVEL SECURITY')
   tableReady = true
 }
 
@@ -85,8 +93,24 @@ async function linkQuotationNumbers(projects) {
   }
 }
 
+/** Nilai project PM mengikuti penawaran HRD (sebelum PPN) begitu penawarannya terisi. */
+async function applyProjectValues(projects) {
+  const values = [...figuresFromRows(projects)].filter(([, f]) => f.value > 0)
+  if (!values.length) return
+  const rows = await prisma.project.findMany({
+    where: { id: { in: values.map(([id]) => id) } },
+    select: { id: true, projectValue: true },
+  })
+  const current = new Map(rows.map(p => [p.id, p.projectValue]))
+  for (const [id, f] of values) {
+    if (current.has(id) && current.get(id) !== f.value) {
+      await prisma.project.update({ where: { id }, data: { projectValue: f.value } })
+    }
+  }
+}
+
 /** Ganti seluruh cermin dengan potret terbaru. */
-export async function replaceHrdProjects({ projects, opex }) {
+export async function replaceHrdProjects({ projects, opex, costs = [] }) {
   await ensureHrdProjectTables()
   const syncedAt = new Date().toISOString()
   await prisma.$transaction([
@@ -100,7 +124,9 @@ export async function replaceHrdProjects({ projects, opex }) {
       })),
     }),
     prisma.hrdOpex.deleteMany(),
-    prisma.hrdOpex.createMany({ data: opex.map(({ month, used, paid }) => ({ month, used, paid })) }),
+    prisma.hrdOpex.createMany({ data: opex.map(({ month, used, paid, approved }) => ({ month, used, paid, approved: approved ?? 0 })) }),
+    prisma.hrdProjectCost.deleteMany(),
+    prisma.hrdProjectCost.createMany({ data: costs.map(({ projectId, month, amount }) => ({ projectId, month, amount })) }),
     prisma.appSetting.upsert({
       where: { key: SYNCED_AT_KEY },
       update: { value: syncedAt },
@@ -108,5 +134,6 @@ export async function replaceHrdProjects({ projects, opex }) {
     }),
   ])
   await linkQuotationNumbers(projects)
+  await applyProjectValues(projects)
   return { projects: projects.length, opexMonths: opex.length }
 }

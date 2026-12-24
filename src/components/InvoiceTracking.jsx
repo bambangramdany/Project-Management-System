@@ -343,7 +343,7 @@ function RecordInvoiceModal({ project: p, onClose, onSaved }) {
   const [form, setForm] = useState({
     quotationId: (free[0] || quots[0])?.id || '',
     invoiceNumber: '',
-    amount: p.estValue ? String(Math.round(p.estValue)) : p.projectValue ? String(Math.round(p.projectValue)) : '',
+    amount: p.estValue ? String(Math.round(p.estValue)) : p.billValue ? String(Math.round(p.billValue)) : '',
     issueDate: todayYmd(),
     dueDate: '',
   })
@@ -559,7 +559,7 @@ function SkipModal({ project: p, onClose, onSaved }) {
   const clientHint = p.clientId ? null : 'Project ini belum punya klien, klien yang dipilih juga dipasang ke project.'
   const [form, setForm] = useState({
     invoiceNumber: '',
-    amount: p.estValue ? moneyInput(Math.round(p.estValue)) : p.projectValue ? moneyInput(Math.round(p.projectValue)) : '',
+    amount: p.estValue ? moneyInput(Math.round(p.estValue)) : p.billValue ? moneyInput(Math.round(p.billValue)) : '',
     issueDate: '',
     dueDate: '',
     isPaid: false,

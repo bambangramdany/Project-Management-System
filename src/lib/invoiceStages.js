@@ -16,6 +16,7 @@
  * Notifikasi H+1 (hanya dari cron, sekali per project): PIC project, Direktur divisi project
  * (Event → David, PH → Guna, dst.) dan Direktur Finance (Anung) — satu pesan per orang.
  */
+import { getHrdFigures, billableValue } from '@/lib/hrdFigures'
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { ADDCOST_GO_LIVE, QUOTATION_BILLING_SELECT, withBillingState } from '@/lib/quotationBilling'
@@ -339,6 +340,7 @@ export async function loadInvoiceTracking(today = todayWIB()) {
   ]) : [[], []]
   const quots = await withBillingState(quotsRaw)
   const valueOf = Object.fromEntries(values.map(v => [v.id, v.projectValue]))
+  const hrd = await getHrdFigures()
   const unbilledOf = id => quots.filter(q => q.projectId === id && !q.billed)
   const pub = q => ({ id: q.id, quotationNumber: q.quotationNumber, clientName: q.clientName, eventName: q.eventName,
     isAddCost: q.isAddCost, total: q.total, claimed: q.claimed })
@@ -346,6 +348,7 @@ export async function loadInvoiceTracking(today = todayWIB()) {
     id: p.id, name: p.name, division: p.division, client: p.client?.name || null, clientId: p.client?.id || null,
     pic: p.pic?.name || null, end: p.end, daysSinceEnd: Math.round((asDate(today) - asDate(p.end)) / 86400000),
     projectValue: valueOf[p.id] ?? null,
+    billValue: billableValue({ id: p.id, projectValue: valueOf[p.id] ?? null }, hrd),
   })
   const pending = []
   for (const p of ended) {

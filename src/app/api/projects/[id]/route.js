@@ -1,3 +1,4 @@
+import { getHrdFigures } from '@/lib/hrdFigures'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -43,7 +44,8 @@ export async function GET(req, { params }) {
   })
 
   if (!project) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return NextResponse.json(sanitizeProjectFor(session.user, project))
+  const hrd = (await getHrdFigures().catch(() => new Map())).get(project.id) || null
+  return NextResponse.json(sanitizeProjectFor(session.user, { ...project, hrd }))
 }
 
 export async function PATCH(req, { params }) {
@@ -56,6 +58,8 @@ export async function PATCH(req, { params }) {
   const body = await req.json()
   const { memberIds, ...fields } = body
   if (INPUT_VIA_HRD) delete fields.quotationNumber
+  // Nilai dari penawaran HRD tidak diubah di PM (akan tertimpa sinkronisasi)
+  if ('projectValue' in fields && (await getHrdFigures()).get(params.id)?.value) delete fields.projectValue
 
   // Evaluation notes on closed projects can be added by any authenticated team
   // member (for shared post-mortem learning), even without general edit rights.
