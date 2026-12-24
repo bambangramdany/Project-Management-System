@@ -10,6 +10,7 @@ import { monthLabel } from '@/lib/eventCalendar'
 import { projectLabel } from '@/lib/projectLabel'
 import { picOptions, canBePic } from '@/lib/projectPic'
 import { followEndDate } from '@/lib/followEndDate'
+import { INPUT_VIA_HRD } from '@/lib/hrdInput'
 
 export default function NewProjectPage() {
   const { data: session, status } = useSession()
@@ -128,14 +129,16 @@ export default function NewProjectPage() {
               </select>
             </div>
 
-            {form.quotationStatus === 'READY' && (
+            {form.quotationStatus === 'READY' && (INPUT_VIA_HRD ? (
+              <p className="text-xs text-gray-500">Nomor quotation dibuat di aplikasi HRD, lalu muncul di sini otomatis.</p>
+            ) : (
               <div>
                 <label className="label">Nomor Quotation</label>
                 <input aria-label="Nomor Quotation" className="input" value={form.quotationNumber} onChange={e => set('quotationNumber', e.target.value)}
                   placeholder="WTM/EVENT/QUOT/2026/001" />
                 <p className="text-xs text-gray-400 mt-1">Quotation yang sudah ada akan terhubung otomatis jika nomornya sesuai.</p>
               </div>
-            )}
+            ))}
 
             {form.quotationStatus === 'PENDING' && (
               <div>

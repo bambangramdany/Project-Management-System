@@ -35,7 +35,9 @@ export async function GET() {
     const byId = new Map(rows.map(r => [r.id, r]))
 
     const items = rows.map(r => {
-      const matches = linked.get(norm(r.quotationNumber)) || []
+      // Project yang lahir di PM dihubungkan lewat id; sisanya lewat nomor quotation
+      const own = pmProjects.find(p => p.id === r.pmProjectId)
+      const matches = own ? [own] : linked.get(norm(r.quotationNumber)) || []
       // Angka hanya untuk yang boleh melihat budget (aturan yang sama dengan halaman Finance)
       const division = r.quotationNumber.split('/')[1] // 'EVENT' | 'PH'
       const showMoney = canViewBudget(user, { division, picId: null }) ||

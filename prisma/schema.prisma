@@ -252,6 +252,7 @@ model HrdProject {
   clientName      String
   projectName     String
   parentId        String?
+  pmProjectId     String?
   isActive        Boolean @default(true)
   dealStatus      String?
   offerValue      Float?
