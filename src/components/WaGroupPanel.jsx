@@ -1,9 +1,11 @@
 'use client'
 import { useEffect, useState } from 'react'
+import WaCatalog from '@/components/WaCatalog'
 
 // Pengaturan › Grup WA: grup yang menerima pengingat 08.00 & 17.00, daftar Mangkir 13.00, ringkasan laporan malam 21.00, dan pengingat Penilaian Diri & KPI lewat Fonnte.
 export default function WaGroupPanel() {
   const [selected, setSelected] = useState(undefined)
+  const [catalog, setCatalog] = useState(null) // { sections, logOk }
   const [list, setList] = useState(null) // { ok, groups, reason, device }
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
@@ -11,7 +13,10 @@ export default function WaGroupPanel() {
   const [evening, setEvening] = useState('') // pratinjau laporan malam
 
   useEffect(() => {
-    fetch('/api/admin/wa-group').then(r => r.json()).then(d => setSelected(d.selected || null)).catch(() => setSelected(null))
+    fetch('/api/admin/wa-group').then(r => r.json()).then(d => {
+      setSelected(d.selected || null)
+      if (d.catalog) setCatalog({ sections: d.catalog, logOk: d.logOk })
+    }).catch(() => setSelected(null))
   }, [])
 
   async function post(body) {
@@ -157,6 +162,8 @@ export default function WaGroupPanel() {
       </div>
 
       {msg && <p className="text-sm text-gray-700" role="status">{msg}</p>}
+
+      {catalog && <WaCatalog {...catalog} />}
     </div>
   )
 }

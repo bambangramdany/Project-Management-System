@@ -7,6 +7,8 @@ import { canManageWaGroup } from '@/lib/rbac'
 import { listWaGroups, fonnteDeviceInfo, isWaGroupId } from '@/lib/whatsapp'
 import { getDailyGroup, setDailyGroup, clearDailyGroup, sendToDailyGroup } from '@/lib/waGroup'
 import { groupSummaryNow } from '@/lib/eveningReport'
+import { prisma } from '@/lib/prisma'
+import { catalogWithLastSent } from '@/lib/waCatalog'
 
 // Grup WA untuk pengingat harian 08.00 & 17.00, daftar Mangkir 13.00, dan ringkasan laporan malam semua divisi 21.00. Hanya akun David.
 async function waAdmin() {
@@ -17,11 +19,23 @@ async function waAdmin() {
   return { session }
 }
 
-// GET: grup yang sedang dipilih
+/** Waktu kirim terakhir yang berhasil per jenis pesan; null bila WaLog tidak bisa dibaca. */
+async function lastSentByType() {
+  try {
+    const rows = await prisma.waLog.groupBy({ by: ['type'], where: { ok: true }, _max: { createdAt: true } })
+    return rows.map(r => ({ type: r.type, at: r._max.createdAt }))
+  } catch (e) {
+    console.error('wa-group: WaLog', e?.message || e)
+    return null
+  }
+}
+
+// GET: grup yang sedang dipilih dan daftar semua pesan WA
 export async function GET() {
   const { error } = await waAdmin()
   if (error) return error
-  return NextResponse.json({ selected: await getDailyGroup() })
+  const [selected, logs] = await Promise.all([getDailyGroup(), lastSentByType()])
+  return NextResponse.json({ selected, catalog: catalogWithLastSent(logs || []), logOk: !!logs })
 }
 
 // POST { action: 'list' | 'select' | 'clear' | 'test' | 'evening-preview' | 'evening-send', id?, name? }
