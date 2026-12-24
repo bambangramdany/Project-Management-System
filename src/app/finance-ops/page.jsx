@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { isFinanceDirector } from '@/lib/rbac'
 import { OPEX_CATEGORIES, ASSET_CATEGORY_LABEL, ASSET_CONDITION_LABEL } from '@/lib/constants'
+import TargetTab from '@/components/TargetTab'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
 import { INPUT_VIA_HRD, HRD_INPUT_MESSAGE } from '@/lib/hrdInput'
@@ -20,122 +21,6 @@ function periodLabel(period) {
 function currentPeriod() {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-}
-
-// Target Tab
-function TargetTab({ session }) {
-  const [year, setYear] = useState(new Date().getFullYear())
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState(false)
-  const [form, setForm] = useState({})
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
-  const isOwner = session?.user.role === 'OWNER'
-  const DIVISIONS = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
-  const DIV_LABEL = { EVENT: 'Event Organizer', CREATIVE: 'Creative', PH: 'Production House', FINANCE_HRGA: 'Finance / HR-GA' }
-
-  const load = () => {
-    setLoading(true)
-    fetch(`/api/targets?year=${year}`).then(r => r.ok ? r.json() : []).then(d => {
-      setData(Array.isArray(d) ? d : [])
-      setLoading(false)
-    })
-  }
-  useEffect(() => { load() }, [year])
-
-  const startEdit = () => {
-    const f = {}
-    DIVISIONS.forEach(div => {
-      const t = data?.find(d => d.division === div)
-      f[`${div}_revenue`] = t?.revenueTarget ?? ''
-      f[`${div}_projects`] = t?.projectCountTarget ?? ''
-    })
-    setForm(f)
-    setEditing(true)
-    setError('')
-  }
-
-  const save = async () => {
-    setSaving(true)
-    setError('')
-    const payload = DIVISIONS.map(div => ({
-      division: div,
-      year,
-      revenueTarget: parseFloat(String(form[`${div}_revenue`]).replace(/\D/g, '')) || 0,
-      projectCountTarget: parseInt(form[`${div}_projects`]) || 0,
-    }))
-    const res = await fetch('/api/targets', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ targets: payload }),
-    })
-    setSaving(false)
-    if (res.ok) { setEditing(false); load() }
-    else { const d = await res.json().catch(() => ({})); setError(d.error || 'Gagal menyimpan') }
-  }
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3">
-          <label className="text-sm font-medium text-gray-700">Tahun:</label>
-          <select aria-label="Tahun" className="select w-auto" value={year} onChange={e => setYear(parseInt(e.target.value))}>
-            {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y}>{y}</option>)}
-          </select>
-        </div>
-        {isOwner && !editing && (
-          <button onClick={startEdit} className="btn-primary text-sm">Edit Target</button>
-        )}
-        {editing && (
-          <div className="flex gap-2">
-            <button onClick={() => setEditing(false)} className="btn-secondary text-sm">Batal</button>
-            <button onClick={save} disabled={saving} className="btn-primary text-sm">{saving ? 'Menyimpan...' : 'Simpan'}</button>
-          </div>
-        )}
-      </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {loading ? (
-        <div className="text-center py-8 text-gray-400 text-sm">Memuat...</div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {DIVISIONS.map(div => {
-            const t = data?.find(d => d.division === div)
-            return (
-              <div key={div} className="card p-5">
-                <h3 className="text-sm font-bold text-gray-900 mb-3">{DIV_LABEL[div]}</h3>
-                {editing ? (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="label">Target Revenue (Rp)</label>
-                      <input aria-label="Target Revenue (Rp)" type="number" className="input" value={form[`${div}_revenue`]}
-                        onChange={e => setForm(f => ({ ...f, [`${div}_revenue`]: e.target.value }))} placeholder="0" />
-                    </div>
-                    <div>
-                      <label className="label">Target Jumlah Project</label>
-                      <input aria-label="Target Jumlah Project" type="number" className="input" value={form[`${div}_projects`]}
-                        onChange={e => setForm(f => ({ ...f, [`${div}_projects`]: e.target.value }))} placeholder="0" />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <div>
-                      <p className="text-xs text-gray-500">Target Revenue</p>
-                      <p className="text-xl font-bold text-gray-900">{t ? fmt(t.revenueTarget) : '-'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500">Target Jumlah Project</p>
-                      <p className="text-xl font-bold text-gray-900">{t ? (t.projectCountTarget ?? '-') : '-'}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
 }
 
 // Kas Tab
@@ -1126,31 +1011,27 @@ export default function FinanceOpsPage() {
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-4">
-        <div>
-          <h1 className="text-xl font-bold text-gray-900">Keuangan Operasional</h1>
-          <p className="text-sm text-gray-500">Target · Kas · Opex · Hutang · Aset</p>
-        </div>
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-8 sm:py-8 space-y-6">
+        <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-ink">Keuangan Operasional</h1>
 
-        <div className="flex gap-1 bg-white rounded-xl p-1 shadow-sm border border-gray-100 overflow-x-auto scrollbar-hide">
+        <nav aria-label="Bagian keuangan operasional" className="flex gap-6 overflow-x-auto scrollbar-hide border-b border-gray-300 -mx-4 px-4 sm:mx-0 sm:px-0">
           {visibleTabs.map(tab => (
             <button
               key={tab.key}
+              type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`flex-1 min-w-[70px] py-2 px-3 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
-                activeTab === tab.key
-                  ? 'text-white shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+              aria-current={activeTab === tab.key ? 'true' : undefined}
+              className={`shrink-0 min-h-[44px] px-1 border-b-[3px] text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 ${
+                activeTab === tab.key ? 'border-brand-600 text-brand-700' : 'border-transparent text-gray-500 hover:text-gray-800'
               }`}
-              style={activeTab === tab.key ? { background: '#3A6B86' } : {}}
             >
               {tab.label}
             </button>
           ))}
-        </div>
+        </nav>
 
         <div>
-          {activeTab === 'target' && <TargetTab session={session} />}
+          {activeTab === 'target' && <TargetTab />}
           {activeTab === 'kas'    && <KasTab />}
           {activeTab === 'opex'   && <OpexTab />}
           {activeTab === 'hutang' && <HutangTab canManage={canSeeFinance} />}
