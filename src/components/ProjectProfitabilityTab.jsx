@@ -63,6 +63,9 @@ export default function ProjectProfitabilityTab({ project }) {
   if (loading) return <div className="p-6 text-center text-gray-400 text-sm">Memuat data profitabilitas…</div>
 
   const { revenue, rab, titipan, paidPayments, directExpenses, actualCost, actualBudget, forecastMargin, actualMargin } = calc
+  // Project HRD: biaya masih berjalan, jadi yang ditampilkan sisa HPP, bukan margin aktual
+  const fromHrd = !!project.hrd
+  const hppLeft = project.hrd?.hpp > 0 ? project.hrd.hpp - actualCost : null
 
   return (
     <div className="p-4 space-y-5">
@@ -81,7 +84,20 @@ export default function ProjectProfitabilityTab({ project }) {
         ))}
       </div>
 
-      {actualMargin !== null && (
+      {hppLeft !== null && (
+        <div className={`rounded-xl border-2 px-4 py-3 flex items-center justify-between ${hppLeft >= 0 ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
+          <div>
+            <p className="text-xs font-semibold text-gray-600">{hppLeft >= 0 ? 'Sisa HPP' : 'Melebihi HPP'}</p>
+            <p className={`text-xl font-bold mt-0.5 ${cls(hppLeft)}`}>{hppLeft === 0 ? 'Rp 0' : fmtRp(Math.abs(hppLeft))}</p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-gray-500">Terpakai</p>
+            <p className={`font-bold text-sm ${cls(hppLeft)}`}>{actualCost > 0 ? pct(actualCost, project.hrd.hpp) : '0%'} dari HPP</p>
+          </div>
+        </div>
+      )}
+
+      {!fromHrd && actualMargin !== null && (
         <div className={`rounded-xl border-2 px-4 py-3 flex items-center justify-between ${actualMargin >= 0 ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`}>
           <div>
             <p className="text-xs font-semibold text-gray-600">Margin Aktual (setelah realisasi)</p>
@@ -99,7 +115,9 @@ export default function ProjectProfitabilityTab({ project }) {
       <div className="card p-4">
         <p className="text-sm font-bold text-gray-800 mb-3">Rincian Biaya</p>
         <div className="space-y-3">
-          <CostRow label="RAB / Budget (non-titipan)" forecast={rab} actual={actualBudget} max={revenue} />
+          {fromHrd
+            ? <CostRow label="HPP dan realisasi (HRD)" forecast={rab} actual={actualCost} max={revenue} overOnly />
+            : <CostRow label="RAB / Budget (non-titipan)" forecast={rab} actual={actualBudget} max={revenue} />}
           {titipan > 0 && <CostRow label="Titipan Klien" forecast={titipan} actual={null} max={revenue} note="Pass-through, tidak dihitung margin" />}
           {paidPayments > 0 && (
             <div className="pl-2 border-l-2 border-orange-200">
@@ -169,7 +187,7 @@ export default function ProjectProfitabilityTab({ project }) {
         </div>
       )}
 
-      {budget.length === 0 && (
+      {!fromHrd && budget.length === 0 && (
         <div className="text-center py-10 text-gray-400 text-sm">
           Belum ada budget item. Tambahkan dari tab Quotation/Budget.
         </div>
@@ -178,8 +196,9 @@ export default function ProjectProfitabilityTab({ project }) {
   )
 }
 
-function CostRow({ label, forecast, actual, max, note }) {
-  const diff = actual != null ? actual - forecast : null
+function CostRow({ label, forecast, actual, max, note, overOnly }) {
+  // Belum ada realisasi = belum ada selisih; overOnly = selisih hanya saat melewati forecast
+  const diff = actual > 0 && !(overOnly && actual <= forecast) ? actual - forecast : null
   return (
     <div>
       <div className="flex items-center justify-between text-sm mb-1">
