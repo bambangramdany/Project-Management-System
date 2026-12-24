@@ -44,7 +44,7 @@ export function visibleProjectTabs(user) {
 const HIDDEN_FOR_LIMITED = ['budgetTier', 'recommendation', 'pitchResult', 'wonLossReason', 'vendorWinner', 'loseDocUrl', 'loseDocName']
 // Disembunyikan kecuali boleh melihat Finance (Finance Staff)
 const FINANCE_FIELDS = ['projectValue', 'estimasiBudget', 'includesPpn', 'quotationNumber', 'quotationFileUrl', 'quotationFileName',
-  'invoiceNumber', 'budgetLockedAt', 'budgetLockedById', 'quotations', 'budgetItems', 'hrd']
+  'invoiceNumber', 'budgetLockedAt', 'budgetLockedById', 'quotations', 'budgetItems', 'hrd', 'hrdLink']
 
 /** Salinan data project tanpa kolom yang tidak boleh dilihat user ini. */
 export function sanitizeProjectFor(user, project) {

@@ -1,4 +1,4 @@
-import { getHrdFigures } from '@/lib/hrdFigures'
+import { getHrdFigures, getHrdLink } from '@/lib/hrdFigures'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -45,7 +45,8 @@ export async function GET(req, { params }) {
 
   if (!project) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   const hrd = (await getHrdFigures().catch(() => new Map())).get(project.id) || null
-  return NextResponse.json(sanitizeProjectFor(session.user, { ...project, hrd }))
+  const hrdLink = await getHrdLink(project).catch(() => null)
+  return NextResponse.json(sanitizeProjectFor(session.user, { ...project, hrd, hrdLink }))
 }
 
 export async function PATCH(req, { params }) {

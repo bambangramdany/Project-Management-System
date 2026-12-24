@@ -26,6 +26,7 @@ import { projectLabel } from '@/lib/projectLabel'
 import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget'
 import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 import { INPUT_VIA_HRD } from '@/lib/hrdInput'
+import HrdQuotationInfo from '@/components/HrdQuotationInfo'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -306,6 +307,9 @@ export default function ProjectDetailPage() {
 
   if (loading || !project) return <LoadingScreen />
 
+  // Nomor & penawaran sudah ada di HRD → tidak perlu upload quotation
+  const quotedInHrd = !!project.hrdLink?.offerValue
+
   const doneTasks = project.tasks?.filter(t => t.status === 'DONE').length || 0
   const totalTasks = project.tasks?.length || 0
 
@@ -399,7 +403,7 @@ export default function ProjectDetailPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
 
         {/* "Langkah Selanjutnya" banner — muncul setelah buat project baru */}
-        {isNewProject && !nextStepsDismissed && project && (
+        {isNewProject && !nextStepsDismissed && project && !quotedInHrd && (
           <div className="rounded-xl border border-green-300 bg-green-50 p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -434,7 +438,7 @@ export default function ProjectDetailPage() {
         )}
 
         {/* Reminder: project lama tanpa quotation sama sekali */}
-        {!isNewProject && project && !(project.quotations?.length > 0) && !project.quotationFileUrl &&
+        {!isNewProject && project && !(project.quotations?.length > 0) && !project.quotationFileUrl && !quotedInHrd &&
          ['ACTIVE','PITCHING','HOLD','WAITING_PITCH_RESULT','PREPARATION'].includes(project.status) &&
          ['OWNER','DIRECTOR','PROJECT_MANAGER','PRODUCER'].includes(session?.user?.role) && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 flex flex-wrap items-start justify-between gap-3">
@@ -1326,7 +1330,9 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
 
   const [open, setOpen] = useState(false)
   const [nilai, setNilai] = useState('')
-  const [estimasiBudget, setEstimasiBudget] = useState('')
+  // null = tidak diubah di form ini
+  const [budgetInput, setBudgetInput] = useState(null)
+  const [useHpp, setUseHpp] = useState(false)
   const [nomorQuotation, setNomorQuotation] = useState('')
   const [catatan, setCatatan] = useState('')
   const [saving, setSaving] = useState(false)
@@ -1337,6 +1343,30 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
   const [confirmDelete, setConfirmDelete] = useState(false)
   const fileInputRef = useState(null)
 
+  const link = project.hrdLink
+  const hpp = link?.hpp ?? null
+  const quotedInHrd = !!link?.offerValue
+  // Belum diisi manual → ikut HPP dari HRD
+  const budgetBelanja = project.estimasiBudget ?? hpp
+  const budgetFieldValue = useHpp ? String(Math.round(hpp)) : budgetInput ?? (budgetBelanja != null ? String(Math.round(budgetBelanja)) : '')
+
+  const rupiah = n => `Rp ${Math.round(n).toLocaleString('id-ID')}`
+  function marginText(nilaiProject, budget) {
+    const margin = Math.round(nilaiProject - budget)
+    const sign = margin < 0 ? '-' : '+'
+    return `${sign}Rp ${Math.abs(margin).toLocaleString('id-ID')} (${Math.round((margin / nilaiProject) * 100)}%)`
+  }
+
+  async function pakaiHpp() {
+    const res = await fetch(`/api/projects/${project.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ estimasiBudget: null }),
+    })
+    if (res.ok) fetchProject()
+    else alert('Gagal menyimpan')
+  }
+
   function formatRpInput(raw) {
     const digits = String(raw).replace(/\D/g, '')
     if (!digits) return ''
@@ -1344,8 +1374,10 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
   }
 
   function bukaModeUbah() {
-    setNilai(project.projectValue != null ? String(Math.round(project.projectValue)) : '')
-    setEstimasiBudget(project.estimasiBudget != null ? String(Math.round(project.estimasiBudget)) : '')
+    const awal = project.projectValue ?? link?.offerValue
+    setNilai(awal != null ? String(Math.round(awal)) : '')
+    setBudgetInput(null)
+    setUseHpp(false)
     setNomorQuotation(project.quotationNumber || '')
     setCatatan(project.notes || '')
     setOpen(true)
@@ -1356,8 +1388,12 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
     if (!angka || angka <= 0) { alert('Masukkan nilai project yang valid'); return }
     setSaving(true)
     const body = { projectValue: angka }
-    const budgetAngka = parseFloat(String(estimasiBudget).replace(/\D/g, ''))
-    body.estimasiBudget = budgetAngka > 0 ? budgetAngka : null
+    // Hanya dikirim kalau diubah, supaya angka yang mengikuti HPP tidak terkunci jadi manual
+    if (useHpp) body.estimasiBudget = null
+    else if (budgetInput != null) {
+      const budgetAngka = parseFloat(budgetInput.replace(/\D/g, ''))
+      body.estimasiBudget = budgetAngka > 0 ? budgetAngka : null
+    }
     if (nomorQuotation) body.quotationNumber = nomorQuotation
     if (catatan) body.notes = catatan
     const res = await fetch(`/api/projects/${project.id}`, {
@@ -1413,13 +1449,14 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
 
   if (!canEdit) {
     // Lihat saja (mis. Finance Staff): nilai final + file/link quotation, tanpa tombol ubah
-    if (!canView || !sudahAda) return null
+    if (!canView || (!sudahAda && !link)) return null
     return (
       <div className="card p-4 space-y-2">
         <p className="text-sm font-semibold text-emerald-800">Nilai Final Project</p>
-        <p className="text-lg font-bold text-gray-900">Rp {Number(project.projectValue).toLocaleString('id-ID')}</p>
-        {project.estimasiBudget != null && <p className="text-xs text-gray-600">Estimasi budget belanja: Rp {Number(project.estimasiBudget).toLocaleString('id-ID')}</p>}
-        {project.quotationFileUrl && (
+        <p className="text-lg font-bold text-gray-900">{sudahAda ? rupiah(project.projectValue) : '-'}</p>
+        {budgetBelanja != null && <p className="text-xs text-gray-600">Estimasi budget belanja: {rupiah(budgetBelanja)}</p>}
+        {link && <HrdQuotationInfo projectId={project.id} link={link} fileUrl={project.quotationFileUrl} fileName={project.quotationFileName} />}
+        {!link && project.quotationFileUrl && (
           <a href={project.quotationFileUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-brand font-medium hover:underline">
             {project.quotationFileUrl.includes('/storage/v1/') ? '↓ Download file quotation' : 'Buka link quotation'}
           </a>
@@ -1452,18 +1489,25 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
         <div>
           <label className="label">Estimasi Total Budget Belanja (Rp)</label>
           <input aria-label="Estimasi Total Budget Belanja (Rp)" className="input text-lg font-bold" placeholder="Contoh: 120.000.000"
-            value={formatRpInput(estimasiBudget)}
-            onChange={e => setEstimasiBudget(e.target.value.replace(/\D/g, ''))} />
+            value={formatRpInput(budgetFieldValue)}
+            onChange={e => { setUseHpp(false); setBudgetInput(e.target.value.replace(/\D/g, '')) }} />
           <p className="text-xs text-gray-400 mt-1">Perkiraan total kebutuhan belanja project. Jadi acuan plafon budget untuk Finance & tim. Detail per komponen diisi di Forecast Budget.</p>
-          {nilai && estimasiBudget && (() => {
+          {hpp != null && (useHpp || (budgetInput == null && project.estimasiBudget == null) ? (
+            <p className="text-xs text-gray-500 mt-1">Mengikuti HPP dari HRD.</p>
+          ) : (
+            <p className="text-xs text-gray-600 mt-1">
+              HPP dari HRD: {rupiah(hpp)}{' '}
+              <button type="button" onClick={() => setUseHpp(true)} className="text-brand-600 font-semibold underline">Pakai HPP</button>
+            </p>
+          ))}
+          {nilai && budgetFieldValue && (() => {
             const rev = parseFloat(String(nilai).replace(/\D/g, ''))
-            const bud = parseFloat(String(estimasiBudget).replace(/\D/g, ''))
+            const bud = parseFloat(budgetFieldValue.replace(/\D/g, ''))
             if (!rev || !bud) return null
             const margin = rev - bud
-            const pct = Math.round((margin / rev) * 100)
             return (
               <p className={`text-xs mt-1 font-semibold ${margin >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
-                Estimasi margin: {margin >= 0 ? '+' : ''}Rp {Math.abs(Math.round(margin)).toLocaleString('id-ID')} ({pct}%)
+                Estimasi margin: {marginText(rev, bud)}
                 {margin < 0 && ' ⚠ Budget melebihi nilai project'}
               </p>
             )
@@ -1489,7 +1533,13 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
   const fileSection = (
     <div className="mt-3 pt-3 border-t border-gray-100">
       <p className="text-xs font-semibold text-gray-600 mb-2">File Quotation</p>
-      {project.quotationFileUrl ? (
+      {link && (
+        <div className="mb-2">
+          <HrdQuotationInfo projectId={project.id} link={link}
+            fileUrl={quotedInHrd ? project.quotationFileUrl : null} fileName={project.quotationFileName} />
+        </div>
+      )}
+      {quotedInHrd ? null : project.quotationFileUrl ? (
         <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-3 py-2">
           <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -1523,7 +1573,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
           <input type="file" accept=".pdf,.xls,.xlsx" className="hidden" onChange={uploadFile} disabled={uploading} />
         </label>
       )}
-      {!project.quotationFileUrl && (
+      {!quotedInHrd && !project.quotationFileUrl && (
         <div className="mt-2">
           <p className="text-xs text-gray-500 mb-1">File lebih dari 1 MB? Tempel link Google Drive (pastikan akses link dibuka untuk tim):</p>
           <div className="flex gap-2">
@@ -1555,22 +1605,23 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
                 )}
                 <span className="text-xs text-gray-400">Klien: {project.client?.name || '-'}</span>
               </div>
-              {project.estimasiBudget != null && (
+              {budgetBelanja != null && (
                 <div className="mt-1.5 space-y-0.5">
                   <p className="text-xs text-gray-500">
-                    Estimasi Budget: <span className="font-semibold text-gray-700">Rp {Math.round(project.estimasiBudget).toLocaleString('id-ID')}</span>
+                    Estimasi Budget: <span className="font-semibold text-gray-700">{rupiah(budgetBelanja)}</span>
+                    {project.estimasiBudget == null && ' (HPP dari HRD)'}
                   </p>
-                  {(() => {
-                    const margin = project.projectValue - (project.hrd?.hpp || project.estimasiBudget)
-                    const pct = Math.round((margin / project.projectValue) * 100)
-                    return (
-                      <p className="text-xs">
-                        Estimasi Margin: <span className={`font-semibold ${margin >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
-                          {margin >= 0 ? '+' : ''}Rp {Math.abs(Math.round(margin)).toLocaleString('id-ID')} ({pct}%)
-                        </span>
-                      </p>
-                    )
-                  })()}
+                  {project.estimasiBudget != null && hpp != null && (
+                    <p className="text-xs text-gray-500">
+                      HPP dari HRD: {rupiah(hpp)}{' '}
+                      <button type="button" onClick={pakaiHpp} className="text-brand-600 font-semibold underline">Pakai HPP</button>
+                    </p>
+                  )}
+                  <p className="text-xs">
+                    Estimasi Margin: <span className={`font-semibold ${project.projectValue >= budgetBelanja ? 'text-emerald-600' : 'text-red-500'}`}>
+                      {marginText(project.projectValue, budgetBelanja)}
+                    </span>
+                  </p>
                 </div>
               )}
               <p className="text-xs text-gray-400 mt-0.5">Tercatat di dashboard Finance &amp; Management</p>
@@ -1597,8 +1648,12 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
         </div>
       </div>
 
+      {budgetBelanja != null && (
+        <p className="text-xs text-gray-600">Estimasi budget belanja: <span className="font-semibold">{rupiah(budgetBelanja)}</span>{project.estimasiBudget == null && ' (HPP dari HRD)'}</p>
+      )}
+
       {!open ? (
-        <button onClick={() => setOpen(true)}
+        <button onClick={bukaModeUbah}
           className="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold transition-colors">
           + Catat Nilai & Estimasi Budget
         </button>
