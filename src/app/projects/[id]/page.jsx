@@ -322,7 +322,7 @@ export default function ProjectDetailPage() {
     const res = await fetch(`/api/projects/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ memberIds: [...currentIds, ...newIds] }),
+      body: JSON.stringify({ addMemberIds: newIds }),
     })
     if (!res.ok) { fetchProject(); alert('Gagal menambahkan anggota') }
   }
@@ -330,13 +330,12 @@ export default function ProjectDetailPage() {
   async function removeMember(userId) {
     // Optimistic update — hapus langsung dari state
     setProject(p => ({ ...p, members: (p.members || []).filter(m => m.user.id !== userId) }))
-    const currentIds = (project.members || []).map(m => m.user.id).filter(uid => uid !== userId)
     const res = await fetch(`/api/projects/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ memberIds: currentIds }),
+      body: JSON.stringify({ removeMemberIds: [userId] }),
     })
-    if (!res.ok) fetchProject() // rollback jika gagal
+    if (!res.ok) { fetchProject(); alert('Gagal mengeluarkan anggota') }
   }
 
   if (loading || !project) return <LoadingScreen />
