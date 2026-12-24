@@ -6,7 +6,7 @@
  * di tabel Project milik PM hanya nomor quotation dan nilai project yang diisi dari sini.
  */
 import { WON_STATUSES } from '@/lib/constants'
-import { HRD_PROJECTS_FROM } from '@/lib/hrdInput'
+import { HRD_PROJECTS_FROM, HRD_EXTRA_QUOTATIONS } from '@/lib/hrdInput'
 import { prisma } from '@/lib/prisma'
 import { figuresFromRows } from '@/lib/hrdFigures'
 
@@ -54,7 +54,7 @@ export async function ensureHrdProjectTables() {
 /**
  * Project tahap brief yang dikirim balik ke HRD agar bisa dibuatkan nomor quotation di sana.
  * Hanya Event & PH (yang punya nomor) dan hanya yang dibuat atau berjalan sejak HRD_PROJECTS_FROM,
- * supaya data lama/dummy tidak ikut masuk ke HRD.
+ * supaya data lama/dummy tidak ikut masuk ke HRD. Kecualinya: HRD_EXTRA_QUOTATIONS.
  */
 
 // Status menang/kalah di HRD mengikuti PM. null = Hold, status di HRD tidak diubah.
@@ -70,7 +70,11 @@ export async function pmProjectsForHrd() {
     where: {
       division: { in: ['EVENT', 'PH'] },
       clientId: { not: null },
-      OR: [{ createdAt: { gte: HRD_PROJECTS_FROM } }, { startDate: { gte: HRD_PROJECTS_FROM } }],
+      OR: [
+        { createdAt: { gte: HRD_PROJECTS_FROM } },
+        { startDate: { gte: HRD_PROJECTS_FROM } },
+        { quotationNumber: { in: HRD_EXTRA_QUOTATIONS, mode: 'insensitive' } },
+      ],
     },
     select: {
       id: true, name: true, division: true, status: true, pitchStatus: true, pitchResult: true, quotationNumber: true,
