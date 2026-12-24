@@ -196,6 +196,7 @@ export async function GET(req) {
       role: user.role,
       divisi: user.divisi,
       jobTitle: user.jobTitle,
+      activeDays: myDays.size, // hari kerja dikurangi cuti, penyebut check-in & update
       morningCount,
       eveningCount,
       checkInRate,
