@@ -7,6 +7,7 @@ import { logAudit } from '@/lib/audit'
 import { EXPENSE_CATEGORIES } from '@/lib/constants'
 import { NextResponse } from 'next/server'
 import { INPUT_VIA_HRD } from '@/lib/hrdInput'
+import { projectActualCost } from '@/lib/financeData'
 
 // Replace semua titipan entries untuk satu budget item
 async function upsertTitipanEntries(budgetItemId, entries) {
@@ -78,9 +79,20 @@ export async function GET(req, { params }) {
     return item
   })
 
-  const hrdLink = await getHrdLink(project).catch(() => null)
+  const [hrdLink, figures, paidRequests, directExpenses] = await Promise.all([
+    getHrdLink(project).catch(() => null),
+    getHrdFigures().catch(() => new Map()),
+    prisma.paymentRequest.findMany({ where: { projectId: params.id, status: 'PAID' }, select: { amount: true, budgetItemId: true } }),
+    prisma.directExpense.findMany({ where: { projectId: params.id }, select: { amount: true } }),
+  ])
+  // HPP dan biaya aktual memakai hitungan yang sama dengan tab Laporan di halaman Finance
+  const hrdFigures = figures.get(params.id)
+  const itemsForecast = items.filter(i => !i.isTitipan).reduce((s, i) => s + (i.quotedAmount || 0), 0)
 
   return NextResponse.json({
+    forecastCost: hrdFigures?.hpp || itemsForecast,
+    actualCost: projectActualCost({ budgetItems: items, payments: paidRequests, directExpenses }, hrdFigures).actualCost,
+    costFromHrd: !!hrdFigures,
     budgetItems: budgetItemsFinal,
     projectValue: project.projectValue,
     // Belum diisi manual → ikut HPP dari HRD

@@ -166,7 +166,7 @@ export default function InvoiceDetailPage() {
     return <div className="min-h-screen bg-surface"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12"><div className="card"><LoadError what="invoice" onRetry={load} /></div></div></div>
   }
   if (!inv || inv.error) {
-    return <div className="min-h-screen bg-surface"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Invoice tidak ditemukan. <Link href="/finance" className="text-brand underline">Kembali</Link></div></div>
+    return <div className="min-h-screen bg-surface"><Navbar /><div className="max-w-3xl mx-auto px-4 py-12 text-center text-gray-500">Invoice tidak ditemukan. <Link href="/finance?tab=piutang" className="text-brand underline">Kembali</Link></div></div>
   }
 
   const canEdit    = ['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role)
@@ -183,7 +183,7 @@ export default function InvoiceDetailPage() {
 
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-3">
-            <Link href="/finance" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
+            <Link href="/finance?tab=piutang" className="text-gray-400 hover:text-gray-600 mt-1">←</Link>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono text-sm text-gray-500">{inv.invoiceNumber}</span>
@@ -567,7 +567,7 @@ export default function InvoiceDetailPage() {
               </div>
             ))}
             <div className="px-5 py-2 text-xs text-gray-400">
-              Kelola pembayaran di <Link href="/finance" className="text-brand hover:underline">halaman Finance → Piutang</Link>
+              Kelola pembayaran di <Link href="/finance?tab=piutang" className="text-brand hover:underline">halaman Finance → Piutang</Link>
             </div>
           </div>
         )}

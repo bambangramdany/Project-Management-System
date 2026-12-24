@@ -1,15 +1,13 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { prisma } from '@/lib/prisma'
-import { canViewAllProjects, isFinanceDirector } from '@/lib/rbac'
-import { computeProjectHealth } from '@/lib/health'
-import { getCashflowForecast, getMarginReport, getProfitability, getReceivables } from '@/lib/financeData'
+import { isFinanceDirector } from '@/lib/rbac'
+import { getCashflowForecast, getProfitability } from '@/lib/financeData'
 import { NextResponse } from 'next/server'
 
 const ALLOWED_ROLES = ['OWNER', 'FINANCE', 'FINANCE_STAFF', 'DIRECTOR']
 
-// Combined Finance page payload for Owner/Finance/Direksi — cashflow forecast,
-// margin report, profitability, and receivables in one request instead of four.
+// Data tab Laporan & Budget project di halaman Finance: angka per project
+// (pengelompokan dilakukan di halaman) + jadwal kebutuhan dana vendor.
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
@@ -19,12 +17,10 @@ export async function GET() {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const [cashflow, marginReport, profitability, receivables] = await Promise.all([
+  const [cashflow, profitability] = await Promise.all([
     getCashflowForecast(session.user),
-    getMarginReport(session.user),
     getProfitability(),
-    getReceivables(),
   ])
 
-  return NextResponse.json({ cashflow, marginReport, profitability, receivables })
+  return NextResponse.json({ cashflow, projects: profitability.byProject })
 }

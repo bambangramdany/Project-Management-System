@@ -122,6 +122,22 @@ export async function getMarginReport(user) {
   return { divisions: Object.values(divisions) }
 }
 
+/**
+ * Biaya aktual satu project tanpa hitung ganda. Kalau project sudah terhubung ke HRD (`h`), hanya angka HRD.
+ * `payments` = PaymentRequest berstatus PAID.
+ */
+export function projectActualCost({ budgetItems, payments, directExpenses }, h) {
+  if (h) return { actualCost: h.actual, paidPRTotal: 0, manualActualTotal: 0, directTotal: 0 }
+  const paidPRTotal = payments.reduce((s, pr) => s + pr.amount, 0)
+  // Item yang sudah punya PR terbayar tidak dihitung lagi dari actualAmount-nya
+  const itemsWithPR = new Set(payments.filter(pr => pr.budgetItemId).map(pr => pr.budgetItemId))
+  const manualActualTotal = budgetItems
+    .filter(b => !b.isTitipan && !itemsWithPR.has(b.id) && b.actualAmount != null)
+    .reduce((s, b) => s + b.actualAmount, 0)
+  const directTotal = directExpenses.reduce((s, e) => s + e.amount, 0)
+  return { actualCost: paidPRTotal + manualActualTotal + directTotal, paidPRTotal, manualActualTotal, directTotal }
+}
+
 // Profitability analysis grouped by client and by category.
 export async function getProfitability() {
   const hrd = await getHrdFigures()
@@ -163,20 +179,8 @@ export async function getProfitability() {
     const titipanTotal = p.budgetItems.filter(b => b.isTitipan).reduce((s, b) => s + (b.quotedAmount || 0), 0)
     const revenueRiil = (p.projectValue || 0) - titipanTotal
 
-    // Actual cost: 3 sources, no double-counting
-    // 1. Paid PaymentRequests (confirmed approved expenditures)
-    const paidPRTotal = p.payments.reduce((s, pr) => s + pr.amount, 0)
-    // Budget items that have linked paid PRs — their budgetItemId is already counted above
-    const budgetItemsWithPR = new Set(p.payments.filter(pr => pr.budgetItemId).map(pr => pr.budgetItemId))
-    // 2. Budget items with actualAmount but NO linked paid PR (manual actual / historical)
-    const manualActualTotal = murni
-      .filter(b => !budgetItemsWithPR.has(b.id) && b.actualAmount != null)
-      .reduce((s, b) => s + b.actualAmount, 0)
-    // 3. Direct expenses (petty cash, reimburse, import)
-    const directTotal = p.directExpenses.reduce((s, e) => s + e.amount, 0)
-
     const h = hrd.get(p.id)
-    const actualCost = h ? h.actual : paidPRTotal + manualActualTotal + directTotal
+    const { actualCost, paidPRTotal, manualActualTotal, directTotal } = projectActualCost(p, h)
 
     // Forecast cost (from budget quotedAmount, for forecast margin)
     const forecastCost = h?.hpp || murni.reduce((s, b) => s + (b.quotedAmount || 0), 0)
@@ -207,9 +211,9 @@ export async function getProfitability() {
       forecastCost,
       actualCost,
       // Sources breakdown
-      paidPRTotal: h ? 0 : paidPRTotal,
-      manualActualTotal: h ? 0 : manualActualTotal,
-      directTotal: h ? 0 : directTotal,
+      paidPRTotal,
+      manualActualTotal,
+      directTotal,
       costByCategory,
       margin,
       marginPct,
