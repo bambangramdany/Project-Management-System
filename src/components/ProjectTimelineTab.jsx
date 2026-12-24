@@ -34,7 +34,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
   const [loading, setLoading] = useState(true)
   const [showAdd, setShowAdd] = useState(false)
   const [editItem, setEditItem] = useState(null)
-  const [form, setForm] = useState({ title: '', startDate: '', date: '', color: 'violet', note: '', memberIds: [] })
+  const [form, setForm] = useState({ title: '', startDate: '', date: '', color: 'violet', note: '' })
   const [saving, setSaving] = useState(false)
 
   // Milestone & konversi action item → task: hanya akses penuh (lib/projectAccess)
@@ -81,7 +81,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
           body: JSON.stringify(form),
         })
       }
-      setShowAdd(false); setEditItem(null); setForm({ title: '', startDate: '', date: '', color: 'violet', note: '', memberIds: [] })
+      setShowAdd(false); setEditItem(null); setForm({ title: '', startDate: '', date: '', color: 'violet', note: '' })
       load()
     } finally { setSaving(false) }
   }
@@ -109,7 +109,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
       date: isoDate(m.date),
       color: m.color || 'violet',
       note: m.note || '',
-      memberIds: (m.members || []).map(mm => mm.user?.id || mm.userId).filter(Boolean),
     })
     setShowAdd(true)
   }
@@ -119,7 +118,7 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
       <div className="flex justify-between items-center">
         <p className="text-sm font-semibold text-gray-700">Timeline Project</p>
         {canManage && (
-          <button onClick={() => { setShowAdd(true); setEditItem(null); setForm({ title: '', startDate: '', date: '', color: 'violet', note: '', memberIds: [] }) }}
+          <button onClick={() => { setShowAdd(true); setEditItem(null); setForm({ title: '', startDate: '', date: '', color: 'violet', note: '' }) }}
             className="btn-primary text-xs px-3 py-1.5">
             + Tambah Milestone
           </button>
@@ -141,22 +140,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
             <div>
               <label className="label">Due Date *</label>
               <input aria-label="Due Date" type="date" className="input" value={form.date} onChange={e => setForm(p => ({ ...p, date: e.target.value }))} />
-            </div>
-            <div className="col-span-2">
-              <label className="label">Tim Terlibat</label>
-              <div className="flex flex-wrap gap-1.5 mt-1">
-                {(team || []).map(u => {
-                  const selected = form.memberIds.includes(u.id)
-                  return (
-                    <button key={u.id} type="button"
-                      onClick={() => setForm(p => ({ ...p, memberIds: selected ? p.memberIds.filter(id => id !== u.id) : [...p.memberIds, u.id] }))}
-                      className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${selected ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200 hover:border-brand-300'}`}>
-                      {u.name}
-                    </button>
-                  )
-                })}
-              </div>
-              {(!team || team.length === 0) && <p className="text-xs text-gray-400 mt-1">Data tim tidak tersedia</p>}
             </div>
             <div>
               <label className="label">Warna</label>
@@ -212,14 +195,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
                     {isToday && <span className="text-xs px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">Hari Ini</span>}
                     {isNext && !isToday && <span className="text-xs px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">Berikutnya</span>}
                   </div>
-                  {item.members?.length > 0 && (
-                    <div className="flex justify-center gap-1 mt-1 flex-wrap">
-                      {item.members.slice(0, 5).map(mm => (
-                        <span key={mm.user?.id || mm.userId} className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{mm.user?.name}</span>
-                      ))}
-                      {item.members.length > 5 && <span className="text-xs text-gray-400">+{item.members.length - 5}</span>}
-                    </div>
-                  )}
                   {item.note && <p className="text-xs text-gray-400 mt-0.5 line-clamp-2 break-words" title={item.note}>{item.note}</p>}
                   {!item.fixed && canManage && (
                     <div className="flex justify-center gap-1 mt-1.5 flex-wrap">
