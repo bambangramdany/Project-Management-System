@@ -37,13 +37,8 @@ function checkinNote(c, workDays) {
 export default function PersonalStatsWidget() {
   const [stats, setStats] = useState(null)
   const [announcements, setAnnouncements] = useState([])
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   const [annOpen, setAnnOpen] = useState(false)
-
-  // Di desktop (>= 1024px, sama dengan breakpoint lg) "Kinerja saya" langsung terbuka; di HP tetap tertutup.
-  useEffect(() => {
-    if (window.matchMedia('(min-width: 1024px)').matches) setOpen(true)
-  }, [])
 
   useEffect(() => {
     fetch('/api/my-stats').then(r => r.ok ? r.json() : null).then(d => { if (d) setStats(d) })

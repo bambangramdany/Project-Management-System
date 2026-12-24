@@ -1727,8 +1727,6 @@ function MyTasksPageBody() {
   const [sharingSessions, setSharingSessions] = useState([])
   const [todayEvents, setTodayEvents] = useState([])
   const [tabJump, setTabJump] = useState(null)
-  // Dicatat sekali saat halaman dibuka, supaya di HP bagian "Hari ini" tidak berpindah tempat setelah menekan konfirmasi
-  const [dayDone, setDayDone] = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -1759,7 +1757,6 @@ function MyTasksPageBody() {
         return
       }
       setCheckIn(d.checkIn)
-      setDayDone(!!d.checkIn?.eveningAt)
       if (d.briefingLog !== undefined) setBriefingLog(d.briefingLog)
       if (d.hasFinanceMeeting) setHasFinanceMeeting(true)
       if (Array.isArray(d.sharingSessions)) setSharingSessions(d.sharingSessions)
@@ -1875,10 +1872,8 @@ function MyTasksPageBody() {
 
   const monthSection = (
     <Section title="Bulan ini">
-      <div className="divide-y divide-gray-200">
-        <PersonalStatsWidget />
-        <DisciplinePanel currentUserId={session?.user?.id} />
-      </div>
+      <PersonalStatsWidget />
+      <DisciplinePanel currentUserId={session?.user?.id} />
     </Section>
   )
 
@@ -1904,7 +1899,6 @@ function MyTasksPageBody() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <MyTasksLayout
-          dayDone={dayDone}
           heading={<PageHeading title="Tugas Saya">{todaySummary({ myItems, teamItems })}</PageHeading>}
           today={todaySection(ownerAllTasksDone)}
           week={weekSection}
@@ -1987,7 +1981,6 @@ function MyTasksPageBody() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <MyTasksLayout
-          dayDone
           heading={
             <div className="flex flex-wrap items-start justify-between gap-4">
               <PageHeading title="Monitoring Tim">{todaySummary({ teamItems: allItems })}</PageHeading>
@@ -2030,7 +2023,6 @@ function MyTasksPageBody() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <MyTasksLayout
-          dayDone={dayDone}
           heading={<PageHeading title="Tugas Saya">{todaySummary({ events: todayEvents.length, myItems, teamItems })}</PageHeading>}
           event={todayEvents.length > 0 && <EventDayBanner events={todayEvents} canManageRundown={true} />}
           today={todaySection(teamLeadAllTasksDone)}
@@ -2120,7 +2112,6 @@ function MyTasksPageBody() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <MyTasksLayout
-        dayDone={dayDone}
         heading={
           <PageHeading title="Tugas Saya">
             {todaySummary({ events: todayEvents.length, myItems: allItems })}
