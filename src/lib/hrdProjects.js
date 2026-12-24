@@ -5,6 +5,7 @@
  * (supabase/add-project-push-to-pm.sql di repo HRD). Di sini hanya disimpan dan ditampilkan;
  * di tabel Project milik PM hanya nomor quotation dan nilai project yang diisi dari sini.
  */
+import { WON_STATUSES } from '@/lib/constants'
 import { prisma } from '@/lib/prisma'
 import { figuresFromRows } from '@/lib/hrdFigures'
 
@@ -56,6 +57,14 @@ export async function ensureHrdProjectTables() {
  */
 const NEW_PROJECTS_FROM = new Date('2027-01-01T00:00:00+07:00')
 
+// Status menang/kalah di HRD mengikuti PM. null = Hold, status di HRD tidak diubah.
+function dealStatus(p) {
+  if (['FAILED', 'CANCELED'].includes(p.status) || p.pitchResult === 'LOSE' || p.pitchStatus === 'CANCEL_PROJECT') return 'lost'
+  if (p.status === 'HOLD') return null
+  if (p.pitchResult === 'WIN' || p.pitchStatus === 'AUTO_WIN' || WON_STATUSES.includes(p.status)) return 'win'
+  return 'pitching'
+}
+
 export async function pmProjectsForHrd() {
   const rows = await prisma.project.findMany({
     where: {
@@ -73,7 +82,8 @@ export async function pmProjectsForHrd() {
     clientName: p.client.name,
     projectName: p.name,
     division: p.division,
-    open: !['FAILED', 'CANCELED'].includes(p.status) && p.pitchResult !== 'LOSE' && p.pitchStatus !== 'CANCEL_PROJECT',
+    open: dealStatus(p) !== 'lost',
+    dealStatus: dealStatus(p),
     quotationNumber: p.quotationNumber || '',
   }))
 }
