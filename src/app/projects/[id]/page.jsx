@@ -19,6 +19,8 @@ import { dayKey, formatDayRange } from '@/lib/eventDates'
 import ProjectSchedule from '@/components/ProjectSchedule'
 import ProjectEditDialog from '@/components/ProjectEditDialog'
 import StageMenu from '@/components/StageMenu'
+import ProjectTaskList, { TaskSummaryCard } from '@/components/ProjectTaskList'
+import TaskPanel from '@/components/TaskPanel'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
 import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget'
@@ -148,7 +150,7 @@ export default function ProjectDetailPage() {
   async function toggleTask(taskId, currentStatus) {
     const newStatus = currentStatus === 'DONE' ? 'TODO' : currentStatus === 'TODO' ? 'IN_PROGRESS' : 'DONE'
     // Optimistic update — update status task langsung
-    setProject(p => ({ ...p, tasks: (p.tasks || []).map(t => t.id === taskId ? { ...t, status: newStatus } : t) }))
+    setProject(p => ({ ...p, tasks: (p.tasks || []).map(t => t.id === taskId ? { ...t, status: newStatus, completedAt: newStatus === 'DONE' ? new Date().toISOString() : null } : t) }))
     const res = await fetch(`/api/tasks/${taskId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -220,15 +222,14 @@ export default function ProjectDetailPage() {
     // Optimistic: hapus dari state langsung
     setProject(p => ({ ...p, tasks: (p.tasks || []).filter(t => t.id !== taskId) }))
     setConfirmDeleteTaskId(null)
+    setOpenCommentsTaskId(null)
     await fetch(`/api/tasks/${taskId}`, { method: 'DELETE' })
   }
 
-  async function toggleComments(taskId) {
-    if (openCommentsTaskId === taskId) {
-      setOpenCommentsTaskId(null)
-      return
-    }
+  async function openTask(taskId) {
     setOpenCommentsTaskId(taskId)
+    setConfirmDeleteTaskId(null)
+    setMentionBox(null)
     if (!comments[taskId]) {
       const res = await fetch(`/api/tasks/${taskId}/comments`)
       if (res.ok) {
@@ -336,6 +337,8 @@ export default function ProjectDetailPage() {
   const tabLabel = { team: 'Tim', tasks: 'Tasks', timeline: 'MoM & Timeline', vendors: 'Vendor AVL', ringkasan: 'Ringkasan', finance: 'Finance' }
   const tabCount = { team: teamUsers.length, tasks: totalTasks > 0 ? `${doneTasks}/${totalTasks}` : 0 }
   const showSide = ['team', 'tasks', 'ringkasan'].includes(activeTab)
+  const openedTask = activeTab === 'tasks' ? project.tasks?.find(t => t.id === openCommentsTaskId) : null
+  const canToggleTask = task => !limited && canTouchTask(task)
 
   return (
     <div className="min-h-screen bg-surface">
@@ -489,6 +492,7 @@ export default function ProjectDetailPage() {
         {/* Di HP panel ini tampil di atas daftar tim saja; di tab lain isi tab langsung terlihat. */}
         {showSide && (
           <aside className={`space-y-7 lg:order-2 ${activeTab === 'team' ? '' : 'hidden lg:block'}`}>
+            {activeTab === 'tasks' && <TaskSummaryCard tasks={project.tasks || []} />}
             <ProjectSchedule
               project={project}
               dates={projectDates}
@@ -503,148 +507,7 @@ export default function ProjectDetailPage() {
         <div className="min-w-0">
         {/* TAB: Tasks */}
         {activeTab === 'tasks' && (
-          <div className="space-y-2">
-            {project.tasks?.map(task => (
-              <div key={task.id} ref={task.id === targetTaskId ? targetCardRef : undefined} className={`card px-4 py-3 ${task.status === 'BLOCKED' ? 'opacity-60' : ''}`}>
-              <div className="flex items-start gap-3 hover:shadow-sm transition-all duration-200">
-                <button
-                  onClick={() => { if (!limited && canTouchTask(task)) toggleTask(task.id, task.status) }}
-                  className={`mt-0.5 w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center transition-all active:scale-90 ${
-                    task.status === 'DONE' ? 'bg-green-500 border-green-500' :
-                    task.status === 'IN_PROGRESS' ? 'border-brand-500' :
-                    task.status === 'BLOCKED' ? 'border-gray-300 cursor-not-allowed' :
-                    'border-gray-300 hover:border-brand-400'
-                  }`}
-                  disabled={task.status === 'BLOCKED' || limited || !canTouchTask(task)}
-                >
-                  {task.status === 'DONE' && <span className="text-white text-xs">✓</span>}
-                  {task.status === 'IN_PROGRESS' && <span className="w-2 h-2 bg-brand-500 rounded-full" />}
-                  {task.status === 'BLOCKED' && <span className="text-gray-500 text-xs">Terblokir</span>}
-                </button>
-                <div className="flex-1 min-w-0">
-                  <p className={`text-sm ${task.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-800'}`}>
-                    {task.title}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mt-0.5">
-                    {task.assignee && <span className="text-xs text-gray-400">{task.assignee.name}</span>}
-                    {categoryLabel(task) && <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{categoryLabel(task)}</span>}
-                    {task.dueDate && !task.openEnded && (
-                      <span className="text-xs text-gray-400">{new Date(task.dueDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span>
-                    )}
-                    {task.openEnded && <span className="text-xs text-blue-600">Open-ended</span>}
-                    {task.status === 'BLOCKED' && (
-                      <span className="text-xs text-amber-500">
-                        Tunggu: {task.dependencies?.map(d => d.requiredTask.title).join(', ')}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className={`text-xs px-1.5 py-0.5 rounded ${
-                    task.priority === 'URGENT' ? 'bg-red-100 text-red-600' :
-                    task.priority === 'HIGH' ? 'bg-brand-100 text-brand-600' :
-                    'bg-gray-100 text-gray-500'
-                  }`}>{task.priority}</span>
-                  {canTouchTask(task) && (
-                    confirmDeleteTaskId === task.id ? (
-                      <span className="inline-flex items-center gap-1">
-                        <button onClick={() => deleteTask(task.id)} className="text-xs px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
-                        <button onClick={() => setConfirmDeleteTaskId(null)} className="text-xs text-gray-400 hover:underline">Batal</button>
-                      </span>
-                    ) : (
-                      <button aria-label="Hapus" onClick={() => setConfirmDeleteTaskId(task.id)} className="text-gray-300 hover:text-red-400 text-xs">✕</button>
-                    )
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-2 pl-8">
-                <button onClick={() => toggleComments(task.id)} className="text-xs text-gray-400 hover:text-brand-500">
-                  {openCommentsTaskId === task.id ? 'Tutup diskusi' : `Diskusi${task._count?.comments ? ` (${task._count.comments})` : ''}`}
-                </button>
-
-                {openCommentsTaskId === task.id && (
-                  <div className="mt-2 space-y-2">
-                    {(comments[task.id] || []).map(c => (
-                      <div key={c.id} data-comment-id={c.id} className={`rounded-lg px-3 py-2 transition-colors ${highlight === c.id ? 'bg-amber-100 ring-2 ring-amber-300' : 'bg-gray-50'}`}>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-gray-700">{c.author?.name}</span>
-                          <span className="text-xs text-gray-400">{new Date(c.createdAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-                        </div>
-                        <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">{c.content}</p>
-                      </div>
-                    ))}
-                    {(comments[task.id]?.length === 0 || !comments[task.id]) && (comments[task.id]?.length === 0) && (
-                      <p className="text-xs text-gray-400">Belum ada diskusi.</p>
-                    )}
-
-                    <div className="relative">
-                      <div className="flex gap-2">
-                        <input
-                          className="input text-sm"
-                          placeholder="Tulis komentar... ketik @ untuk tag anggota"
-                          value={commentText[task.id] || ''}
-                          onChange={e => handleCommentChange(task.id, e.target.value)}
-                          onKeyDown={e => { if (e.key === 'Enter' && !mentionBox) sendComment(task.id) }}
-                        />
-                        <button onClick={() => sendComment(task.id)} className="btn-primary text-sm shrink-0">Kirim</button>
-                      </div>
-                      {mentionBox?.taskId === task.id && (
-                        <div className="absolute z-10 bg-white border border-gray-200 rounded-lg shadow-md mt-1 w-48 max-h-40 overflow-y-auto">
-                          {[project.pic, ...(project.members?.map(m => m.user) || [])]
-                            .filter(Boolean)
-                            .filter(u => u.name.toLowerCase().includes(mentionBox.query))
-                            .map(u => (
-                              <button
-                                key={u.id}
-                                onClick={() => insertMention(task.id, u.name)}
-                                className="block w-full text-left px-3 py-1.5 text-sm hover:bg-brand-50 text-gray-700"
-                              >
-                                {u.name}
-                              </button>
-                            ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-              </div>
-            ))}
-
-            {linkedPersonalTasks.length > 0 && (
-              <div className="mt-2 space-y-1">
-                <p className="text-xs font-semibold text-gray-400 px-1">Tugas Personal Tim</p>
-                {linkedPersonalTasks.map(pt => {
-                  const overdue = pt.dueDate && new Date(pt.dueDate) < new Date() && pt.status !== 'DONE'
-                  const fmtD = d => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
-                  return (
-                    <div key={pt.id} className="card px-4 py-2.5 flex items-start gap-3">
-                      <div className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${pt.status === 'DONE' ? 'bg-green-500 border-green-500' : 'border-gray-300'}`}>
-                        {pt.status === 'DONE' && <span className="text-white text-xs">✓</span>}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className={`text-sm ${pt.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-800'}`}>{pt.title}</p>
-                        <div className="flex flex-wrap gap-2 mt-0.5">
-                          <span className="text-xs text-brand-500">{pt.user?.name}</span>
-                          {isInvoiceTask(pt) && <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">Invoicing{pt.status === 'DONE' && pt.completedAt ? ` · selesai ${fmtD(pt.completedAt)}` : ''}</span>}
-                          {categoryLabel(pt) && <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{categoryLabel(pt)}</span>}
-                          {pt.timing && <span className="text-xs bg-orange-50 text-orange-500 border border-orange-100 px-1.5 py-0.5 rounded-full">{{'daily':'Harian','weekly':'Mingguan','monthly':'Bulanan'}[pt.timing] || pt.timing}</span>}
-                          {pt.dueDate && <span className={`text-xs ${overdue ? 'text-red-500 font-medium' : 'text-gray-400'}`}>{overdue ? '⚠ Terlambat · ' : ''}{fmtD(pt.dueDate)}</span>}
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-
-            {(isManager || creativeCoord) && !showTaskForm && (
-              <button onClick={() => setShowTaskForm(true)} className="w-full card px-4 py-3 text-sm text-gray-400 hover:text-brand-500 text-left hover:bg-brand-50 transition-colors">
-                + Tambah task...
-              </button>
-            )}
-
+          <div className="space-y-3">
             {showTaskForm && (
               <form onSubmit={addTask} className="card p-4 space-y-3">
                 <div>
@@ -700,6 +563,41 @@ export default function ProjectDetailPage() {
                   <button type="button" onClick={() => setShowTaskForm(false)} className="btn-secondary">Batal</button>
                 </div>
               </form>
+            )}
+            <ProjectTaskList
+              tasks={project.tasks || []}
+              canToggle={canToggleTask}
+              onToggle={toggleTask}
+              onOpen={openTask}
+              selectedId={openCommentsTaskId}
+              onAdd={(isManager || creativeCoord) ? () => setShowTaskForm(true) : null}
+            />
+
+            {linkedPersonalTasks.length > 0 && (
+              <div className="mt-2 space-y-1">
+                <p className="text-xs font-semibold text-gray-400 px-1">Tugas Personal Tim</p>
+                {linkedPersonalTasks.map(pt => {
+                  const overdue = pt.dueDate && new Date(pt.dueDate) < new Date() && pt.status !== 'DONE'
+                  const fmtD = d => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+                  return (
+                    <div key={pt.id} className="card px-4 py-2.5 flex items-start gap-3">
+                      <div className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${pt.status === 'DONE' ? 'bg-green-500 border-green-500' : 'border-gray-300'}`}>
+                        {pt.status === 'DONE' && <span className="text-white text-xs">✓</span>}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className={`text-sm ${pt.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-800'}`}>{pt.title}</p>
+                        <div className="flex flex-wrap gap-2 mt-0.5">
+                          <span className="text-xs text-brand-500">{pt.user?.name}</span>
+                          {isInvoiceTask(pt) && <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">Invoicing{pt.status === 'DONE' && pt.completedAt ? ` · selesai ${fmtD(pt.completedAt)}` : ''}</span>}
+                          {categoryLabel(pt) && <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{categoryLabel(pt)}</span>}
+                          {pt.timing && <span className="text-xs bg-orange-50 text-orange-500 border border-orange-100 px-1.5 py-0.5 rounded-full">{{'daily':'Harian','weekly':'Mingguan','monthly':'Bulanan'}[pt.timing] || pt.timing}</span>}
+                          {pt.dueDate && <span className={`text-xs ${overdue ? 'text-red-500 font-medium' : 'text-gray-400'}`}>{overdue ? '⚠ Terlambat · ' : ''}{fmtD(pt.dueDate)}</span>}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
             )}
           </div>
         )}
@@ -867,6 +765,70 @@ export default function ProjectDetailPage() {
         </div>
         </div>
       </main>
+
+      {openedTask && (
+        <TaskPanel
+          task={openedTask}
+          canToggle={canToggleTask(openedTask)}
+          onToggle={() => toggleTask(openedTask.id, openedTask.status)}
+          onClose={() => setOpenCommentsTaskId(null)}
+          panelRef={targetCardRef}
+          footer={canTouchTask(openedTask) && (
+            confirmDeleteTaskId === openedTask.id ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-gray-700">Hapus task ini beserta diskusinya?</span>
+                <button type="button" onClick={() => deleteTask(openedTask.id)} className="min-h-[44px] px-3 rounded-lg text-sm font-semibold bg-red-600 text-white">Ya, hapus</button>
+                <button type="button" onClick={() => setConfirmDeleteTaskId(null)} className="min-h-[44px] px-3 text-sm text-gray-500 hover:underline">Batal</button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setConfirmDeleteTaskId(openedTask.id)} className="min-h-[44px] text-sm font-semibold text-red-700 hover:underline">Hapus task</button>
+            )
+          )}
+          composer={
+            <div className="relative">
+              <div className="flex gap-2">
+                <input
+                  aria-label="Tulis komentar"
+                  className="input text-sm"
+                  placeholder="Tulis komentar... ketik @ untuk tag"
+                  value={commentText[openedTask.id] || ''}
+                  onChange={e => handleCommentChange(openedTask.id, e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter' && !mentionBox) sendComment(openedTask.id) }}
+                />
+                <button type="button" onClick={() => sendComment(openedTask.id)} className="btn-primary text-sm shrink-0">Kirim</button>
+              </div>
+              {mentionBox?.taskId === openedTask.id && (
+                <div className="absolute bottom-full mb-1 z-10 bg-white border border-gray-200 rounded-lg shadow-md w-48 max-h-40 overflow-y-auto">
+                  {teamUsers
+                    .filter(u => u.name.toLowerCase().includes(mentionBox.query))
+                    .map(u => (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => insertMention(openedTask.id, u.name)}
+                        className="block w-full text-left px-3 py-2 text-sm hover:bg-brand-50 text-gray-700"
+                      >
+                        {u.name}
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+          }
+        >
+          {(comments[openedTask.id] || []).map(c => (
+            <div key={c.id} data-comment-id={c.id} className={`rounded-lg px-3 py-2 transition-colors ${highlight === c.id ? 'bg-amber-100 ring-2 ring-amber-300' : 'bg-gray-50'}`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-gray-700">{c.author?.name}</span>
+                <span className="text-xs text-gray-400">{new Date(c.createdAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+              <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">{c.content}</p>
+            </div>
+          ))}
+          {!comments[openedTask.id] && <p className="text-xs text-gray-500">Memuat diskusi...</p>}
+          {comments[openedTask.id]?.length === 0 && <p className="text-xs text-gray-500">Belum ada diskusi.</p>}
+        </TaskPanel>
+      )}
 
       {showEdit && (
         <ProjectEditDialog
