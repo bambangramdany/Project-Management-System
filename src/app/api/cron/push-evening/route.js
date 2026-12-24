@@ -2,6 +2,7 @@
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 import { NextResponse } from 'next/server'
+import { runCustomReminders } from '@/lib/waConfig'
 import { runDailyPush } from '@/lib/push'
 
 // Cron: push notifikasi pengingat harian (lihat DAILY_PUSH di lib/push.js), Senin–Jumat.
@@ -11,6 +12,7 @@ export async function GET(req) {
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  await runCustomReminders('17.00', req) // pengingat sendiri dari halaman Notifikasi WA
   try {
     const dryRun = new URL(req.url).searchParams.get('dry') === '1'
     return NextResponse.json(await runDailyPush('evening', { dryRun }))

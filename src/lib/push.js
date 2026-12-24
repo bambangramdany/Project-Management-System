@@ -4,6 +4,7 @@ import { loadAbsences } from '@/lib/absence'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { ensureBriefingTable, isBriefingExempt } from '@/lib/briefing'
 import { sendToDailyGroup, dailyGroupMessage } from '@/lib/waGroup'
+import { getMessageConfig } from '@/lib/waConfig'
 import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Web Push dari PWA (tanpa layanan pihak ketiga). Kunci VAPID dibuat otomatis sekali dan
@@ -163,6 +164,12 @@ export async function dailyPushRecipients(slot, date) {
   return ids.filter(id => !skip.has(id))
 }
 
+async function sendDailyToGroup(slot, title, date) {
+  const m = await getMessageConfig(slot)
+  if (!m.enabled) return { skipped: 'dimatikan di Notifikasi WA' }
+  return sendToDailyGroup({ type: `WA_GROUP_DAILY_${slot.toUpperCase()}`, title, message: dailyGroupMessage(slot, date, m.text) })
+}
+
 export async function runDailyPush(slot, { now = Date.now(), dryRun = false } = {}) {
   await loadHrdCalendar()
   const cfg = DAILY_PUSH[slot]
@@ -186,7 +193,7 @@ export async function runDailyPush(slot, { now = Date.now(), dryRun = false } = 
   // Push ke HP dan pesan ke grup WA (bila grup sudah dipilih di Pengaturan) berjalan bersamaan
   const [push, group] = await Promise.all([
     sendPushToUsers(recipients, { title: cfg.title, body: cfg.body, url: cfg.url, tag: `daily-${slot}` }, { ttl: cfg.ttl }),
-    sendToDailyGroup({ type: `WA_GROUP_DAILY_${slot.toUpperCase()}`, title: cfg.title, message: dailyGroupMessage(slot, date) })
+    sendDailyToGroup(slot, cfg.title, date)
       .catch(e => ({ ok: false, detail: String(e?.message || e) })),
   ])
   return { slot, date, ...push, group }

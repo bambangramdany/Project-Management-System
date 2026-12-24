@@ -4,6 +4,7 @@ import { sendToDailyGroup } from '@/lib/waGroup'
 import { canScoreKpi } from '@/lib/rbac'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { KPI_BY_ROLE, DEADLINE_RULE_FROM, kpiDeadlineYmd } from '@/lib/constants'
+import { getMessageConfig } from '@/lib/waConfig'
 import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Pengingat Penilaian Diri & KPI bulanan: 5 hari sebelum batas pengisian (bila akhir pekan/tanggal
@@ -33,13 +34,14 @@ export function kpiReminderDate(period) {
   return day
 }
 
-export function kpiGroupMessage(period, today) {
+export function kpiGroupMessage(period, today, { opening, closing }) {
   const left = Math.round((new Date(`${kpiDeadlineYmd(period)}T00:00:00Z`) - new Date(`${today}T00:00:00Z`)) / 86400000)
+  const fill = s => s.replaceAll('{bulan}', monthName(period))
   return [
     `*Penilaian bulan ${monthName(period)}: ${left} hari lagi*`,
-    `Waktunya mengisi Penilaian Diri dan KPI bulan ${monthName(period)}. Yang punya anggota tim, isi juga KPI timnya.`,
+    fill(opening),
     `${deadlineLine(period)} Penilaian Project bulan ini juga dilengkapi.`,
-    'Yang terlambat atau tidak mengisi berstatus Rapor Merah. Kalau sudah lengkap, abaikan pesan ini.',
+    fill(closing),
     `Buka Penilaian:\n${SCORES_URL}`,
   ].join('\n\n')
 }
@@ -99,7 +101,8 @@ export async function runKpiReminder({ now = Date.now(), dryRun = false } = {}) 
   const title = `Pengingat penilaian bulan ${monthName(period)}`
   const personal = findIncomplete({ users, criteriaRows, assessments })
     .map(r => ({ userId: r.user.id, name: r.user.name, message: kpiPersonalMessage({ name: r.user.name, self: r.self, targets: r.targets, period }) }))
-  const groupMessage = kpiGroupMessage(period, dryRun ? sendDate : date)
+  const config = await getMessageConfig('kpi')
+  const groupMessage = kpiGroupMessage(period, dryRun ? sendDate : date, config)
   if (dryRun) return { date, period, sendDate, dryRun: true, count: personal.length, groupMessage, personal: personal.map(({ name, message }) => ({ name, message })) }
 
   // Sekali per periode walau cron terpanggil dua kali
@@ -109,8 +112,9 @@ export async function runKpiReminder({ now = Date.now(), dryRun = false } = {}) 
     if (e?.code === 'P2002') return { date, period, skipped: 'sudah terkirim bulan ini' }
     throw e
   }
-  const group = await sendToDailyGroup({ type: 'WA_GROUP_KPI_REMINDER', title, message: groupMessage })
-    .catch(e => ({ ok: false, detail: String(e?.message || e) }))
+  const group = config.enabled
+    ? await sendToDailyGroup({ type: 'WA_GROUP_KPI_REMINDER', title, message: groupMessage }).catch(e => ({ ok: false, detail: String(e?.message || e) }))
+    : { skipped: 'dimatikan di Notifikasi WA' }
   let notified = 0
   for (const p of personal) {
     const sent = await notifyUser({ userId: p.userId, type: 'KPI_REMINDER', title, waTitle: `*${title.toUpperCase()}*`, message: p.message, link: SCORES_LINK })

@@ -1,9 +1,13 @@
 'use client'
 import { useEffect, useState } from 'react'
+import WaCatalog from '@/components/WaCatalog'
+import WaCustomReminders from '@/components/WaCustomReminders'
 
-// Pengaturan › Grup WA: grup yang menerima pengingat 08.00 & 17.00, daftar Mangkir 13.00, ringkasan laporan malam 21.00, dan pengingat Penilaian Diri & KPI lewat Fonnte.
+// Notifikasi WA: pilih grup, pengingat sendiri, dan daftar semua pesan lewat Fonnte (pesan grup bisa diubah).
 export default function WaGroupPanel() {
   const [selected, setSelected] = useState(undefined)
+  const [catalog, setCatalog] = useState(null) // { sections, logOk }
+  const [config, setConfig] = useState(null) // teks pesan grup dan pengingat sendiri
   const [list, setList] = useState(null) // { ok, groups, reason, device }
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
@@ -11,7 +15,11 @@ export default function WaGroupPanel() {
   const [evening, setEvening] = useState('') // pratinjau laporan malam
 
   useEffect(() => {
-    fetch('/api/admin/wa-group').then(r => r.json()).then(d => setSelected(d.selected || null)).catch(() => setSelected(null))
+    fetch('/api/admin/wa-group').then(r => r.json()).then(d => {
+      setSelected(d.selected || null)
+      if (d.catalog) setCatalog({ sections: d.catalog, logOk: d.logOk })
+      if (d.config) setConfig(d.config)
+    }).catch(() => setSelected(null))
   }, [])
 
   async function post(body) {
@@ -72,10 +80,7 @@ export default function WaGroupPanel() {
         <div>
           <h2 className="text-base font-semibold text-gray-900">Pengingat ke grup WA</h2>
           <p className="text-sm text-gray-500">
-            Pengingat Morning Briefing jam 08.00 dan update progres jam 17.00 dikirim juga ke satu grup WhatsApp, setiap hari kerja.
-            Jam 13.00 dikirim daftar nama yang status briefing-nya masih Mangkir, supaya HRD diingatkan bila ada yang sedang event atau shooting.
-            Ringkasan Laporan Malam semua divisi jam 21.00 (rekap belum laporan sore dan angka per tim) juga dikirim ke grup ini. Rincian per orang tetap ke WA pribadi atasan.
-            5 hari sebelum batas pengisian (atau hari kerja sebelumnya) dikirim pengingat mengisi Penilaian Diri dan KPI. Batasnya 3 hari kerja sebelum akhir bulan; Desember 7 hari kerja sebelum tanggal 25.
+            Pesan grup dikirim otomatis ke satu grup WhatsApp. Teks dan jadwalnya ada di bagian bawah.
           </p>
         </div>
 
@@ -157,6 +162,10 @@ export default function WaGroupPanel() {
       </div>
 
       {msg && <p className="text-sm text-gray-700" role="status">{msg}</p>}
+
+      {config && <WaCustomReminders items={config.custom} post={post} onConfig={setConfig} />}
+
+      {catalog && <WaCatalog {...catalog} messages={config?.messages || {}} post={post} onConfig={setConfig} />}
     </div>
   )
 }

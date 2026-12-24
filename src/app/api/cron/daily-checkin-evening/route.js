@@ -3,6 +3,7 @@ export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { prisma } from '@/lib/prisma'
 import { notifyUser, startWaPacing } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { runCustomReminders } from '@/lib/waConfig'
 import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { loadDayItems, formatPersonalReminder } from '@/lib/eveningReport'
 import { loadEventDays } from '@/lib/eventDay'
@@ -22,6 +23,7 @@ export async function GET(req) {
   if (!secret || auth !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  await runCustomReminders('20.00', req) // pengingat sendiri dari halaman Notifikasi WA
 
   const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000)
   const dayOfWeek = nowWIB.getUTCDay()

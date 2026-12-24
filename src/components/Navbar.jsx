@@ -7,11 +7,11 @@ import { useEffect, useRef, useState } from 'react'
 import {
   HomeIcon, ClipboardDocumentCheckIcon, CalendarDaysIcon, FolderIcon,
   UsersIcon, ChartBarIcon, StarIcon, TruckIcon, BuildingOfficeIcon, DocumentTextIcon, ReceiptPercentIcon,
-  BanknotesIcon, WalletIcon, BookOpenIcon, IdentificationIcon, Cog6ToothIcon, VideoCameraIcon,
+  BanknotesIcon, WalletIcon, BookOpenIcon, IdentificationIcon, Cog6ToothIcon, VideoCameraIcon, ChatBubbleLeftRightIcon,
 } from '@heroicons/react/24/outline'
 import NotificationBell from './NotificationBell'
 import MobileNav from './MobileNav'
-import { CLIENT_PAGE_ROLES, isFinanceDirector, canManageWaGroup } from '@/lib/rbac'
+import { CLIENT_PAGE_ROLES, isFinanceDirector, canManageWaGroup, isWaOnlySettings } from '@/lib/rbac'
 import { useProfile } from '@/hooks/useProfile'
 
 // Menu order: Daily → PM → Network → Commercial → Finance → Admin
@@ -82,7 +82,7 @@ export default function Navbar() {
     if (item.financeOpsOk) return canSeeCash || session?.user.role === 'DIRECTOR'
     if (item.hrdOnly) return session?.user?.canHrdEvaluate || session?.user?.role === 'OWNER' || isFinanceDirector(session?.user)
     return !item.roles || item.roles.includes(session?.user.role)
-  })
+  }).map(item => (item.settingsOnly && isWaOnlySettings(session?.user) ? { ...item, label: 'Notifikasi WA', icon: ChatBubbleLeftRightIcon } : item))
 
   const matches = href => pathname === href || pathname.startsWith(href + '/')
   const isActive = href => matches(href) || (NAV_ITEMS.find(i => i.href === href)?.also || []).some(matches)
