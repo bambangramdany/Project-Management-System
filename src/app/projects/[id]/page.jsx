@@ -33,6 +33,13 @@ import BriefAttachments from '@/components/BriefAttachments'
 import ProjectMissingInfo from '@/components/ProjectMissingInfo'
 import { canRecordQuotation } from '@/lib/quotationAccess'
 
+/** Tab yang diminta alamat halaman. Tautan komentar task selalu membuka tab Tasks. */
+function tabFromUrl() {
+  const q = new URLSearchParams(window.location.search)
+  if (q.get('komentar')?.startsWith('task-')) return 'tasks'
+  return q.get('tab') || 'ringkasan'
+}
+
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
@@ -40,13 +47,7 @@ export default function ProjectDetailPage() {
   const [project, setProject] = useState(null)
   const [team, setTeam] = useState([])
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const p = new URLSearchParams(window.location.search)
-      return p.get('tab') || 'ringkasan'
-    }
-    return 'ringkasan'
-  })
+  const [activeTab, setActiveTab] = useState(() => (typeof window === 'undefined' ? 'ringkasan' : tabFromUrl()))
   const [isNewProject] = useState(() => {
     if (typeof window !== 'undefined') {
       return new URLSearchParams(window.location.search).get('new') === '1'
@@ -93,6 +94,32 @@ export default function ProjectDetailPage() {
       : null,
     targetCardRef,
   )
+
+  // Tombol Back/Forward: tab mengikuti alamat
+  useEffect(() => {
+    const onPop = () => setActiveTab(tabFromUrl())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  // Pindah tab dicatat di riwayat browser, supaya Back kembali ke tab sebelumnya, bukan keluar project
+  function goTab(tab) {
+    if (tab !== activeTab) {
+      const url = new URL(window.location.href)
+      url.searchParams.set('tab', tab)
+      url.searchParams.delete('komentar')
+      url.searchParams.delete('c')
+      url.hash = ''
+      window.history.pushState(null, '', url)
+    }
+    setActiveTab(tab)
+  }
+
+  // "Isi brief" tetap di Ringkasan; dicatat juga supaya Back kembali ke posisi semula
+  function openBrief() {
+    if (window.location.hash !== '#brief-klien') window.history.pushState(null, '', '#brief-klien')
+    document.getElementById('brief-klien')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -396,7 +423,7 @@ export default function ProjectDetailPage() {
               <button
                 key={tab}
                 type="button"
-                onClick={() => setActiveTab(tab)}
+                onClick={() => goTab(tab)}
                 aria-current={activeTab === tab ? 'true' : undefined}
                 className={`shrink-0 min-h-[44px] border-b-[3px] text-sm font-semibold whitespace-nowrap transition-colors ${
                   activeTab === tab ? 'border-brand-600 text-brand-700' : 'border-transparent text-gray-500 hover:text-gray-800'
@@ -430,12 +457,12 @@ export default function ProjectDetailPage() {
                 </Link>
               )}
               <button
-                onClick={() => { setActiveTab('finance'); setNextStepsDismissed(true) }}
+                onClick={() => { goTab('finance'); setNextStepsDismissed(true) }}
                 className="text-sm px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 font-medium">
                 Upload Quotation
               </button>
               <button
-                onClick={() => { setActiveTab('finance'); setNextStepsDismissed(true) }}
+                onClick={() => { goTab('finance'); setNextStepsDismissed(true) }}
                 className="text-sm px-4 py-2 rounded-lg border border-green-300 text-green-700 hover:bg-green-100">
                 Tautkan Quotation yang Sudah Ada
               </button>
@@ -470,7 +497,7 @@ export default function ProjectDetailPage() {
                 Buat Quotation
               </Link>
             )}
-            <button onClick={() => setActiveTab('finance')}
+            <button onClick={() => goTab('finance')}
               className="shrink-0 text-xs px-3 py-1.5 bg-amber-700 text-white rounded-lg hover:bg-amber-800 font-medium">
               Upload Quotation
             </button>
@@ -729,8 +756,8 @@ export default function ProjectDetailPage() {
               showQuotation={canSeeProjectFinance(session?.user)}
               canEdit={isManager}
               canEditTeam={isManager || creativeCoord}
-              onOpenTab={tab => { setActiveTab(tab); window.scrollTo({ top: 0 }) }}
-              onOpenBrief={() => document.getElementById('brief-klien')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              onOpenTab={tab => { goTab(tab); window.scrollTo({ top: 0 }) }}
+              onOpenBrief={openBrief}
             />
 
             <div className="card p-5 space-y-4">
