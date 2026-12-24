@@ -3,8 +3,9 @@ import { useId } from 'react'
 import { XMarkIcon } from '@heroicons/react/20/solid'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import TaskStatusButton, { TASK_STATUS_NAME } from '@/components/TaskStatusButton'
+import { todayKey } from '@/lib/eventDates'
 import { categoryLabel } from '@/lib/taskCategories'
-import { dueKey, lateDays, doneTiming } from '@/lib/taskList'
+import { dueKey, createdKey, lateDays, doneLateDays } from '@/lib/taskList'
 import { shortDay } from '@/components/ProjectTaskList'
 
 const PRIORITY = { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High', URGENT: 'Urgent' }
@@ -13,12 +14,17 @@ const PRIORITY = { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High', URGENT: 'Urgent' 
 export default function TaskPanel({ task, canToggle, onToggle, onClose, panelRef, footer, composer, children }) {
   const titleId = useId()
   const late = lateDays(task)
+  const doneLate = doneLateDays(task)
   const due = task.openEnded ? 'Open-ended' : dueKey(task) ? shortDay(dueKey(task)) : 'Belum diisi'
   const rows = [
     ['Status', TASK_STATUS_NAME[task.status] || task.status],
     ['PIC', task.assignee?.name || 'Belum ada'],
     ['Kategori', categoryLabel(task) || 'Belum diisi'],
-    ['Deadline', late ? `${due}, telat ${late} hari` : doneTiming(task) === 'late' ? `${due}, selesai telat` : due, late > 0],
+    createdKey(task) && ['Dibuat', shortDay(createdKey(task))],
+    ['Deadline', late ? `${due}, telat ${late} hari` : due, late > 0],
+    task.status === 'DONE' && task.completedAt && [
+      'Selesai', `${shortDay(todayKey(new Date(task.completedAt)))}${doneLate ? `, telat ${doneLate} hari` : ''}`, doneLate > 0,
+    ],
     ['Prioritas', PRIORITY[task.priority] || task.priority],
     task.status === 'BLOCKED' && ['Menunggu', task.dependencies?.map(d => d.requiredTask.title).join(', ')],
   ].filter(Boolean)

@@ -11,6 +11,7 @@ import { isLimitedProjectViewer, sanitizeProjectFor, isCreativeCoordinator } fro
 import { notifyCreativeProject } from '@/lib/creativeNotify'
 import { checkProjectRead } from '@/lib/projectAccessServer'
 import { INPUT_VIA_HRD } from '@/lib/hrdInput'
+import { briefFilePaths, removeBriefStorage } from '@/lib/briefFilesServer'
 
 const STATUS_LABELS = {
   PITCHING: 'Pitching', PREPARATION: 'Persiapan', EVENT_DAY: 'Hari-H',
@@ -234,7 +235,10 @@ export async function DELETE(req, { params }) {
     data: { projectId: null },
   })
 
+  // Path lampiran brief dicatat dulu: barisnya ikut terhapus bersama project
+  const briefPaths = await briefFilePaths(params.id)
   await prisma.project.delete({ where: { id: params.id } })
+  await removeBriefStorage(briefPaths).catch(e => console.error('[brief-file] gagal hapus', e))
 
   await logAudit({
     userId: session.user.id,

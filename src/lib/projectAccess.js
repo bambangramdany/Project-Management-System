@@ -6,7 +6,7 @@
  *                staf GA, Finance Staff):
  *   - hanya project tempat ia terlibat (PIC / anggota tim / pemegang task / tugas
  *     personal yang dikaitkan) — kecuali Finance Staff yang mengurus invoice semua project
- *   - tab: Tim, Tasks, MoM & Timeline, Vendor, Ringkasan (+ Finance lihat-saja untuk Finance Staff)
+ *   - tab: Ringkasan, Tim, Tasks, MoM & Timeline, Vendor (+ Finance lihat-saja untuk Finance Staff)
  *   - lihat saja; yang tetap bisa: diskusi di tab Tasks, update progress tugas sendiri
  *     (via Tugas Saya), dan catatan evaluasi (post-mortem bersama, sesuai desain lama)
  *   - harga vendor disembunyikan untuk divisi Creative
@@ -33,11 +33,11 @@ export function canSeeVendorPrices(user) {
   return !!user && (!isLimitedProjectViewer(user) || user.divisi !== 'CREATIVE')
 }
 
-export const ALL_PROJECT_TABS = ['team', 'tasks', 'timeline', 'vendors', 'ringkasan', 'finance']
+export const ALL_PROJECT_TABS = ['ringkasan', 'team', 'tasks', 'timeline', 'vendors', 'finance']
 
 export function visibleProjectTabs(user) {
   if (!isLimitedProjectViewer(user)) return ALL_PROJECT_TABS
-  return ['team', 'tasks', 'timeline', 'vendors', 'ringkasan', ...(canSeeProjectFinance(user) ? ['finance'] : [])]
+  return ['ringkasan', 'team', 'tasks', 'timeline', 'vendors', ...(canSeeProjectFinance(user) ? ['finance'] : [])]
 }
 
 // Selalu disembunyikan dari akses terbatas: penilaian komersial & hasil pitch

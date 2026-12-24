@@ -929,6 +929,7 @@ model Project {
   quotations  Quotation[]
   scores    ProjectScore[]
   briefItems ProjectBriefItem[]
+  briefFiles ProjectBriefFile[]
   milestones ProjectMilestone[]
   rundown   EventRundown[]
   projectDates ProjectDate[]
@@ -982,6 +983,22 @@ model ProjectBriefItem {
   answer    String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+// Lampiran brief dari klien (file di Supabase Storage, bucket privat brief-files).
+// Tabel dibuat otomatis oleh lib/briefFilesServer.js (ensureBriefFileTable) bila belum ada.
+model ProjectBriefFile {
+  id             String   @id @default(cuid())
+  projectId      String
+  path           String   @unique
+  name           String
+  size           Int
+  uploadedByName String?
+  createdAt      DateTime @default(now())
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
@@ -1848,8 +1865,12 @@ model MeetingNote {
   date        DateTime
   type        String   // CLIENT | INTERNAL
   title       String
-  attendees   String?  // JSON array of user IDs
+  attendees   String?  // JSON array of user IDs (peserta Watermark)
   notes       String?
+  // Tiga kolom di bawah ditambahkan otomatis oleh lib/momColumns.js
+  location        String?
+  clientAttendees String? // peserta dari klien, teks bebas (satu nama per baris)
+  files           Json?   // lampiran doc/pdf di bucket privat mom-files
   createdById String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -1865,7 +1886,10 @@ model MeetingNote {
 model MeetingActionItem {
   id            String   @id @default(cuid())
   meetingNoteId String
-  description   String
+  description   String    // talking point
+  detail        String?   // penjelasan / rincian
+  followUp      String?   // tindak lanjut
+  order         Int       @default(0)
   assigneeId    String?
   dueDate       DateTime?
   taskId        String?  @unique
