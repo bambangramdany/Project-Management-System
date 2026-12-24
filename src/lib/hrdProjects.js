@@ -36,7 +36,53 @@ export async function ensureHrdProjectTables() {
     await prisma.$executeRawUnsafe('ALTER TABLE "HrdProject" ENABLE ROW LEVEL SECURITY')
     await prisma.$executeRawUnsafe('ALTER TABLE "HrdOpex" ENABLE ROW LEVEL SECURITY')
   }
+  // Kolom susulan untuk tabel yang sudah terlanjur dibuat
+  await prisma.$executeRawUnsafe('ALTER TABLE "HrdProject" ADD COLUMN IF NOT EXISTS "pmProjectId" TEXT')
   tableReady = true
+}
+
+/**
+ * Project tahap brief yang dikirim balik ke HRD agar bisa dibuatkan nomor quotation di sana.
+ * Hanya Event & PH (yang punya nomor) dan hanya yang dibuat atau berjalan sejak NEW_PROJECTS_FROM,
+ * supaya data lama/dummy tidak ikut masuk ke HRD.
+ */
+const NEW_PROJECTS_FROM = new Date('2027-01-01T00:00:00+07:00')
+
+export async function pmProjectsForHrd() {
+  const rows = await prisma.project.findMany({
+    where: {
+      division: { in: ['EVENT', 'PH'] },
+      clientId: { not: null },
+      OR: [{ createdAt: { gte: NEW_PROJECTS_FROM } }, { startDate: { gte: NEW_PROJECTS_FROM } }],
+    },
+    select: {
+      id: true, name: true, division: true, status: true, pitchResult: true, quotationNumber: true,
+      client: { select: { name: true } },
+    },
+  })
+  return rows.map(p => ({
+    id: p.id,
+    clientName: p.client.name,
+    projectName: p.name,
+    division: p.division,
+    open: !['FAILED', 'CANCELED'].includes(p.status) && p.pitchResult !== 'LOSE',
+    quotationNumber: p.quotationNumber || '',
+  }))
+}
+
+/** Isi nomor quotation project PM dari nomor yang dibuat di HRD. */
+async function linkQuotationNumbers(projects) {
+  const numbers = new Map(projects.filter(p => p.pmProjectId).map(p => [p.pmProjectId, p.quotationNumber]))
+  if (!numbers.size) return
+  const rows = await prisma.project.findMany({
+    where: { id: { in: [...numbers.keys()] } },
+    select: { id: true, quotationNumber: true },
+  })
+  for (const p of rows) {
+    if (p.quotationNumber !== numbers.get(p.id)) {
+      await prisma.project.update({ where: { id: p.id }, data: { quotationNumber: numbers.get(p.id) } })
+    }
+  }
 }
 
 /** Ganti seluruh cermin dengan potret terbaru. */
@@ -48,7 +94,7 @@ export async function replaceHrdProjects({ projects, opex }) {
     prisma.hrdProject.createMany({
       data: projects.map(p => ({
         id: p.id, quotationNumber: p.quotationNumber, clientName: p.clientName, projectName: p.projectName,
-        parentId: p.parentId ?? null, isActive: p.isActive !== false, dealStatus: p.dealStatus ?? null,
+        parentId: p.parentId ?? null, pmProjectId: p.pmProjectId ?? null, isActive: p.isActive !== false, dealStatus: p.dealStatus ?? null,
         offerValue: p.offerValue ?? null, hppValue: p.hppValue ?? null, locked: !!p.locked,
         used: p.used, approved: p.approved, paid: p.paid,
       })),
@@ -61,5 +107,6 @@ export async function replaceHrdProjects({ projects, opex }) {
       create: { key: SYNCED_AT_KEY, value: syncedAt },
     }),
   ])
+  await linkQuotationNumbers(projects)
   return { projects: projects.length, opexMonths: opex.length }
 }

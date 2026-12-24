@@ -5,6 +5,7 @@ import { canViewBudget, canEditBudget, canViewMargin, canEditProjectValue, canLo
 import { logAudit } from '@/lib/audit'
 import { EXPENSE_CATEGORIES } from '@/lib/constants'
 import { NextResponse } from 'next/server'
+import { INPUT_VIA_HRD } from '@/lib/hrdInput'
 
 // Replace semua titipan entries untuk satu budget item
 async function upsertTitipanEntries(budgetItemId, entries) {
@@ -203,7 +204,7 @@ export async function PUT(req, { params }) {
         })
       }
     }
-    if (body.quotationNumber !== undefined && canEditProjectValue(session.user, project)) {
+    if (!INPUT_VIA_HRD && body.quotationNumber !== undefined && canEditProjectValue(session.user, project)) {
       const newQuotation = body.quotationNumber === '' ? null : body.quotationNumber
       if (newQuotation !== project.quotationNumber) {
         await prisma.project.update({

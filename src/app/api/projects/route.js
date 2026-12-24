@@ -9,6 +9,7 @@ import { notifyCreativeProject } from '@/lib/creativeNotify'
 import { logAudit } from '@/lib/audit'
 import { looksDuplicate } from '@/lib/projectName'
 import { projectLabel } from '@/lib/projectLabel'
+import { INPUT_VIA_HRD } from '@/lib/hrdInput'
 
 export async function GET(req) {
   const session = await getServerSession(authOptions)
@@ -133,7 +134,8 @@ export async function POST(req) {
       status: body.status || 'HOLD',
       pitchStatus: body.pitchStatus || null,
       notes: body.notes || null,
-      quotationNumber:   body.quotationNumber || null,
+      // Nomor quotation diterbitkan HRD (lib/hrdProjects.js)
+      quotationNumber:   INPUT_VIA_HRD ? null : body.quotationNumber || null,
       projectValue:      body.estimatedValue ? parseFloat(body.estimatedValue) : null,
       quotationDeadline: body.quotationDeadline ? new Date(body.quotationDeadline) : null,
     },

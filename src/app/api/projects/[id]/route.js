@@ -8,6 +8,7 @@ import { NextResponse } from 'next/server'
 import { isLimitedProjectViewer, sanitizeProjectFor, isCreativeCoordinator } from '@/lib/projectAccess'
 import { notifyCreativeProject } from '@/lib/creativeNotify'
 import { checkProjectRead } from '@/lib/projectAccessServer'
+import { INPUT_VIA_HRD } from '@/lib/hrdInput'
 
 const STATUS_LABELS = {
   PITCHING: 'Pitching', PREPARATION: 'Persiapan', EVENT_DAY: 'Hari-H',
@@ -54,6 +55,7 @@ export async function PATCH(req, { params }) {
 
   const body = await req.json()
   const { memberIds, ...fields } = body
+  if (INPUT_VIA_HRD) delete fields.quotationNumber
 
   // Evaluation notes on closed projects can be added by any authenticated team
   // member (for shared post-mortem learning), even without general edit rights.

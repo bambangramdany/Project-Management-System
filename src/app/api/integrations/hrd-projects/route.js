@@ -1,13 +1,14 @@
 export const dynamic = 'force-dynamic'
 import crypto from 'crypto'
 import { NextResponse } from 'next/server'
-import { replaceHrdProjects } from '@/lib/hrdProjects'
+import { replaceHrdProjects, pmProjectsForHrd } from '@/lib/hrdProjects'
 
 /**
  * Penerima data project & budget dari aplikasi HRD (lihat lib/hrdProjects.js).
  * Header `x-hrd-secret` harus sama dengan env HRD_SYNC_SECRET.
  *
  * POST { fromYear, projects: [...], opex: [{ month: 'YYYY-MM', used, paid }] }
+ * Balasannya memuat pmProjects: project tahap brief di PM, untuk dibuatkan nomor quotation di HRD.
  * Isinya SEMUA data sejak fromYear, jadi aman dikirim berulang. Daftar kosong sah
  * (awal tahun belum ada project) dan mengosongkan cermin.
  */
@@ -52,7 +53,8 @@ export async function POST(req) {
   const error = invalid(body)
   if (error) return NextResponse.json({ error }, { status: 400 })
   try {
-    return NextResponse.json({ ok: true, ...(await replaceHrdProjects(body)) })
+    const saved = await replaceHrdProjects(body)
+    return NextResponse.json({ ok: true, ...saved, pmProjects: await pmProjectsForHrd() })
   } catch (e) {
     console.error('[hrd-projects]', e)
     return NextResponse.json({ error: 'Gagal menyimpan' }, { status: 500 })

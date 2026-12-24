@@ -25,6 +25,7 @@ import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
 import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget'
 import { isQuotationPreviewUser } from '@/lib/quotationPreview'
+import { INPUT_VIA_HRD } from '@/lib/hrdInput'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -1434,8 +1435,8 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
         <p className="font-semibold text-gray-800">{title}</p>
         <div>
           <label className="label">Nomor Quotation</label>
-          <input aria-label="Nomor Quotation" className="input font-mono" placeholder="Contoh: WTM/EO/QUOT/2026/073"
-            value={nomorQuotation} onChange={e => setNomorQuotation(e.target.value)} />
+          <input aria-label="Nomor Quotation" className="input font-mono" placeholder={INPUT_VIA_HRD ? 'Diisi otomatis dari HRD' : 'Contoh: WTM/EO/QUOT/2026/073'}
+            readOnly={INPUT_VIA_HRD} value={nomorQuotation} onChange={e => setNomorQuotation(e.target.value)} />
         </div>
         <div>
           <label className="label">Nilai yang disetujui klien (Rp) <span className="text-red-500">*</span></label>
@@ -1698,7 +1699,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
               <label className="label">No. Quotation</label>
               <input aria-label="No. Quotation" className="input font-mono text-sm" value={form.quotationNumber}
                 onChange={e => setForm(f => ({ ...f, quotationNumber: e.target.value }))}
-                placeholder="WTM/EO/QUOT/2026/073" />
+                readOnly={INPUT_VIA_HRD} placeholder={INPUT_VIA_HRD ? 'Diisi otomatis dari HRD' : 'WTM/EO/QUOT/2026/073'} />
             </div>
             <div>
               <label className="label">
