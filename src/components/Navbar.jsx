@@ -49,6 +49,7 @@ const NAV_ITEMS = [
 
   // Commercial
   // Fitur buat quotation dihentikan (dibuat di Excel/Google Sheets, lalu di-upload di halaman project)
+  { href: '/daftar-quotation', label: 'Daftar Quotation', short: 'No. Quot', icon: DocumentTextIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
   { href: '/quotation', label: 'Quotation', previewOnly: true, icon: DocumentTextIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
   { href: '/invoice',   label: 'Invoice',   icon: ReceiptPercentIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
 

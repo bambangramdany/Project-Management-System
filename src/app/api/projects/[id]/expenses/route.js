@@ -7,6 +7,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
+import { INPUT_VIA_HRD, HRD_INPUT_MESSAGE } from '@/lib/hrdInput'
 
 function canView(user) {
   return ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'].includes(user.role)
@@ -30,6 +31,7 @@ export async function GET(req, { params }) {
 export async function POST(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session || !canEdit(session.user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  if (INPUT_VIA_HRD) return NextResponse.json({ error: HRD_INPUT_MESSAGE }, { status: 403 })
 
   const body = await req.json()
 

@@ -7,6 +7,7 @@ import { isFinanceDirector } from '@/lib/rbac'
 import { OPEX_CATEGORIES, ASSET_CATEGORY_LABEL, ASSET_CONDITION_LABEL } from '@/lib/constants'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
+import { INPUT_VIA_HRD, HRD_INPUT_MESSAGE } from '@/lib/hrdInput'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 const fmtDate = (d) => new Date(d).toLocaleDateString('id-ID', { dateStyle: 'medium' })
@@ -356,12 +357,14 @@ function OpexTab() {
           <label className="label">Pilih Bulan</label>
           <input aria-label="Pilih Bulan" type="month" className="input w-auto" value={period} onChange={e => setPeriod(e.target.value)} />
         </div>
+        {!INPUT_VIA_HRD && (
         <div className="flex items-center gap-2">
           <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFileChange} />
           <button onClick={() => fileInputRef.current?.click()} disabled={importing} className="text-sm px-3 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
             {importing ? 'Mengunggah...' : '⬆ Upload Excel/CSV'}
           </button>
         </div>
+        )}
       </div>
 
       {importResult && (
@@ -396,6 +399,7 @@ function OpexTab() {
         )}
       </div>
 
+      {INPUT_VIA_HRD ? <p className="card p-4 text-sm text-gray-500">{HRD_INPUT_MESSAGE}</p> : (
       <details className="card overflow-hidden">
         <summary className="px-5 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
           <h3 className="text-sm font-semibold text-gray-700">+ Tambah Opex</h3>
@@ -428,6 +432,7 @@ function OpexTab() {
         </form>
         </div>
       </details>
+      )}
 
       <div className="card divide-y divide-gray-50">
         <h3 className="text-sm font-semibold text-gray-700 px-5 py-3">Daftar Opex</h3>

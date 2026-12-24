@@ -14,6 +14,7 @@ import { isFinanceDirector } from '@/lib/rbac'
 import ClientPicker from '@/components/ClientPicker'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
+import { INPUT_VIA_HRD, HRD_INPUT_MESSAGE } from '@/lib/hrdInput'
 
 const FINANCE_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINANCE']
 
@@ -351,10 +352,10 @@ export default function FinancePage() {
       setBudgetSaved(items.length > 0)
       setBudgetMeta({
         canViewMargin: !!data.canViewMargin,
-        canEditProjectValue: !!data.canEditProjectValue,
-        canEditBudget: !!data.canEditBudget,
-        canNote: !!data.canNote,
-        canLockBudget: !!data.canLockBudget,
+        canEditProjectValue: !INPUT_VIA_HRD && !!data.canEditProjectValue,
+        canEditBudget: !INPUT_VIA_HRD && !!data.canEditBudget,
+        canNote: !INPUT_VIA_HRD && !!data.canNote,
+        canLockBudget: !INPUT_VIA_HRD && !!data.canLockBudget,
         canSeeTitipan: !!data.canSeeTitipan,
         budgetLockedAt: data.budgetLockedAt || null,
         budgetLockedBy: data.budgetLockedBy || null,
@@ -754,7 +755,7 @@ export default function FinancePage() {
   if (status !== 'authenticated' || !FINANCE_ROLES.includes(session?.user.role)) return <LoadingScreen />
 
   const role = session.user.role
-  const canCreate = role === 'OWNER' || role === 'PROJECT_MANAGER' || role === 'DIRECTOR' || role === 'PRODUCER'
+  const canCreate = !INPUT_VIA_HRD && (role === 'OWNER' || role === 'PROJECT_MANAGER' || role === 'DIRECTOR' || role === 'PRODUCER')
   const canSeeBudgetEdit = role !== 'PROJECT_MANAGER' || true // PM can view own; edit gated server-side
 
   const forecastLocked = budgetMeta.canEditBudget && budgetSaved && !budgetEditing && !budgetMeta.budgetLockedAt
@@ -825,7 +826,7 @@ export default function FinancePage() {
   // Tab definitions per role
   const isAnalyticsRole = role === 'OWNER' || role === 'FINANCE' || role === 'DIRECTOR' || isFinanceDirector(session.user)
   const tabs = [
-    { key: 'pm',      label: 'Forecast & Pengajuan', show: true },
+    { key: 'pm',      label: INPUT_VIA_HRD ? 'Forecast' : 'Forecast & Pengajuan', show: true },
     { key: 'finance', label: 'Pembayaran & Piutang',  show: true },
     { key: 'laporan', label: 'Laporan & Analitik',    show: isAnalyticsRole },
   ].filter(t => t.show)
@@ -1550,6 +1551,7 @@ export default function FinancePage() {
               })()}
 
               <div className="flex flex-wrap items-center gap-2">
+                {INPUT_VIA_HRD ? <p className="text-xs text-gray-500">{HRD_INPUT_MESSAGE}</p> : <>
                 <button onClick={() => setShowExpenseForm(v => !v)} className="btn-secondary text-xs">
                   {showExpenseForm ? 'Tutup Form' : '+ Tambah Pengeluaran'}
                 </button>
@@ -1563,6 +1565,7 @@ export default function FinancePage() {
                     disabled={importingExpenses}
                   />
                 </label>
+                </>}
                 {directExpenses.length > 0 && (
                   <button
                     onClick={() => exportCsv(`pengeluaran-${budgetProjectId}.csv`, directExpenses.map(e => ({
@@ -1615,7 +1618,7 @@ export default function FinancePage() {
               {!expenseLoading && directExpenses.length === 0 && !showExpenseForm && (
                 <div className="rounded-xl border-2 border-dashed border-gray-200 p-8 text-center">
                   <p className="text-sm text-gray-400">Belum ada pengeluaran dicatat</p>
-                  <p className="text-xs text-gray-300 mt-1">Tambah manual atau import dari Excel</p>
+                  <p className="text-xs text-gray-300 mt-1">{INPUT_VIA_HRD ? HRD_INPUT_MESSAGE : 'Tambah manual atau import dari Excel'}</p>
                 </div>
               )}
               {directExpenses.length > 0 && (
@@ -1672,6 +1675,7 @@ export default function FinancePage() {
               )}
 
               {/* Tip: import Excel */}
+              {!INPUT_VIA_HRD && (
               <div className="rounded-xl bg-blue-50 border border-blue-100 p-3 space-y-1.5">
                 <p className="text-xs font-bold text-blue-800">Cara import pengeluaran dari Excel</p>
                 <ol className="text-xs text-blue-700 space-y-0.5 list-decimal list-inside">
@@ -1682,6 +1686,7 @@ export default function FinancePage() {
                 </ol>
                 <p className="text-xs text-blue-500">Kolom wajib: Deskripsi dan Nominal. Kolom lain opsional.</p>
               </div>
+              )}
             </div>
           )}
 
@@ -1761,7 +1766,7 @@ export default function FinancePage() {
               <div className="flex items-center justify-between gap-3 pb-2 border-b border-gray-100">
                 <div className="flex-1">
                   <label className="text-sm font-semibold text-gray-700">File Quotation</label>
-                  <p className="text-xs text-gray-400 mt-0.5">Unggah dokumen quotation (PDF/gambar) sebagai lampiran resmi, lalu lengkapi rincian item di tabel forecast di bawah.</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{INPUT_VIA_HRD ? 'Dokumen diunggah di halaman project.' : 'Unggah dokumen quotation (PDF/gambar) sebagai lampiran resmi, lalu lengkapi rincian item di tabel forecast di bawah.'}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {quotationFileUrl && (
@@ -1904,7 +1909,7 @@ export default function FinancePage() {
                       value={item.actualAmount ?? ''}
                       onChange={v => updateBudgetRow(idx, { actualAmount: v })}
                       placeholder="0"
-                      disabled={!budgetMeta.canEditBudget}
+                      disabled={INPUT_VIA_HRD || !budgetMeta.canEditBudget}
                     />
                     <input
                       type="date"
