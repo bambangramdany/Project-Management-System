@@ -1008,7 +1008,7 @@ function getFriday(offset = 0) {
   return fri.toISOString().slice(0, 10)
 }
 
-// Baris Finance Meeting mingguan di bagian "Hari ini". Isinya terbuka di panel samping (HP: dari bawah),
+// Baris Finance Meeting mingguan di bagian "Minggu ini". Isinya terbuka di panel samping (HP: dari bawah),
 // dan tetap terpasang saat panel ditutup supaya catatan yang belum disimpan tidak hilang.
 function FinanceMeetingRow() {
   const thisWeek = getFriday(0)
@@ -1863,8 +1863,13 @@ function MyTasksPageBody() {
       <div className="divide-y divide-gray-200">
         <BriefingInAppCard status={briefingStatusOf(checkIn, briefingLog)} holiday={checkIn && !checkIn.afterMidnight && checkIn.isWorkDay === false ? checkIn.holidayName || 'Akhir pekan' : null} />
         <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={tasksDone} />
-        {hasFinanceMeeting && <FinanceMeetingRow />}
       </div>
+    </Section>
+  )
+
+  const weekSection = hasFinanceMeeting && (
+    <Section title="Minggu ini">
+      <FinanceMeetingRow />
     </Section>
   )
 
@@ -1902,6 +1907,7 @@ function MyTasksPageBody() {
           dayDone={dayDone}
           heading={<PageHeading title="Tugas Saya">{todaySummary({ myItems, teamItems })}</PageHeading>}
           today={todaySection(ownerAllTasksDone)}
+          week={weekSection}
           month={monthSection}
           tasks={<Section title="Tugasku">
           {myItems.length === 0 && noTasks}
@@ -2028,6 +2034,7 @@ function MyTasksPageBody() {
           heading={<PageHeading title="Tugas Saya">{todaySummary({ events: todayEvents.length, myItems, teamItems })}</PageHeading>}
           event={todayEvents.length > 0 && <EventDayBanner events={todayEvents} canManageRundown={true} />}
           today={todaySection(teamLeadAllTasksDone)}
+          week={weekSection}
           month={monthSection}
           tasks={<Section title="Tugasku">
           {myItems.length === 0 && noTasks}
@@ -2122,6 +2129,7 @@ function MyTasksPageBody() {
         }
         event={todayEvents.length > 0 && <EventDayBanner events={todayEvents} canManageRundown={false} />}
         today={todaySection(personalAllTasksDone)}
+        week={weekSection}
         month={monthSection}
         tasks={<Section title="Tugasku">
         {allItems.length === 0 && noTasks}

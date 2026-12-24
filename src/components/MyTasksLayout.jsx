@@ -1,7 +1,7 @@
 // Kerangka halaman Tugas Saya.
-// Layar lebar: pekerjaan di kolom kiri, absensi dan rekap bulan ini di kolom kanan.
+// Layar lebar: pekerjaan di kolom kiri; absensi, agenda minggu ini, dan rekap bulan ini di kolom kanan.
 // HP: satu kolom. Bagian "Hari ini" berada di atas tugas selama hari kerja belum
-// dikonfirmasi selesai (dayDone=false), karena di situ tombol briefing dan konfirmasi berada.
+// dikonfirmasi selesai (dayDone=false), karena di situ tombol briefing dan konfirmasi berada. Bagian "Minggu ini" selalu mengikuti tepat di bawah "Hari ini".
 export function Section({ title, aside, children, className = '' }) {
   return (
     <section className={`min-w-0 ${className}`}>
@@ -23,7 +23,7 @@ export function PageHeading({ title, children }) {
   )
 }
 
-export default function MyTasksLayout({ heading, event, today, dayDone, tasks, team, month }) {
+export default function MyTasksLayout({ heading, event, today, week, dayDone, tasks, team, month }) {
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-9">
       {heading}
@@ -35,6 +35,7 @@ export default function MyTasksLayout({ heading, event, today, dayDone, tasks, t
         </div>
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-9">
           <div className={`${dayDone ? 'order-5' : 'order-2'} min-w-0 lg:order-none`}>{today}</div>
+          {week && <div className={`${dayDone ? 'order-5' : 'order-2'} min-w-0 lg:order-none`}>{week}</div>}
           <div className="order-6 min-w-0 lg:order-none">{month}</div>
         </div>
       </div>
