@@ -4,11 +4,11 @@ import clsx from 'clsx'
 import { ChevronDownIcon, ChevronRightIcon, ChatBubbleLeftIcon } from '@heroicons/react/20/solid'
 import TaskStatusButton from '@/components/TaskStatusButton'
 import { categoryLabel } from '@/lib/taskCategories'
-import { dueKey, lateDays, doneTiming, groupTasks, taskSummary } from '@/lib/taskList'
+import { dueKey, createdKey, lateDays, doneLateDays, groupTasks, taskSummary } from '@/lib/taskList'
 import { formatDayRange } from '@/lib/eventDates'
 
 // Kolom tabel baru muat mulai xl; di bawahnya baris jadi dua tingkat.
-const COLS = 'xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1.5fr)_7rem_8.5rem_2.5rem] xl:gap-3 xl:items-center'
+const COLS = 'xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_5.5rem_4.5rem_8.5rem_2.5rem] xl:gap-3 xl:items-center'
 
 export const shortDay = key => formatDayRange(key, '', { month: 'short' })
 
@@ -18,12 +18,16 @@ function Due({ task }) {
   if (task.openEnded) return <span className="text-gray-500">Open-ended</span>
   const due = dueKey(task)
   if (!due) return null
-  const late = lateDays(task)
+  const open = lateDays(task)
+  const late = open || doneLateDays(task)
   return (
-    <span className={late ? 'text-red-700 font-semibold' : 'text-gray-500'}>
+    <span className={open ? 'text-red-700 font-semibold' : 'text-gray-500'}>
       {shortDay(due)}
-      {late > 0 && <span className="hidden xl:inline"> · telat {late} hr</span>}
-      {doneTiming(task) === 'late' && <span className="hidden xl:inline text-red-700"> · telat</span>}
+      {late > 0 && (
+        <span className="block xl:inline text-red-700">
+          <span className="hidden xl:inline"> · </span>telat {late} hr
+        </span>
+      )}
     </span>
   )
 }
@@ -33,6 +37,7 @@ function Row({ task, canToggle, onToggle, onOpen, selected }) {
   const waiting = task.status === 'BLOCKED' && task.dependencies?.map(d => d.requiredTask.title).join(', ')
   const priority = task.status !== 'DONE' && PRIORITY[task.priority]
   const comments = task._count?.comments || 0
+  const created = createdKey(task) && shortDay(createdKey(task))
   return (
     <li className={clsx('flex items-center pl-1 pr-3 border-t border-gray-100', selected ? 'bg-amber-50' : 'hover:bg-brand-50/60')}>
       <TaskStatusButton task={task} disabled={!canToggle} onToggle={onToggle} />
@@ -50,12 +55,14 @@ function Row({ task, canToggle, onToggle, onOpen, selected }) {
           <span className="block xl:hidden text-xs text-gray-500 truncate">
             {[task.assignee?.name, waiting ? `Menunggu: ${waiting}` : category].filter(Boolean).join(' · ')}
           </span>
+          {created && <span className="block xl:hidden text-xs text-gray-500">Dibuat {created}</span>}
         </span>
         <span className="hidden xl:block text-[13px] text-gray-500 truncate" title={waiting || category || undefined}>
           {waiting ? `Menunggu: ${waiting}` : category}
         </span>
         <span className="hidden xl:block text-[13px] text-gray-800 truncate">{task.assignee?.name}</span>
-        <span className="shrink-0 text-xs tabular-nums whitespace-nowrap"><Due task={task} /></span>
+        <span className="hidden xl:block text-xs text-gray-500 tabular-nums whitespace-nowrap">{created}</span>
+        <span className="shrink-0 text-right xl:text-left text-xs tabular-nums whitespace-nowrap"><Due task={task} /></span>
         <span className={clsx('shrink-0 w-8 xl:w-auto flex items-center justify-end gap-0.5 text-xs font-semibold text-gray-500', !comments && 'invisible')}>
           <ChatBubbleLeftIcon className="w-3.5 h-3.5" aria-hidden="true" />
           {comments}
@@ -120,7 +127,7 @@ export default function ProjectTaskList({ tasks, canToggle, onToggle, onOpen, se
           <div aria-hidden="true" className="hidden xl:flex pl-1 pr-3 py-2 text-xs font-semibold text-gray-500">
             <span className="w-11 shrink-0" />
             <span className={clsx('flex-1 min-w-0 pl-1', COLS)}>
-              <span>Task</span><span>Kategori</span><span>PIC</span><span>Deadline</span><span />
+              <span>Task</span><span>Kategori</span><span>PIC</span><span>Dibuat</span><span>Deadline</span><span />
             </span>
           </div>
         )}
