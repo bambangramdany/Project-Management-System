@@ -13,7 +13,6 @@ import NotificationBell from './NotificationBell'
 import MobileNav from './MobileNav'
 import { CLIENT_PAGE_ROLES, isFinanceDirector } from '@/lib/rbac'
 import { useProfile } from '@/hooks/useProfile'
-import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 
 // Menu order: Daily → PM → Network → Commercial → Finance → Admin
 //
@@ -50,7 +49,7 @@ const NAV_ITEMS = [
   // Commercial
   // Fitur buat quotation dihentikan (dibuat di Excel/Google Sheets, lalu di-upload di halaman project)
   { href: '/daftar-quotation', label: 'Daftar Quotation', short: 'No. Quot', icon: DocumentTextIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
-  { href: '/quotation', label: 'Quotation', previewOnly: true, icon: DocumentTextIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
+  { href: '/quotation', label: 'Quotation', disabled: true, icon: DocumentTextIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
   { href: '/invoice',   label: 'Invoice',   icon: ReceiptPercentIcon, group: 'Bisnis', roles: ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF'] },
 
   // Finance: Direksi + PM/Produser + Finance
@@ -83,7 +82,7 @@ export default function Navbar() {
     if (item.financeOpsOk) return canSeeCash || session?.user.role === 'DIRECTOR'
     if (item.hrdOnly) return session?.user?.canHrdEvaluate || session?.user?.role === 'OWNER' || isFinanceDirector(session?.user)
     return !item.roles || item.roles.includes(session?.user.role)
-  }).map(item => item.previewOnly ? { ...item, disabled: !isQuotationPreviewUser(session?.user) } : item)
+  })
 
   const matches = href => pathname === href || pathname.startsWith(href + '/')
   const isActive = href => matches(href) || (NAV_ITEMS.find(i => i.href === href)?.also || []).some(matches)
@@ -239,7 +238,7 @@ function NavGroup({ label, items, isActive, pathname }) {
             <li key={item.href}>
               {item.disabled ? (
                 <span aria-disabled="true" title="Fitur buat quotation dinonaktifkan"
-                  className="block px-4 py-2 text-sm text-gray-400 opacity-60 cursor-not-allowed select-none">
+                  className="block px-4 py-2.5 text-sm text-gray-400 opacity-60 cursor-not-allowed select-none">
                   {item.label}
                 </span>
               ) : (
