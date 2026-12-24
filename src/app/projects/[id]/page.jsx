@@ -5,8 +5,6 @@ import { useRouter, useParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { PitchResultBadge } from '@/components/StatusBadge'
 import { EO_STATUS_PIPELINE, PH_STATUS_PIPELINE, STATUS_LABEL, CATEGORY_LABEL, BUDGET_TIER_LABEL, RECOMMENDATION_LABEL, DIVISION_LABEL, PROJECT_SCORE_CRITERIA, KPI_SCORE_LABEL, LOSE_REASON_OPTIONS, CLIENT_BRIEF_TEMPLATES } from '@/lib/constants'
-import { canScoreProject } from '@/lib/rbac'
-import ProjectBonusTab from '@/components/ProjectBonusTab'
 import QuotationProjectTab from '@/components/QuotationProjectTab'
 import ProjectTimelineTab from '@/components/ProjectTimelineTab'
 import VendorShortlistTab from '@/components/VendorShortlistTab'
@@ -330,8 +328,8 @@ export default function ProjectDetailPage() {
   const canRemoveMember = user => user.id !== project.pic?.id && (isManager || (creativeCoord && user.divisi === 'CREATIVE'))
   const canManageTeam = teamUsers.some(canRemoveMember)
 
-  const tabs = [...visibleProjectTabs(session?.user), ...(!limited && canScoreProject(session?.user, project) ? ['bonus'] : [])]
-  const tabLabel = { team: 'Tim', tasks: 'Tasks', timeline: 'MoM & Timeline', vendors: 'Vendor AVL', ringkasan: 'Ringkasan', finance: 'Finance', bonus: 'Penilaian Tim' }
+  const tabs = visibleProjectTabs(session?.user)
+  const tabLabel = { team: 'Tim', tasks: 'Tasks', timeline: 'MoM & Timeline', vendors: 'Vendor AVL', ringkasan: 'Ringkasan', finance: 'Finance' }
   const tabCount = { team: teamUsers.length, tasks: totalTasks > 0 ? `${doneTasks}/${totalTasks}` : 0 }
   const showSide = ['team', 'tasks', 'ringkasan'].includes(activeTab)
 
@@ -833,11 +831,6 @@ export default function ProjectDetailPage() {
 
             <ActivitySection projectId={id} />
           </div>
-        )}
-
-        {/* TAB: Bonus scoring */}
-        {activeTab === 'bonus' && (
-          <ProjectBonusTab project={project} session={session} />
         )}
 
         {activeTab === 'timeline' && (
