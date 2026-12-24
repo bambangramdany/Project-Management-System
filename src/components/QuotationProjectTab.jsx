@@ -30,7 +30,7 @@ function calcTotals(q) {
   return { base, agencyFeeAmt, ppn, grand: base + agencyFeeAmt + ppn }
 }
 
-export default function QuotationProjectTab({ project, session, onProjectUpdated, hideInvoiceLink }) {
+export default function QuotationProjectTab({ project, session, onProjectUpdated, hideInvoiceLink, fromHrd }) {
   const [quotations, setQuotations] = useState([])
   const [loading, setLoading]       = useState(true)
   const [syncing, setSyncing]       = useState(false)
@@ -44,7 +44,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
   const canApprove = ['OWNER', 'DIRECTOR'].includes(session?.user?.role)
   // Sama dengan hak akses halaman /quotation/from-file
   // Penawaran sudah ada di HRD: quotation di aplikasi hanya dibutuhkan Finance untuk invoice
-  const quotedInHrd = !!project.hrdLink?.offerValue
+  const quotedInHrd = fromHrd || !!project.hrdLink?.offerValue
 
   const load = () => {
     setLoading(true)
