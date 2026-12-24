@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { statsDivision } from '@/lib/rbac'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,8 +54,13 @@ export async function GET() {
   const eo = projects.filter(p => (p.division || 'EVENT') !== 'PH')
   const ph = projects.filter(p => p.division === 'PH')
 
+  // PM/Producer: angka divisi lain tidak ikut dikirim.
+  const scope = statsDivision(session.user)
+  if (scope) return Response.json({ year, scope, all: stats(scope === 'PH' ? ph : eo) })
+
   return Response.json({
     year,
+    scope: null,
     all: stats(projects),
     eo:  stats(eo),
     ph:  stats(ph),

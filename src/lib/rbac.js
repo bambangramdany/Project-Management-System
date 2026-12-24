@@ -5,6 +5,13 @@ export function canViewAllProjects(role) {
   return MANAGER_ROLES.includes(role) || ['DIRECTOR', 'FINANCE', 'FINANCE_STAFF'].includes(role)
 }
 
+// Statistik Tim di Beranda: PM dan Producer hanya melihat divisinya sendiri (EVENT atau PH).
+// null = lihat semua (role lain, atau PM/Producer dengan divisi selain dua itu).
+export function statsDivision(user) {
+  if (!['PROJECT_MANAGER', 'PRODUCER'].includes(user?.role)) return null
+  return ['EVENT', 'PH'].includes(user.divisi) ? user.divisi : null
+}
+
 // Team leads who maintain the project list (divisi/status/tanggal pelaksanaan)
 // for their division even if their role isn't PROJECT_MANAGER/DIRECTOR.
 export const PROJECT_LIST_EDITOR_EMAILS = [
