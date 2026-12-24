@@ -5,16 +5,14 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import clsx from 'clsx'
 import { STATUS_PIPELINE, EO_STATUS_PIPELINE, PH_STATUS_PIPELINE, STATUS_LABEL, CATEGORY_LABEL, EO_CATEGORIES, PH_CATEGORIES } from '@/lib/constants'
-import { canViewAllProjects, canQuickEditProjects, canDeleteProject } from '@/lib/rbac'
+import { canViewAllProjects, canEditProject, canDeleteProject } from '@/lib/rbac'
 import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { dayKey, formatDayRange, relativeDay, todayKey, daysBetween } from '@/lib/eventDates'
 import Link from 'next/link'
 import LoadError from '@/components/LoadError'
 import Dialog from '@/components/Dialog'
 import { projectLabel } from '@/lib/projectLabel'
-import { picOptions, canBePic } from '@/lib/projectPic'
-import { followEndDate } from '@/lib/followEndDate'
-import TeamChipsGrouped from '@/components/TeamChipsGrouped'
+import ProjectEditDialog from '@/components/ProjectEditDialog'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 
 export default function ProjectsPage() {
@@ -83,12 +81,8 @@ function ProjectsContent() {
   const [divisionInitialized, setDivisionInitialized] = useState(false)
   const [involvedOnly, setInvolvedOnly] = useState(false)
   const [editId, setEditId] = useState(null)
-  const [editForm, setEditForm] = useState({})
-  const [savingEdit, setSavingEdit] = useState(false)
   const [allUsers, setAllUsers] = useState([])
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
-  // Isi form Edit cepat saat dibuka, untuk tahu apakah ada perubahan yang belum disimpan.
-  const editInitial = useRef('')
+  const [allClients, setAllClients] = useState([])
   const [filterOpen, setFilterOpen] = useState(false)
 
   useEffect(() => {
@@ -149,30 +143,19 @@ function ProjectsContent() {
     if (showPH && !showEO && !PH_CATEGORIES.includes(filterCategory)) setFilterCategory('')
   }, [showEO, showPH, filterCategory])
 
+  // Pilihan di form Edit, hanya dimuat bila ada project yang boleh diubah
+  const canEditAny = projects.some(p => canEditProject(session?.user, p))
   useEffect(() => {
-    if (status === 'authenticated' && canQuickEditProjects(session?.user)) {
-      fetch('/api/team').then(r => r.ok ? r.json() : []).then(data => setAllUsers(Array.isArray(data) ? data : []))
-    }
-  }, [status, session])
+    if (!canEditAny) return
+    const load = (url, set) => fetch(url).then(r => r.ok ? r.json() : []).then(data => set(Array.isArray(data) ? data : [])).catch(() => {})
+    load('/api/team', setAllUsers)
+    load('/api/clients?simple=1', setAllClients)
+  }, [canEditAny])
 
   // Finance Staff boleh melihat semua project, tapi akses terbatas = tanpa buat/import/edit
   const limited = isLimitedProjectViewer(session?.user)
   const isManager = canViewAllProjects(session?.user.role) && !limited
-  const canQuickEdit = canQuickEditProjects(session?.user) && !limited
   const canDelete = canDeleteProject(session?.user?.role)
-
-  async function deleteProject(id) {
-    const res = await fetch(`/api/projects/${id}`, { method: 'DELETE' })
-    if (res.ok) {
-      setConfirmDeleteId(null)
-      setEditId(null)
-      setProjects(prev => prev.filter(x => x.id !== id))
-    } else {
-      const err = await res.json().catch(() => ({}))
-      setConfirmDeleteId(null)
-      alert(err.error || 'Gagal menghapus project')
-    }
-  }
 
   const BRIEFING_ORDER = ['PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING']
   function relevantDate(p) {
@@ -348,76 +331,6 @@ function ProjectsContent() {
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  // Urutan anggota tim tidak dihitung sebagai perubahan.
-  const editSnapshot = (f) => JSON.stringify({ ...f, memberIds: [...(f.memberIds || [])].sort() })
-
-  const openQuickEdit = (p) => {
-    const form = {
-      division: p.division || 'EVENT',
-      status: p.status,
-      briefDate: p.briefDate ? p.briefDate.slice(0, 10) : '',
-      startDate: p.startDate ? p.startDate.slice(0, 10) : '',
-      endDate: p.endDate ? p.endDate.slice(0, 10) : '',
-      picId: p.picId || '',
-      memberIds: (p.members?.map(m => m.user?.id).filter(Boolean)) || [],
-    }
-    editInitial.current = editSnapshot(form)
-    setEditId(p.id)
-    setEditForm(form)
-  }
-
-  const closeEdit = () => {
-    if (editSnapshot(editForm) !== editInitial.current) {
-      const name = projects.find(x => x.id === editId)?.name || 'project ini'
-      if (!window.confirm(`Perubahan di "${name}" belum disimpan. Tutup tanpa menyimpan?`)) return
-    }
-    setEditId(null)
-    setConfirmDeleteId(null)
-  }
-
-  // PIC mengikuti divisi: yang tidak cocok dengan divisi baru dikosongkan. Kembali ke divisi semula
-  // mengembalikan PIC yang tersimpan.
-  const changeEditDivision = (division, p) => {
-    setEditForm(f => {
-      const keep = canBePic(allUsers.find(u => u.id === f.picId), division)
-      const savedPicId = division === (p.division || 'EVENT') ? (p.picId || '') : ''
-      return { ...f, division, picId: keep ? f.picId : savedPicId }
-    })
-  }
-
-  const toggleEditMember = (userId) => {
-    setEditForm(f => {
-      const has = f.memberIds.includes(userId)
-      return { ...f, memberIds: has ? f.memberIds.filter(id => id !== userId) : [...f.memberIds, userId] }
-    })
-  }
-
-  const saveQuickEdit = async (e, id) => {
-    e.preventDefault()
-    setSavingEdit(true)
-    const res = await fetch(`/api/projects/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        division: editForm.division,
-        status: editForm.status,
-        briefDate: editForm.briefDate || null,
-        startDate: editForm.startDate || null,
-        endDate: editForm.endDate || null,
-        picId: editForm.picId || null,
-        memberIds: editForm.memberIds,
-      }),
-    })
-    setSavingEdit(false)
-    if (res.ok) {
-      setEditId(null)
-      fetchProjects()
-    } else {
-      const d = await res.json().catch(() => ({}))
-      alert(d.error || 'Gagal menyimpan perubahan')
-    }
-  }
-
   const editing = projects.find(p => p.id === editId)
   const toggleClass = on => clsx(
     'min-h-[44px] px-4 rounded-xl border text-sm font-semibold transition-colors',
@@ -556,7 +469,7 @@ function ProjectsContent() {
               </div>
               <ul className="card mt-3 overflow-hidden divide-y divide-gray-100">
                 {rows.map(p => (
-                  <ProjectRow key={p.id} project={p} today={today} showDivision={showEO && showPH} onEdit={canQuickEdit ? () => openQuickEdit(p) : null} />
+                  <ProjectRow key={p.id} project={p} today={today} showDivision={showEO && showPH} onEdit={canEditProject(session?.user, p) ? () => setEditId(p.id) : null} />
                 ))}
               </ul>
             </section>
@@ -612,73 +525,17 @@ function ProjectsContent() {
       )}
 
       {editing && (
-        <Dialog
-          title={`Edit ${projectLabel(editing)}`}
-          wide
-          onClose={closeEdit}
-          footer={confirmDeleteId === editing.id ? (
-            <>
-              <p className="mr-auto text-sm font-medium text-gray-800">Hapus project ini? Tidak bisa dibatalkan.</p>
-              <button type="button" onClick={() => setConfirmDeleteId(null)} className="btn-secondary min-h-[44px]">Batal</button>
-              <button type="button" onClick={() => deleteProject(editing.id)} className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white bg-red-700 hover:bg-red-800">Ya, hapus</button>
-            </>
-          ) : (
-            <>
-              {canDelete && <button type="button" onClick={() => setConfirmDeleteId(editing.id)} className="mr-auto min-h-[44px] text-sm font-semibold text-red-700 hover:underline">Hapus project</button>}
-              <button type="button" onClick={closeEdit} className="btn-secondary min-h-[44px]">Batal</button>
-              <button type="submit" form="form-edit-cepat" disabled={savingEdit} className="btn-primary min-h-[44px]">{savingEdit ? 'Menyimpan...' : 'Simpan'}</button>
-            </>
-          )}
-        >
-          <form id="form-edit-cepat" onSubmit={e => saveQuickEdit(e, editing.id)} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="cepat-divisi" className="label">Divisi</label>
-                <select id="cepat-divisi" className="select" value={editForm.division} onChange={e => changeEditDivision(e.target.value, editing)}>
-                  <option value="EVENT">EO (Event)</option>
-                  <option value="PH">PH (Production House)</option>
-                  {!['EVENT', 'PH'].includes(editForm.division) && <option value={editForm.division}>{editForm.division}</option>}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="cepat-stage" className="label">Stage</label>
-                <select id="cepat-stage" className="select" value={editForm.status} onChange={e => setEditForm(f => ({ ...f, status: e.target.value }))}>
-                  {STATUS_PIPELINE.filter(x => (editForm.division === 'PH' ? PH_STATUS_PIPELINE : EO_STATUS_PIPELINE).includes(x) || x === editForm.status).map(x => <option key={x} value={x}>{STATUS_LABEL[x]}</option>)}
-                </select>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="col-span-2 sm:col-span-1">
-                <label htmlFor="cepat-brief" className="label">Tanggal brief</label>
-                <input id="cepat-brief" type="date" className="input" value={editForm.briefDate} onChange={e => setEditForm(f => ({ ...f, briefDate: e.target.value }))} />
-              </div>
-              <div>
-                <label htmlFor="cepat-mulai" className="label">Tanggal mulai</label>
-                <input id="cepat-mulai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={editing._count?.projectDates > 0} value={editForm.startDate} onChange={e => setEditForm(f => ({ ...f, startDate: e.target.value, endDate: followEndDate(f.startDate, e.target.value, f.endDate) }))} />
-              </div>
-              <div>
-                <label htmlFor="cepat-selesai" className="label">Tanggal selesai</label>
-                <input id="cepat-selesai" type="date" className="input disabled:bg-gray-100 disabled:text-gray-500" disabled={editing._count?.projectDates > 0} min={editForm.startDate || undefined} value={editForm.endDate} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} />
-              </div>
-              {editing._count?.projectDates > 0 && (
-                <p className="col-span-2 sm:col-span-3 text-sm text-gray-500">
-                  Tanggal mengikuti Jadwal pelaksanaan. <Link href={`/projects/${editing.id}`} className="text-brand-700 underline">Ubah di halaman project</Link>
-                </p>
-              )}
-            </div>
-            <div>
-              <label htmlFor="cepat-pic" className="label">PIC / Project Manager</label>
-              <select id="cepat-pic" className="select" value={editForm.picId} onChange={e => setEditForm(f => ({ ...f, picId: e.target.value }))}>
-                <option value="">Belum ada PIC</option>
-                {picOptions(allUsers, editForm.division, editForm.division === (editing.division || 'EVENT') ? editing.pic : null).map(u => <option key={u.id} value={u.id}>{u.name}{u.jobTitle ? ` (${u.jobTitle})` : ''}</option>)}
-              </select>
-            </div>
-            <div>
-              <p className="label">Anggota tim</p>
-              <TeamChipsGrouped users={allUsers} selectedIds={editForm.memberIds || []} onToggle={toggleEditMember} />
-            </div>
-          </form>
-        </Dialog>
+        <ProjectEditDialog
+          key={editing.id}
+          project={editing}
+          clients={allClients}
+          team={allUsers}
+          hasSchedule={editing._count?.projectDates > 0}
+          canDelete={canDelete}
+          onClose={() => setEditId(null)}
+          onSaved={() => { setEditId(null); fetchProjects() }}
+          onDeleted={() => { setEditId(null); setProjects(prev => prev.filter(x => x.id !== editing.id)) }}
+        />
       )}
     </div>
   )
