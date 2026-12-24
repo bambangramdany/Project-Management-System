@@ -378,7 +378,7 @@ function Scores() {
     { key: 'kpi', label: 'Penilaian Performa', desc: 'Isi penilaian diri & KPI tim' },
     // Direktur divisi (timnya), HRD, Owner
     ...(canOpenAttitude(session.user)
-      ? [{ key: 'sikap', label: 'Penilaian Sikap Tim', desc: 'Nilai sikap & skill tim tiap bulan' }]
+      ? [{ key: 'sikap', label: 'Penilaian Sikap', desc: 'Nilai sikap & skill tim tiap bulan' }]
       : []),
     // Semua (kecuali Owner & Director yang fokus ke penilaian tim) → lihat skor diri
     ...(!['OWNER', 'DIRECTOR'].includes(session.user.role)
@@ -554,7 +554,7 @@ function Scores() {
           />
         )}
 
-        {/* TAB: PENILAIAN SIKAP TIM */}
+        {/* TAB: PENILAIAN SIKAP */}
         {sikapOpened && canOpenAttitude(session.user) && (
           <div hidden={activeTab !== 'sikap'}>
             <AttitudeTeamBoard user={session.user} initialPeriod={searchParams.get('periode')} />

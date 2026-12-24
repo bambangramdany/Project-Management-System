@@ -184,7 +184,7 @@ export default function AttitudeTeamBoard({ user, initialPeriod }) {
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-ink">Penilaian Sikap Tim</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight text-ink">Penilaian Sikap</h2>
           <p className="text-sm text-gray-500 mt-1">
             {evaluatesAllDivisions(user) ? 'Semua divisi' : `Tim ${DIVISI_LABEL[user.divisi] || user.divisi}`} · diisi sebulan sekali, masuk ke total skor kinerja
           </p>
@@ -195,7 +195,7 @@ export default function AttitudeTeamBoard({ user, initialPeriod }) {
       </div>
 
       {loadError ? (
-        <div className="card"><LoadError what="penilaian sikap tim" onRetry={() => setReload(k => k + 1)} /></div>
+        <div className="card"><LoadError what="penilaian sikap" onRetry={() => setReload(k => k + 1)} /></div>
       ) : !data ? (
         <p className="card px-5 py-10 text-center text-sm text-gray-500">Memuat tim...</p>
       ) : team.length === 0 ? (
