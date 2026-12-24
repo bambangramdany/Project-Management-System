@@ -46,6 +46,16 @@ export function isFinanceDirector(user) {
   return !!user && user.role === 'DIRECTOR' && user.divisi === 'FINANCE_HRGA'
 }
 
+// Pengaturan › Grup WA: hanya akun David, role lain (termasuk OWNER) tidak. Dicocokkan lewat
+// id akun, dengan email sebagai cadangan.
+const WA_GROUP_ADMIN_ID = 'cmq6hegtb000cscr0co3e5i1i'
+const WA_GROUP_ADMIN_EMAILS = ['david@watermark.co.id', 'setyawandavid@gmail.com']
+
+export function canManageWaGroup(user) {
+  if (!user || user.impersonating) return false
+  return user.id === WA_GROUP_ADMIN_ID || WA_GROUP_ADMIN_EMAILS.includes(user.email?.toLowerCase())
+}
+
 // Penilaian Tim: Owner, Direktur Finance & HRGA, dan tim Finance/HR melihat semua divisi.
 // Pengguna lain hanya melihat divisinya sendiri.
 export function seesAllDivisi(user) {

@@ -6,7 +6,7 @@ import Navbar from '@/components/Navbar'
 import AdminUsersPanel from '@/components/AdminUsersPanel'
 import AuditLogPanel from '@/components/AuditLogPanel'
 import WaGroupPanel from '@/components/WaGroupPanel'
-import { isFinanceDirector } from '@/lib/rbac'
+import { isFinanceDirector, canManageWaGroup } from '@/lib/rbac'
 
 export default function SettingsPage() {
   const { data: session, status } = useSession()
@@ -14,8 +14,8 @@ export default function SettingsPage() {
 
   const isOwner = session?.user.role === 'OWNER'
   const canSeeAudit = isOwner || isFinanceDirector(session?.user)
-  const isDireksi = isOwner || session?.user.role === 'DIRECTOR'
-  const canSeeSettings = isOwner || canSeeAudit || isDireksi
+  const canSeeWa = canManageWaGroup(session?.user)
+  const canSeeSettings = isOwner || canSeeAudit || canSeeWa
 
   const [tab, setTab] = useState(null)
 
@@ -44,7 +44,7 @@ export default function SettingsPage() {
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 space-y-4">
         <div>
           <h1 className="text-xl font-bold text-gray-900">Pengaturan</h1>
-          <p className="text-sm text-gray-500">Kelola akun tim, riwayat aktivitas sistem, dan grup WA pengingat</p>
+          <p className="text-sm text-gray-500">Kelola akun tim dan riwayat aktivitas sistem{canSeeWa && ', serta grup WA pengingat'}</p>
         </div>
 
         <div className="flex gap-2 border-b border-gray-200">
@@ -64,7 +64,7 @@ export default function SettingsPage() {
               Audit Log
             </button>
           )}
-          {isDireksi && (
+          {canSeeWa && (
             <button
               onClick={() => setTab('wa')}
               className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${tab === 'wa' ? 'border-brand text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
@@ -76,7 +76,7 @@ export default function SettingsPage() {
 
         {tab === 'akun' && isOwner && <AdminUsersPanel />}
         {tab === 'audit' && canSeeAudit && <AuditLogPanel />}
-        {tab === 'wa' && isDireksi && <WaGroupPanel />}
+        {tab === 'wa' && canSeeWa && <WaGroupPanel />}
       </main>
     </div>
   )
