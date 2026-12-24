@@ -61,6 +61,10 @@ export async function PATCH(req, { params }) {
   const body = await req.json()
   const { memberIds, ...fields } = body
   if (INPUT_VIA_HRD) delete fields.quotationNumber
+  // Klien boleh diganti, tapi tidak boleh dikosongkan lagi
+  if ('clientId' in fields && !fields.clientId && existingProject.clientId) {
+    return NextResponse.json({ error: 'Klien project tidak boleh dikosongkan' }, { status: 400 })
+  }
   // Nilai dari penawaran HRD tidak diubah di PM (akan tertimpa sinkronisasi)
   if ('projectValue' in fields && (await getHrdFigures()).get(params.id)?.value) delete fields.projectValue
 

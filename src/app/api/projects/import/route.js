@@ -100,6 +100,11 @@ export async function POST(req) {
     }
 
     const clientName = pick(row, ['client', 'klien'])
+    if (!clientName || !String(clientName).trim()) {
+      skipped++
+      errors.push(`Baris ${i + 2}: klien kosong, "${String(name).trim()}" dilewati`)
+      continue
+    }
     const category = matchEnum(pick(row, ['kategori', 'category']), CATEGORY_VALUES, 'MEETING_CONFERENCE')
     const division = matchEnum(pick(row, ['divisi', 'division']), DIVISION_VALUES, 'EVENT')
     const status = matchEnum(pick(row, ['status']), STATUS_VALUES, 'DONE')
@@ -124,16 +129,12 @@ export async function POST(req) {
       if (!picId) errors.push(`Baris ${i + 2}: PIC "${picRaw}" tidak ditemukan, dilewati untuk PIC`)
     }
 
-    let clientId = null
-    if (clientName && String(clientName).trim()) {
-      const cName = String(clientName).trim()
-      const client = await prisma.client.upsert({
-        where: { name: cName },
-        update: {},
-        create: { name: cName },
-      })
-      clientId = client.id
-    }
+    const cName = String(clientName).trim()
+    const { id: clientId } = await prisma.client.upsert({
+      where: { name: cName },
+      update: {},
+      create: { name: cName },
+    })
 
     const dupKey = `${division}|${norm(name)}`
     if (seenName.has(dupKey)) {

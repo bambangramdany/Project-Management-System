@@ -99,6 +99,11 @@ export async function POST(req) {
   const division = body.division || 'EVENT'
   const nameNorm = String(body.name || '').replace(/\s+/g, ' ').trim()
   if (!nameNorm) return NextResponse.json({ error: 'Nama project wajib diisi' }, { status: 400 })
+  // Tanpa klien, project tidak dikirim ke HRD dan tidak bisa terhubung ke quotation-nya
+  const clientId = body.clientId ? String(body.clientId) : null
+  if (!clientId || !(await prisma.client.findUnique({ where: { id: clientId }, select: { id: true } }))) {
+    return NextResponse.json({ error: 'Klien wajib dipilih dari daftar' }, { status: 400 })
+  }
   if (!body.allowDuplicate) {
     // nama sama atau sangat mirip (mis. "SKK MIGAS | Motion Graphics" vs "SKK MIGAS - Graphic Motion")
     const sameDivision = await prisma.project.findMany({
@@ -121,7 +126,7 @@ export async function POST(req) {
     data: {
       code,
       name: nameNorm,
-      clientId: body.clientId || null,
+      clientId,
       category: body.category,
       budgetTier: body.budgetTier || null,
       eventComplexity: body.eventComplexity || null,
