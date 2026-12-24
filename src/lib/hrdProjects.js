@@ -64,7 +64,7 @@ export async function pmProjectsForHrd() {
       OR: [{ createdAt: { gte: NEW_PROJECTS_FROM } }, { startDate: { gte: NEW_PROJECTS_FROM } }],
     },
     select: {
-      id: true, name: true, division: true, status: true, pitchResult: true, quotationNumber: true,
+      id: true, name: true, division: true, status: true, pitchStatus: true, pitchResult: true, quotationNumber: true,
       client: { select: { name: true } },
     },
   })
@@ -73,7 +73,7 @@ export async function pmProjectsForHrd() {
     clientName: p.client.name,
     projectName: p.name,
     division: p.division,
-    open: !['FAILED', 'CANCELED'].includes(p.status) && p.pitchResult !== 'LOSE',
+    open: !['FAILED', 'CANCELED'].includes(p.status) && p.pitchResult !== 'LOSE' && p.pitchStatus !== 'CANCEL_PROJECT',
     quotationNumber: p.quotationNumber || '',
   }))
 }
