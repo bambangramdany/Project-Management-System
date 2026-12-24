@@ -5,9 +5,19 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { canViewBudget, isFinanceDirector } from '@/lib/rbac'
 import { ensureHrdProjectTables, SYNCED_AT_KEY } from '@/lib/hrdProjects'
+import { mainDatesFrom } from '@/lib/projectDates'
 
 const ROLES = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'FINANCE', 'FINANCE_STAFF']
 const norm = s => (s || '').trim().toUpperCase()
+
+// PIC dan tanggal event diambil dari project PM; HRD tidak mengirim keduanya.
+// Multi-jadwal: dari tanggal paling awal sampai paling akhir.
+function pmSummary(p) {
+  const dates = mainDatesFrom(p.projectDates?.filter(d => d.startDate))
+  const start = dates?.startDate || p.startDate || p.endDate
+  const end = dates?.endDate || p.endDate || p.startDate
+  return { id: p.id, name: p.name, picName: p.pic?.name || null, start, end, schedules: p.projectDates?.length || 0 }
+}
 
 export async function GET() {
   const session = await getServerSession(authOptions)
@@ -23,7 +33,11 @@ export async function GET() {
       prisma.appSetting.findUnique({ where: { key: SYNCED_AT_KEY } }),
       prisma.project.findMany({
         where: { quotationNumber: { not: null } },
-        select: { id: true, name: true, picId: true, quotationNumber: true },
+        select: {
+          id: true, name: true, picId: true, quotationNumber: true, startDate: true, endDate: true,
+          pic: { select: { name: true } },
+          projectDates: { select: { startDate: true, endDate: true } },
+        },
       }),
     ])
 
@@ -49,7 +63,7 @@ export async function GET() {
         projectName: r.projectName,
         isActive: r.isActive,
         addCostOf: r.parentId ? byId.get(r.parentId)?.quotationNumber || null : null,
-        pmProject: matches[0] ? { id: matches[0].id, name: matches[0].name } : null,
+        pmProject: matches[0] ? pmSummary(matches[0]) : null,
         pmMatchCount: matches.length,
         money: showMoney ? {
           dealStatus: r.dealStatus, locked: r.locked,
