@@ -20,6 +20,14 @@ export function lateDays(task, today = todayKey()) {
   return task.status !== 'DONE' && due && due < today ? daysBetween(due, today) : 0
 }
 
+/** Tanggal task dibuat menurut waktu Jakarta (YYYY-MM-DD). */
+export const createdKey = task => (task.createdAt ? todayKey(new Date(task.createdAt)) : '')
+
+/** Untuk task selesai: berapa hari lewat deadline saat diselesaikan. 0 bila tidak telat. */
+export function doneLateDays(task) {
+  return doneTiming(task) === 'late' ? daysBetween(dueKey(task), todayKey(new Date(task.completedAt))) : 0
+}
+
 /** Untuk task selesai: 'onTime' | 'late' | null (tanpa deadline atau tanggal selesai). */
 export function doneTiming(task) {
   const due = dueKey(task)
