@@ -6,7 +6,8 @@ import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import LoadError from '@/components/LoadError'
 import { sortByHierarchy } from '@/lib/teamGroups'
-import { seesAllDivisi, isFinanceDirector } from '@/lib/rbac'
+import { seesAllDivisi } from '@/lib/rbac'
+import { canOpenAttitude, canEvaluateAttitude } from '@/lib/attitudeAccess'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 
@@ -112,8 +113,8 @@ function UserDetail({ user, score, canSeeHistory }) {
     kpi:     user.kpiAvg === null ? 'Belum ada nilai' : `Nilai ${user.kpiAvg.toFixed(1)} dari 5 (${user.kpiCount} item)`,
     absensi: `Check-in pagi ${user.morningCount} dari ${user.activeDays} hari`,
     sharing: user.sharingCount >= 1 ? `${user.sharingCount} sesi` : '0 sesi, dihitung setengah',
-    sikap:   user.attitudeScore === null ? 'Menunggu HRD' : `Nilai ${user.attitudeScore.toFixed(1)} dari 5`,
-    skill:   user.skillScore === null ? 'Menunggu HRD' : `Nilai ${user.skillScore.toFixed(1)} dari 5`,
+    sikap:   user.attitudeScore === null ? 'Belum diisi' : `Nilai ${user.attitudeScore.toFixed(1)} dari 5`,
+    skill:   user.skillScore === null ? 'Belum diisi' : `Nilai ${user.skillScore.toFixed(1)} dari 5`,
   }
   return (
     <div className="px-4 lg:px-5 pt-1 pb-4 bg-brand-50">
@@ -340,7 +341,8 @@ export default function ReportsPage() {
   const noHrdMaxes = [...new Set(noHrd.filter(u => u.totalScore !== null).map(u => scoreParts(u, weights).max))]
 
   const viewer = session?.user
-  const canHrd = !!viewer && (viewer.canHrdEvaluate || viewer.role === 'OWNER' || isFinanceDirector(viewer))
+  // Tombol isi hanya bila ada anggota yang kosong dan memang boleh dinilai oleh pembaca
+  const canFill = canOpenAttitude(viewer) && noHrd.some(u => canEvaluateAttitude(viewer, u))
   const menuLinks = [
     ...(['OWNER', 'DIRECTOR'].includes(viewer?.role) ? [{ href: '/reports/riwayat-kerja', label: 'Riwayat Kerja' }] : []),
     ...(['OWNER', 'DIRECTOR', 'FINANCE'].includes(viewer?.role) ? [{ href: '/reports/siklus-invoice', label: 'Siklus Invoice' }] : []),
@@ -383,16 +385,16 @@ export default function ReportsPage() {
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3.5">
             <div className="flex-1 basis-64">
               <p className="text-sm font-bold text-amber-900">
-                Sikap/Skill {monthLabel} belum diisi HRD untuk {noHrd.length} dari {filtered.length} anggota
+                Sikap/Skill {monthLabel} belum diisi untuk {noHrd.length} dari {filtered.length} anggota
               </p>
               <p className="text-xs text-amber-900 mt-0.5 leading-relaxed">
                 Bagian yang kosong dihitung 0{noHrdMaxes.length === 1 ? `, jadi skor tertinggi mereka hanya ${noHrdMaxes[0]}` : ', jadi skor tertinggi mereka di bawah 100'}.
               </p>
             </div>
-            {canHrd && (
-              <Link href={`/hr?tab=hrd&periode=${month}`}
+            {canFill && (
+              <Link href={`/scores?tab=sikap&periode=${month}`}
                 className="inline-flex items-center min-h-[44px] rounded-xl bg-amber-900 px-4 text-sm font-bold text-white hover:bg-amber-950">
-                Isi penilaian HRD
+                Isi penilaian sikap
               </Link>
             )}
           </div>

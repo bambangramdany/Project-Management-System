@@ -11,6 +11,8 @@ import ProjectScoreBoard from '@/components/ProjectScoreBoard'
 import KpiTeamBoard from '@/components/KpiTeamBoard'
 import KpiMyResultPanel from '@/components/KpiMyResultPanel'
 import AkumulasiTab from '@/components/AkumulasiTab'
+import AttitudeTeamBoard from '@/components/AttitudeTeamBoard'
+import { canOpenAttitude } from '@/lib/attitudeAccess'
 import KpiPerformaBoard from '@/components/KpiPerformaBoard'
 import TeamDisciplineCard from '@/components/TeamDisciplineCard'
 import clsx from 'clsx'
@@ -122,6 +124,8 @@ function Scores() {
   // Gunakan lazy init agar konsisten saat session belum tersedia di render pertama
   const [activeTab, setActiveTab] = useState('penilaian-saya')
   const [teamView, setTeamView] = useState(null)
+  // Sekali dibuka, Penilaian Sikap tetap terpasang supaya isian belum tersimpan tidak hilang saat pindah tab
+  const [sikapOpened, setSikapOpened] = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -131,6 +135,7 @@ function Scores() {
   useEffect(() => {
     if (!session?.user?.role) return
     if (tabParam === 'kpi') { setActiveTab('kpi'); return }
+    if (tabParam === 'sikap' && canOpenAttitude(session.user)) { setActiveTab('sikap'); setSikapOpened(true); return }
     const role = session.user.role
     const defaultTab = RATER_ROLES.includes(role) || KPI_SUMMARY_ROLES.includes(role) ? 'nilai-tim' : 'penilaian-saya'
     setActiveTab(defaultTab)
@@ -371,6 +376,10 @@ function Scores() {
       : []),
     // Satu-satunya tempat mengisi KPI bulanan (diri sendiri dan tim)
     { key: 'kpi', label: 'Penilaian Performa', desc: 'Isi penilaian diri & KPI tim' },
+    // Direktur divisi (timnya), HRD, Owner
+    ...(canOpenAttitude(session.user)
+      ? [{ key: 'sikap', label: 'Penilaian Sikap Tim', desc: 'Nilai sikap & skill tim tiap bulan' }]
+      : []),
     // Semua (kecuali Owner & Director yang fokus ke penilaian tim) → lihat skor diri
     ...(!['OWNER', 'DIRECTOR'].includes(session.user.role)
       ? [{ key: 'penilaian-saya', label: 'Penilaian Saya', desc: 'Skor, KPI & disiplin saya sendiri' }]
@@ -423,7 +432,7 @@ function Scores() {
               {tabs.map(tab => (
                 <button
                   key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
+                  onClick={() => { setActiveTab(tab.key); if (tab.key === 'sikap') setSikapOpened(true) }}
                   className={clsx(
                     'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap',
                     activeTab === tab.key
@@ -543,6 +552,13 @@ function Scores() {
             onRated={markRated}
             onRetry={() => setReloadKey(k => k + 1)}
           />
+        )}
+
+        {/* TAB: PENILAIAN SIKAP TIM */}
+        {sikapOpened && canOpenAttitude(session.user) && (
+          <div hidden={activeTab !== 'sikap'}>
+            <AttitudeTeamBoard user={session.user} initialPeriod={searchParams.get('periode')} />
+          </div>
         )}
 
         {/* TAB: PENILAIAN PERFORMA */}

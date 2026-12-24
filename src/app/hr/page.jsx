@@ -1,7 +1,7 @@
 'use client'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import Navbar from '@/components/Navbar'
 import { isFinanceDirector } from '@/lib/rbac'
 import { canManageHr } from '@/lib/hrAccess'
@@ -431,15 +431,8 @@ function StarInput({ value, onChange }) {
 
 function HrdSection({ title, children, defaultOpen = false, onToggle }) {
   const [open, setOpen] = useState(defaultOpen)
-  const ref = useRef(null)
-  // Dibuka dari tautan: gulir ke bagian ini setelah bagian di atasnya selesai dimuat
-  useEffect(() => {
-    if (!defaultOpen) return
-    const t = setTimeout(() => ref.current?.scrollIntoView({ block: 'start' }), 600)
-    return () => clearTimeout(t)
-  }, [defaultOpen])
   return (
-    <div ref={ref} className="card overflow-hidden scroll-mt-20">
+    <div className="card overflow-hidden">
       <button onClick={() => { setOpen(o => !o); onToggle?.() }}
         className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50 transition-colors">
         <span className="flex items-center gap-2 text-sm font-semibold text-ink-800">
@@ -631,12 +624,7 @@ function SharingScoringSection() {
 
 function PenilaianBulananSection() {
   const today = new Date()
-  // Periode dari tautan (Laporan Kinerja); hanya diterima bila berformat YYYY-MM
-  const [linked] = useState(() => {
-    const p = new URLSearchParams(window.location.search).get('periode')
-    return /^\d{4}-(0[1-9]|1[0-2])$/.test(p || '') ? p : null
-  })
-  const [period, setPeriod] = useState(linked || `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`)
+  const [period, setPeriod] = useState(`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`)
   const [team, setTeam] = useState([])
   const [evals, setEvals] = useState([])
   const [selected, setSelected] = useState(null)
@@ -680,7 +668,7 @@ function PenilaianBulananSection() {
   })
 
   return (
-    <HrdSection title="Penilaian Bulanan" defaultOpen={!!linked}>
+    <HrdSection title="Penilaian Bulanan">
       <div className="mt-3 mb-4">
         <select className="border border-gray-200 rounded px-3 py-1.5 text-sm" value={period} onChange={e => setPeriod(e.target.value)}>
           {periodOptions.map(o => <option key={o.val} value={o.val}>{o.label}</option>)}
@@ -1245,11 +1233,6 @@ export default function HrPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const [activeTab, setActiveTab] = useState('pengumuman')
-
-  // Dibaca di effect: saat pindah halaman lewat Link, alamat baru belum terpasang ketika render pertama
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('tab') === 'hrd') setActiveTab('hrd')
-  }, [])
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
