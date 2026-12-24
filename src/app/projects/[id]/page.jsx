@@ -336,7 +336,7 @@ export default function ProjectDetailPage() {
   const canManageTeam = teamUsers.some(canRemoveMember)
 
   const tabs = visibleProjectTabs(session?.user)
-  const tabLabel = { ringkasan: 'Ringkasan', team: 'Tim', tasks: 'Tasks', timeline: 'MoM & Timeline', vendors: 'Vendor AVL', finance: 'Finance' }
+  const tabLabel = { ringkasan: 'Ringkasan', team: 'Tim', tasks: 'Tasks', timeline: 'MoM & Timeline', vendors: 'Vendor', finance: 'Finance' }
   const tabCount = { team: teamUsers.length, tasks: totalTasks > 0 ? `${doneTasks}/${totalTasks}` : 0 }
   const showSide = ['team', 'tasks', 'ringkasan'].includes(activeTab)
   const openedTask = activeTab === 'tasks' ? project.tasks?.find(t => t.id === openCommentsTaskId) : null
@@ -762,7 +762,7 @@ export default function ProjectDetailPage() {
         )}
 
         {activeTab === 'vendors' && (
-          <VendorShortlistTab project={project} readOnly={limited} />
+          <VendorShortlistTab project={project} />
         )}
         </div>
         </div>
