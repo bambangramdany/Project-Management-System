@@ -167,7 +167,7 @@ export default function ProjectScoreBoard({ projects, state, month, onMonthChang
 
               {projects.filter(p => details[p.id] && details[p.id] !== 'error').map(p => (
                 <div key={p.id} hidden={p.id !== selectedId}>
-                  <ProjectBonusTab tabbed project={details[p.id]} session={session}
+                  <ProjectBonusTab project={details[p.id]} session={session}
                     ratedIds={rows.find(r => r.p.id === p.id).rated}
                     onSaved={userId => onRated(p.id, userId)} />
                 </div>

@@ -63,8 +63,8 @@ Riwayat perubahan/aktivitas pada project (log otomatis).
 ### Tab "Info"
 Detail lengkap project: client, tanggal, status pipeline (Hold → Pitching → Preparation → Event Day → Reporting → Invoicing → Done), hasil pitching (Win/Lose), dll. Bisa diedit oleh Project Manager.
 
-### Tab "Penilaian Tim" (khusus PM/yang berhak menilai)
-Tempat memberi nilai kinerja anggota tim untuk project ini (lihat bagian Nilai Tim di bawah).
+### Penilaian tim per project
+Nilai anggota tim tidak diisi di halaman project, melainkan di menu **Tim → Penilaian**, tab **Penilaian Project**.
 
 ---
 
