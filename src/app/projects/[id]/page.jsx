@@ -29,6 +29,7 @@ import { INPUT_VIA_HRD, isWaitingHrd } from '@/lib/hrdInput'
 import HrdWaitingCard from '@/components/HrdWaitingCard'
 import HrdQuotationInfo from '@/components/HrdQuotationInfo'
 import HrdFinanceSummary from '@/components/HrdFinanceSummary'
+import BriefAttachments from '@/components/BriefAttachments'
 import { canRecordQuotation } from '@/lib/quotationAccess'
 
 export default function ProjectDetailPage() {
@@ -41,9 +42,9 @@ export default function ProjectDetailPage() {
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== 'undefined') {
       const p = new URLSearchParams(window.location.search)
-      return p.get('tab') || 'team'
+      return p.get('tab') || 'ringkasan'
     }
-    return 'team'
+    return 'ringkasan'
   })
   const [isNewProject] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -334,7 +335,7 @@ export default function ProjectDetailPage() {
   const canManageTeam = teamUsers.some(canRemoveMember)
 
   const tabs = visibleProjectTabs(session?.user)
-  const tabLabel = { team: 'Tim', tasks: 'Tasks', timeline: 'MoM & Timeline', vendors: 'Vendor AVL', ringkasan: 'Ringkasan', finance: 'Finance' }
+  const tabLabel = { ringkasan: 'Ringkasan', team: 'Tim', tasks: 'Tasks', timeline: 'MoM & Timeline', vendors: 'Vendor AVL', finance: 'Finance' }
   const tabCount = { team: teamUsers.length, tasks: totalTasks > 0 ? `${doneTasks}/${totalTasks}` : 0 }
   const showSide = ['team', 'tasks', 'ringkasan'].includes(activeTab)
   const openedTask = activeTab === 'tasks' ? project.tasks?.find(t => t.id === openCommentsTaskId) : null
@@ -1024,6 +1025,8 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
           </div>
         </div>
       )}
+
+      <BriefAttachments projectId={project.id} canEdit={isManager} />
     </div>
   )
 }

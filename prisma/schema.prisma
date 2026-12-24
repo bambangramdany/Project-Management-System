@@ -917,6 +917,7 @@ model Project {
   quotations  Quotation[]
   scores    ProjectScore[]
   briefItems ProjectBriefItem[]
+  briefFiles ProjectBriefFile[]
   milestones ProjectMilestone[]
   rundown   EventRundown[]
   projectDates ProjectDate[]
@@ -970,6 +971,22 @@ model ProjectBriefItem {
   answer    String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+// Lampiran brief dari klien (file di Supabase Storage, bucket privat brief-files).
+// Tabel dibuat otomatis oleh lib/briefFilesServer.js (ensureBriefFileTable) bila belum ada.
+model ProjectBriefFile {
+  id             String   @id @default(cuid())
+  projectId      String
+  path           String   @unique
+  name           String
+  size           Int
+  uploadedByName String?
+  createdAt      DateTime @default(now())
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
