@@ -23,6 +23,7 @@ import ProjectTaskList, { TaskSummaryCard } from '@/components/ProjectTaskList'
 import TaskPanel from '@/components/TaskPanel'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
+import { canEditProject, canDeleteProject } from '@/lib/rbac'
 import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget'
 import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 import { INPUT_VIA_HRD, isWaitingHrd } from '@/lib/hrdInput'
@@ -155,8 +156,7 @@ export default function ProjectDetailPage() {
 
   // Akses terbatas (Creative, PO, Produksi, Finance Staff, dll.): lihat saja — lib/projectAccess
   const limited = isLimitedProjectViewer(session?.user)
-  const isManager = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER'].includes(session?.user.role)
-    || (session?.user.role === 'DIRECTOR' && project?.division === session?.user.divisi)
+  const isManager = canEditProject(session?.user, project)
   // Koordinator Creative (Direktur Creative) di project divisi lain: bagi task & atur anggota Creative saja
   const creativeCoord = !isManager && isCreativeCoordinator(session?.user)
   const canTouchTask = task => isManager || (creativeCoord && task.assignee?.divisi === 'CREATIVE')
@@ -879,8 +879,10 @@ export default function ProjectDetailPage() {
           clients={allClients}
           team={team}
           hasSchedule={projectDates.length > 0}
+          canDelete={canDeleteProject(session?.user?.role)}
           onClose={() => setShowEdit(false)}
           onSaved={() => { setShowEdit(false); fetchProject() }}
+          onDeleted={() => router.push('/projects')}
         />
       )}
     </div>

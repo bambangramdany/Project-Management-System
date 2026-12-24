@@ -59,25 +59,39 @@ export async function PATCH(req, { params }) {
   if (!existingProject) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   const body = await req.json()
-  const { memberIds, ...fields } = body
+  // Anggota tim: addMemberIds/removeMemberIds hanya menyentuh orang yang disebut, jadi perubahan
+  // orang lain tidak tertimpa. memberIds mengganti seluruh daftar.
+  const { memberIds, addMemberIds, removeMemberIds, ...fields } = body
+  const hasMemberChange = [memberIds, addMemberIds, removeMemberIds].some(v => v !== undefined)
   if (INPUT_VIA_HRD) delete fields.quotationNumber
   // Nilai dari penawaran HRD tidak diubah di PM (akan tertimpa sinkronisasi)
   if ('projectValue' in fields && (await getHrdFigures()).get(params.id)?.value) delete fields.projectValue
 
   // Evaluation notes on closed projects can be added by any authenticated team
   // member (for shared post-mortem learning), even without general edit rights.
-  // (memberIds tidak termasuk: mengubah anggota tim butuh hak edit project)
-  const isEvaluationOnly = memberIds === undefined && Object.keys(fields).length > 0 && Object.keys(fields).every(k => k === 'evaluationNote')
+  // (anggota tim tidak termasuk: mengubah anggota tim butuh hak edit project)
+  const isEvaluationOnly = !hasMemberChange && Object.keys(fields).length > 0 && Object.keys(fields).every(k => k === 'evaluationNote')
   // Quick-edit on the projects list (divisi/status/tanggal pelaksanaan) is
   // allowed for designated team leads even without general edit rights.
-  const isQuickEditOnly = memberIds === undefined && Object.keys(fields).length > 0 && Object.keys(fields).every(k => ['division', 'status', 'startDate', 'picId'].includes(k))
+  const isQuickEditOnly = !hasMemberChange && Object.keys(fields).length > 0 && Object.keys(fields).every(k => ['division', 'status', 'startDate', 'picId'].includes(k))
+
+  let addedIds = []
+  let removedIds = []
+  if (hasMemberChange) {
+    const current = (await prisma.projectMember.findMany({ where: { projectId: params.id }, select: { userId: true } })).map(m => m.userId)
+    const wanted = Array.isArray(memberIds) ? memberIds : null
+    const toAdd = wanted || (Array.isArray(addMemberIds) ? addMemberIds : [])
+    const toRemove = wanted ? current.filter(id => !wanted.includes(id)) : (Array.isArray(removeMemberIds) ? removeMemberIds : [])
+    addedIds = [...new Set(toAdd)].filter(id => !current.includes(id))
+    removedIds = current.filter(id => toRemove.includes(id))
+  }
+
   if (!isEvaluationOnly && !canEditProject(session.user, existingProject)) {
     const quickOk = isQuickEditOnly && canQuickEditProjects(session.user)
     // Koordinator Creative: boleh menambah/mengeluarkan anggota Creative saja
     let creativeMembersOk = false
-    if (!quickOk && isCreativeCoordinator(session.user) && Array.isArray(memberIds) && Object.keys(fields).length === 0) {
-      const current = (await prisma.projectMember.findMany({ where: { projectId: params.id }, select: { userId: true } })).map(m => m.userId)
-      const changed = [...memberIds.filter(id => !current.includes(id)), ...current.filter(id => !memberIds.includes(id))]
+    if (!quickOk && isCreativeCoordinator(session.user) && hasMemberChange && Object.keys(fields).length === 0) {
+      const changed = [...addedIds, ...removedIds]
       const changedUsers = changed.length ? await prisma.user.findMany({ where: { id: { in: changed } }, select: { divisi: true } }) : []
       creativeMembersOk = changed.length > 0 && changedUsers.length === changed.length && changedUsers.every(u => u.divisi === 'CREATIVE')
     }
@@ -116,20 +130,15 @@ export async function PATCH(req, { params }) {
     include: { client: true, pic: true },
   })
 
-  // Sync members if provided
-  if (Array.isArray(memberIds)) {
-    // Find newly added members (not in previous list) to notify them
-    const existing = await prisma.projectMember.findMany({
-      where: { projectId: params.id },
-      select: { userId: true },
-    })
-    const existingSet = new Set(existing.map(m => m.userId))
-    const newMemberIds = memberIds.filter(id => !existingSet.has(id) && id !== session.user.id)
+  if (addedIds.length || removedIds.length) {
+    const newMemberIds = addedIds.filter(id => id !== session.user.id)
 
-    await prisma.projectMember.deleteMany({ where: { projectId: params.id } })
-    if (memberIds.length > 0) {
+    if (removedIds.length) {
+      await prisma.projectMember.deleteMany({ where: { projectId: params.id, userId: { in: removedIds } } })
+    }
+    if (addedIds.length) {
       await prisma.projectMember.createMany({
-        data: memberIds.map(userId => ({ projectId: params.id, userId })),
+        data: addedIds.map(userId => ({ projectId: params.id, userId })),
         skipDuplicates: true,
       })
     }
@@ -146,7 +155,7 @@ export async function PATCH(req, { params }) {
     await logAudit({
       userId: session.user.id, action: 'PROJECT_MEMBERS_CHANGE', entity: 'Project', entityId: project.id,
       summary: `${session.user.name} mengubah anggota project ${project.name}`,
-      meta: { memberIds },
+      meta: { added: addedIds, removed: removedIds },
     })
   }
 

@@ -1,4 +1,4 @@
-// Satu aturan pilihan PIC untuk semua form project (Project Baru, Edit info, Edit cepat).
+// Satu aturan pilihan PIC untuk semua form project (Project Baru dan Edit project).
 // Yang bisa jadi PIC: Direktur Utama (semua divisi), lalu Direktur, PM, dan Producer di divisi project.
 const DIVISION_PIC_ROLES = ['DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER']
 const PIC_ORDER = ['OWNER', ...DIVISION_PIC_ROLES]
