@@ -6,7 +6,7 @@ import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import LoadError from '@/components/LoadError'
 import { sortByHierarchy } from '@/lib/teamGroups'
-import { seesAllDivisi } from '@/lib/rbac'
+import { seesAllDivisi, isFinanceDirector } from '@/lib/rbac'
 
 const VIEWER_ROLES = ['OWNER', 'DIRECTOR', 'FINANCE', 'PROJECT_MANAGER', 'PRODUCER']
 
@@ -35,139 +35,204 @@ const ROLE_LABEL = {
   EDITOR:          'Editor',
 }
 
-function pctColor(val) {
-  if (val === null || val === undefined) return 'text-gray-300'
-  if (val >= 80) return 'text-green-600'
-  if (val >= 60) return 'text-amber-600'
-  return 'text-red-500'
+const LOW_RATE = 60
+const rateText = v => (v < LOW_RATE ? 'text-red-700' : 'text-ink')
+const rateBar  = v => (v < LOW_RATE ? 'bg-red-600' : 'bg-brand')
+
+// Kolom tabel di layar lebar; dipakai judul kolom dan tiap baris supaya sejajar.
+const COLS = 'lg:grid lg:grid-cols-[minmax(150px,1fr)_130px_130px_56px_56px_230px_44px] lg:gap-4 lg:items-center'
+
+// Rincian total skor per komponen. Rumusnya sama dengan /api/reports/team-performance:
+// komponen yang belum dinilai dihitung 0, jadi "max" turun sebesar bobotnya.
+function scoreParts(u, w) {
+  const fromFive = v => (v === null ? null : (v / 5) * 100)
+  const parts = [
+    { key: 'kpi',     label: 'KPI',     weight: w.kpiWeight,        pct: fromFive(u.kpiAvg),           color: 'bg-ink' },
+    { key: 'absensi', label: 'Absensi', weight: w.attendanceWeight, pct: u.checkInRate,                color: 'bg-brand-500' },
+    { key: 'sharing', label: 'Sharing', weight: w.sharingWeight,    pct: u.sharingCount >= 1 ? 100 : 50, color: 'bg-brand-300' },
+    { key: 'sikap',   label: 'Sikap',   weight: w.attitudeWeight,   pct: fromFive(u.attitudeScore),    color: 'bg-brand-400' },
+    { key: 'skill',   label: 'Skill',   weight: w.skillWeight,      pct: fromFive(u.skillScore),       color: 'bg-brand-200' },
+  ].map(p => ({ ...p, points: p.pct === null ? 0 : (p.pct * p.weight) / 100 }))
+  const max = parts.reduce((s, p) => s + (p.pct === null ? 0 : p.weight), 0)
+  const missing = parts.reduce((s, p) => s + (p.pct === null ? p.weight : 0), 0)
+  return { parts, max, missing }
 }
 
-function pctBg(val) {
-  if (val === null || val === undefined) return 'bg-gray-50'
-  if (val >= 80) return 'bg-green-50'
-  if (val >= 60) return 'bg-amber-50'
-  return 'bg-red-50'
-}
-
-function ScoreBadge({ value, suffix = '%', dim }) {
-  if (value === null || value === undefined) return <span className="text-xs text-gray-300">-</span>
+function ScoreBar({ score }) {
   return (
-    <span className={`text-sm font-bold tabular-nums ${pctColor(dim ?? value)}`}>
-      {value}{suffix}
+    <span aria-hidden="true" className="flex gap-0.5 h-2 rounded-full overflow-hidden bg-gray-100">
+      {score.parts.map(p => p.points > 0 && (
+        <span key={p.key} className={p.color} style={{ width: `${p.points}%` }} />
+      ))}
+      {score.missing > 0 && (
+        <span className="ml-auto" style={{ width: `${score.missing}%`, background: 'repeating-linear-gradient(135deg,#E9B96E 0 3px,#FFF6E5 3px 6px)' }} />
+      )}
     </span>
   )
 }
 
-function MiniBar({ value, color = 'bg-brand-400' }) {
-  if (value === null || value === undefined) return null
+function RateMeter({ value, count, days }) {
   return (
-    <div className="w-full h-1 rounded-full bg-gray-100 overflow-hidden mt-0.5">
-      <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.min(value, 100)}%`, transition: 'width 0.6s ease' }} />
+    <span className="block">
+      <span className="flex items-baseline gap-2">
+        <span className={`text-base font-bold tabular-nums ${rateText(value)}`}>{value}%</span>
+        <span className="text-xs text-gray-500">{days > 0 ? `${count}/${days} hari` : 'cuti'}</span>
+      </span>
+      <span aria-hidden="true" className="block h-1 rounded-full bg-gray-100 overflow-hidden mt-1.5">
+        <span className={`block h-full ${rateBar(value)}`} style={{ width: `${Math.min(value, 100)}%` }} />
+      </span>
+    </span>
+  )
+}
+
+function Chevron({ open }) {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+      className={`shrink-0 transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}>
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  )
+}
+
+function DetailItem({ label, dot, value, note }) {
+  return (
+    <div>
+      <p className="flex items-center gap-2 text-xs text-gray-500">
+        {dot && <span aria-hidden="true" className={`w-2 h-2 rounded-sm ${dot}`} />}
+        {label}
+      </p>
+      <p className="text-base font-extrabold text-ink tabular-nums mt-1">{value}</p>
+      <p className="text-xs text-gray-500 mt-0.5">{note}</p>
     </div>
   )
 }
 
-function TotalScoreBadge({ score }) {
-  if (score === null || score === undefined) return <span className="text-xs text-gray-300">Belum ada data</span>
-  const bg = score >= 80 ? 'bg-green-500' : score >= 65 ? 'bg-amber-500' : 'bg-red-500'
+function UserDetail({ user, score, canSeeHistory }) {
+  const note = {
+    kpi:     user.kpiAvg === null ? 'Belum ada nilai' : `Nilai ${user.kpiAvg.toFixed(1)} dari 5 (${user.kpiCount} item)`,
+    absensi: `Check-in pagi ${user.morningCount} dari ${user.activeDays} hari`,
+    sharing: user.sharingCount >= 1 ? `${user.sharingCount} sesi` : '0 sesi, dihitung setengah',
+    sikap:   user.attitudeScore === null ? 'Menunggu HRD' : `Nilai ${user.attitudeScore.toFixed(1)} dari 5`,
+    skill:   user.skillScore === null ? 'Menunggu HRD' : `Nilai ${user.skillScore.toFixed(1)} dari 5`,
+  }
   return (
-    <span className={`inline-flex items-center justify-center w-10 h-10 rounded-xl text-white text-sm font-black ${bg}`}>
-      {score}
-    </span>
+    <div className="px-4 lg:px-5 pt-1 pb-4 bg-brand-50">
+      {/* Tanpa total skor (mis. KPI sendiri masih terkunci) rincian poin tidak ditampilkan */}
+      {user.totalScore !== null && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 py-2">
+          {score.parts.map(p => (
+            <DetailItem key={p.key} label={`${p.label} (${p.weight}%)`} dot={p.color} note={note[p.key]}
+              value={p.pct === null ? 'Belum dinilai' : `${p.points.toFixed(1)} poin`} />
+          ))}
+        </div>
+      )}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 py-2 border-t border-brand-100">
+        <DetailItem label="Update tugas" value={`${user.uniqueUpdateDays} hari`} note="Hari aktif" />
+        <DetailItem label="Laporan sore" value={`${user.eveningCount} kali`} note="Bulan ini" />
+        <DetailItem label="Tepat waktu" value={user.onTimeRate === null ? '-' : `${user.onTimeRate}%`} note="Info saja, tidak masuk skor" />
+      </div>
+      {canSeeHistory && (
+        <Link href={`/reports/riwayat-kerja?userId=${user.id}`}
+          className="inline-flex items-center min-h-[44px] text-xs font-bold text-brand-700 underline underline-offset-2">
+          Lihat riwayat kerja {user.name}
+        </Link>
+      )}
+    </div>
   )
 }
 
-function UserRow({ user, expanded, onToggle, canSeeHistory }) {
-  const kpiDim = user.kpiAvg !== null ? (user.kpiAvg / 5) * 100 : null
-  const attDim = user.attitudeScore !== null ? (user.attitudeScore / 5) * 100 : null
-  const skDim  = user.skillScore    !== null ? (user.skillScore    / 5) * 100 : null
+function UserRow({ user, weights, expanded, onToggle, canSeeHistory }) {
+  const score = scoreParts(user, weights)
+  const role = user.jobTitle || ROLE_LABEL[user.role] || user.role
+  const hasTotal = user.totalScore !== null
+  const five = v => (v === null
+    ? <span className="text-xs text-gray-500">Belum</span>
+    : <span className="text-base font-bold tabular-nums text-ink">{v.toFixed(1)}</span>)
+  const total = hasTotal
+    ? <span className="whitespace-nowrap"><span className="text-2xl font-extrabold tabular-nums text-ink">{user.totalScore}</span><span className="text-xs text-gray-500"> / {score.max}</span></span>
+    : <span className="text-xs text-gray-500">Belum ada data</span>
 
   return (
-    <>
-      <tr className={`border-b border-gray-100 hover:bg-gray-50/60 transition-colors cursor-pointer ${expanded ? 'bg-brand-50/30' : ''}`}
-        onClick={onToggle}>
-        <td className="px-4 py-3">
-          <p className="text-sm font-semibold text-gray-900">{user.name}</p>
-          <p className="text-xs text-gray-400">{user.jobTitle || ROLE_LABEL[user.role] || user.role}</p>
-        </td>
-        <td className="px-4 py-3 text-center">
-          <ScoreBadge value={user.checkInRate} dim={user.checkInRate} />
-          <MiniBar value={user.checkInRate}
-            color={user.checkInRate >= 80 ? 'bg-green-400' : user.checkInRate >= 60 ? 'bg-amber-400' : 'bg-red-400'} />
-        </td>
-        <td className="px-4 py-3 text-center">
-          <ScoreBadge value={user.updateRate} dim={user.updateRate} />
-          <MiniBar value={user.updateRate} color="bg-brand-400" />
-        </td>
-        <td className="px-4 py-3 text-center">
-          <ScoreBadge value={user.onTimeRate} dim={user.onTimeRate} />
-        </td>
-        <td className="px-4 py-3 text-center">
-          {user.kpiAvg !== null
-            ? <><span className={`text-sm font-bold tabular-nums ${pctColor(kpiDim)}`}>{user.kpiAvg.toFixed(1)}</span><span className="text-xs text-gray-400">/5</span></>
-            : <span className="text-xs text-gray-300">-</span>}
-        </td>
-        <td className="px-4 py-3 text-center">
-          {user.attitudeScore !== null
-            ? <><span className={`text-sm font-bold tabular-nums ${pctColor(attDim)}`}>{user.attitudeScore.toFixed(1)}</span><span className="text-xs text-gray-400">/5</span></>
-            : <span className="text-xs text-gray-300">-</span>}
-        </td>
-        <td className="px-4 py-3 text-center">
-          <TotalScoreBadge score={user.totalScore} />
-        </td>
-        <td className="px-4 py-3 text-center">
-          <span className="text-gray-300 text-xs">{expanded ? '▲' : '▼'}</span>
-        </td>
-      </tr>
-      {expanded && (
-        <tr className="bg-brand-50/20 border-b border-brand-100">
-          <td colSpan={8} className="px-4 py-3">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="bg-white rounded-xl px-3 py-2.5">
-                <p className="text-gray-400 font-medium">Check-in Pagi</p>
-                <p className="text-base font-black text-gray-900 mt-0.5">{user.morningCount} <span className="text-gray-400 font-normal">/ {user.workDays} hari kerja</span></p>
-              </div>
-              <div className="bg-white rounded-xl px-3 py-2.5">
-                <p className="text-gray-400 font-medium">Laporan Sore</p>
-                <p className="text-base font-black text-gray-900 mt-0.5">{user.eveningCount} <span className="text-gray-400 font-normal">kali</span></p>
-              </div>
-              <div className="bg-white rounded-xl px-3 py-2.5">
-                <p className="text-gray-400 font-medium">Update Tugas</p>
-                <p className="text-base font-black text-gray-900 mt-0.5">{user.uniqueUpdateDays} <span className="text-gray-400 font-normal">hari aktif</span></p>
-              </div>
-              <div className="bg-white rounded-xl px-3 py-2.5">
-                <p className="text-gray-400 font-medium">Sharing Session</p>
-                <p className="text-base font-black text-gray-900 mt-0.5">{user.sharingCount} <span className="text-gray-400 font-normal">sesi</span></p>
-              </div>
-              {user.kpiAvg !== null && (
-                <div className="bg-white rounded-xl px-3 py-2.5">
-                  <p className="text-gray-400 font-medium">Skor KPI</p>
-                  <p className="text-base font-black text-gray-900 mt-0.5">{user.kpiAvg.toFixed(1)}/5 <span className="text-gray-400 font-normal">({user.kpiCount} item)</span></p>
-                </div>
-              )}
-              {user.attitudeScore !== null && (
-                <div className="bg-white rounded-xl px-3 py-2.5">
-                  <p className="text-gray-400 font-medium">Sikap (HRD)</p>
-                  <p className="text-base font-black text-gray-900 mt-0.5">{user.attitudeScore.toFixed(1)}/5</p>
-                </div>
-              )}
-              {user.skillScore !== null && (
-                <div className="bg-white rounded-xl px-3 py-2.5">
-                  <p className="text-gray-400 font-medium">Skill (HRD)</p>
-                  <p className="text-base font-black text-gray-900 mt-0.5">{user.skillScore.toFixed(1)}/5</p>
-                </div>
-              )}
-            </div>
-            {canSeeHistory && (
-              <Link href={`/reports/riwayat-kerja?userId=${user.id}`} onClick={e => e.stopPropagation()}
-                className="inline-block mt-3 text-xs font-semibold text-brand-600 hover:text-brand-800">
-                Lihat riwayat kerja per tugas
+    <div className={`border-b border-gray-100 last:border-b-0 ${expanded ? 'bg-brand-50' : ''}`}>
+      {/* Layar lebar: baris tabel. Seluruh baris bisa diklik; tombol panah untuk keyboard. */}
+      <div onClick={onToggle} className={`hidden ${COLS} px-5 py-3.5 cursor-pointer hover:bg-brand-50/60 transition-colors`}>
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-ink">{user.name}</p>
+          <p className="text-xs text-gray-500 mt-0.5">{role}</p>
+        </div>
+        <RateMeter value={user.checkInRate} count={user.morningCount} days={user.activeDays} />
+        <RateMeter value={user.updateRate} count={user.uniqueUpdateDays} days={user.activeDays} />
+        <div>{five(user.kpiAvg)}</div>
+        <div>{five(user.attitudeScore)}</div>
+        <div>
+          <p className={hasTotal ? 'mb-1' : ''}>{total}</p>
+          {hasTotal && <ScoreBar score={score} />}
+        </div>
+        <button type="button" onClick={e => { e.stopPropagation(); onToggle() }} aria-expanded={expanded} aria-label={`Rincian ${user.name}`}
+          className="w-11 h-11 grid place-items-center rounded-xl border border-gray-200 bg-white text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+          <Chevron open={expanded} />
+        </button>
+      </div>
+
+      {/* HP dan tablet: kartu */}
+      <button type="button" onClick={onToggle} aria-expanded={expanded}
+        className="lg:hidden block w-full text-left p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500">
+        <span className="flex justify-between items-start gap-3 mb-2.5">
+          <span className="min-w-0">
+            <span className="block text-base font-extrabold text-ink">{user.name}</span>
+            <span className="block text-xs text-gray-500">{role}</span>
+          </span>
+          <span className="flex items-center gap-2 text-ink">{total}<Chevron open={expanded} /></span>
+        </span>
+        {hasTotal && <ScoreBar score={score} />}
+        <span className="flex justify-between gap-2 mt-2.5 text-xs text-gray-500">
+          <span>Check-in <strong className={rateText(user.checkInRate)}>{user.checkInRate}%</strong></span>
+          <span>Update <strong className={rateText(user.updateRate)}>{user.updateRate}%</strong></span>
+          <span>KPI <strong className="text-ink">{user.kpiAvg === null ? '-' : user.kpiAvg.toFixed(1)}</strong></span>
+        </span>
+      </button>
+
+      {expanded && <UserDetail user={user} score={score} canSeeHistory={canSeeHistory} />}
+    </div>
+  )
+}
+
+function Stat({ label, value, note, low }) {
+  return (
+    <div className="flex-1 basis-40 px-5 py-4">
+      <p className="text-xs font-semibold text-gray-500">{label}</p>
+      <p className="flex items-baseline gap-2 flex-wrap mt-1">
+        <span className={`text-3xl font-extrabold tracking-tight tabular-nums ${low ? 'text-red-700' : 'text-ink'}`}>{value}</span>
+        <span className="text-xs text-gray-500">{note}</span>
+      </p>
+    </div>
+  )
+}
+
+// Riwayat Kerja dan Siklus Invoice disimpan di menu supaya judul halaman tidak penuh tombol.
+function ReportMenu({ links }) {
+  const [open, setOpen] = useState(false)
+  if (!links.length) return null
+  return (
+    <div className="relative shrink-0" onKeyDown={e => e.key === 'Escape' && setOpen(false)}>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label="Menu laporan lain"
+        className="w-11 h-11 grid place-items-center rounded-xl border border-gray-200 bg-white text-ink hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <nav className="absolute right-0 top-[52px] z-20 w-52 bg-white border border-gray-200 rounded-xl p-1.5 shadow-lg">
+            {links.map(l => (
+              <Link key={l.href} href={l.href}
+                className="flex items-center min-h-[44px] px-3 rounded-lg text-sm font-semibold text-brand-700 hover:bg-brand-50">
+                {l.label}
               </Link>
-            )}
-          </td>
-        </tr>
+            ))}
+          </nav>
+        </>
       )}
-    </>
+    </div>
   )
 }
 
@@ -249,85 +314,110 @@ export default function ReportsPage() {
     grouped[key].push(u)
   })
 
-  const SortTh = ({ col, label }) => (
-    <th className={`px-4 py-3 text-center text-xs font-semibold cursor-pointer select-none hover:text-brand-600 transition-colors ${sortCol === col ? 'text-brand-600' : 'text-gray-400'}`}
-      onClick={() => toggleSort(col)}>
+  const SortHead = ({ col, label }) => (
+    <button type="button" onClick={() => toggleSort(col)}
+      className={`text-left text-xs font-bold hover:text-brand-600 ${sortCol === col ? 'text-brand-600' : 'text-gray-500'}`}>
       {label} {sortCol === col ? (sortDir === 'desc' ? '↓' : '↑') : ''}
-    </th>
+    </button>
   )
 
   const monthLabel = new Date(month + '-15').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
 
-  // Summary stats
-  const hasData = filtered.length > 0
-  const avgCheckIn = hasData ? Math.round(filtered.reduce((s, u) => s + u.checkInRate, 0) / filtered.length) : 0
-  const avgUpdate  = hasData ? Math.round(filtered.reduce((s, u) => s + u.updateRate,  0) / filtered.length) : 0
-  const avgScore   = hasData ? (() => { const ws = filtered.filter(u => u.totalScore !== null); return ws.length ? Math.round(ws.reduce((s, u) => s + u.totalScore, 0) / ws.length) : null })() : null
+  // Ringkasan
+  const weights = data?.weights
+  const hasData = filtered.length > 0 && !!weights
+  const average = key => Math.round(filtered.reduce((s, u) => s + u[key], 0) / filtered.length)
+  const avgCheckIn = hasData ? average('checkInRate') : 0
+  const avgUpdate  = hasData ? average('updateRate') : 0
+  const scored = hasData ? filtered.filter(u => u.totalScore !== null) : []
+  const avgScore = scored.length ? Math.round(scored.reduce((s, u) => s + u.totalScore, 0) / scored.length) : null
+  const maxes = [...new Set(scored.map(u => scoreParts(u, weights).max))]
+  const avgNote = avgScore === null ? 'belum ada data'
+    : maxes.length === 1 ? `dari maksimal ${maxes[0]}` : 'skor maksimal berbeda per orang'
+
+  // Anggota yang nilai Sikap/Skill dari HRD belum diisi (bobotnya terhitung 0)
+  const noHrd = hasData ? filtered.filter(u => u.attitudeScore === null || u.skillScore === null) : []
+  const noHrdMaxes = [...new Set(noHrd.filter(u => u.totalScore !== null).map(u => scoreParts(u, weights).max))]
+
+  const viewer = session?.user
+  const canHrd = !!viewer && (viewer.canHrdEvaluate || viewer.role === 'OWNER' || isFinanceDirector(viewer))
+  const menuLinks = [
+    ...(['OWNER', 'DIRECTOR'].includes(viewer?.role) ? [{ href: '/reports/riwayat-kerja', label: 'Riwayat Kerja' }] : []),
+    ...(['OWNER', 'DIRECTOR', 'FINANCE'].includes(viewer?.role) ? [{ href: '/reports/siklus-invoice', label: 'Siklus Invoice' }] : []),
+  ]
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 pt-3 pb-6 sm:py-6 space-y-5">
 
-        <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Laporan Kinerja Tim</h1>
-            <p className="text-sm text-gray-500 mt-0.5">{monthLabel} · {filtered.length} anggota</p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink">Laporan Kinerja Tim</h1>
+            <p className="text-sm text-gray-500 mt-1">{monthLabel} · {filtered.length} anggota</p>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {['OWNER', 'DIRECTOR'].includes(session?.user?.role) && (
-              <Link href="/reports/riwayat-kerja" className="btn-secondary text-sm">Riwayat Kerja</Link>
-            )}
-            {['OWNER', 'DIRECTOR', 'FINANCE'].includes(session?.user?.role) && (
-              <Link href="/reports/siklus-invoice" className="btn-secondary text-sm">Siklus Invoice</Link>
-            )}
-            <input type="month" value={month} onChange={e => setMonth(e.target.value)}
-              className="input text-sm" />
-            <select value={divisi} onChange={e => setDivisi(e.target.value)} className="select text-sm">
-              <option value="">Semua Divisi</option>
-              {Object.entries(DIVISI_LABEL).map(([k, v]) => (
-                <option key={k} value={k}>{v}</option>
-              ))}
-            </select>
-            <input className="input text-sm w-40" placeholder="Cari nama..." value={search} onChange={e => setSearch(e.target.value)} />
-          </div>
+          <ReportMenu links={menuLinks} />
         </div>
 
-        {!loading && hasData && (
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white rounded-2xl px-5 py-4 border border-gray-100">
-              <p className="text-xs text-gray-400 font-medium">Rata-rata Check-in</p>
-              <p className={`text-2xl font-black mt-1 ${pctColor(avgCheckIn)}`}>{avgCheckIn}%</p>
-              <MiniBar value={avgCheckIn} color={avgCheckIn >= 80 ? 'bg-green-400' : avgCheckIn >= 60 ? 'bg-amber-400' : 'bg-red-400'} />
-            </div>
-            <div className="bg-white rounded-2xl px-5 py-4 border border-gray-100">
-              <p className="text-xs text-gray-400 font-medium">Rata-rata Update Tugas</p>
-              <p className={`text-2xl font-black mt-1 ${pctColor(avgUpdate)}`}>{avgUpdate}%</p>
-              <MiniBar value={avgUpdate} color="bg-brand-400" />
-            </div>
-            <div className="bg-white rounded-2xl px-5 py-4 border border-gray-100">
-              <p className="text-xs text-gray-400 font-medium">Rata-rata Total Skor</p>
-              <p className={`text-2xl font-black mt-1 ${avgScore !== null ? pctColor(avgScore) : 'text-gray-300'}`}>
-                {avgScore !== null ? avgScore : '-'}
+        <div className="flex flex-wrap gap-2">
+          <input type="month" aria-label="Bulan" value={month} onChange={e => e.target.value && setMonth(e.target.value)}
+            className="input h-11 flex-1 sm:flex-none sm:w-48" />
+          <select aria-label="Divisi" value={divisi} onChange={e => setDivisi(e.target.value)} className="select h-11 flex-1 sm:flex-none sm:w-52">
+            <option value="">Semua Divisi</option>
+            {Object.entries(DIVISI_LABEL).map(([k, v]) => (
+              <option key={k} value={k}>{v}</option>
+            ))}
+          </select>
+          <input aria-label="Cari nama" className="input h-11 sm:w-52" placeholder="Cari nama..." value={search} onChange={e => setSearch(e.target.value)} />
+          <select aria-label="Urutkan" value={sortCol} className="select h-11 lg:hidden sm:w-52"
+            onChange={e => { setSortCol(e.target.value); setSortDir('desc') }}>
+            <option value="hierarchy">Urut jabatan</option>
+            <option value="totalScore">Skor tertinggi</option>
+            <option value="checkInRate">Check-in tertinggi</option>
+            <option value="updateRate">Update tertinggi</option>
+            <option value="kpiAvg">KPI tertinggi</option>
+          </select>
+        </div>
+
+        {!loading && !loadError && noHrd.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3.5">
+            <div className="flex-1 basis-64">
+              <p className="text-sm font-bold text-amber-900">
+                Sikap/Skill {monthLabel} belum diisi HRD untuk {noHrd.length} dari {filtered.length} anggota
               </p>
-              {avgScore !== null && <MiniBar value={avgScore} color={avgScore >= 80 ? 'bg-green-400' : avgScore >= 65 ? 'bg-amber-400' : 'bg-red-400'} />}
+              <p className="text-xs text-amber-900 mt-0.5 leading-relaxed">
+                Bagian yang kosong dihitung 0{noHrdMaxes.length === 1 ? `, jadi skor tertinggi mereka hanya ${noHrdMaxes[0]}` : ', jadi skor tertinggi mereka di bawah 100'}.
+              </p>
             </div>
+            {canHrd && (
+              <Link href={`/hr?tab=hrd&periode=${month}`}
+                className="inline-flex items-center min-h-[44px] rounded-xl bg-amber-900 px-4 text-sm font-bold text-white hover:bg-amber-950">
+                Isi penilaian HRD
+              </Link>
+            )}
           </div>
         )}
 
-        {data?.weights && (
-          <div className="flex items-center gap-3 flex-wrap text-xs text-gray-400">
-            <span className="font-semibold text-gray-500">Bobot skor:</span>
-            <span>KPI {data.weights.kpiWeight}%</span>
-            <span>·</span>
-            <span>Absensi {data.weights.attendanceWeight}%</span>
-            <span>·</span>
-            <span>Sharing {data.weights.sharingWeight}%</span>
-            <span>·</span>
-            <span>Sikap {data.weights.attitudeWeight}%</span>
-            <span>·</span>
-            <span>Skill {data.weights.skillWeight}%</span>
+        {!loading && !loadError && hasData && (
+          <div className="flex flex-wrap bg-white rounded-2xl border border-gray-200">
+            <Stat label="Skor rata-rata" value={avgScore ?? '-'} note={avgNote} />
+            <Stat label="Check-in pagi" value={`${avgCheckIn}%`} low={avgCheckIn < LOW_RATE}
+              note={avgCheckIn < LOW_RATE ? `rata-rata, di bawah ${LOW_RATE}%` : 'rata-rata'} />
+            <Stat label="Update tugas" value={`${avgUpdate}%`} low={avgUpdate < LOW_RATE}
+              note={avgUpdate < LOW_RATE ? `rata-rata, di bawah ${LOW_RATE}%` : 'rata-rata'} />
           </div>
+        )}
+
+        {weights && (
+          <p className="flex items-center gap-x-4 gap-y-1 flex-wrap text-xs text-gray-500">
+            <span className="font-semibold">Bobot skor:</span>
+            {scoreParts({ kpiAvg: null, attitudeScore: null, skillScore: null, checkInRate: 0, sharingCount: 0 }, weights).parts.map(p => (
+              <span key={p.key} className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className={`w-2 h-2 rounded-sm ${p.color}`} />
+                {p.label} {p.weight}%
+              </span>
+            ))}
+          </p>
         )}
 
         {loading ? (
@@ -344,44 +434,34 @@ export default function ReportsPage() {
           </div>
         ) : loadError ? (
           <div className="bg-white rounded-2xl border border-gray-100"><LoadError what="laporan kinerja tim" onRetry={load} /></div>
-        ) : filtered.length === 0 ? (
+        ) : !hasData ? (
           <div className="bg-white rounded-2xl border border-gray-100 px-6 py-12 text-center">
             <p className="text-gray-400 text-sm">Tidak ada data untuk periode ini</p>
           </div>
         ) : (
           Object.entries(grouped).map(([div, divUsers]) => (
-            <details key={div} open className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
-              <summary className="px-4 py-2.5 bg-gray-50 border-b border-gray-100 flex items-center gap-2 cursor-pointer select-none list-none hover:bg-gray-100 transition-colors">
-                <div className="w-1 h-4 rounded-full bg-brand-400" />
-                <span className="text-xs font-bold text-gray-600">{DIVISI_LABEL[div] || div}</span>
-                <span className="text-xs text-gray-400">{divUsers.length} orang</span>
+            <details key={div} open className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+              <summary className="px-5 py-3 border-b border-gray-100 flex items-center gap-2 cursor-pointer select-none list-none hover:bg-gray-50 transition-colors">
+                <span className="text-sm font-bold text-ink">{DIVISI_LABEL[div] || div}</span>
+                <span className="text-xs text-gray-500">{divUsers.length} orang</span>
               </summary>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[700px]">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      <th className={`px-4 py-2.5 text-left text-xs font-semibold cursor-pointer select-none hover:text-brand-600 transition-colors ${sortCol === 'hierarchy' ? 'text-brand-600' : 'text-gray-400'}`}
-                        onClick={() => setSortCol('hierarchy')} title="Urut sesuai jabatan">
-                        Nama
-                      </th>
-                      <SortTh col="checkInRate" label="Check-in" />
-                      <SortTh col="updateRate" label="Update" />
-                      <SortTh col="onTimeRate" label="Tepat Waktu" />
-                      <SortTh col="kpiAvg" label="KPI" />
-                      <SortTh col="attitudeScore" label="Sikap" />
-                      <SortTh col="totalScore" label="Total Skor" />
-                      <th className="px-4 py-2.5 w-8" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {divUsers.map(user => (
-                      <UserRow key={user.id} user={user} canSeeHistory={canSeeHistory(user)}
-                        expanded={!!expanded[user.id]}
-                        onToggle={() => setExpanded(p => ({ ...p, [user.id]: !p[user.id] }))} />
-                    ))}
-                  </tbody>
-                </table>
+              <div className={`hidden ${COLS} px-5 py-3 border-b border-gray-200`}>
+                <button type="button" onClick={() => setSortCol('hierarchy')} title="Urut sesuai jabatan"
+                  className={`text-left text-xs font-bold hover:text-brand-600 ${sortCol === 'hierarchy' ? 'text-brand-600' : 'text-gray-500'}`}>
+                  Nama
+                </button>
+                <SortHead col="checkInRate" label="Check-in" />
+                <SortHead col="updateRate" label="Update tugas" />
+                <SortHead col="kpiAvg" label="KPI" />
+                <SortHead col="attitudeScore" label="Sikap" />
+                <SortHead col="totalScore" label="Total skor" />
+                <span />
               </div>
+              {divUsers.map(user => (
+                <UserRow key={user.id} user={user} weights={weights} canSeeHistory={canSeeHistory(user)}
+                  expanded={!!expanded[user.id]}
+                  onToggle={() => setExpanded(p => ({ ...p, [user.id]: !p[user.id] }))} />
+              ))}
             </details>
           ))
         )}
