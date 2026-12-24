@@ -490,7 +490,7 @@ Halaman **Penilaian** untuk menilai kinerja tim setiap bulan.
 
 ### Penilaian Per-Project
 
-Di halaman detail project, tab **Penilaian Tim** — PM bisa menilai kinerja setiap anggota tim **setelah project selesai**.
+Di menu **Tim → Penilaian**, tab **Penilaian Project** — PM bisa menilai kinerja setiap anggota tim **setelah project selesai**.
 
 **3 Kriteria Universal:**
 1. Kontribusi terhadap keberhasilan project
