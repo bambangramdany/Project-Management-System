@@ -190,6 +190,7 @@ export default function ProjectDetailPage() {
         status: 'TODO',
         openEnded: currentForm.openEnded || false,
         dueDate: currentForm.dueDate ? new Date(currentForm.dueDate) : null,
+        createdAt: new Date().toISOString(),
         dependencies: [],
         _count: { comments: 0 },
       }]
