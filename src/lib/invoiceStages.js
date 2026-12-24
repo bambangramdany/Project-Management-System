@@ -263,7 +263,7 @@ export function formatProjectsDoneMessage(projects, financeNames) {
     message: [
       `${n === 1 ? 'Project berikut sudah selesai' : 'Project-project berikut sudah selesai'}. Mohon report dan invoicing segera diproses agar tagihan ke klien bisa diterbitkan:`,
       lines.join('\n\n'),
-      `${financeNames} (Finance) sudah mendapat to-do tahapan invoicing. Progresnya (terbit, dikirim, diterima klien, asumsi bayar) bisa dipantau di halaman Invoice → Tracking Invoice.`,
+      `${financeNames} (Finance) sudah mendapat to-do tahapan invoicing. Progresnya (terbit, dikirim, diterima klien, perkiraan bayar) bisa dipantau di halaman Invoice → Tracking Invoice.`,
     ].join('\n\n'),
     link: '/invoice',
   }

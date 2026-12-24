@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { ArrowLeftIcon, ChevronDownIcon } from '@heroicons/react/24/outline'
 import Navbar from '@/components/Navbar'
 import InvoiceTracking from '@/components/InvoiceTracking'
 import LoadError from '@/components/LoadError'
@@ -16,6 +17,45 @@ const STATUS_META = {
   ISSUED:    { label: 'Issued',     color: 'bg-blue-100 text-blue-700' },
   PAID:      { label: 'Lunas ✓',   color: 'bg-green-100 text-green-700' },
   CANCELLED: { label: 'Cancelled',  color: 'bg-red-100 text-red-600' },
+}
+
+/** Bar perbandingan nilai + angkanya. Item pertama tampil paling besar. */
+function InvoiceSummary({ items }) {
+  const total = items.reduce((s, i) => s + Math.max(0, i.value || 0), 0)
+  return (
+    <section aria-label="Ringkasan tagihan" className="space-y-4">
+      <div className="flex gap-[3px] h-3.5 rounded overflow-hidden bg-brand-100" aria-hidden="true">
+        {total > 0 && items.filter(i => i.value > 0).map(i => (
+          <div key={i.label} className={`${i.color} min-w-[4px] basis-0`} style={{ flexGrow: i.value / total * 100 }} />
+        ))}
+      </div>
+      <dl className={`grid grid-cols-2 gap-x-6 gap-y-5 ${items.length === 3 ? 'md:grid-cols-[2fr_1.2fr_1.2fr]' : 'md:grid-cols-[2fr_1.2fr]'}`}>
+        {items.map((i, n) => (
+          <div key={i.label} className={n === 0 ? 'col-span-2 md:col-span-1' : 'min-w-0'}>
+            <dt className="flex items-center gap-2 text-sm font-semibold text-ink"><span className={`w-2.5 h-2.5 rounded-[3px] shrink-0 ${i.color}`} aria-hidden="true" />{i.label}</dt>
+            <dd className={`tabular-nums text-ink ${n === 0 ? 'text-[clamp(1.75rem,8.5vw,2.375rem)] leading-tight font-extrabold tracking-tight' : 'text-lg sm:text-[22px] leading-8 font-bold tracking-tight'}`}>{fmt(i.value)}</dd>
+            {i.note && <dd className="text-sm text-gray-500">{i.note}</dd>}
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+function Disclosure({ title, count, defaultOpen = false, children }) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <section>
+      <h2>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
+          className="w-full min-h-[56px] flex items-center justify-between gap-4 text-left text-[15px] font-semibold text-ink hover:text-brand">
+          <span>{title}{count != null && ` (${count})`}</span>
+          <ChevronDownIcon className={`w-5 h-5 shrink-0 text-brand transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+      </h2>
+      {open && <div className="pb-6">{children}</div>}
+    </section>
+  )
 }
 
 export default function InvoiceListPage() {
@@ -49,12 +89,15 @@ export default function InvoiceListPage() {
   useEffect(() => { if (status === 'authenticated') load() }, [status, filter])
 
   // Ringkasan dari data piutang (sama dengan halaman Piutang) + estimasi belum ditagih
-  const [sumRec, setSumRec] = useState(null)
+  const [sumRec, setSumRec] = useState(undefined) // undefined = memuat, null = tidak punya akses / gagal
   const [sumPending, setSumPending] = useState(null)
   useEffect(() => {
     if (status !== 'authenticated') return
-    fetch('/api/receivables?summary=1').then(r => (r.ok ? r.json() : null)).then(setSumRec).catch(() => {})
-    fetch('/api/invoice-tracking?summary=1').then(r => (r.ok ? r.json() : null)).then(d => setSumPending(d?.summary || null)).catch(() => {})
+    const get = (url) => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null)
+    Promise.all([get('/api/receivables?summary=1'), get('/api/invoice-tracking?summary=1')]).then(([rec, track]) => {
+      setSumRec(rec)
+      setSumPending(track?.summary || null)
+    })
   }, [status, trackKey])
 
   useEffect(() => {
@@ -87,80 +130,54 @@ export default function InvoiceListPage() {
   const totalIssued = invoices.filter(i => ['ISSUED','PAID'].includes(i.status)).reduce((s,i) => s + i.totalAmount, 0)
   const totalPaid   = invoices.filter(i => i.status === 'PAID').reduce((s,i) => s + i.totalAmount, 0)
 
+  const canTrack = ['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role)
+
   return (
     <div className="min-h-screen bg-surface">
       <Navbar />
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-6 sm:py-6 space-y-4">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-8 sm:py-8 space-y-6">
 
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard" className="text-gray-400 hover:text-gray-600">←</Link>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Invoice</h1>
-              <p className="text-sm text-gray-500">Invoice yang diterbitkan ke klien</p>
-            </div>
+          <div className="flex items-center gap-1">
+            <Link href="/dashboard" aria-label="Kembali ke Dashboard" className="-ml-3 w-11 h-11 grid place-items-center rounded-xl text-gray-500 hover:text-ink hover:bg-brand-50">
+              <ArrowLeftIcon className="w-5 h-5" aria-hidden="true" />
+            </Link>
+            <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-ink">Invoice</h1>
           </div>
-          {session?.user && ['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session.user.role) && (
-            <Link href="/invoice/bulk-create"
-              className="text-sm px-4 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700 font-medium">
+          {canTrack && (
+            <Link href="/invoice/bulk-create" className="btn-secondary min-h-[44px] inline-flex items-center">
               Generate Invoice Massal
             </Link>
           )}
         </div>
 
-        {/* Summary — dari data piutang (sama dengan halaman Piutang) */}
-        {sumRec ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {sumPending && (
-            <div className="card p-4 col-span-2 sm:col-span-1">
-              <p className="text-xs text-gray-500">Belum ditagih (estimasi)</p>
-              <p className="text-xl font-bold text-brand-700 mt-0.5">{fmt(sumPending.pendingValue)}</p>
-              <p className="text-xs text-gray-400">
-                {sumPending.pendingCount} project selesai, belum ada invoice
-                {sumPending.pendingNoValue > 0 && ` · ${sumPending.pendingNoValue} belum ada nilainya`}
-              </p>
-            </div>
-          )}
-          <div className="card p-4">
-            <p className="text-xs text-gray-500">Piutang belum dibayar</p>
-            <p className="text-xl font-bold text-amber-700 mt-0.5">{fmt(sumRec.totalUnpaid)}</p>
-            <p className="text-xs text-gray-400">{sumRec.unpaidCount} invoice</p>
-          </div>
-          <div className="card p-4">
-            <p className="text-xs text-gray-500">Sudah dibayar</p>
-            <p className="text-xl font-bold text-green-700 mt-0.5">{fmt(sumRec.totalPaid)}</p>
-            <p className="text-xs text-gray-400">{sumRec.paidCount} invoice · nilai invoice</p>
-          </div>
-        </div>
+        {/* Ringkasan dari data piutang (sama dengan halaman Piutang) */}
+        {sumRec === undefined ? (
+          <p className="text-sm text-gray-500 min-h-[132px]">Memuat ringkasan…</p>
+        ) : sumRec ? (
+          <InvoiceSummary items={[
+            sumPending && {
+              label: 'Belum ditagih', value: sumPending.pendingValue, color: 'bg-brand',
+              note: <>Estimasi dari {sumPending.pendingCount} project selesai.{sumPending.pendingNoValue > 0 && <> <span className="font-semibold text-amber-800">{sumPending.pendingNoValue} belum ada nilainya.</span></>}</>,
+            },
+            { label: 'Menunggu dibayar', value: sumRec.totalUnpaid, color: 'bg-amber-600', note: `${sumRec.unpaidCount} invoice` },
+            { label: 'Sudah dibayar', value: sumRec.totalPaid, color: 'bg-green-700', note: `${sumRec.paidCount} invoice` },
+          ].filter(Boolean)} />
         ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="card p-4">
-            <p className="text-xs text-gray-500">Total Ditagihkan</p>
-            <p className="text-xl font-bold text-gray-900 mt-0.5">{fmt(totalIssued)}</p>
-          </div>
-          <div className="card p-4">
-            <p className="text-xs text-gray-500">Total Lunas</p>
-            <p className="text-xl font-bold text-green-700 mt-0.5">{fmt(totalPaid)}</p>
-          </div>
-          <div className="card p-4">
-            <p className="text-xs text-gray-500">Outstanding</p>
-            <p className="text-xl font-bold text-amber-700 mt-0.5">{fmt(totalIssued - totalPaid)}</p>
-          </div>
-        </div>
+          <InvoiceSummary items={[
+            { label: 'Belum dibayar', value: totalIssued - totalPaid, color: 'bg-amber-600', note: `Dari total ditagihkan ${fmt(totalIssued)}` },
+            { label: 'Sudah dibayar', value: totalPaid, color: 'bg-green-700' },
+          ]} />
         )}
 
-        {/* Tracking Invoice — dilihat direksi, diisi Finance */}
-        {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && <InvoiceTracking refreshKey={trackKey} onChanged={() => { load(); setQueueKey(k => k + 1) }} />}
+        {/* Tracking Invoice: dilihat direksi, diisi Finance */}
+        {canTrack && <InvoiceTracking refreshKey={trackKey} onChanged={() => { load(); setQueueKey(k => k + 1) }} />}
 
-        {['OWNER','FINANCE','FINANCE_STAFF','DIRECTOR'].includes(session?.user?.role) && (
-          <div className="card overflow-hidden">
-            <div className="px-5 py-3 flex items-center justify-between gap-2 border-b border-gray-100">
-              <div>
-                <p className="text-sm font-semibold text-gray-800">Antrian Invoice · Perlu Segera Dibuat</p>
-                <p className="text-xs text-gray-400 mt-0.5">Quotation WON yang tanggal pelaksanaannya sudah lewat &amp; belum ada invoice terkirim</p>
-              </div>
-              {!queueLoading && <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2.5 py-1">{queue.length}</span>}
-            </div>
+        <div className="border-t border-gray-300 divide-y divide-gray-300 border-b">
+          {canTrack && (
+            <Disclosure title="Antrian invoice dari quotation WON" count={queueLoading ? null : queue.length}>
+              <p className="text-sm text-gray-500 mb-3">Quotation WON yang tanggal pelaksanaannya sudah lewat dan belum ada invoice terkirim.</p>
+              <div className="card">
             {queueLoading && <p className="text-sm text-gray-400 px-5 py-4">Memuat...</p>}
             {!queueLoading && queue.length === 0 && (
               <p className="text-sm text-gray-400 px-5 py-4">Tidak ada antrian, semua sudah terkirim ✓</p>
@@ -191,39 +208,13 @@ export default function InvoiceListPage() {
                 ))}
               </div>
             )}
-          </div>
-        )}
-
-        {markModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setMarkModal(null)}>
-            <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
-              <DialogKeyboard onClose={() => setMarkModal(null)} />
-              <div>
-                <p className="font-semibold text-gray-800">Tandai Invoice Terkirim</p>
-                <p className="text-sm text-gray-500 mt-1">{markModal.eventName} · {markModal.clientName}</p>
-                <p className="text-sm font-bold text-gray-900 mt-0.5">{fmt(markModal.totalAmount)}</p>
               </div>
+            </Disclosure>
+          )}
+          {/* Tanpa akses tracking, daftar ini isi utama halaman, jadi langsung terbuka */}
+          {status === 'authenticated' && (
+            <Disclosure title="Semua dokumen invoice" defaultOpen={!canTrack}>
               <div className="space-y-3">
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">Tanggal Diterbitkan</label>
-                  <input aria-label="Tanggal Diterbitkan" type="date" className="input w-full" value={markForm.issueDate} onChange={e => setMarkForm(f => ({ ...f, issueDate: e.target.value }))} />
-                </div>
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">Jatuh Tempo (opsional)</label>
-                  <input aria-label="Jatuh Tempo (opsional)" type="date" className="input w-full" value={markForm.dueDate} onChange={e => setMarkForm(f => ({ ...f, dueDate: e.target.value }))} />
-                </div>
-              </div>
-              <p className="text-xs text-gray-400">Invoice akan dibuat otomatis dengan status <strong>Issued</strong> dan tercatat sebagai piutang.</p>
-              <div className="flex gap-2 justify-end">
-                <button onClick={() => setMarkModal(null)} className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button>
-                <button onClick={submitQuickIssue} disabled={marking || !markForm.issueDate} className="text-sm px-4 py-2 rounded-lg bg-emerald-700 text-white font-medium hover:bg-emerald-800 disabled:opacity-50">
-                  {marking ? 'Menyimpan...' : 'Simpan & Tandai Terkirim'}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
         <div className="flex gap-2 flex-wrap">
           {['all','DRAFT','ISSUED','PAID','CANCELLED'].map(s => (
             <button key={s} onClick={() => setFilter(s)}
@@ -272,6 +263,50 @@ export default function InvoiceListPage() {
             )
           })}
         </div>
+              </div>
+            </Disclosure>
+          )}
+          {canTrack && (
+            <Disclosure title="Cara mengisi">
+              <ul className="max-w-[68ch] space-y-2 text-sm text-gray-700">
+                <li>Klik tanggal di <strong>Tracking invoice</strong>, pilih tanggalnya, langsung tersimpan.</li>
+                <li>Project yang belum punya invoice: klik <strong>Catat invoice</strong>, lalu project masuk ke Tracking invoice.</li>
+                <li>Sudah ditagih atau dibayar di luar aplikasi: buka tombol titik tiga, pilih <strong>Sudah ditagih di luar aplikasi</strong>, lalu isi nilai dan tanggal invoicenya agar masuk piutang. Yang sudah lunas tidak dicatat ulang ke Kas Masuk, kecuali dicentang.</li>
+              </ul>
+            </Disclosure>
+          )}
+        </div>
+
+        {markModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={() => setMarkModal(null)}>
+            <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full space-y-4" onClick={e => e.stopPropagation()}>
+              <DialogKeyboard onClose={() => setMarkModal(null)} />
+              <div>
+                <p className="font-semibold text-gray-800">Tandai Invoice Terkirim</p>
+                <p className="text-sm text-gray-500 mt-1">{markModal.eventName} · {markModal.clientName}</p>
+                <p className="text-sm font-bold text-gray-900 mt-0.5">{fmt(markModal.totalAmount)}</p>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Tanggal Diterbitkan</label>
+                  <input aria-label="Tanggal Diterbitkan" type="date" className="input w-full" value={markForm.issueDate} onChange={e => setMarkForm(f => ({ ...f, issueDate: e.target.value }))} />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Jatuh Tempo (opsional)</label>
+                  <input aria-label="Jatuh Tempo (opsional)" type="date" className="input w-full" value={markForm.dueDate} onChange={e => setMarkForm(f => ({ ...f, dueDate: e.target.value }))} />
+                </div>
+              </div>
+              <p className="text-xs text-gray-400">Invoice akan dibuat otomatis dengan status <strong>Issued</strong> dan tercatat sebagai piutang.</p>
+              <div className="flex gap-2 justify-end">
+                <button onClick={() => setMarkModal(null)} className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Batal</button>
+                <button onClick={submitQuickIssue} disabled={marking || !markForm.issueDate} className="text-sm px-4 py-2 rounded-lg bg-emerald-700 text-white font-medium hover:bg-emerald-800 disabled:opacity-50">
+                  {marking ? 'Menyimpan...' : 'Simpan & Tandai Terkirim'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
       </main>
     </div>
   )
