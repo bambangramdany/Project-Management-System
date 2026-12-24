@@ -23,7 +23,7 @@ export async function POST(req, { params }) {
   const task = await prisma.task.create({
     data: {
       projectId: params.id,
-      title: actionText(item),
+      title: item.picName ? `${actionText(item)} (PIC: ${item.picName})` : actionText(item),
       assigneeId: item.assigneeId || null,
       assignedAt: item.assigneeId ? new Date() : null,
       dueDate: item.dueDate || null,

@@ -1889,6 +1889,7 @@ model MeetingActionItem {
   description   String    // talking point
   detail        String?   // penjelasan / rincian
   followUp      String?   // tindak lanjut
+  picName       String?   // PIC eksternal (client, vendor, hotel, dll); kosong bila PIC internal (assigneeId)
   order         Int       @default(0)
   assigneeId    String?
   dueDate       DateTime?
