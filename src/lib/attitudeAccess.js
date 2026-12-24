@@ -1,4 +1,4 @@
-// Siapa boleh mengisi dan membaca Penilaian Sikap (HrdMonthlyEvaluation).
+// Siapa boleh mengisi dan membaca Penilaian Sikap & Skill (HrdMonthlyEvaluation).
 // Dipakai halaman Penilaian, Laporan Kinerja, dan /api/hrd/evaluations.
 import { isFinanceDirector } from '@/lib/rbac'
 
