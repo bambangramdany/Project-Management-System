@@ -15,6 +15,7 @@ import ClientPicker from '@/components/ClientPicker'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { projectLabel } from '@/lib/projectLabel'
 import { INPUT_VIA_HRD, HRD_INPUT_MESSAGE } from '@/lib/hrdInput'
+import HrdQuotationInfo from '@/components/HrdQuotationInfo'
 
 const FINANCE_ROLES = ['OWNER', 'PROJECT_MANAGER', 'PRODUCER', 'DIRECTOR', 'FINANCE']
 
@@ -108,6 +109,8 @@ export default function FinancePage() {
   const [savingBudget, setSavingBudget] = useState(false)
   const [projectValue, setProjectValue] = useState('')
   const [estimasiBudgetProject, setEstimasiBudgetProject] = useState(null)
+  const [estimasiFromHrd, setEstimasiFromHrd] = useState(false)
+  const [hrdLink, setHrdLink] = useState(null)
   const [includesPpn, setIncludesPpn] = useState(false)
   const [quotationFileUrl, setQuotationFileUrl] = useState(null)
   const [quotationFileName, setQuotationFileName] = useState(null)
@@ -330,6 +333,8 @@ export default function FinancePage() {
     setBudgetItems([])
     setProjectValue('')
     setEstimasiBudgetProject(null)
+    setEstimasiFromHrd(false)
+    setHrdLink(null)
     setQuotationNumber('')
     setBudgetEditing(false)
     setBudgetConfirming(false)
@@ -345,6 +350,8 @@ export default function FinancePage() {
       setBudgetItems(items.map(b => ({ ...b, neededDate: b.neededDate ? b.neededDate.slice(0, 10) : '', titipanEntries: b.titipanEntries || [] })))
       setProjectValue(data.projectValue ?? '')
       setEstimasiBudgetProject(data.estimasiBudget ?? null)
+      setEstimasiFromHrd(!!data.estimasiFromHrd)
+      setHrdLink(data.hrdLink || null)
       setIncludesPpn(!!data.includesPpn)
       setQuotationFileUrl(data.quotationFileUrl || null)
       setQuotationFileName(data.quotationFileName || null)
@@ -1763,40 +1770,48 @@ export default function FinancePage() {
                   placeholder="cth. WTM/EVENT/QUOT/2026/059"
                 />
               </div>
-              <div className="flex items-center justify-between gap-3 pb-2 border-b border-gray-100">
-                <div className="flex-1">
-                  <label className="text-sm font-semibold text-gray-700">File Quotation</label>
-                  <p className="text-xs text-gray-400 mt-0.5">{INPUT_VIA_HRD ? 'Dokumen diunggah di halaman project.' : 'Unggah dokumen quotation (PDF/gambar) sebagai lampiran resmi, lalu lengkapi rincian item di tabel forecast di bawah.'}</p>
+              {hrdLink && (
+                <div className="pb-2 border-b border-gray-100">
+                  <HrdQuotationInfo key={budgetProjectId} projectId={budgetProjectId} link={hrdLink}
+                    fileUrl={hrdLink.offerValue ? quotationFileUrl : null} fileName={quotationFileName} />
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {quotationFileUrl && (
-                    <a href={quotationFileUrl} target="_blank" rel="noreferrer" className="text-xs text-brand-600 hover:underline max-w-[10rem] truncate">
-                      {quotationFileName || 'Lihat file'}
-                    </a>
-                  )}
-                  {budgetMeta.canEditProjectValue && !forecastLocked && (
-                    <>
-                      <label className="btn-secondary text-xs cursor-pointer">
-                        {uploadingQuotation ? 'Mengunggah...' : quotationFileUrl ? 'Ganti File' : 'Unggah File'}
-                        <input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={handleQuotationFileUpload} disabled={uploadingQuotation} />
-                      </label>
-                      <button type="button" onClick={saveQuotationLink} className="btn-secondary text-xs" title="Untuk file besar: simpan link Google Drive">
-                        {quotationFileUrl ? 'Ganti dgn link' : 'Pakai link Drive'}
-                      </button>
-                      {quotationFileUrl && (
-                        confirmDeleteQuotation ? (
-                          <span className="inline-flex items-center gap-1">
-                            <button type="button" onClick={removeQuotationFile} className="text-xs px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
-                            <button type="button" onClick={() => setConfirmDeleteQuotation(false)} className="text-xs text-gray-400 hover:underline">Batal</button>
-                          </span>
-                        ) : (
-                          <button type="button" onClick={() => setConfirmDeleteQuotation(true)} className="text-xs text-red-500 hover:underline">Hapus</button>
-                        )
-                      )}
-                    </>
-                  )}
+              )}
+              {!hrdLink?.offerValue && (
+                <div className="flex items-center justify-between gap-3 pb-2 border-b border-gray-100">
+                  <div className="flex-1">
+                    <label className="text-sm font-semibold text-gray-700">File Quotation</label>
+                    <p className="text-xs text-gray-400 mt-0.5">{INPUT_VIA_HRD ? 'Dokumen diunggah di halaman project.' : 'Unggah dokumen quotation (PDF/gambar) sebagai lampiran resmi, lalu lengkapi rincian item di tabel forecast di bawah.'}</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {quotationFileUrl && (
+                      <a href={quotationFileUrl} target="_blank" rel="noreferrer" className="text-xs text-brand-600 hover:underline max-w-[10rem] truncate">
+                        {quotationFileName || 'Lihat file'}
+                      </a>
+                    )}
+                    {budgetMeta.canEditProjectValue && !forecastLocked && (
+                      <>
+                        <label className="btn-secondary text-xs cursor-pointer">
+                          {uploadingQuotation ? 'Mengunggah...' : quotationFileUrl ? 'Ganti File' : 'Unggah File'}
+                          <input type="file" accept=".pdf,.png,.jpg,.jpeg" className="hidden" onChange={handleQuotationFileUpload} disabled={uploadingQuotation} />
+                        </label>
+                        <button type="button" onClick={saveQuotationLink} className="btn-secondary text-xs" title="Untuk file besar: simpan link Google Drive">
+                          {quotationFileUrl ? 'Ganti dgn link' : 'Pakai link Drive'}
+                        </button>
+                        {quotationFileUrl && (
+                          confirmDeleteQuotation ? (
+                            <span className="inline-flex items-center gap-1">
+                              <button type="button" onClick={removeQuotationFile} className="text-xs px-1.5 py-0.5 rounded bg-red-500 text-white">Hapus</button>
+                              <button type="button" onClick={() => setConfirmDeleteQuotation(false)} className="text-xs text-gray-400 hover:underline">Batal</button>
+                            </span>
+                          ) : (
+                            <button type="button" onClick={() => setConfirmDeleteQuotation(true)} className="text-xs text-red-500 hover:underline">Hapus</button>
+                          )
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="flex items-center justify-between gap-3 pb-2 border-b border-gray-100">
                 <label className="text-sm font-semibold text-gray-700 flex-1">Nilai Project (Rp)</label>
                 <ThousandsInput
@@ -1811,7 +1826,8 @@ export default function FinancePage() {
                 <div className="flex items-center justify-between gap-3 pb-2 border-b border-gray-100">
                   <div>
                     <p className="text-sm font-semibold text-gray-700">Estimasi Total Budget</p>
-                    <p className="text-xs text-gray-400">Plafon kebutuhan belanja (diisi PM)</p>
+                    <p className="text-xs text-gray-400">Plafon kebutuhan belanja ({estimasiFromHrd ? 'HPP dari HRD' : 'diisi PM'})</p>
+                    {!estimasiFromHrd && hrdLink?.hpp != null && <p className="text-xs text-gray-500">HPP dari HRD: {formatRupiah(hrdLink.hpp)}</p>}
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-semibold text-gray-800">{formatRupiah(estimasiBudgetProject)}</p>

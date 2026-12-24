@@ -1,4 +1,4 @@
-import { getHrdFigures } from '@/lib/hrdFigures'
+import { getHrdFigures, getHrdLink } from '@/lib/hrdFigures'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -78,10 +78,15 @@ export async function GET(req, { params }) {
     return item
   })
 
+  const hrdLink = await getHrdLink(project).catch(() => null)
+
   return NextResponse.json({
     budgetItems: budgetItemsFinal,
     projectValue: project.projectValue,
-    estimasiBudget: project.estimasiBudget,
+    // Belum diisi manual → ikut HPP dari HRD
+    estimasiBudget: project.estimasiBudget ?? hrdLink?.hpp ?? null,
+    estimasiFromHrd: project.estimasiBudget == null && hrdLink?.hpp != null,
+    hrdLink,
     includesPpn: project.includesPpn,
     quotationNumber: project.quotationNumber,
     quotationFileUrl: project.quotationFileUrl,

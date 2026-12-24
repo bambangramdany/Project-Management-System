@@ -214,7 +214,9 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
           <p className="text-gray-400 text-sm">Belum ada quotation untuk project ini.</p>
           {canManage && (
             <p className="text-xs text-gray-400">
-              Upload file quotation di atas, atau hubungkan quotation yang sudah tercatat.
+              {project.hrdLink?.offerValue
+                ? 'Quotation sudah ada di HRD. Hubungkan quotation aplikasi hanya kalau perlu membuat invoice dari sini.'
+                : 'Upload file quotation di atas, atau hubungkan quotation yang sudah tercatat.'}
             </p>
           )}
         </div>
