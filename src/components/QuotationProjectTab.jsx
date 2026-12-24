@@ -41,6 +41,11 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
 
   const canManage = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER'].includes(session?.user?.role)
   const canApprove = ['OWNER', 'DIRECTOR'].includes(session?.user?.role)
+  // Sama dengan hak akses halaman /quotation/from-file
+  const canRecordQuotation = ['OWNER', 'FINANCE', 'FINANCE_STAFF'].includes(session?.user?.role)
+    || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')
+  // Penawaran sudah ada di HRD: quotation di aplikasi hanya dibutuhkan Finance untuk invoice
+  const quotedInHrd = !!project.hrdLink?.offerValue
 
   const load = () => {
     setLoading(true)
@@ -151,7 +156,21 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
   return (
     <div className="space-y-4">
 
-      {canManage && (
+      {quotedInHrd && canRecordQuotation && !loading && (
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs">
+          <span className="text-gray-500">Quotation untuk invoice:</span>
+          <Link href={`/quotation/from-file?projectId=${project.id}`} className="font-semibold text-brand-700 hover:underline">
+            Catat dari PDF
+          </Link>
+          {canManage && (
+            <button onClick={openLinkPicker} className="font-semibold text-brand-700 hover:underline">
+              Hubungkan yang sudah ada
+            </button>
+          )}
+        </div>
+      )}
+
+      {!quotedInHrd && canManage && (
         <div className="flex flex-wrap gap-2 justify-end">
           <button
             onClick={openLinkPicker}
@@ -207,16 +226,14 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
         </div>
       )}
 
-      {loading && <div className="py-8 text-center text-sm text-gray-400">Memuat...</div>}
+      {loading && !quotedInHrd && <div className="py-8 text-center text-sm text-gray-400">Memuat...</div>}
 
-      {!loading && quotations.length === 0 && (
+      {!loading && !quotedInHrd && quotations.length === 0 && (
         <div className="card p-8 text-center space-y-2">
           <p className="text-gray-400 text-sm">Belum ada quotation untuk project ini.</p>
           {canManage && (
             <p className="text-xs text-gray-400">
-              {project.hrdLink?.offerValue
-                ? 'Quotation sudah ada di HRD. Hubungkan quotation aplikasi hanya kalau perlu membuat invoice dari sini.'
-                : 'Upload file quotation di atas, atau hubungkan quotation yang sudah tercatat.'}
+              Upload file quotation di atas, atau hubungkan quotation yang sudah tercatat.
             </p>
           )}
         </div>
