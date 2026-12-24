@@ -144,6 +144,16 @@ export const ACTIVE_STATUSES = ['HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PRE
 export const CLOSED_STATUSES = ['DONE', 'FAILED', 'CANCELED']
 export const WON_STATUSES = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
 
+// Hasil pitch tidak diisi manual, selalu mengikuti stage. Canceled = batal (bukan kalah).
+// Hold tidak mengubah hasil, kecuali membersihkan "Kalah" sisa dari stage Failed.
+export function pitchResultForStatus(status, current = null) {
+  if (WON_STATUSES.includes(status)) return 'WIN'
+  if (status === 'FAILED') return 'LOSE'
+  if (status === 'CANCELED') return null
+  if (status === 'PITCHING' || status === 'WAITING_PITCH_RESULT') return 'NOT_FINAL'
+  return current === 'LOSE' ? null : current
+}
+
 // Project yang bisa dinilai: menang (hasil pitching WIN atau sudah tahap eksekusi),
 // kecuali yang kalah, gagal, hold, atau batal.
 export function isScorableProject(p) {

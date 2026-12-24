@@ -124,7 +124,6 @@ function Figure({ dot, label, value, note, tone = 'text-ink' }) {
 function EditDialog({ project, hpp, onClose, fetchProject }) {
   const initialBudget = project.estimasiBudget != null ? String(Math.round(project.estimasiBudget)) : ''
   const [budget, setBudget] = useState(initialBudget)
-  const [pitchResult, setPitchResult] = useState(project.pitchResult || '')
   const [invoiceNumber, setInvoiceNumber] = useState(project.invoiceNumber || '')
   const [notes, setNotes] = useState(project.notes || '')
   const [saving, setSaving] = useState(false)
@@ -134,7 +133,6 @@ function EditDialog({ project, hpp, onClose, fetchProject }) {
     // Hanya kirim yang diubah, supaya tidak menimpa data yang tidak disentuh
     const body = {}
     if (budget !== initialBudget) body.estimasiBudget = Number(budget) > 0 ? Number(budget) : null
-    if (pitchResult !== (project.pitchResult || '')) body.pitchResult = pitchResult || null
     if (invoiceNumber !== (project.invoiceNumber || '')) body.invoiceNumber = invoiceNumber.trim() || null
     if (notes !== (project.notes || '')) body.notes = notes
     if (!Object.keys(body).length) return onClose()
@@ -163,15 +161,6 @@ function EditDialog({ project, hpp, onClose, fetchProject }) {
             placeholder={hpp != null ? `Mengikuti HPP (${rupiah(hpp)})` : ''}
             onChange={e => setBudget(onlyDigits(e.target.value))} />
           <span className="block text-xs text-gray-500 mt-1">Kosongkan untuk mengikuti HPP dari HRD.</span>
-        </label>
-        <label className="block">
-          <span className="label">Hasil pitch</span>
-          <select className="select" value={pitchResult} onChange={e => setPitchResult(e.target.value)}>
-            <option value="">Belum ada</option>
-            <option value="WIN">Menang</option>
-            <option value="LOSE">Kalah</option>
-            <option value="NOT_FINAL">Belum final</option>
-          </select>
         </label>
         <label className="block">
           <span className="label">No. invoice</span>

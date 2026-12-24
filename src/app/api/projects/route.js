@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { canViewAllProjects } from '@/lib/rbac'
 import { computeProjectHealth } from '@/lib/health'
 import { NextResponse } from 'next/server'
+import { pitchResultForStatus } from '@/lib/constants'
 import { isLimitedProjectViewer, seesAllProjects, sanitizeProjectFor, involvementWhere } from '@/lib/projectAccess'
 import { notifyCreativeProject } from '@/lib/creativeNotify'
 import { logAudit } from '@/lib/audit'
@@ -133,6 +134,7 @@ export async function POST(req) {
       loadInDays: body.loadInDays ? parseInt(body.loadInDays) : 0,
       status: body.status || 'HOLD',
       pitchStatus: body.pitchStatus || null,
+      pitchResult: pitchResultForStatus(body.status || 'HOLD'),
       notes: body.notes || null,
       // Nomor quotation diterbitkan HRD (lib/hrdProjects.js)
       quotationNumber:   INPUT_VIA_HRD ? null : body.quotationNumber || null,
