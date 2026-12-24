@@ -12,18 +12,18 @@ function statusLabel(status) {
 
 // Pintu masuk Morning Briefing di bagian "Hari ini" halaman Tugas.
 // `status` ({ kind, time }) tampil bila kehadiran hari ini sudah tercatat; baris tetap bisa diklik untuk masuk ruang.
-export default function BriefingInAppCard({ status = null }) {
+export default function BriefingInAppCard({ status = null, holiday = null }) {
   return (
     <Link href="/briefing" className="group flex min-h-[64px] items-center justify-between gap-3 py-2.5">
       <span className="min-w-0">
         <span className="block text-[15px] font-semibold leading-snug text-ink group-hover:underline">Morning Briefing</span>
         <span className={`block text-[13px] leading-5 ${status ? TEXT[status.kind] : 'text-gray-500'}`}>
-          {status ? statusLabel(status) : 'Belum hadir'}
+          {holiday ? `Libur: ${holiday}` : status ? statusLabel(status) : 'Belum hadir'}
         </span>
       </span>
       {status?.kind === 'ok'
         ? <CheckIcon className="h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
-        : !status && <span className="shrink-0 text-sm font-semibold text-brand-600">Masuk ruang</span>}
+        : !status && !holiday && <span className="shrink-0 text-sm font-semibold text-brand-600">Masuk ruang</span>}
     </Link>
   )
 }

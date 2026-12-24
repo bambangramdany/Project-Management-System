@@ -541,7 +541,7 @@ function CheckInCard({ checkIn, briefingLog, onEveningSubmit, onEveningUndo, ses
   // Hari libur (Sabtu/Minggu, libur nasional, cuti bersama — dari API) tidak ada check-in pagi maupun sore
   // Lewat tengah malam setelah event/syuting, kartu masih milik hari event walau sekarang sudah Sabtu
   // Cuti/ganti hari dari aplikasi HRD diperlakukan sama: tidak ada check-in
-  const isHoliday = checkIn?.isWorkDay === false || !!checkIn?.onLeave || (!checkIn?.afterMidnight && [0, 6].includes(new Date().getDay()))
+  const isHoliday = !!checkIn?.onLeave || (!checkIn?.afterMidnight && (checkIn?.isWorkDay === false || [0, 6].includes(new Date().getDay())))
   // Kartu sore tampil di hari kerja: form bila belum konfirmasi, status + jam bila sudah (juga setelah halaman dimuat ulang).
   // Di hari libur hanya tampil bila ternyata sudah konfirmasi.
   const showEvening = !!checkIn && (!isHoliday || hasEvening)
@@ -1861,7 +1861,7 @@ function MyTasksPageBody() {
   const todaySection = tasksDone => (
     <Section title="Hari ini">
       <div className="divide-y divide-gray-200">
-        <BriefingInAppCard status={briefingStatusOf(checkIn, briefingLog)} />
+        <BriefingInAppCard status={briefingStatusOf(checkIn, briefingLog)} holiday={checkIn && !checkIn.afterMidnight && checkIn.isWorkDay === false ? checkIn.holidayName || 'Akhir pekan' : null} />
         <CheckInCard checkIn={checkIn} briefingLog={briefingLog} onEveningSubmit={handleEveningSubmit} onEveningUndo={handleEveningUndo} session={session} allTasksDone={tasksDone} />
         {hasFinanceMeeting && <FinanceMeetingRow />}
       </div>
