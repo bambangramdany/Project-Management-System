@@ -258,19 +258,19 @@ function ProjectsContent() {
 
     const headers = [
       'Nama Project', 'Client', 'Divisi', 'Kategori', 'PIC (email)',
-      'Status', 'Hasil Pitch', 'Nilai Project', 'No. Quotation', 'No. Invoice',
+      'Status', 'Nilai Project', 'No. Quotation', 'No. Invoice',
       'Tanggal Brief', 'Tanggal Submit', 'Tanggal Mulai', 'Tanggal Selesai',
       'Alasan Menang/Kalah', 'Vendor Pemenang', 'Catatan',
     ]
 
     const exampleEvent = [
       'Annual Gathering PT Maju Jaya', 'PT Maju Jaya', 'EVENT', 'INCENTIVE_GATHERING',
-      'wulan@watermark.co.id', 'DONE', 'WIN', 250000000, 'WTM/EVENT/QUOT/2026/021', 'WTM/EVENT/INV/2026/021/25',
+      'wulan@watermark.co.id', 'DONE', 250000000, 'WTM/EVENT/QUOT/2026/021', 'WTM/EVENT/INV/2026/021/25',
       '2026-01-05', '2026-01-10', '2026-02-14', '2026-02-14', '', '', 'Contoh data project Event',
     ]
     const examplePh = [
       'Company Profile Video PT Sejahtera', 'PT Sejahtera', 'PH', 'ACTIVATION',
-      'bastya@watermark.co.id', 'DONE', 'WIN', 75000000, 'WTM/PH/QUOT/2026/011', 'WTM/PH/INV/2026/011/26',
+      'bastya@watermark.co.id', 'DONE', 75000000, 'WTM/PH/QUOT/2026/011', 'WTM/PH/INV/2026/011/26',
       '2026-01-08', '2026-01-12', '2026-02-20', '2026-02-22', '', '', 'Contoh data project Production House',
     ]
 
@@ -288,7 +288,6 @@ function ProjectsContent() {
       ['Kategori', 'Pilih sesuai Divisi, lihat daftar lengkap & valid di sheet "Pilihan"'],
       ['PIC (email)', 'Email akun PIC/Project Manager yang sudah terdaftar di sistem'],
       ['Status', STATUS_PIPELINE.map(s => s).join(', ')],
-      ['Hasil Pitch', 'WIN, LOSE, atau NOT_FINAL (kosongkan jika belum ada hasil)'],
       ['Nilai Project', 'Nilai kontrak dalam Rupiah, angka saja tanpa titik/koma (contoh: 250000000)'],
       ['No. Quotation', 'Format: WTM/[DIVISI]/QUOT/[TAHUN]/[NO. URUT], contoh: WTM/EVENT/QUOT/2026/021 atau WTM/PH/QUOT/2026/011'],
       ['No. Invoice', 'Format: WTM/[DIVISI]/INV/[TAHUN]/[NO. URUT QUOTATION]/[NO. URUT INVOICE], contoh: WTM/EVENT/INV/2026/021/25 atau WTM/PH/INV/2026/011/26'],
@@ -310,19 +309,18 @@ function ProjectsContent() {
     const eoCategories = EO_CATEGORIES.map(k => CATEGORY_LABEL[k] + ' = ' + k)
     const phCategories = PH_CATEGORIES.map(k => CATEGORY_LABEL[k] + ' = ' + k)
     const statusList = STATUS_PIPELINE.map(s => `${s} (${STATUS_LABEL[s]})`)
-    const maxRows = Math.max(eoCategories.length, phCategories.length, statusList.length, 4)
-    const choiceRows = [['Divisi', 'Kategori - EVENT (EO)', 'Kategori - PH', 'Status', 'Hasil Pitch']]
+    const maxRows = Math.max(eoCategories.length, phCategories.length, statusList.length, 2)
+    const choiceRows = [['Divisi', 'Kategori - EVENT (EO)', 'Kategori - PH', 'Status']]
     for (let i = 0; i < maxRows; i++) {
       choiceRows.push([
         i === 0 ? 'EVENT' : i === 1 ? 'PH' : '',
         eoCategories[i] || '',
         phCategories[i] || '',
         statusList[i] || '',
-        i === 0 ? 'WIN' : i === 1 ? 'LOSE' : i === 2 ? 'NOT_FINAL' : '',
       ])
     }
     const wsChoices = XLSX.utils.aoa_to_sheet(choiceRows)
-    wsChoices['!cols'] = [{ wch: 14 }, { wch: 38 }, { wch: 40 }, { wch: 28 }, { wch: 14 }]
+    wsChoices['!cols'] = [{ wch: 14 }, { wch: 38 }, { wch: 40 }, { wch: 28 }]
 
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, ws, 'Projects')
@@ -755,7 +753,6 @@ function ProjectRow({ project: p, today, showDivision, onEdit }) {
         <p className="mt-0.5 text-[13px] text-gray-500">
           {details}
           {overdue > 0 && <>, <span className={clsx('font-semibold', critical ? 'text-red-700' : 'text-amber-800')}>{overdue} tugas lewat deadline</span></>}
-          {p.pitchResult === 'WIN' && p.status === 'FAILED' && <>, <span className="font-semibold text-amber-800">cek stage: pitch menang tapi Failed</span></>}
         </p>
         <p className="lg:hidden mt-0.5 text-[13px] text-gray-500">{pic}, {taskText.toLowerCase()}</p>
       </div>

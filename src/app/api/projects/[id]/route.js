@@ -6,6 +6,7 @@ import { canEditProject, canDeleteProject, canQuickEditProjects } from '@/lib/rb
 import { logAudit } from '@/lib/audit'
 import { notifyUser } from '@/lib/notify'
 import { NextResponse } from 'next/server'
+import { pitchResultForStatus } from '@/lib/constants'
 import { isLimitedProjectViewer, sanitizeProjectFor, isCreativeCoordinator } from '@/lib/projectAccess'
 import { notifyCreativeProject } from '@/lib/creativeNotify'
 import { checkProjectRead } from '@/lib/projectAccessServer'
@@ -85,7 +86,7 @@ export async function PATCH(req, { params }) {
   }
 
   const data = {}
-  const allowed = ['name','status','pitchStatus','pitchResult','wonLossReason','vendorWinner','category',
+  const allowed = ['name','status','pitchStatus','wonLossReason','vendorWinner','category',
     'budgetTier','eventComplexity','recommendation','picId','clientId','briefDate','submitDate','submitDate2',
     'pitchDuration','startDate','endDate','projectDuration','projectValue','estimasiBudget','notes','evaluationNote','division',
     'quotationNumber','invoiceNumber']
@@ -106,29 +107,7 @@ export async function PATCH(req, { params }) {
     delete data.endDate
   }
 
-  // Auto-sinkronisasi pitchResult ↔ status
-  // Jika pitchResult diubah, sesuaikan status secara otomatis
-  if ('pitchResult' in fields) {
-    const currentStatus = existingProject.status
-    if (fields.pitchResult === 'WIN') {
-      // Menang pitch → jangan biarkan di FAILED/CANCELED; pindah ke PREPARATION
-      if (['FAILED', 'CANCELED'].includes(data.status ?? currentStatus)) {
-        data.status = 'PREPARATION'
-      }
-    } else if (fields.pitchResult === 'LOSE') {
-      // Kalah pitch → status jadi FAILED (kecuali sudah DONE)
-      if (!['DONE'].includes(data.status ?? currentStatus)) {
-        data.status = 'FAILED'
-      }
-    }
-  }
-  // Jika status diubah ke FAILED tapi pitchResult masih WIN → clear pitchResult
-  if (('status' in fields) && fields.status === 'FAILED') {
-    const currentPitchResult = existingProject.pitchResult
-    if ((data.pitchResult ?? currentPitchResult) === 'WIN') {
-      data.pitchResult = null
-    }
-  }
+  if ('status' in data) data.pitchResult = pitchResultForStatus(data.status, existingProject.pitchResult)
 
   const project = await prisma.project.update({
     where: { id: params.id },

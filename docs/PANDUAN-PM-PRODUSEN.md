@@ -151,12 +151,19 @@ Selalu update status project secara real-time agar laporan akurat.
 - Di halaman detail project: klik **Pindah stage** di kanan atas, pilih stage tujuan, lalu konfirmasi
 - Di halaman Projects (list): klik **Edit** di baris project, ganti **Stage**, lalu simpan
 
-### Pitch Result
+### Hasil Pitch (otomatis)
 
-Selain status, isi juga **Pitch Result** setelah hasil pitch diketahui:
+Hasil pitch tidak perlu diisi. Nilainya mengikuti stage, dan ikut menentukan status di aplikasi HRD:
 
-| Pitch Result | Kapan Diisi |
+| Stage | Hasil Pitch |
 |---|---|
+| PITCHING, WAITING PITCH RESULT | Belum final |
+| PREPARATION sampai DONE | Menang (WIN) |
+| FAILED | Kalah (LOSE) |
+| CANCELED | Kosong (project batal, tidak dihitung kalah) |
+| HOLD | Tidak berubah (tanda Kalah dihapus) |
+
+---|---|
 | **WIN** | Klien konfirmasi kita menang pitch |
 | **LOSE** | Klien konfirmasi kita kalah |
 | **NOT FINAL** | Keputusan klien belum final |
@@ -539,7 +546,6 @@ Di halaman Projects, setiap project punya indikator kesehatan:
 | **Brief masuk** | Buat project baru, isi klien, kategori, PIC, nilai project |
 | **Proposal selesai dibuat** | Ubah status → PITCHING, buat Quotation di sistem |
 | **Proposal dikirim ke klien** | Ubah status → WAITING PITCH RESULT |
-| **Hasil pitch diketahui** | Set Pitch Result (WIN/LOSE/NOT FINAL) |
 | **Kalah pitch** | Ubah status → FAILED, isi Catatan Evaluasi, upload surat pengumuman |
 | **Menang pitch** | Ubah status → PREPARATION, tambah anggota tim, isi budget |
 | **Akan bayar vendor** | Buat Payment Request dari item budget |
@@ -585,12 +591,12 @@ PROPOSAL DIKIRIM
   → Status: WAITING PITCH RESULT
 
 KALAH
-  → Status: FAILED + Pitch Result: LOSE
+  → Status: FAILED (hasil pitch otomatis Kalah)
   → Isi Catatan Evaluasi (alasan kalah, kompetitor)
   → Upload surat pengumuman klien (jika ada)
 
 MENANG
-  → Status: PREPARATION + Pitch Result: WIN
+  → Status: PREPARATION (hasil pitch otomatis Menang)
   → Tambah anggota tim
   → Lengkapi budget item per item
   → Buat PR untuk setiap pembayaran vendor

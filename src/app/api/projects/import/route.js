@@ -7,6 +7,7 @@ import { logAudit } from '@/lib/audit'
 import { NextResponse } from 'next/server'
 import * as XLSX from 'xlsx'
 import { nameKey } from '@/lib/projectName'
+import { pitchResultForStatus } from '@/lib/constants'
 
 const STATUS_VALUES = ['HOLD', 'PITCHING', 'WAITING_PITCH_RESULT', 'PREPARATION', 'EVENT_DAY', 'REPORTING', 'INVOICING', 'DONE', 'FAILED', 'CANCELED']
 const CATEGORY_VALUES = [
@@ -15,7 +16,6 @@ const CATEGORY_VALUES = [
   'TRAINING_INTERNAL_COMMUNICATION', 'PRODUCT_EXPLAINER_VIDEO', 'MOTION_GRAPHIC_ANIMATION', 'DOCUMENTARY_STORYTELLING',
 ]
 const DIVISION_VALUES = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA']
-const PITCH_RESULT_VALUES = ['WIN', 'LOSE', 'NOT_FINAL']
 
 function normalizeKey(key) {
   return String(key).trim().toLowerCase()
@@ -55,7 +55,7 @@ function matchEnum(value, allowed, fallback = null) {
 // Bulk import historical projects from an .xlsx/.xls/.csv file. Expected columns
 // (Indonesian or English, case-insensitive): Kode/Code, Nama Project/Name,
 // Client, Kategori/Category, Divisi/Division, PIC (email), Status,
-// Pitch Status, Hasil Pitch/Pitch Result, Nilai Project/Project Value,
+// Pitch Status, Nilai Project/Project Value,
 // Tanggal Brief/Brief Date, Tanggal Submit/Submit Date,
 // Tanggal Mulai/Start Date, Tanggal Selesai/End Date,
 // Alasan Menang Kalah/Won Loss Reason, Vendor Pemenang/Vendor Winner, Catatan/Notes.
@@ -103,7 +103,6 @@ export async function POST(req) {
     const category = matchEnum(pick(row, ['kategori', 'category']), CATEGORY_VALUES, 'MEETING_CONFERENCE')
     const division = matchEnum(pick(row, ['divisi', 'division']), DIVISION_VALUES, 'EVENT')
     const status = matchEnum(pick(row, ['status']), STATUS_VALUES, 'DONE')
-    const pitchResult = matchEnum(pick(row, ['hasil pitch', 'pitch result']), PITCH_RESULT_VALUES, null)
     const projectValue = parseNumber(pick(row, ['nilai project', 'project value', 'nilai']))
     const briefDate = parseDate(pick(row, ['tanggal brief', 'brief date']))
     const submitDate = parseDate(pick(row, ['tanggal submit', 'submit date']))
@@ -163,7 +162,7 @@ export async function POST(req) {
         division,
         picId,
         status,
-        pitchResult,
+        pitchResult: pitchResultForStatus(status),
         projectValue,
         briefDate,
         submitDate,

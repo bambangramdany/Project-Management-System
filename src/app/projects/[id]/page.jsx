@@ -1684,7 +1684,6 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
   const canEdit = isManager || canFinance
   const [editing, setEditing] = useState(false)
   const [form, setForm]       = useState({
-    pitchResult:     project.pitchResult     || '',
     quotationNumber: project.quotationNumber || '',
     invoiceNumber:   project.invoiceNumber   || '',
     projectValue:    project.projectValue    != null ? String(project.projectValue) : '',
@@ -1697,7 +1696,6 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        pitchResult:     form.pitchResult     || null,
         quotationNumber: form.quotationNumber  || null,
         invoiceNumber:   form.invoiceNumber    || null,
         projectValue:    form.projectValue ? parseFloat(form.projectValue) : null,
@@ -1732,7 +1730,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
               project.pitchResult === 'WIN'  ? 'text-green-600' :
               project.pitchResult === 'LOSE' ? 'text-red-500'   : 'text-gray-500'
             }`}>
-              {project.pitchResult === 'WIN' ? '✓ Menang' : project.pitchResult === 'LOSE' ? '✗ Kalah' : project.pitchResult || '-'}
+              {project.pitchResult === 'WIN' ? '✓ Menang' : project.pitchResult === 'LOSE' ? '✗ Kalah' : project.pitchResult === 'NOT_FINAL' ? 'Belum final' : '-'}
             </p>
           </div>
           <div>
@@ -1755,15 +1753,6 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
       ) : (
         <div className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="label">Hasil Pitch</label>
-              <select aria-label="Hasil Pitch" className="select" value={form.pitchResult} onChange={e => setForm(f => ({ ...f, pitchResult: e.target.value }))}>
-                <option value="">Belum ada</option>
-                <option value="WIN">✓ Menang (WIN)</option>
-                <option value="LOSE">✗ Kalah (LOSE)</option>
-                <option value="NOT_FINAL">Belum final</option>
-              </select>
-            </div>
             <div>
               <label className="label">Nilai Project (Rp)</label>
               <input aria-label="Nilai Project (Rp)" type="number" className="input" value={form.projectValue}
