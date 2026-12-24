@@ -1,271 +1,175 @@
 'use client'
 /**
- * Tab Vendor Shortlist pada Project Detail.
- * Tampilkan semua budget items, beri PM kemudahan link vendor dari AVL (Approved Vendor List).
- * Setiap budget item bisa di-assign vendor (dengan tier badge + scorecard).
+ * Tab Vendor pada Project Detail: daftar vendor yang terlibat, lengkap dengan tier,
+ * rate dari database vendor, dan seberapa sering bekerja sama dengan WTM.
  */
-import { useState, useEffect, useCallback } from 'react'
-import { VENDOR_TIER_COLOR, EXPENSE_CATEGORY_LABEL } from '@/lib/constants'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
+import { VENDOR_TIER_COLOR } from '@/lib/constants'
 import DialogKeyboard from '@/components/DialogKeyboard'
-
-const tierStyle = t => VENDOR_TIER_COLOR?.[t] ?? { bg: 'bg-gray-100', text: 'text-gray-600', badge: 'bg-gray-500 text-white' }
 
 function TierBadge({ tier }) {
   if (!tier) return null
-  const s = tierStyle(tier)
-  return <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-bold ${s.badge}`}>Tier {tier}</span>
+  const badge = VENDOR_TIER_COLOR[tier]?.badge ?? 'bg-gray-500 text-white'
+  return <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ${badge}`}>Tier {tier}</span>
 }
 
-// Simple vendor search & pick popup
-function VendorPickerPopup({ budgetItem, projectId, onClose, onLinked }) {
+const rp = n => `Rp ${Number(n).toLocaleString('id-ID')}`
+
+function rateText({ priceMin, priceMax }) {
+  if (priceMin && priceMax) return priceMin === priceMax ? rp(priceMin) : `${rp(priceMin)} – ${rp(priceMax)}`
+  if (priceMin) return `Mulai ${rp(priceMin)}`
+  if (priceMax) return `Sampai ${rp(priceMax)}`
+  return null
+}
+
+const describe = v => [v.vendorType, v.subCategory, v.city].filter(Boolean).join(' · ')
+
+function VendorPickerPopup({ takenIds, onPick, onClose }) {
   const [q, setQ] = useState('')
   const [vendors, setVendors] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [linking, setLinking] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const latest = useRef('')
 
-  const search = useCallback(async (query) => {
+  const search = useCallback(async query => {
+    latest.current = query
     setLoading(true)
-    try {
-      const params = new URLSearchParams({ q: query || '' })
-      const res = await fetch(`/api/vendors?${params}`)
-      if (res.ok) {
-        const data = await res.json()
-        setVendors(data.slice(0, 30))
-      }
-    } finally { setLoading(false) }
+    const res = await fetch(`/api/vendors?${new URLSearchParams({ q: query })}`)
+    const data = res.ok ? await res.json() : []
+    if (latest.current !== query) return // hasil ketikan lama diabaikan
+    setVendors(data)
+    setLoading(false)
   }, [])
 
   useEffect(() => { search('') }, [search])
 
-  async function handleLink(vendor) {
-    setLinking(true)
-    try {
-      // Fetch current budget items, patch the target one
-      const res = await fetch(`/api/projects/${projectId}/budget`)
-      if (!res.ok) return
-      const { items } = await res.json()
-
-      const updated = items.map(b =>
-        b.id === budgetItem.id
-          ? { ...b, vendorId: vendor.id, vendorName: vendor.name }
-          : b
-      )
-      await fetch(`/api/projects/${projectId}/budget`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: updated }),
-      })
-      onLinked(vendor)
-    } finally { setLinking(false) }
+  async function pick(vendor) {
+    setBusy(true)
+    try { await onPick(vendor) } finally { setBusy(false) }
   }
 
-  async function handleUnlink() {
-    setLinking(true)
-    try {
-      const res = await fetch(`/api/projects/${projectId}/budget`)
-      if (!res.ok) return
-      const { items } = await res.json()
-      const updated = items.map(b =>
-        b.id === budgetItem.id ? { ...b, vendorId: null, vendorName: null } : b
-      )
-      await fetch(`/api/projects/${projectId}/budget`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: updated }),
-      })
-      onLinked(null)
-    } finally { setLinking(false) }
-  }
+  const options = vendors.filter(v => !takenIds.has(v.id)).slice(0, 30)
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col">
+      <div role="dialog" aria-modal="true" aria-label="Tambah vendor" className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col">
         <DialogKeyboard onClose={onClose} />
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100">
-          <div>
-            <p className="font-bold text-gray-900 text-sm">Pilih Vendor dari AVL</p>
-            <p className="text-xs text-gray-500 truncate">untuk: {budgetItem.label}</p>
-          </div>
+          <p className="font-bold text-gray-900 text-sm">Tambah vendor</p>
           <button aria-label="Tutup" onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
         </div>
         <div className="px-4 pt-3">
-          <input
-            className="input w-full"
-            placeholder="Cari nama vendor, kota…"
-            value={q}
-            onChange={e => { setQ(e.target.value); search(e.target.value) }}
-            autoFocus
-          />
+          <input aria-label="Cari vendor" className="input w-full" placeholder="Cari nama vendor, kota…" value={q}
+            onChange={e => { setQ(e.target.value); search(e.target.value) }} autoFocus />
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-2 space-y-1">
           {loading && <p className="text-xs text-gray-400 text-center py-4">Mencari…</p>}
-          {!loading && vendors.length === 0 && <p className="text-xs text-gray-400 text-center py-4">Tidak ditemukan</p>}
-          {vendors.map(v => (
-            <button
-              key={v.id}
-              onClick={() => handleLink(v)}
-              disabled={linking}
-              className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-brand-50 border border-transparent hover:border-brand-200 transition-all group"
-            >
-              <div className="flex items-center justify-between">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-gray-900 truncate">{v.name}</span>
-                    <TierBadge tier={v.qualityTier} />
-                  </div>
-                  <p className="text-xs text-gray-500">{v.vendorType}{v.subCategory ? ` · ${v.subCategory}` : ''}{v.city ? ` · ${v.city}` : ''}</p>
-                </div>
-                {v.scorecardAvg != null && (
-                  <span className="text-xs font-semibold text-amber-600 shrink-0">★ {v.scorecardAvg.toFixed(1)}</span>
-                )}
-              </div>
+          {!loading && options.length === 0 && <p className="text-xs text-gray-400 text-center py-4">Tidak ditemukan</p>}
+          {!loading && options.map(v => (
+            <button key={v.id} onClick={() => pick(v)} disabled={busy}
+              className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-brand-50 border border-transparent hover:border-brand-200">
+              <span className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-gray-900 truncate">{v.name}</span>
+                <TierBadge tier={v.qualityTier} />
+              </span>
+              <span className="block text-xs text-gray-500">{describe(v)}</span>
             </button>
           ))}
         </div>
-        {budgetItem.vendorId && (
-          <div className="px-4 pb-4 pt-2 border-t border-gray-100">
-            <button onClick={handleUnlink} disabled={linking} className="w-full text-xs py-2 rounded-xl border border-red-200 text-red-500 hover:bg-red-50 transition-colors">
-              Lepas vendor yang terpilih ({budgetItem.vendorName})
-            </button>
-          </div>
-        )}
+        <p className="px-4 py-3 border-t border-gray-100 text-xs text-gray-500">
+          Vendor belum terdaftar? <Link href="/vendors" className="text-brand-600 hover:underline">Tambah di database vendor</Link>
+        </p>
       </div>
     </div>
   )
 }
 
-// readOnly: akses terbatas (lib/projectAccess) — data dari /vendor-list, tanpa tombol pilih vendor
-export default function VendorShortlistTab({ project, readOnly = false }) {
-  const [items, setItems] = useState([])
-  const [showPrices, setShowPrices] = useState(!readOnly)
-  const [loading, setLoading] = useState(true)
-  const [pickerFor, setPickerFor] = useState(null)
+export default function VendorShortlistTab({ project }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [picking, setPicking] = useState(false)
+  const url = `/api/projects/${project.id}/vendor-list`
 
-  async function load() {
-    setLoading(true)
-    try {
-      const res = await fetch(`/api/projects/${project.id}/${readOnly ? 'vendor-list' : 'budget'}`)
-      if (res.ok) {
-        const data = await res.json()
-        setItems(Array.isArray(data.items) ? data.items : [])
-        if (readOnly) setShowPrices(!!data.showPrices)
-      }
-    } finally { setLoading(false) }
+  const load = useCallback(async () => {
+    const res = await fetch(url)
+    if (res.ok) setData(await res.json())
+    else setError('Daftar vendor gagal dimuat. Muat ulang halaman.')
+  }, [url])
+
+  useEffect(() => { load() }, [load])
+
+  async function change(target, options, failMessage) {
+    setError('')
+    const res = await fetch(target, options)
+    if (!res.ok) setError((await res.json().catch(() => ({}))).error || failMessage)
+    await load()
   }
 
-  useEffect(() => { load() }, [project.id])
-
-  function handleLinked(budgetItem, vendor) {
-    setItems(prev => prev.map(b =>
-      b.id === budgetItem.id
-        ? { ...b, vendorId: vendor?.id ?? null, vendorName: vendor?.name ?? null, vendor: vendor ?? null }
-        : b
-    ))
-    setPickerFor(null)
+  async function add(vendor) {
+    await change(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vendorId: vendor.id }),
+    }, 'Vendor gagal ditambahkan')
+    setPicking(false)
   }
 
-  const linked = items.filter(b => b.vendorId)
-  const unlinked = items.filter(b => !b.vendorId)
+  function remove(vendor) {
+    if (!window.confirm(`Hapus ${vendor.name} dari daftar vendor project ini?`)) return
+    change(`${url}?vendorId=${encodeURIComponent(vendor.id)}`, { method: 'DELETE' }, 'Vendor gagal dihapus')
+  }
 
-  const formatRp = n => n == null ? '–' : `Rp ${Number(n).toLocaleString('id-ID')}`
+  if (!data) return <div className={`text-center py-10 ${error ? 'text-red-600' : 'text-gray-400'}`}>{error || 'Memuat data…'}</div>
+
+  const { vendors, showPrices, canEdit } = data
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
-        <div className="card p-3">
-          <p className="text-xs text-gray-500">Total Budget Items</p>
-          <p className="text-xl font-bold text-gray-900">{items.length}</p>
-        </div>
-        <div className="card p-3">
-          <p className="text-xs text-gray-500">Sudah Assign Vendor</p>
-          <p className="text-xl font-bold text-green-700">{linked.length}</p>
-        </div>
-        <div className="card p-3">
-          <p className="text-xs text-gray-500">Belum Assign</p>
-          <p className={`text-xl font-bold ${unlinked.length > 0 ? 'text-orange-600' : 'text-gray-400'}`}>{unlinked.length}</p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-gray-500">{vendors.length} vendor terlibat</p>
+        {canEdit && <button onClick={() => setPicking(true)} className="btn-primary">+ Tambah vendor</button>}
       </div>
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
-      {!readOnly && <p className="text-xs text-gray-500">Klik <strong>Pilih Vendor</strong> pada setiap budget item untuk menghubungkan dengan vendor dari AVL (Approved Vendor List). Vendor yang sudah di-assign akan otomatis ter-link saat membuat pengajuan pembayaran.</p>}
-
-      {loading ? (
-        <div className="text-center py-10 text-gray-400">Memuat data…</div>
-      ) : items.length === 0 ? (
-        <div className="card p-8 text-center text-gray-400">
-          <p>{readOnly ? 'Belum ada vendor untuk project ini.' : 'Belum ada budget item. Buat budget terlebih dahulu di halaman Finance.'}</p>
-          {!readOnly && <Link href="/finance" className="text-brand-600 text-sm hover:underline mt-2 inline-block">→ Buka Finance</Link>}
-        </div>
+      {vendors.length === 0 ? (
+        <div className="card p-8 text-center text-gray-400">Belum ada vendor untuk project ini.</div>
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="w-full text-sm min-w-[560px]">
-            <thead>
-              <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500">Budget Item</th>
-                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500">Kategori</th>
-                {showPrices && <th className="px-3 py-2.5 text-right text-xs font-semibold text-gray-500">Nilai</th>}
-                <th className="px-3 py-2.5 text-left text-xs font-semibold text-gray-500">Vendor AVL</th>
-                {!readOnly && <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 w-24"></th>}
-              </tr>
-            </thead>
-            <tbody>
-              {items.map(b => {
-                const v = b.vendor
-                const tier = v?.qualityTier
-                return (
-                  <tr key={b.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-3 py-2.5 font-medium text-gray-900 max-w-[200px]">
-                      <p className="truncate">{b.label || '–'}</p>
-                    </td>
-                    <td className="px-3 py-2.5 text-gray-500 text-xs">
-                      {EXPENSE_CATEGORY_LABEL[b.category] || b.category}
-                    </td>
-                    {showPrices && (
-                      <td className="px-3 py-2.5 text-right font-semibold text-gray-900 tabular-nums whitespace-nowrap">
-                        {formatRp(b.quotedAmount)}
-                      </td>
-                    )}
-                    <td className="px-3 py-2.5">
-                      {b.vendorId ? (
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-gray-900">{b.vendorName}</span>
-                            <TierBadge tier={tier} />
-                          </div>
-                          {v?.scorecardAvg != null && (
-                            <span className="text-xs text-amber-600">★ {v.scorecardAvg.toFixed(1)}</span>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-gray-400 italic">Belum dipilih</span>
-                      )}
-                    </td>
-                    {!readOnly && (
-                    <td className="px-3 py-2.5 text-right">
-                      <button
-                        onClick={() => setPickerFor(b)}
-                        className={`text-xs px-2.5 py-1 rounded-lg border transition-colors ${b.vendorId ? 'border-brand-200 text-brand-600 hover:bg-brand-50' : 'border-orange-200 text-orange-600 hover:bg-orange-50'}`}
-                      >
-                        {b.vendorId ? 'Ganti' : 'Pilih Vendor'}
-                      </button>
-                    </td>
-                    )}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ul className="card divide-y divide-gray-100">
+          {vendors.map(v => (
+            <li key={v.id} className="p-4 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-gray-900 truncate">{v.name}</span>
+                  <TierBadge tier={v.qualityTier} />
+                  {v.scorecardAvg != null && <span className="text-xs font-semibold text-amber-600 whitespace-nowrap">★ {v.scorecardAvg.toFixed(1)}</span>}
+                </div>
+                <p className="text-xs text-gray-500">{describe(v)}</p>
+                {v.budgetLabels.length > 0 && <p className="text-xs text-gray-500 truncate">Di budget: {v.budgetLabels.join(', ')}</p>}
+              </div>
+              <div className="sm:w-52">
+                <p className="text-sm font-semibold text-gray-900">
+                  {v.projectCount > 0 ? `${v.projectCount} project bersama WTM` : 'Belum ada project deal'}
+                </p>
+                {v.projectCount > 0 && <p className="text-xs text-gray-500 truncate" title={v.projectNames.join(', ')}>Terakhir: {v.projectNames[0]}</p>}
+              </div>
+              {showPrices && (
+                <div className="sm:w-56 sm:text-right">
+                  <p className="text-sm font-semibold text-gray-900 tabular-nums">{rateText(v) || <span className="font-normal text-gray-400">Rate belum diisi</span>}</p>
+                  {v.priceNote && <p className="text-xs text-gray-500">{v.priceNote}</p>}
+                </div>
+              )}
+              {canEdit && (
+                <div className="sm:w-16 sm:text-right">
+                  {v.removable && <button onClick={() => remove(v)} className="text-xs text-red-600 hover:underline">Hapus</button>}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
 
-      {pickerFor && (
-        <VendorPickerPopup
-          budgetItem={pickerFor}
-          projectId={project.id}
-          onClose={() => setPickerFor(null)}
-          onLinked={v => handleLinked(pickerFor, v)}
-        />
-      )}
+      {picking && <VendorPickerPopup takenIds={new Set(vendors.map(v => v.id))} onPick={add} onClose={() => setPicking(false)} />}
     </div>
   )
 }
