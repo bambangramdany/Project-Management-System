@@ -63,9 +63,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
   today.setHours(0,0,0,0)
 
   const nextItem = allItems.find(m => new Date(m.date) >= today && !m.done)
-  const progress = milestones.length > 0
-    ? Math.round((milestones.filter(m => m.done).length / milestones.length) * 100)
-    : null
 
   async function handleSave() {
     if (!form.title.trim() || !form.date) { alert('Judul dan tanggal wajib diisi'); return }
@@ -119,38 +116,6 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="card p-3">
-          <p className="text-xs text-gray-500">Milestone Tim</p>
-          <p className="text-xl font-bold text-gray-900">{milestones.length}</p>
-          {progress != null && (
-            <div className="mt-1.5">
-              <div className="flex justify-between text-xs text-gray-500 mb-0.5">
-                <span>Progress</span><span>{progress}%</span>
-              </div>
-              <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                <div className="h-full bg-brand-500 rounded-full" style={{ width: `${progress}%` }} />
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="card p-3">
-          <p className="text-xs text-gray-500">Berikutnya</p>
-          {nextItem ? (
-            <>
-              <p className="text-sm font-semibold text-gray-900 truncate">{nextItem.title}</p>
-              <p className={`text-xs font-medium mt-0.5 ${isPast(nextItem.date) ? 'text-red-500' : 'text-brand-600'}`}>
-                {fmtDate(nextItem.date)}
-              </p>
-            </>
-          ) : <p className="text-sm text-gray-400">–</p>}
-        </div>
-        <div className="card p-3">
-          <p className="text-xs text-gray-500">Selesai</p>
-          <p className="text-xl font-bold text-gray-900">{milestones.filter(m => m.done).length}/{milestones.length}</p>
-        </div>
-      </div>
-
       <div className="flex justify-between items-center">
         <p className="text-sm font-semibold text-gray-700">Timeline Project</p>
         {canManage && (
