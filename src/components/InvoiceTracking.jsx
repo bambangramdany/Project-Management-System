@@ -1,5 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { CalendarIcon, CheckIcon, EllipsisHorizontalIcon } from '@heroicons/react/24/outline'
 import ClientPicker from '@/components/ClientPicker'
 import FileDrop from '@/components/FileDrop'
 import DialogKeyboard from '@/components/DialogKeyboard'
@@ -10,33 +12,61 @@ const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 const ymd = (d) => (d ? new Date(new Date(d).getTime() + 7 * 3600000).toISOString().slice(0, 10) : '')
 const fmtYmd = (s) => (s ? new Date(s + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '–')
 const todayYmd = () => ymd(new Date())
+const dayDiff = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000)
 const DIV = { EVENT: 'Event', PH: 'PH', CREATIVE: 'Creative', FINANCE_HRGA: 'Finance', MARKETING: 'Marketing' }
 const PENDING_PREVIEW = 5
 
-const STAGE_COLOR = {
-  2: 'bg-gray-100 text-gray-700',
-  3: 'bg-blue-50 text-blue-700',
-  4: 'bg-indigo-50 text-indigo-700',
-  5: 'bg-amber-50 text-amber-700',
-  6: 'bg-green-50 text-green-700',
-}
-
-const COLS = [
+const STEPS = [
   { key: 'issueDate', label: 'Terbit' },
   { key: 'sentAt', label: 'Dikirim' },
   { key: 'receivedAt', label: 'Diterima klien' },
-  { key: 'expectedPaymentDate', label: 'Asumsi bayar' },
+  { key: 'expectedPaymentDate', label: 'Perkiraan bayar' },
 ]
 
+const rowName = (r) => (r.project ? projectLabel(r.project) : r.financeProjectName || r.clientName || '–')
+
+/** Kalimat status invoice + keterangan harinya. `d` = tanggal per langkah ('YYYY-MM-DD' atau ''). */
+function invoiceStatus(r, d, today) {
+  if (r.stage === 6) {
+    return { text: 'Lunas.', note: [r.paidAt && `Dibayar ${fmtYmd(ymd(r.paidAt))}.`, r.paidWithoutKas && 'Kas dicatat terpisah.'].filter(Boolean).join(' '), tone: 'text-gray-500' }
+  }
+  if (!d.issueDate) return { text: 'Isi tanggal terbit.' }
+  if (!d.sentAt) return { text: 'Invoice belum dikirim.' }
+  if (!d.receivedAt) {
+    const n = dayDiff(d.sentAt, today)
+    return { text: 'Menunggu konfirmasi diterima.', note: n > 0 ? `Dikirim ${n} hari lalu.` : n === 0 ? 'Dikirim hari ini.' : '', tone: 'text-gray-500' }
+  }
+  if (!d.expectedPaymentDate) return { text: 'Isi perkiraan tanggal bayar.' }
+  const n = dayDiff(today, d.expectedPaymentDate)
+  return {
+    text: 'Menunggu pembayaran.',
+    note: n > 0 ? `Perkiraan ${n} hari lagi.` : n === 0 ? 'Perkiraan bayar hari ini.' : `Lewat ${-n} hari dari perkiraan.`,
+    tone: n > 0 ? 'text-gray-500' : n === 0 ? 'text-amber-800' : 'text-red-700',
+  }
+}
+
+/** Urutan tanggal yang janggal (kemungkinan salah input). Hanya peringatan, tidak menghalangi simpan. */
+function dateConflict(d) {
+  if (d.issueDate && d.sentAt && d.sentAt < d.issueDate) {
+    return { keys: ['issueDate', 'sentAt'], text: `Invoice dikirim ${fmtYmd(d.sentAt)}, tapi baru terbit ${fmtYmd(d.issueDate)}.` }
+  }
+  if (d.sentAt && d.receivedAt && d.receivedAt < d.sentAt) {
+    return { keys: ['sentAt', 'receivedAt'], text: `Invoice diterima ${fmtYmd(d.receivedAt)}, tapi baru dikirim ${fmtYmd(d.sentAt)}.` }
+  }
+  return null
+}
+
 /**
- * Tracking Invoice — tabel tanggal invoice (diisi Finance, dilihat direksi) + project selesai yang
+ * Tracking Invoice: alur tanggal tiap invoice (diisi Finance, dilihat direksi) + project selesai yang
  * belum ada invoice. `refreshKey` berubah → muat ulang; `onChanged` dipanggil setelah ada perubahan.
  */
 export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [tab, setTab] = useState('open')
+  const [filter, setFilter] = useState('all')
   const [saving, setSaving] = useState({}) // `${id}:${key}` → true
+  const [draft, setDraft] = useState({})   // `${id}:${key}` → tanggal yang sudah dikirim, tampil sebelum data dimuat ulang
   const lastSaved = useRef({})             // `${id}:${key}` → nilai terakhir yang dikirim (cegah simpan ganda)
   const timers = useRef({})                // `${id}:${key}` → timer simpan tertunda
   const [msg, setMsg] = useState('')
@@ -48,10 +78,20 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
   const load = () =>
     fetch('/api/invoice-tracking')
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(d => { setData(d); setError('') })
+      .then(d => {
+        setData(d); setError('')
+        const saved = {}
+        d.receivables.forEach(r => STEPS.forEach(s => { saved[`${r.id}:${s.key}`] = ymd(r[s.key]) }))
+        setDraft(cur => Object.fromEntries(Object.entries(cur).filter(([k, v]) => k in saved && saved[k] !== v)))
+      })
       .catch(() => setError('Gagal memuat tracking invoice'))
 
   useEffect(() => { load() }, [refreshKey])
+  useEffect(() => {
+    if (!msg) return
+    const t = setTimeout(() => setMsg(''), 6000)
+    return () => clearTimeout(t)
+  }, [msg])
 
   const changed = (text) => { setMsg(text); load(); onChanged?.() }
 
@@ -72,14 +112,19 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
     if (value && !completeDate(value)) { setMsg('Tanggal tidak valid'); return }
     lastSaved.current[k] = value
     setSaving(s => ({ ...s, [k]: true }))
+    setDraft(s => ({ ...s, [k]: value }))
     setMsg('')
     const res = await fetch(`/api/receivables/${row.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ [key]: value || null }),
-    })
+    }).catch(() => ({ ok: false }))
     setSaving(s => { const n = { ...s }; delete n[k]; return n })
-    if (!res.ok) { delete lastSaved.current[k]; setMsg('Gagal menyimpan tanggal'); return }
+    if (!res.ok) {
+      delete lastSaved.current[k]
+      setDraft(s => { const n = { ...s }; delete n[k]; return n })
+      setMsg('Gagal menyimpan tanggal'); return
+    }
     changed(row.invoiceId && key === 'issueDate' ? 'Tersimpan ✓, tanggal di invoice/PDF ikut diperbarui' : 'Tersimpan ✓, to-do Finance ikut diperbarui')
   }
 
@@ -97,179 +142,180 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
   if (!data) return <div className="card p-4 text-sm text-gray-400">Memuat tracking invoice…</div>
 
   const canEdit = data.canEdit
-  const rows = data.receivables.filter(r => (tab === 'open' ? r.stage < 6 : r.stage === 6))
   const today = data.today
-  const pending = showAllPending ? data.pending : data.pending.slice(0, PENDING_PREVIEW)
+  const open = data.receivables.filter(r => r.stage < 6)
+  const paid = data.receivables.filter(r => r.stage === 6)
+  const rows = tab === 'open' ? open : paid
+  const noValue = data.pending.filter(p => p.estValue == null)
+  const withValue = data.pending.filter(p => p.estValue != null)
+  const filtered = filter === 'yes' ? withValue : filter === 'no' ? noValue : data.pending
+  const pending = showAllPending ? filtered : filtered.slice(0, PENDING_PREVIEW)
   const skipped = data.skipped || []
 
   return (
-    <div className="card overflow-hidden">
-      <div className="px-5 py-3 border-b border-gray-100">
-        <p className="text-sm font-semibold text-gray-800">Tracking Invoice</p>
-        <p className="text-xs text-gray-400 mt-0.5">
-          Kapan invoice diterbitkan, dikirim, diterima klien, dan asumsi tanggal pembayaran.
-          {!canEdit && ' Diisi oleh Finance.'}
-        </p>
-        {canEdit && (
-          <div className="mt-2 text-xs text-brand-800 bg-brand-50 border border-brand-100 rounded-lg px-3 py-2 space-y-0.5">
-            <p><strong>Cara mengisi:</strong></p>
-            <p>1. Klik kotak tanggal di tabel di bawah ini (Terbit, Dikirim, Diterima klien, Asumsi bayar), pilih tanggal, tersimpan otomatis. Di HP, geser tabel ke kanan.</p>
-            <p>2. Project yang belum ada invoicenya: klik <strong>Catat invoice</strong> dulu, lalu project akan masuk ke tabel.</p>
-            <p>3. Project lama yang sudah ditagih/dibayar di luar aplikasi: klik <strong>Sudah ditagih di luar aplikasi</strong>, isi nilai &amp; tanggal invoicenya agar masuk piutang. Yang sudah lunas tidak dicatat ulang ke Kas Masuk, kecuali dicentang.</p>
+    <>
+      <section aria-labelledby="tracking-invoice" className="card">
+        <div className="px-4 sm:px-6 py-4 flex items-center justify-between gap-x-4 gap-y-2 flex-wrap">
+          <div>
+            <h2 id="tracking-invoice" className="text-lg font-bold tracking-tight text-ink">Tracking invoice</h2>
+            {!canEdit && <p className="text-sm text-gray-500">Tanggal diisi oleh Finance.</p>}
           </div>
-        )}
-      </div>
+          <Segments value={tab} onChange={setTab}
+            options={[['open', `Belum lunas (${open.length})`], ['paid', `Lunas 30 hari terakhir (${paid.length})`]]} />
+        </div>
 
-      {/* Tabel piutang — tempat mengisi tanggal */}
-      <div className="px-5 pt-3 flex items-center gap-2 flex-wrap">
-        {[['open', 'Belum lunas'], ['paid', 'Lunas 30 hari terakhir']].map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)}
-            className={`text-xs px-3 py-1 rounded-full font-medium ${tab === k ? 'bg-brand-600 text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>
-            {l} ({data.receivables.filter(r => (k === 'open' ? r.stage < 6 : r.stage === 6)).length})
-          </button>
-        ))}
-        {msg && <span className="text-xs text-gray-500 ml-auto">{msg}</span>}
-      </div>
-      <div className="overflow-x-auto px-5 py-3 border-b border-gray-100">
         {rows.length === 0 ? (
-          <p className="text-xs text-gray-400 py-2">
+          <p className="px-4 sm:px-6 py-5 border-t border-gray-100 text-sm text-gray-500">
             {tab === 'open'
               ? 'Belum ada invoice yang tercatat. Catat invoice dari daftar project di bawah agar tanggalnya bisa diisi di sini.'
-              : 'Tidak ada data.'}
+              : 'Belum ada invoice yang lunas dalam 30 hari terakhir.'}
           </p>
-        ) : (
-          <table className="w-full text-xs min-w-[760px]">
-            <thead>
-              <tr className="text-left text-gray-500 border-b border-gray-100">
-                <th className="py-2 pr-3 font-medium">Project / Klien</th>
-                <th className="py-2 pr-3 font-medium">Nilai</th>
-                {COLS.map(c => <th key={c.key} className="py-2 pr-3 font-medium">{c.label}</th>)}
-                <th className="py-2 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {rows.map(r => {
-                const overdue = r.stage === 5 && r.expectedPaymentDate && ymd(r.expectedPaymentDate) < today
-                return (
-                  <tr key={r.id} className="align-top">
-                    <td className="py-2 pr-3">
-                      <p className="font-medium text-gray-800">{r.project ? projectLabel(r.project) : (r.financeProjectName || '–')}</p>
-                      <p className="text-gray-500">{r.clientName}</p>
-                      {r.invoiceNumber && <p className="font-mono text-xs text-gray-400">{r.invoiceNumber}</p>}
-                      <AttachmentCell r={r} canEdit={canEdit} onChanged={changed} onError={setMsg} />
-                    </td>
-                    <td className="py-2 pr-3 whitespace-nowrap text-gray-700">{fmt(r.amount)}</td>
-                    {COLS.map(c => {
-                      const v = ymd(r[c.key])
-                      const busy = saving[`${r.id}:${c.key}`]
-                      return (
-                        <td key={c.key} className="py-2 pr-3 whitespace-nowrap">
-                          {canEdit && r.stage < 6 ? (
-                            <input type="date" defaultValue={v} disabled={busy}
-                              aria-label={`${c.label} · ${r.project ? projectLabel(r.project) : r.clientName}`}
-                              onChange={e => { if (completeDate(e.target.value)) saveSoon(r, c.key, e.target.value) }}
-                              onBlur={e => save(r, c.key, e.target.value)}
-                              className={`border rounded px-1.5 py-1 text-xs ${v ? 'border-gray-200 text-gray-800' : 'border-dashed border-brand-300 bg-brand-50/40 text-gray-400'} ${busy ? 'opacity-50' : ''}`} />
-                          ) : (
-                            <span className={v ? 'text-gray-800' : 'text-gray-300'}>{fmtYmd(v)}</span>
-                          )}
-                        </td>
-                      )
-                    })}
-                    <td className="py-2">
-                      <span className={`inline-block px-2 py-0.5 rounded-full font-medium ${overdue ? 'bg-red-50 text-red-700' : STAGE_COLOR[r.stage]}`}>
-                        {overdue ? 'Lewat asumsi bayar' : r.stageLabel}
-                      </span>
-                      {r.stage === 6 && r.paidAt && <p className="text-xs text-gray-400 mt-0.5">{fmtYmd(ymd(r.paidAt))}</p>}
-                      {r.stage === 6 && r.paidWithoutKas && <p className="text-xs text-gray-400">kas dicatat terpisah</p>}
-                      {canEdit && !r.invoiceId && <DeleteReceivable r={r} onDeleted={changed} onError={setMsg} />}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+        ) : rows.map(r => {
+          const d = Object.fromEntries(STEPS.map(s => [s.key, draft[`${r.id}:${s.key}`] ?? ymd(r[s.key])]))
+          const editable = canEdit && r.stage < 6
+          const status = invoiceStatus(r, d, today)
+          const conflict = r.stage < 6 ? dateConflict(d) : null
+          const next = r.stage < 6 ? STEPS.findIndex(s => !d[s.key]) : -1
+          return (
+            <article key={r.id} className="px-4 sm:px-6 py-5 border-t border-gray-100 flex flex-col lg:flex-row gap-5 lg:gap-10">
+              <div className="min-w-0 lg:w-[30%] lg:shrink-0">
+                <h3 className="text-[15px] font-bold text-ink break-words">{rowName(r)}</h3>
+                <p className="text-sm text-gray-500">{r.clientName}</p>
+                <p className="text-xl font-bold tracking-tight tabular-nums text-ink mt-0.5">{fmt(r.amount)}</p>
+                {r.invoiceNumber && <p className="text-xs text-gray-500 break-all mt-0.5">{r.invoiceNumber}</p>}
+                <div className="flex flex-wrap items-start gap-x-4">
+                  <AttachmentCell r={r} canEdit={canEdit} onChanged={changed} onError={setMsg} />
+                  {canEdit && !r.invoiceId && <DeleteReceivable r={r} onDeleted={changed} onError={setMsg} />}
+                </div>
+              </div>
 
-      {/* Project selesai, belum ada invoice */}
-      <div className="px-5 py-3">
-        <p className="text-xs font-semibold text-gray-600">
-          Project selesai, belum ada invoice ({data.pending.length})
-        </p>
-        {data.summary && data.summary.pendingCount > 0 && (
-          <p className="text-xs text-gray-500 mt-0.5 mb-2">
-            Estimasi belum ditagih <strong className="text-gray-800">{fmt(data.summary.pendingValue)}</strong>
-            {data.summary.pendingNoValue > 0 && <> · <span className="text-amber-700">{data.summary.pendingNoValue} project belum ada nilainya (tidak ikut dihitung)</span></>}
-            {' '}· project selesai {data.summary.windowDays} hari terakhir
+              <div className="min-w-0 flex-1 space-y-4">
+                <p className="text-sm">
+                  <span className="font-bold text-ink">{status.text}</span>
+                  {status.note && <> <span className={status.tone}>{status.note}</span></>}
+                </p>
+                <ol className="flex flex-col gap-1 md:flex-row md:gap-0">
+                  {STEPS.map((s, i) => {
+                    const k = `${r.id}:${s.key}`
+                    const done = !!d[s.key]
+                    const lineDone = done && STEPS[i + 1] && d[STEPS[i + 1].key]
+                    return (
+                      <li key={s.key} className="min-w-0 flex items-center gap-3 md:flex-1 md:flex-col md:items-stretch md:gap-1.5">
+                        <div className="flex items-center h-6" aria-hidden="true">
+                          {done
+                            ? <span className="w-6 h-6 shrink-0 rounded-full bg-brand text-white grid place-items-center"><CheckIcon className="w-3.5 h-3.5" strokeWidth={3} /></span>
+                            : <span className={`w-6 h-6 shrink-0 rounded-full bg-white ${i === next ? 'border-[6px] border-brand' : 'border-2 border-brand-300'}`} />}
+                          {i < STEPS.length - 1 && <span className={`hidden md:block flex-1 h-0.5 ${lineDone ? 'bg-brand' : 'bg-brand-200'}`} />}
+                        </div>
+                        <span className="flex-1 md:flex-none text-sm font-semibold text-ink">{s.label}</span>
+                        <div className="w-40 md:w-auto md:pr-3">
+                          {editable ? (
+                            <DateStep value={d[s.key]} label={`${s.label}, ${rowName(r)}`} next={i === next}
+                              warn={!!conflict?.keys.includes(s.key)} busy={!!saving[k]}
+                              onPick={v => { if (completeDate(v)) saveSoon(r, s.key, v) }}
+                              onLeave={v => save(r, s.key, v)} onBad={() => setMsg('Tanggal belum lengkap, tidak disimpan')} />
+                          ) : (
+                            <span className={`block py-1 text-sm tabular-nums ${done ? 'text-ink' : 'text-gray-500'}`}>{done ? fmtYmd(d[s.key]) : 'Belum diisi'}</span>
+                          )}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ol>
+                {conflict && (
+                  <p className="text-sm text-amber-900 bg-amber-50 rounded-xl px-3.5 py-2.5"><strong>Cek tanggalnya.</strong> {conflict.text}</p>
+                )}
+              </div>
+            </article>
+          )
+        })}
+      </section>
+
+      <section aria-labelledby="project-belum-invoice" className="card">
+        <div className="px-4 sm:px-6 py-4 flex items-center justify-between gap-x-4 gap-y-2 flex-wrap">
+          <div>
+            <h2 id="project-belum-invoice" className="text-lg font-bold tracking-tight text-ink">Project selesai, belum ada invoice</h2>
+            <p className="text-sm text-gray-500">Selesai dalam {data.summary?.windowDays || 90} hari terakhir, yang paling lama di atas</p>
+          </div>
+          {data.pending.length > 0 && (
+            <Segments value={filter} onChange={v => { setFilter(v); setShowAllPending(false) }}
+              options={[['all', `Semua (${data.pending.length})`], ['yes', `Ada nilai (${withValue.length})`], ['no', `Tanpa nilai (${noValue.length})`]]} />
+          )}
+        </div>
+        {filtered.length === 0 ? (
+          <p className="px-4 sm:px-6 py-5 border-t border-gray-100 text-sm text-gray-500">
+            {data.pending.length === 0
+              ? `Tidak ada. Semua project yang selesai ${data.summary?.windowDays || 90} hari terakhir sudah tercatat invoicenya.`
+              : filter === 'no' ? 'Semua project di daftar ini sudah ada nilainya.' : 'Belum ada project yang punya nilai.'}
           </p>
-        )}
-        {!(data.summary && data.summary.pendingCount > 0) && <div className="mb-2" />}
-        {data.pending.length === 0 ? (
-          <p className="text-xs text-gray-400">Tidak ada. Semua project yang selesai 90 hari terakhir sudah tercatat invoicenya.</p>
         ) : (
-          <ul className="divide-y divide-gray-50">
+          <ul>
             {pending.map(p => (
-              <li key={p.id} className="py-2 flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-gray-800">
+              <li key={p.id} className="px-4 sm:px-6 py-3.5 border-t border-gray-100 grid grid-cols-2 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2.5">
+                <div className="min-w-0 col-span-2 md:col-span-1">
+                  <p className="text-[15px] font-semibold text-ink break-words">
                     {projectLabel(p, p.client)}
-                    {p.addCostOnly && <span className="ml-1.5 align-middle text-xs px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">Add Cost belum ditagih</span>}
+                    {p.addCostOnly && <span className="ml-1.5 align-middle text-xs px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 font-medium">Add Cost belum ditagih</span>}
                   </p>
-                  <p className="text-xs text-gray-500">
-                    {[DIV[p.division] || p.division, p.pic && `PIC: ${p.pic}`].filter(Boolean).join(' · ')}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    Selesai {fmtYmd(p.end)} · <span className={`font-semibold ${p.daysSinceEnd > 7 ? 'text-red-600' : 'text-amber-600'}`}>H+{p.daysSinceEnd}</span>
-                    {p.estValue > 0 && <> · estimasi {fmt(p.estValue)}</>}
+                  <p className="text-sm text-gray-500">
+                    {[DIV[p.division] || p.division, p.pic && `PIC ${p.pic}`].filter(Boolean).join(', ')}
                   </p>
                   {(p.quotations || []).length > 0 && (
-                    <p className="text-xs text-gray-400">
-                      {p.addCostOnly ? 'Invoice utama sudah tercatat · ' : ''}Quotation belum ditagih:{' '}
-                      {p.quotations.map(q => `${q.quotationNumber}${q.isAddCost ? ' (Add Cost)' : ''}${q.claimed ? ' · draft invoice' : ''}`).join(', ')}
+                    <p className="text-xs text-gray-500 break-words mt-0.5">
+                      {p.addCostOnly ? 'Invoice utama sudah tercatat. ' : ''}Quotation belum ditagih:{' '}
+                      {p.quotations.map(q => `${q.quotationNumber}${q.isAddCost ? ' (Add Cost)' : ''}${q.claimed ? ' (draft invoice)' : ''}`).join(', ')}
                     </p>
                   )}
                 </div>
+                <div>
+                  <p className={`text-sm font-bold tabular-nums ${p.daysSinceEnd > 7 ? 'text-red-700' : 'text-amber-800'}`}>H+{p.daysSinceEnd}</p>
+                  <p className="text-sm text-gray-500">Selesai {fmtYmd(p.end)}</p>
+                </div>
+                <div>
+                  {p.estValue == null ? (
+                    <><p className="text-sm font-bold text-amber-800">Belum ada nilai</p><p className="text-sm text-gray-500">Tidak ikut dihitung</p></>
+                  ) : (
+                    <><p className="text-sm font-bold tabular-nums text-ink">{fmt(p.estValue)}</p><p className="text-sm text-gray-500">Estimasi</p></>
+                  )}
+                </div>
                 {canEdit && (
-                  <div className="flex gap-2 shrink-0">
-                    <button onClick={() => setRecordFor(p)}
-                      className="text-xs px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium whitespace-nowrap">
-                      + Catat invoice
+                  <div className="col-span-2 md:col-span-1 flex gap-2">
+                    <button type="button" onClick={() => setRecordFor(p)}
+                      className="flex-1 md:flex-none min-h-[44px] px-4 rounded-xl bg-brand-100 hover:bg-brand-200 text-brand-800 text-sm font-bold whitespace-nowrap transition-colors">
+                      Catat invoice
                     </button>
-                    <button onClick={() => setSkipFor(p)}
-                      className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 whitespace-nowrap">
-                      Sudah ditagih di luar aplikasi
-                    </button>
+                    <MoreMenu label={`Pilihan lain untuk ${projectLabel(p, p.client)}`} onSkip={() => setSkipFor(p)} />
                   </div>
                 )}
               </li>
             ))}
           </ul>
         )}
-        {data.pending.length > PENDING_PREVIEW && (
-          <button onClick={() => setShowAllPending(v => !v)} className="mt-2 text-xs font-medium text-brand-600 hover:underline">
-            {showAllPending ? 'Tampilkan lebih sedikit' : `Lihat semua (${data.pending.length})`}
-          </button>
+        {filtered.length > PENDING_PREVIEW && (
+          <div className="px-4 sm:px-6 py-1.5 border-t border-gray-100">
+            <button type="button" onClick={() => setShowAllPending(v => !v)} className="min-h-[44px] text-sm font-semibold text-brand hover:underline">
+              {showAllPending ? 'Tampilkan lebih sedikit' : `Lihat ${filtered.length - PENDING_PREVIEW} project lainnya`}
+            </button>
+          </div>
         )}
 
         {skipped.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-gray-100">
-            <button onClick={() => setShowSkipped(v => !v)} className="text-xs text-gray-500 hover:text-gray-700">
-              {showSkipped ? '▾' : '▸'} Ditandai sudah ditagih di luar aplikasi ({skipped.length})
+          <div className="px-4 sm:px-6 py-1.5 border-t border-gray-100">
+            <button type="button" aria-expanded={showSkipped} onClick={() => setShowSkipped(v => !v)} className="min-h-[44px] text-left text-sm font-medium text-gray-500 hover:text-ink">
+              {showSkipped ? 'Sembunyikan' : 'Lihat'} yang ditandai sudah ditagih di luar aplikasi ({skipped.length})
             </button>
             {showSkipped && (
-              <ul className="mt-2 space-y-1.5">
+              <ul className="pb-3 space-y-2">
                 {skipped.map(p => (
-                  <li key={p.id} className="flex items-start justify-between gap-3 text-xs">
+                  <li key={p.id} className="flex items-start justify-between gap-3 text-sm">
                     <div className="min-w-0">
-                      <p className="text-gray-700">{projectLabel(p, p.client)}</p>
-                      <p className="text-gray-400">
-                        {[p.by && `oleh ${p.by}`, p.at && fmtYmd(ymd(p.at))].filter(Boolean).join(' · ')}
-                        {p.note && ` · ${p.note}`}
+                      <p className="text-ink break-words">{projectLabel(p, p.client)}</p>
+                      <p className="text-gray-500 break-words">
+                        {[p.by && `oleh ${p.by}`, p.at && fmtYmd(ymd(p.at)), p.note].filter(Boolean).join(', ')}
                       </p>
                     </div>
                     {canEdit && (
-                      <button onClick={() => unskip(p)} className="text-brand-600 hover:underline shrink-0">Kembalikan</button>
+                      <button type="button" onClick={() => unskip(p)} className="min-h-[44px] font-semibold text-brand hover:underline shrink-0">Kembalikan</button>
                     )}
                   </li>
                 ))}
@@ -277,15 +323,105 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
             )}
           </div>
         )}
+      </section>
+
+      <div role="status" className="above-bottom-nav fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4 pointer-events-none">
+        {msg && <p className="rounded-xl bg-ink text-white text-sm font-medium px-4 py-3 shadow-lg">{msg}</p>}
       </div>
 
       {recordFor && (
         <RecordInvoiceModal project={recordFor} onClose={() => setRecordFor(null)}
-          onSaved={() => { setRecordFor(null); changed('Invoice tercatat ✓, sekarang tampil di tabel di atas') }} />
+          onSaved={() => { setRecordFor(null); changed('Invoice tercatat ✓, sekarang tampil di Tracking invoice') }} />
       )}
       {skipFor && (
         <SkipModal project={skipFor} onClose={() => setSkipFor(null)}
           onSaved={(m) => { setSkipFor(null); changed(m) }} />
+      )}
+    </>
+  )
+}
+
+function Segments({ value, onChange, options }) {
+  return (
+    <div className="flex flex-wrap gap-1 -mx-1 sm:mx-0">
+      {options.map(([k, label]) => (
+        <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)}
+          className={`min-h-[44px] px-3 rounded-xl text-[13px] font-semibold text-brand-700 whitespace-nowrap transition-colors ${value === k ? 'bg-brand-100' : 'hover:bg-brand-50'}`}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Tombol tanggal: diklik berubah jadi kolom tanggal bawaan browser, kembali jadi tombol saat ditinggalkan. */
+function DateStep({ value, label, next, warn, busy, onPick, onLeave, onBad }) {
+  const [editing, setEditing] = useState(false)
+  const ref = useRef(null)
+  const start = (e) => {
+    // Fokus & pemilih tanggal harus dibuka di dalam klik yang sama (syarat Safari/iOS)
+    flushSync(() => setEditing(true))
+    ref.current?.focus()
+    // Dibuka lewat keyboard: jangan buka kalender, karena ketikan tanggal akan masuk ke kalender
+    if (e.detail === 0) return
+    try { ref.current?.showPicker?.() } catch { /* browser menolak: tanggal tetap bisa diketik */ }
+  }
+  if (editing) {
+    return (
+      <input ref={ref} type="date" defaultValue={value} aria-label={label}
+        onChange={e => onPick(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur() }}
+        onBlur={e => {
+          // Tanggal setengah diketik terbaca kosong; jangan sampai menghapus tanggal lama
+          if (e.target.validity.badInput) onBad()
+          else onLeave(e.target.value)
+          setEditing(false)
+        }}
+        className="w-full h-11 px-2 rounded-xl border border-brand bg-white text-[13px] text-ink focus:outline-none focus:ring-2 focus:ring-brand-500" />
+    )
+  }
+  const look = next ? 'bg-brand border-brand text-white hover:bg-brand-700'
+    : `bg-white hover:bg-brand-50 ${warn ? 'border-amber-600' : 'border-brand-200'} ${value ? 'text-ink' : 'text-gray-500'}`
+  return (
+    <button type="button" onClick={start} aria-label={`${label}: ${value ? `${fmtYmd(value)}, ubah` : 'isi tanggal'}`}
+      className={`w-full min-h-[44px] px-3 rounded-xl border flex items-center justify-between gap-1.5 text-[13px] font-semibold tabular-nums whitespace-nowrap transition-colors ${look} ${busy ? 'opacity-60' : ''}`}>
+      {value ? fmtYmd(value) : 'Isi tanggal'}
+      <CalendarIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+    </button>
+  )
+}
+
+/** Menu titik tiga pada project yang belum ada invoice. */
+function MoreMenu({ label, onSkip }) {
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef(null)
+  const buttonRef = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const away = (e) => { if (!wrapRef.current?.contains(e.target)) setOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); buttonRef.current?.focus() } }
+    document.addEventListener('mousedown', away)
+    document.addEventListener('focusin', away)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', away)
+      document.removeEventListener('focusin', away)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  return (
+    <div ref={wrapRef} className="relative">
+      <button ref={buttonRef} type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen(o => !o)}
+        className="w-11 h-11 rounded-xl border border-brand-200 bg-white hover:bg-brand-50 text-brand-700 grid place-items-center transition-colors">
+        <EllipsisHorizontalIcon className="w-5 h-5" aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-1.5 z-20 rounded-xl border border-brand-200 bg-white shadow-lg p-1">
+          <button type="button" onClick={() => { setOpen(false); onSkip() }}
+            className="min-h-[44px] px-3 rounded-lg text-sm font-medium text-ink whitespace-nowrap hover:bg-brand-50">
+            Sudah ditagih di luar aplikasi
+          </button>
+        </div>
       )}
     </div>
   )
@@ -491,23 +627,23 @@ function AttachmentCell({ r, canEdit, onChanged, onError }) {
     else onError('Gagal menghapus lampiran')
   }
   return (
-    <div className="text-xs">
-      {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:underline break-all">{r.fileName || 'Lampiran'}</a>}
+    <div className="text-[13px] min-w-0">
+      {r.fileUrl && <a href={r.fileUrl} target="_blank" rel="noopener noreferrer" className="inline-block mt-1.5 text-brand-600 hover:underline break-all">{r.fileName || 'Lampiran'}</a>}
       {canEdit && (
-        <div className="flex items-center gap-2 mt-0.5">
+        <div className="flex items-center flex-wrap gap-x-4 min-h-[44px]">
           <input ref={inputRef} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden"
             aria-label={`Lampiran · ${r.project ? projectLabel(r.project) : r.clientName}`}
             onChange={e => { upload(e.target.files?.[0] || null); e.target.value = '' }} />
           {busy ? <span className="text-gray-400">Memproses…</span> : confirmDel ? (
             <>
               <span className="text-gray-600">Hapus lampiran?</span>
-              <button onClick={remove} className="px-1.5 py-0.5 rounded bg-red-600 text-white">Hapus</button>
-              <button onClick={() => setConfirmDel(false)} className="text-gray-400 hover:underline">Batal</button>
+              <button onClick={remove} className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-semibold">Hapus</button>
+              <button onClick={() => setConfirmDel(false)} className="min-h-[44px] text-gray-500 hover:underline">Batal</button>
             </>
           ) : (
             <>
-              <button onClick={() => inputRef.current?.click()} className="text-gray-500 hover:text-brand-600">{r.fileUrl ? 'Ganti' : '+ Lampiran'}</button>
-              {r.fileUrl && <button onClick={() => setConfirmDel(true)} className="text-gray-500 hover:text-red-600">Hapus lampiran</button>}
+              <button onClick={() => inputRef.current?.click()} className="min-h-[44px] font-semibold text-brand hover:underline">{r.fileUrl ? 'Ganti lampiran' : 'Tambah lampiran'}</button>
+              {r.fileUrl && <button onClick={() => setConfirmDel(true)} className="min-h-[44px] text-gray-500 hover:text-red-600">Hapus lampiran</button>}
             </>
           )}
         </div>
@@ -527,15 +663,15 @@ function DeleteReceivable({ r, onDeleted, onError }) {
     if (res.ok) onDeleted('Catatan piutang dihapus ✓, project kembali ke daftar belum ada invoice bila belum ada invoice lain')
     else { const d = await res.json().catch(() => ({})); onError(d.error || 'Gagal menghapus') }
   }
-  if (!asking) return <button onClick={() => setAsking(true)} className="block mt-1 text-xs text-gray-400 hover:text-red-600">Hapus catatan</button>
+  if (!asking) return <button onClick={() => setAsking(true)} className="min-h-[44px] text-[13px] text-gray-500 hover:text-red-600">Hapus catatan</button>
   return (
-    <div className="mt-1 text-xs max-w-[180px] space-y-1">
+    <div className="py-2 text-[13px] space-y-1.5">
       <p className="text-gray-600">
         Hapus catatan piutang ini?{r.status === 'PAID' && !r.paidWithoutKas ? ' Kas Masuk dari pelunasannya ikut terhapus.' : ''}
       </p>
-      <div className="flex gap-1.5">
-        <button onClick={remove} disabled={busy} className="px-1.5 py-0.5 rounded bg-red-600 text-white disabled:opacity-50">{busy ? '…' : 'Hapus'}</button>
-        <button onClick={() => setAsking(false)} className="text-gray-400 hover:underline">Batal</button>
+      <div className="flex items-center gap-3">
+        <button onClick={remove} disabled={busy} className="px-3 py-1.5 rounded-lg font-semibold bg-red-600 text-white disabled:opacity-50">{busy ? '…' : 'Hapus'}</button>
+        <button onClick={() => setAsking(false)} className="min-h-[44px] text-gray-500 hover:underline">Batal</button>
       </div>
     </div>
   )
