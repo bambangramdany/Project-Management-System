@@ -24,6 +24,7 @@ export function talkingPointData(item) {
     detail: String(item.detail || '').trim() || null,
     followUp: String(item.followUp || '').trim() || null,
     assigneeId: item.assigneeId || null,
+    picName: item.assigneeId ? null : String(item.picName || '').trim() || null,
     dueDate: item.dueDate ? new Date(item.dueDate) : null,
   }
 }

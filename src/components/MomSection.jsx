@@ -4,9 +4,9 @@ import { MOM_FILE_ACCEPT, MOM_FILE_MAX_BYTES, MOM_FILE_MIME, MOM_WRITE_ROLES, mo
 
 const fmtDate = d => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 
-const newPoint = () => ({ key: Math.random().toString(36).slice(2), description: '', detail: '', followUp: '', assigneeId: '', dueDate: '' })
+const newPoint = () => ({ key: Math.random().toString(36).slice(2), description: '', detail: '', followUp: '', assigneeId: '', picName: '', external: '', dueDate: '' })
 const emptyForm = () => ({ date: '', type: 'CLIENT', title: '', location: '', clientAttendees: '', attendees: [], notes: '', actionItems: [newPoint()], removedItemIds: [] })
-const isBlank = p => !p.id && !['description', 'detail', 'followUp', 'assigneeId', 'dueDate'].some(k => p[k]?.trim())
+const isBlank = p => !p.id && !['description', 'detail', 'followUp', 'assigneeId', 'picName', 'dueDate'].some(k => p[k]?.trim())
 
 const taggedOf = note => { try { return JSON.parse(note.attendees || '[]') } catch { return [] } }
 const clientsOf = note => (note.clientAttendees || '').split('\n').map(s => s.trim()).filter(Boolean)
@@ -22,7 +22,9 @@ const noteToForm = note => ({
   actionItems: note.actionItems.map(a => ({
     key: a.id, id: a.id, hasTask: !!a.taskId,
     description: a.description || '', detail: a.detail || '', followUp: a.followUp || '',
-    assigneeId: a.assigneeId || '', dueDate: a.dueDate ? String(a.dueDate).slice(0, 10) : '',
+    assigneeId: a.assigneeId || '', picName: a.picName || '',
+    external: !a.picName ? '' : clientsOf(note).includes(a.picName) ? 'list' : 'other',
+    dueDate: a.dueDate ? String(a.dueDate).slice(0, 10) : '',
   })),
   removedItemIds: [],
 })
@@ -103,6 +105,11 @@ export default function MomSection({ project, session, team, canManage, onProjec
     dirty.current = true
     setForm(f => ({ ...f, actionItems: f.actionItems.filter(x => x.key !== p.key), removedItemIds: p.id ? [...f.removedItemIds, p.id] : f.removedItemIds }))
   }
+  // Nilai dropdown PIC: id user (internal), "ext:<nama>" (peserta client), atau "other" (ketik nama)
+  const pickPic = (key, value) => changePoint(key,
+    value === 'other' ? { assigneeId: '', picName: '', external: 'other' }
+      : value.startsWith('ext:') ? { assigneeId: '', picName: value.slice(4), external: 'list' }
+      : { assigneeId: value, picName: '', external: '' })
   const toggleAttendee = id => change({ attendees: form.attendees.includes(id) ? form.attendees.filter(x => x !== id) : [...form.attendees, id] })
 
   function open(note) {
@@ -281,10 +288,26 @@ export default function MomSection({ project, session, team, canManage, onProjec
                     value={p.followUp} onChange={e => changePoint(p.key, { followUp: e.target.value })} />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <select aria-label={`PIC ${idx + 1}`} className="select text-sm" value={p.assigneeId} onChange={e => changePoint(p.key, { assigneeId: e.target.value })}>
-                    <option value="">Pilih PIC...</option>
-                    {(team || []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                  </select>
+                  <div className="space-y-2">
+                    <select aria-label={`PIC ${idx + 1}`} className="select text-sm"
+                      value={p.external === 'other' ? 'other' : p.external === 'list' ? `ext:${p.picName}` : p.assigneeId}
+                      onChange={e => pickPic(p.key, e.target.value)}>
+                      <option value="">Pilih PIC...</option>
+                      <optgroup label="Watermark">
+                        {(team || []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+                      </optgroup>
+                      <optgroup label="Eksternal">
+                        {[...new Set([...clientsOf(form), ...(p.external === 'list' ? [p.picName] : [])])].map(name => (
+                          <option key={name} value={`ext:${name}`}>{name}</option>
+                        ))}
+                        <option value="other">Lainnya (vendor, hotel, dll) — ketik nama</option>
+                      </optgroup>
+                    </select>
+                    {p.external === 'other' && (
+                      <input aria-label={`Nama PIC eksternal ${idx + 1}`} className="input text-sm" placeholder="cth: Hotel Mulia (Ibu Rina)"
+                        value={p.picName} onChange={e => changePoint(p.key, { picName: e.target.value })} />
+                    )}
+                  </div>
                   <label className="flex items-center gap-2 text-xs text-gray-500">
                     Deadline
                     <input type="date" className="input text-sm flex-1" value={p.dueDate} onChange={e => changePoint(p.key, { dueDate: e.target.value })} />
@@ -359,7 +382,9 @@ export default function MomSection({ project, session, team, canManage, onProjec
                       <div key={a.id} className="grid grid-cols-1 md:grid-cols-[1.2fr_1.6fr_.8fr_1.4fr_.8fr] gap-1 md:gap-3 px-3 py-2 text-sm text-gray-700">
                         <p className={`font-medium break-words ${a.task?.status === 'DONE' ? 'line-through text-gray-400' : ''}`}>{a.description}</p>
                         <p className="whitespace-pre-wrap break-words">{a.detail || <span className="hidden md:inline text-gray-300">–</span>}</p>
-                        <p className="text-xs md:text-sm">{a.assignee ? <><span className="md:hidden text-gray-400">PIC: </span>{a.assignee.name}</> : <span className="hidden md:inline text-gray-300">–</span>}</p>
+                        <p className="text-xs md:text-sm">{a.assignee || a.picName
+                          ? <><span className="md:hidden text-gray-400">PIC: </span>{a.assignee?.name || a.picName}{a.picName && <span className="ml-1 text-xs text-amber-700">(eksternal)</span>}</>
+                          : <span className="hidden md:inline text-gray-300">–</span>}</p>
                         <div>
                           {a.followUp ? <p className="whitespace-pre-wrap break-words"><span className="md:hidden text-xs text-gray-400">Tindak lanjut: </span>{a.followUp}</p> : <span className="hidden md:inline text-gray-300">–</span>}
                           {a.taskId
