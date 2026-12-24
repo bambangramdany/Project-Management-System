@@ -335,7 +335,6 @@ export default function DashboardPage() {
   const [trendsData, setTrendsData] = useState(null)
   const [trendsYear, setTrendsYear] = useState(new Date().getFullYear())
   const [piutangAlerts, setPiutangAlerts] = useState(null)
-  const [pendingPRCount, setPendingPRCount] = useState(null)
   const [teamStats, setTeamStats] = useState(null)
 
   // Collapsible section state (alerts) — default closed
@@ -380,7 +379,6 @@ export default function DashboardPage() {
         setOverviewRange({ from: data.overview.from, to: data.overview.to })
       }
       if (data.piutangAlerts)  setPiutangAlerts(data.piutangAlerts)
-      if (data.pendingPRCount) setPendingPRCount(data.pendingPRCount)
       setLoading(false)
     }).catch(() => setLoading(false))
   }, [status])
@@ -519,37 +517,26 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Finance alerts: overdue piutang + pending approvals */}
-        {((piutangAlerts?.count ?? 0) > 0 || (pendingPRCount?.count ?? 0) > 0) && (
+        {/* Finance alerts: overdue piutang */}
+        {(piutangAlerts?.count ?? 0) > 0 && (
           <section aria-labelledby="dash-alerts-title">
             <button type="button" onClick={() => toggleSection('dash_alerts_open', setAlertsOpen)} aria-expanded={alertsOpen}
               className="w-full flex items-center justify-between gap-3 py-2 text-left">
               <h2 id="dash-alerts-title" className="text-base font-semibold text-gray-900">
                 Perlu tindakan segera
-                <span className="ml-1.5 font-normal text-gray-400 tabular-nums">{((piutangAlerts?.count ?? 0) > 0 ? 1 : 0) + ((pendingPRCount?.count ?? 0) > 0 ? 1 : 0)}</span>
+                <span className="ml-1.5 font-normal text-gray-400 tabular-nums">1</span>
               </h2>
               <ChevronDownIcon className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ease-out ${alertsOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
             {alertsOpen && <div className="border-b border-gray-200">
               {(piutangAlerts?.count ?? 0) > 0 && (
-                <Link href="/finance" className="flex items-center gap-4 px-1 py-3 border-t border-gray-200 hover:bg-white/70 active:bg-white transition-colors duration-150 group">
+                <Link href="/finance?tab=piutang" className="flex items-center gap-4 px-1 py-3 border-t border-gray-200 hover:bg-white/70 active:bg-white transition-colors duration-150 group">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 group-hover:text-red-700">Piutang jatuh tempo</p>
                     <p className="text-xs text-gray-500">{piutangAlerts.count} invoice melewati batas waktu pembayaran</p>
                   </div>
                   <p className="text-base font-semibold text-red-700 tabular-nums shrink-0">
                     {formatCompactRupiah(piutangAlerts.total)}
-                  </p>
-                </Link>
-              )}
-              {(pendingPRCount?.count ?? 0) > 0 && (
-                <Link href="/finance" className="flex items-center gap-4 px-1 py-3 border-t border-gray-200 hover:bg-white/70 active:bg-white transition-colors duration-150 group">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 group-hover:text-amber-700">Pengajuan menunggu approval</p>
-                    <p className="text-xs text-gray-500">{pendingPRCount.count} payment request belum disetujui</p>
-                  </div>
-                  <p className="text-base font-semibold text-amber-700 tabular-nums shrink-0">
-                    {formatCompactRupiah(pendingPRCount.total)}
                   </p>
                 </Link>
               )}

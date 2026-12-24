@@ -60,14 +60,9 @@ export async function GET(req) {
     const from = searchParams.get('from') || `${now.getFullYear()}-01`
     const to = searchParams.get('to') || `${now.getFullYear()}-12`
     tasks.overview = getFinanceOverview(from, to)
-    // Finance alerts: overdue receivables + pending payment requests
+    // Finance alerts: overdue receivables
     tasks.piutangAlerts = prisma.receivable.aggregate({
       where: { status: 'UNPAID', dueDate: { lt: new Date() } },
-      _count: { id: true },
-      _sum: { amount: true },
-    })
-    tasks.pendingPRCount = prisma.paymentRequest.aggregate({
-      where: { status: { in: ['PENDING_DIRECTOR', 'PENDING_OWNER', 'PENDING_FINANCE_DIRECTOR'] } },
       _count: { id: true },
       _sum: { amount: true },
     })
@@ -92,12 +87,6 @@ export async function GET(req) {
     out.piutangAlerts = {
       count: out.piutangAlerts._count?.id   || 0,
       total: out.piutangAlerts._sum?.amount  || 0,
-    }
-  }
-  if (out.pendingPRCount) {
-    out.pendingPRCount = {
-      count: out.pendingPRCount._count?.id   || 0,
-      total: out.pendingPRCount._sum?.amount  || 0,
     }
   }
 

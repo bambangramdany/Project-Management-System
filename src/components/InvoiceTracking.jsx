@@ -5,6 +5,7 @@ import { CalendarIcon, CheckIcon, EllipsisHorizontalIcon } from '@heroicons/reac
 import ClientPicker from '@/components/ClientPicker'
 import FileDrop from '@/components/FileDrop'
 import DialogKeyboard from '@/components/DialogKeyboard'
+import Segments from '@/components/Segments'
 import { projectLabel } from '@/lib/projectLabel'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
@@ -338,19 +339,6 @@ export default function InvoiceTracking({ refreshKey = 0, onChanged }) {
           onSaved={(m) => { setSkipFor(null); changed(m) }} />
       )}
     </>
-  )
-}
-
-function Segments({ value, onChange, options }) {
-  return (
-    <div className="flex flex-wrap gap-1 -mx-1 sm:mx-0">
-      {options.map(([k, label]) => (
-        <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)}
-          className={`min-h-[44px] px-3 rounded-xl text-[13px] font-semibold text-brand-700 whitespace-nowrap transition-colors ${value === k ? 'bg-brand-100' : 'hover:bg-brand-50'}`}>
-          {label}
-        </button>
-      ))}
-    </div>
   )
 }
 
