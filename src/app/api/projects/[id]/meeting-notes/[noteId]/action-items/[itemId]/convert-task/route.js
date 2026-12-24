@@ -4,23 +4,26 @@ import { prisma } from '@/lib/prisma'
 import { NextResponse } from 'next/server'
 import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { notifyCreativeTaskAssigned } from '@/lib/creativeNotify'
+import { actionText } from '@/lib/momFields'
+import { ensureMomColumns } from '@/lib/momColumns'
 
 export async function POST(req, { params }) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (isLimitedProjectViewer(session.user)) return NextResponse.json({ error: 'Akses lihat saja' }, { status: 403 })
 
+  await ensureMomColumns()
   const item = await prisma.meetingActionItem.findUnique({
     where: { id: params.itemId },
     include: { meetingNote: true },
   })
-  if (!item) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  if (!item || item.meetingNote.projectId !== params.id) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   if (item.taskId) return NextResponse.json({ error: 'Sudah dikonversi ke Task' }, { status: 400 })
 
   const task = await prisma.task.create({
     data: {
       projectId: params.id,
-      title: item.description,
+      title: actionText(item),
       assigneeId: item.assigneeId || null,
       assignedAt: item.assigneeId ? new Date() : null,
       dueDate: item.dueDate || null,

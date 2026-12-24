@@ -1,6 +1,8 @@
 'use client'
 import { isLimitedProjectViewer } from '@/lib/projectAccess'
 import { useState, useEffect, useMemo } from 'react'
+import TimelineSnake from '@/components/TimelineSnake'
+import MomSection from '@/components/MomSection'
 
 const COLOR_OPTIONS = [
   { key: 'violet', label: 'Ungu',  bg: 'bg-violet-500', ring: 'ring-violet-300', text: 'text-violet-700', light: 'bg-violet-50' },
@@ -27,9 +29,6 @@ function projectKeyDates(project) {
   return entries
 }
 
-const EMPTY_MOM = { date: '', type: 'CLIENT', title: '', attendees: [], notes: '', actionItems: [] }
-const EMPTY_ACTION = { description: '', assigneeId: '', dueDate: '' }
-
 export default function ProjectTimelineTab({ project, session, team, onProjectUpdated }) {
   const [milestones, setMilestones] = useState([])
   const [loading, setLoading] = useState(true)
@@ -38,92 +37,8 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
   const [form, setForm] = useState({ title: '', startDate: '', date: '', color: 'violet', note: '', memberIds: [] })
   const [saving, setSaving] = useState(false)
 
-  // MoM state
-  const [meetingNotes, setMeetingNotes] = useState([])
-  const [momLoaded, setMomLoaded] = useState(false)
-  const [showMomForm, setShowMomForm] = useState(false)
-  const [momForm, setMomForm] = useState(EMPTY_MOM)
-  const [savingMom, setSavingMom] = useState(false)
-  const [expandedNote, setExpandedNote] = useState(null)
-  const [editingNote, setEditingNote] = useState(null) // MoM lama yang sedang diedit
-
-  const canWriteMom = session && ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER', 'PROJECT_OFFICER'].includes(session.user?.role)
-
-  // Tag orang di MoM (disimpan di kolom attendees: JSON array user ID)
-  const projectPeople = [project.pic, ...(project.members || []).map(m => m.user)].filter(Boolean)
-  const nameById = Object.fromEntries([...(team || []), ...projectPeople].map(u => [u.id, u.name]))
-  const taggedOf = note => { try { return JSON.parse(note.attendees || '[]') } catch { return [] } }
-  const toggleTag = id => setMomForm(f => ({ ...f, attendees: f.attendees.includes(id) ? f.attendees.filter(x => x !== id) : [...f.attendees, id] }))
   // Milestone & konversi action item → task: hanya akses penuh (lib/projectAccess)
   const canManage = !!session && !isLimitedProjectViewer(session.user)
-
-  async function loadMom() {
-    const res = await fetch(`/api/projects/${project.id}/meeting-notes`)
-    if (res.ok) {
-      setMeetingNotes(await res.json())
-      setMomLoaded(true)
-    }
-  }
-
-  useEffect(() => { loadMom() }, [project.id])
-
-  async function saveMom() {
-    if (!momForm.date || !momForm.title.trim()) { alert('Tanggal dan judul wajib diisi'); return }
-    const validItems = momForm.actionItems.filter(a => a.description.trim())
-    setSavingMom(true)
-    try {
-      const res = editingNote
-        ? await fetch(`/api/projects/${project.id}/meeting-notes/${editingNote.id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ date: momForm.date, type: momForm.type, title: momForm.title, notes: momForm.notes, attendees: momForm.attendees, newActionItems: validItems }),
-          })
-        : await fetch(`/api/projects/${project.id}/meeting-notes`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...momForm, actionItems: validItems }),
-          })
-      if (res.ok) {
-        closeMomForm()
-        loadMom()
-      } else {
-        const err = await res.json().catch(() => ({}))
-        alert(err.error || 'Gagal menyimpan MoM')
-      }
-    } finally { setSavingMom(false) }
-  }
-
-  function closeMomForm() {
-    setShowMomForm(false)
-    setEditingNote(null)
-    setMomForm(EMPTY_MOM)
-  }
-
-  function startEditMom(note) {
-    setEditingNote(note)
-    setMomForm({
-      date: note.date ? String(note.date).slice(0, 10) : '',
-      type: note.type || 'CLIENT',
-      title: note.title || '',
-      notes: note.notes || '',
-      attendees: taggedOf(note),
-      actionItems: [],
-    })
-    setShowMomForm(true)
-    setTimeout(() => document.getElementById('mom-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
-  }
-
-  async function deleteMom(noteId) {
-    if (!confirm('Hapus catatan meeting ini?')) return
-    await fetch(`/api/projects/${project.id}/meeting-notes/${noteId}`, { method: 'DELETE' })
-    loadMom()
-  }
-
-  async function convertToTask(noteId, itemId) {
-    const res = await fetch(`/api/projects/${project.id}/meeting-notes/${noteId}/action-items/${itemId}/convert-task`, { method: 'POST' })
-    if (res.ok) { loadMom(); onProjectUpdated?.() }
-    else { const d = await res.json(); alert(d.error || 'Gagal membuat task') }
-  }
 
   async function load() {
     setLoading(true)
@@ -305,244 +220,60 @@ export default function ProjectTimelineTab({ project, session, team, onProjectUp
         ) : allItems.length === 0 ? (
           <div className="py-10 text-center text-gray-400 text-sm">Belum ada milestone. Tambahkan milestone pertama untuk mulai tracking progress.</div>
         ) : (
-          <div className="relative">
-            <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200" />
-            <div className="py-4 space-y-0">
-              {allItems.map((item, idx) => {
-                const c = colorOf(item.color)
-                const past = isPast(item.date)
-                const isToday = isoDate(item.date) === isoDate(new Date())
-                const isNext = item === nextItem
-                return (
-                  <div key={item.id} className={`relative flex items-start gap-4 px-4 py-3 ${idx % 2 === 0 ? '' : 'bg-gray-50/50'} ${isNext ? 'ring-1 ring-brand-200 rounded-xl mx-2 bg-brand-50/50' : ''}`}>
-                    <div className={`relative z-10 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ml-1 ${item.done ? 'bg-green-500' : past ? 'bg-red-400' : c.bg}`}>
-                      {item.done && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/></svg>}
-                      {!item.done && isToday && <span className="w-2 h-2 bg-white rounded-full" />}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`text-sm font-semibold ${item.done ? 'line-through text-gray-400' : 'text-gray-900'}`}>{item.title}</span>
-                            {item.fixed && <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 font-medium">Key Date</span>}
-                            {isToday && <span className="text-xs px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">Hari Ini</span>}
-                            {isNext && !isToday && <span className="text-xs px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">Berikutnya</span>}
-                          </div>
-                          <p className={`text-xs mt-0.5 ${past && !item.done ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
-                            {item.startDate ? `${fmtDate(item.startDate)} – ` : ''}{fmtDate(item.date)}{past && !item.done && !item.fixed ? ' · Terlewat' : ''}
-                          </p>
-                          {item.members?.length > 0 && (
-                            <div className="flex items-center gap-1 mt-0.5 flex-wrap">
-                              {item.members.slice(0, 5).map(mm => (
-                                <span key={mm.user?.id || mm.userId} className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{mm.user?.name}</span>
-                              ))}
-                              {item.members.length > 5 && <span className="text-xs text-gray-400">+{item.members.length - 5}</span>}
-                            </div>
-                          )}
-                          {item.note && <p className="text-xs text-gray-400 mt-0.5 truncate">{item.note}</p>}
-                        </div>
-                        {!item.fixed && canManage && (
-                          <div className="flex gap-1 shrink-0">
-                            <button onClick={() => toggleDone(item)}
-                              className={`text-xs px-2 py-0.5 rounded-lg border transition-colors ${item.done ? 'border-gray-200 text-gray-400 hover:border-red-200 hover:text-red-500' : 'border-green-200 text-green-600 hover:bg-green-50'}`}>
-                              {item.done ? 'Batal' : '✓ Done'}
-                            </button>
-                            <button onClick={() => openEdit(item)} className="text-xs px-2 py-0.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">Edit</button>
-                            <button aria-label="Hapus" onClick={() => handleDelete(item)} className="text-xs px-2 py-0.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">✕</button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Minutes of Meeting */}
-      <div className="card">
-        <div className="px-4 py-3 flex items-center justify-between">
-          <div>
-            <p className="text-sm font-semibold text-gray-800">Minutes of Meeting (MoM)</p>
-            <p className="text-xs text-gray-400">Catatan rapat klien maupun internal</p>
-          </div>
-          {canWriteMom && !showMomForm && (
-            <button onClick={() => setShowMomForm(true)} className="btn-primary text-xs px-3 py-1.5">+ Tambah MoM</button>
-          )}
-        </div>
-
-        {/* MoM Form (tambah baru / edit MoM lama) */}
-        {showMomForm && (
-          <div id="mom-form" className="border-t border-gray-100 p-4 space-y-3 bg-gray-50">
-            {editingNote && <p className="text-sm font-semibold text-brand-700">Edit MoM: {editingNote.title}</p>}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="label">Tanggal Meeting</label>
-                <input aria-label="Tanggal Meeting" type="date" className="input" value={momForm.date} onChange={e => setMomForm(f => ({ ...f, date: e.target.value }))} />
-              </div>
-              <div>
-                <label className="label">Tipe</label>
-                <select aria-label="Tipe" className="select" value={momForm.type} onChange={e => setMomForm(f => ({ ...f, type: e.target.value }))}>
-                  <option value="CLIENT">Meeting Klien</option>
-                  <option value="INTERNAL">Brainstorming Internal</option>
-                </select>
-              </div>
-              <div>
-                <label className="label">Judul / Agenda Utama</label>
-                <input aria-label="Judul / Agenda Utama" className="input" placeholder="cth: Kick-off Meeting" value={momForm.title} onChange={e => setMomForm(f => ({ ...f, title: e.target.value }))} />
-              </div>
-            </div>
-            <div>
-              <label className="label">Catatan / Hasil Diskusi</label>
-              <textarea aria-label="Catatan / Hasil Diskusi" className="input min-h-[80px] resize-none" placeholder="Tulis poin-poin pembahasan..." value={momForm.notes} onChange={e => setMomForm(f => ({ ...f, notes: e.target.value }))} />
-            </div>
-
-            {/* Tag orang — tanpa harus membuat action item */}
-            <div>
-              <label className="label">Tag orang <span className="font-normal text-gray-500">(opsional, mereka dapat notifikasi & ringkasan MoM, tanpa perlu action item)</span></label>
-              <div className="flex flex-wrap gap-1.5">
-                {projectPeople.map(u => {
-                  const on = momForm.attendees.includes(u.id)
-                  return (
-                    <button key={u.id} type="button" onClick={() => toggleTag(u.id)} aria-pressed={on}
-                      className={`text-xs px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-brand-300'}`}>
-                      {on ? '✓ ' : '@'}{u.name}
-                    </button>
-                  )
-                })}
-                {momForm.attendees.filter(id => !projectPeople.some(u => u.id === id)).map(id => (
-                  <button key={id} type="button" onClick={() => toggleTag(id)}
-                    className="text-xs px-2.5 py-1.5 rounded-full border bg-brand-600 border-brand-600 text-white">✓ {nameById[id] || 'Anggota'} ✕</button>
-                ))}
-                <select className="select text-xs w-auto" value="" onChange={e => { if (e.target.value) toggleTag(e.target.value) }}>
-                  <option value="">+ Tag orang lain…</option>
-                  {(team || []).filter(u => !projectPeople.some(p => p.id === u.id) && !momForm.attendees.includes(u.id)).map(u => (
-                    <option key={u.id} value={u.id}>{u.name}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              {editingNote?.actionItems?.length > 0 && (
-                <div className="mb-2">
-                  <p className="label">Action item yang sudah ada (tidak berubah)</p>
-                  <ul className="space-y-0.5">
-                    {editingNote.actionItems.map(a => (
-                      <li key={a.id} className="text-xs text-gray-600">• {a.description}{a.assignee ? ` · ${a.assignee.name}` : ''}</li>
-                    ))}
-                  </ul>
+          <TimelineSnake
+            items={allItems}
+            renderDot={item => {
+              const past = isPast(item.date)
+              const isToday = isoDate(item.date) === isoDate(new Date())
+              return (
+                <div className={`w-5 h-5 rounded-full flex items-center justify-center ${item.done ? 'bg-green-500' : past ? 'bg-red-400' : colorOf(item.color).bg} ${item === nextItem ? 'ring-4 ring-brand-200' : ''}`}>
+                  {item.done && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7"/></svg>}
+                  {!item.done && isToday && <span className="w-2 h-2 bg-white rounded-full" />}
                 </div>
-              )}
-              <div className="flex items-center justify-between mb-2">
-                <label className="label mb-0">{editingNote ? 'Action item baru' : 'Action Items'}</label>
-                <button onClick={() => setMomForm(f => ({ ...f, actionItems: [...f.actionItems, { ...EMPTY_ACTION }] }))} className="text-xs text-brand-600 hover:underline">+ Tambah</button>
-              </div>
-              {momForm.actionItems.map((item, idx) => (
-                <div key={idx} className="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-2 items-start">
-                  <div className="sm:col-span-2">
-                    <input className="input text-sm" placeholder="Deskripsi action item..." value={item.description}
-                      onChange={e => setMomForm(f => ({ ...f, actionItems: f.actionItems.map((a, i) => i === idx ? { ...a, description: e.target.value } : a) }))} />
+              )
+            }}
+            renderBody={item => {
+              const past = isPast(item.date)
+              const isToday = isoDate(item.date) === isoDate(new Date())
+              const isNext = item === nextItem
+              return (
+                <>
+                  <p className={`text-sm font-semibold break-words ${item.done ? 'line-through text-gray-400' : 'text-gray-900'}`}>{item.title}</p>
+                  <p className={`text-xs mt-0.5 ${past && !item.done ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
+                    {item.startDate ? `${fmtDate(item.startDate)} – ` : ''}{fmtDate(item.date)}{past && !item.done && !item.fixed ? ' · Terlewat' : ''}
+                  </p>
+                  <div className="flex justify-center gap-1 mt-1 flex-wrap">
+                    {item.fixed && <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 font-medium">Key Date</span>}
+                    {isToday && <span className="text-xs px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">Hari Ini</span>}
+                    {isNext && !isToday && <span className="text-xs px-1.5 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">Berikutnya</span>}
                   </div>
-                  <div>
-                    <select className="select text-sm" value={item.assigneeId}
-                      onChange={e => setMomForm(f => ({ ...f, actionItems: f.actionItems.map((a, i) => i === idx ? { ...a, assigneeId: e.target.value } : a) }))}>
-                      <option value="">Pilih PIC...</option>
-                      {(team || []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                    </select>
-                  </div>
-                  <div className="flex gap-1">
-                    <input type="date" className="input text-sm flex-1" value={item.dueDate}
-                      onChange={e => setMomForm(f => ({ ...f, actionItems: f.actionItems.map((a, i) => i === idx ? { ...a, dueDate: e.target.value } : a) }))} />
-                    <button aria-label="Hapus" onClick={() => setMomForm(f => ({ ...f, actionItems: f.actionItems.filter((_, i) => i !== idx) }))} className="text-gray-300 hover:text-red-400 text-sm px-1">✕</button>
-                  </div>
-                </div>
-              ))}
-              {momForm.actionItems.length === 0 && <p className="text-xs text-gray-400">Belum ada action item.</p>}
-            </div>
-
-            <div className="flex gap-2">
-              <button onClick={saveMom} disabled={savingMom} className="btn-primary text-sm">{savingMom ? 'Menyimpan...' : editingNote ? 'Simpan Perubahan' : 'Simpan MoM'}</button>
-              <button onClick={closeMomForm} className="text-sm text-gray-400 hover:underline">Batal</button>
-            </div>
-          </div>
-        )}
-
-        {!momLoaded && <p className="text-sm text-gray-400 text-center py-6">Memuat...</p>}
-        {momLoaded && meetingNotes.length === 0 && !showMomForm && (
-          <p className="text-sm text-gray-400 text-center py-6">Belum ada catatan meeting</p>
-        )}
-        {meetingNotes.map(note => (
-          <div key={note.id} className="border-t border-gray-100">
-            <button
-              className="w-full px-4 py-3 text-left flex items-start gap-3 hover:bg-gray-50 transition-colors"
-              onClick={() => setExpandedNote(expandedNote === note.id ? null : note.id)}
-            >
-              <div className={`mt-0.5 w-2.5 h-2.5 rounded-full shrink-0 ${note.type === 'CLIENT' ? 'bg-sky-400' : 'bg-brand-400'}`} />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-medium text-gray-800">{note.title}</span>
-                  <span className={`text-xs px-1.5 py-0.5 rounded-full ${note.type === 'CLIENT' ? 'bg-sky-50 text-sky-600' : 'bg-brand-50 text-brand-600'}`}>
-                    {note.type === 'CLIENT' ? 'Klien' : 'Internal'}
-                  </span>
-                  {note.actionItems?.length > 0 && (
-                    <span className="text-xs text-gray-400">{note.actionItems.length} action item</span>
-                  )}
-                  {taggedOf(note).length > 0 && (
-                    <span className="text-xs text-brand-600">@ {taggedOf(note).length} orang di-tag</span>
-                  )}
-                </div>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  {fmtDate(note.date)} · oleh {note.createdBy?.name}
-                </p>
-              </div>
-              <span className="text-gray-300 text-xs">{expandedNote === note.id ? '▲' : '▼'}</span>
-            </button>
-
-            {expandedNote === note.id && (
-              <div className="px-4 pb-4 space-y-3">
-                {taggedOf(note).length > 0 && (
-                  <p className="text-xs text-gray-600"><span className="font-medium text-gray-500">Di-tag:</span> {taggedOf(note).map(id => `@${nameById[id] || 'Anggota'}`).join(', ')}</p>
-                )}
-                {note.notes && (
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-500 mb-1 font-medium">Catatan Diskusi</p>
-                    <p className="text-sm text-gray-700 whitespace-pre-wrap">{note.notes}</p>
-                  </div>
-                )}
-                {note.actionItems?.length > 0 && (
-                  <div>
-                    <p className="text-xs text-gray-500 font-medium mb-2">Action Items</p>
-                    <div className="space-y-1.5">
-                      {note.actionItems.map(item => (
-                        <div key={item.id} className="flex items-center gap-2 text-sm">
-                          <span className={`w-2 h-2 rounded-full shrink-0 ${item.task ? 'bg-green-400' : 'bg-gray-200'}`} />
-                          <span className={`flex-1 ${item.task?.status === 'DONE' ? 'line-through text-gray-400' : 'text-gray-700'}`}>{item.description}</span>
-                          {item.assignee && <span className="text-xs text-gray-400 shrink-0">{item.assignee.name}</span>}
-                          {item.dueDate && <span className="text-xs text-gray-400 shrink-0">{fmtDate(item.dueDate)}</span>}
-                          {!item.taskId && canManage && (
-                            <button onClick={() => convertToTask(note.id, item.id)} className="text-xs text-brand-600 hover:underline shrink-0 whitespace-nowrap">→ Buat Task</button>
-                          )}
-                          {item.taskId && <span className="text-xs text-green-600 shrink-0">✓ Task dibuat</span>}
-                        </div>
+                  {item.members?.length > 0 && (
+                    <div className="flex justify-center gap-1 mt-1 flex-wrap">
+                      {item.members.slice(0, 5).map(mm => (
+                        <span key={mm.user?.id || mm.userId} className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-1.5 py-0.5 rounded-full">{mm.user?.name}</span>
                       ))}
+                      {item.members.length > 5 && <span className="text-xs text-gray-400">+{item.members.length - 5}</span>}
                     </div>
-                  </div>
-                )}
-                {canWriteMom && (
-                  <div className="flex gap-4">
-                    <button onClick={() => startEditMom(note)} className="text-xs text-brand-600 hover:underline">Edit / tambah tag</button>
-                    <button onClick={() => deleteMom(note.id)} className="text-xs text-red-600 hover:underline">Hapus catatan ini</button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        ))}
+                  )}
+                  {item.note && <p className="text-xs text-gray-400 mt-0.5 line-clamp-2 break-words" title={item.note}>{item.note}</p>}
+                  {!item.fixed && canManage && (
+                    <div className="flex justify-center gap-1 mt-1.5 flex-wrap">
+                      <button onClick={() => toggleDone(item)}
+                        className={`text-xs px-2 py-0.5 rounded-lg border transition-colors ${item.done ? 'border-gray-200 text-gray-400 hover:border-red-200 hover:text-red-500' : 'border-green-200 text-green-600 hover:bg-green-50'}`}>
+                        {item.done ? 'Batal' : '✓ Done'}
+                      </button>
+                      <button onClick={() => openEdit(item)} className="text-xs px-2 py-0.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">Edit</button>
+                      <button aria-label="Hapus" onClick={() => handleDelete(item)} className="text-xs px-2 py-0.5 rounded-lg border border-red-100 text-red-600 hover:bg-red-50">✕</button>
+                    </div>
+                  )}
+                </>
+              )
+            }}
+          />
+        )}
       </div>
+
+      <MomSection project={project} session={session} team={team} canManage={canManage} onProjectUpdated={onProjectUpdated} />
     </div>
   )
 }
