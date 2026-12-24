@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import DialogKeyboard from '@/components/DialogKeyboard'
 import { isQuotationPreviewUser } from '@/lib/quotationPreview'
+import { canRecordQuotation } from '@/lib/quotationAccess'
 
 const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID')
 
@@ -29,7 +30,7 @@ function calcTotals(q) {
   return { base, agencyFeeAmt, ppn, grand: base + agencyFeeAmt + ppn }
 }
 
-export default function QuotationProjectTab({ project, session, onProjectUpdated }) {
+export default function QuotationProjectTab({ project, session, onProjectUpdated, hideInvoiceLink }) {
   const [quotations, setQuotations] = useState([])
   const [loading, setLoading]       = useState(true)
   const [syncing, setSyncing]       = useState(false)
@@ -42,8 +43,6 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
   const canManage = ['OWNER', 'DIRECTOR', 'PROJECT_MANAGER', 'PRODUCER'].includes(session?.user?.role)
   const canApprove = ['OWNER', 'DIRECTOR'].includes(session?.user?.role)
   // Sama dengan hak akses halaman /quotation/from-file
-  const canRecordQuotation = ['OWNER', 'FINANCE', 'FINANCE_STAFF'].includes(session?.user?.role)
-    || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')
   // Penawaran sudah ada di HRD: quotation di aplikasi hanya dibutuhkan Finance untuk invoice
   const quotedInHrd = !!project.hrdLink?.offerValue
 
@@ -156,7 +155,7 @@ export default function QuotationProjectTab({ project, session, onProjectUpdated
   return (
     <div className="space-y-4">
 
-      {quotedInHrd && canRecordQuotation && !loading && (
+      {quotedInHrd && !hideInvoiceLink && canRecordQuotation(session?.user) && !loading && (
         <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs">
           <span className="text-gray-500">Quotation untuk invoice:</span>
           <Link href={`/quotation/from-file?projectId=${project.id}`} className="font-semibold text-brand-700 hover:underline">

@@ -25,6 +25,8 @@ import { useKomentarTarget, useScrollToComment } from '@/hooks/useKomentarTarget
 import { isQuotationPreviewUser } from '@/lib/quotationPreview'
 import { INPUT_VIA_HRD } from '@/lib/hrdInput'
 import HrdQuotationInfo from '@/components/HrdQuotationInfo'
+import HrdFinanceSummary from '@/components/HrdFinanceSummary'
+import { canRecordQuotation } from '@/lib/quotationAccess'
 
 export default function ProjectDetailPage() {
   const { data: session, status } = useSession()
@@ -466,9 +468,9 @@ export default function ProjectDetailPage() {
         )}
 
         {/* Finance: quotation dibuat PM di Excel → catat dari PDF-nya */}
-        {project && !(project.quotations || []).some(q => q.status === 'WON') &&
+        {project && !(project.quotations || []).some(q => q.status === 'WON') && !(quotedInHrd && activeTab === 'finance') &&
          ['PREPARATION','EVENT_DAY','POST_PRODUCTION','REPORTING','INVOICING','DONE'].includes(project.status) &&
-         (['OWNER','FINANCE','FINANCE_STAFF'].includes(session?.user?.role) || (session?.user?.role === 'DIRECTOR' && session?.user?.divisi === 'FINANCE_HRGA')) && (
+         canRecordQuotation(session?.user) && (
           <div className="rounded-xl border border-brand-200 bg-brand-50 p-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-brand-900 flex-[1_1_16rem] min-w-0">
               Project ini belum punya quotation <strong>WON</strong> di aplikasi, jadi invoice belum bisa dibuat dari sini.
@@ -701,7 +703,21 @@ export default function ProjectDetailPage() {
         )}
 
         {/* TAB: Finance (Quotation + Profitabilitas) */}
-        {activeTab === 'finance' && (
+        {activeTab === 'finance' && (project.hrdLink?.offerValue ? (
+          <div className="space-y-5">
+            <HrdFinanceSummary
+              project={project}
+              canEdit={isManager || ['OWNER','FINANCE','DIRECTOR'].includes(session?.user?.role)}
+              showUsage={isManager}
+              canRecordQuotation={canRecordQuotation(session?.user)}
+              fetchProject={fetchProject}
+            />
+            {/* Quotation aplikasi yang sudah terhubung (kosong = tidak tampil) */}
+            <QuotationProjectTab project={project} session={session} onProjectUpdated={fetchProject} hideInvoiceLink />
+            {/* Data budget lama di PM tetap bisa dilihat */}
+            {isManager && <ProjectProfitabilityTab project={project} detailOnly />}
+          </div>
+        ) : (
           <div className="space-y-4">
             <CatatNilaiFinalCard
               project={project}
@@ -724,7 +740,7 @@ export default function ProjectDetailPage() {
               <ProjectProfitabilityTab project={project} />
             )}
           </div>
-        )}
+        ))}
 
         {/* TAB: Team */}
         {activeTab === 'team' && (
