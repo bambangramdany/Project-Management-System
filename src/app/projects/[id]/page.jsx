@@ -30,6 +30,7 @@ import HrdWaitingCard from '@/components/HrdWaitingCard'
 import HrdQuotationInfo from '@/components/HrdQuotationInfo'
 import HrdFinanceSummary from '@/components/HrdFinanceSummary'
 import BriefAttachments from '@/components/BriefAttachments'
+import ProjectMissingInfo from '@/components/ProjectMissingInfo'
 import { canRecordQuotation } from '@/lib/quotationAccess'
 
 export default function ProjectDetailPage() {
@@ -67,6 +68,8 @@ export default function ProjectDetailPage() {
   const [linkedPersonalTasks, setLinkedPersonalTasks] = useState([])
   const [confirmRemoveMemberId, setConfirmRemoveMemberId] = useState(null)
   const [projectDates, setProjectDates] = useState([])
+  // Naik setiap lampiran brief berubah, supaya kotak "belum lengkap" memuat ulang
+  const [briefFilesVersion, setBriefFilesVersion] = useState(0)
 
   // Dibuka dari notifikasi komentar: tab Tasks, diskusi task terbuka, digulir ke komentarnya
   const komentarTarget = useKomentarTarget()
@@ -445,7 +448,7 @@ export default function ProjectDetailPage() {
         )}
 
         {/* Reminder: project lama tanpa quotation sama sekali */}
-        {!isNewProject && project && !(project.quotations?.length > 0) && !project.quotationFileUrl && !quotedInHrd && !waitingHrd &&
+        {!isNewProject && activeTab !== 'ringkasan' && project && !(project.quotations?.length > 0) && !project.quotationFileUrl && !quotedInHrd && !waitingHrd &&
          ['ACTIVE','PITCHING','HOLD','WAITING_PITCH_RESULT','PREPARATION'].includes(project.status) &&
          ['OWNER','DIRECTOR','PROJECT_MANAGER','PRODUCER'].includes(session?.user?.role) && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 flex flex-wrap items-start justify-between gap-3">
@@ -720,6 +723,16 @@ export default function ProjectDetailPage() {
         {/* TAB: Ringkasan (Info + Aktivitas) */}
         {activeTab === 'ringkasan' && (
           <div className="space-y-4">
+            <ProjectMissingInfo
+              project={project}
+              refreshKey={briefFilesVersion}
+              showQuotation={canSeeProjectFinance(session?.user)}
+              canEdit={isManager}
+              canEditTeam={isManager || creativeCoord}
+              onOpenTab={tab => { setActiveTab(tab); window.scrollTo({ top: 0 }) }}
+              onOpenBrief={() => document.getElementById('brief-klien')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            />
+
             <div className="card p-5 space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 <InfoRow label="Client" value={project.client?.name} />
@@ -751,7 +764,8 @@ export default function ProjectDetailPage() {
               <EvaluationNote project={project} setProject={setProject} isManager={isManager} />
             </div>
 
-            <ClientBriefSection project={project} setProject={setProject} isManager={isManager} fetchProject={fetchProject} />
+            <ClientBriefSection project={project} setProject={setProject} isManager={isManager} fetchProject={fetchProject}
+              onFilesChange={() => setBriefFilesVersion(v => v + 1)} />
 
             <ActivitySection projectId={id} />
           </div>
@@ -917,7 +931,7 @@ function ActivitySection({ projectId }) {
   )
 }
 
-function ClientBriefSection({ project, isManager, fetchProject }) {
+function ClientBriefSection({ project, isManager, fetchProject, onFilesChange }) {
   const [rows, setRows] = useState(project.briefItems?.length ? project.briefItems.map(b => ({ question: b.question, answer: b.answer || '' })) : [])
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -958,7 +972,7 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
   }
 
   return (
-    <div className="card p-5 space-y-3">
+    <div id="brief-klien" className="card p-5 space-y-3 scroll-mt-20">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
           <p className="text-sm font-bold text-gray-900">Brief Klien</p>
@@ -1027,7 +1041,7 @@ function ClientBriefSection({ project, isManager, fetchProject }) {
         </div>
       )}
 
-      <BriefAttachments projectId={project.id} canEdit={isManager} />
+      <BriefAttachments projectId={project.id} canEdit={isManager} onChange={onFilesChange} />
     </div>
   )
 }

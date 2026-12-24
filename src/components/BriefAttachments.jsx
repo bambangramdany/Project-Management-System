@@ -27,7 +27,7 @@ async function uploadOne(base, file) {
   return postJson(base, { action: 'confirm', path: sign.path, ...meta })
 }
 
-export default function BriefAttachments({ projectId, canEdit }) {
+export default function BriefAttachments({ projectId, canEdit, onChange }) {
   const base = `/api/projects/${projectId}/brief/files`
   const [files, setFiles] = useState(null) // null = belum termuat
   const [loadError, setLoadError] = useState('')
@@ -49,7 +49,7 @@ export default function BriefAttachments({ projectId, canEdit }) {
     })
     for (let i = 0; i < ok.length; i++) {
       setProgress(`Mengupload ${i + 1} dari ${ok.length}...`)
-      try { setFiles(await uploadOne(base, ok[i])) }
+      try { setFiles(await uploadOne(base, ok[i])); onChange?.() }
       catch (err) { failed.push(err.message) }
     }
     setProgress('')
@@ -58,7 +58,7 @@ export default function BriefAttachments({ projectId, canEdit }) {
 
   async function remove(fileId) {
     setConfirmId(null)
-    try { setFiles(await callApi(`${base}/${fileId}`, { method: 'DELETE' })) }
+    try { setFiles(await callApi(`${base}/${fileId}`, { method: 'DELETE' })); onChange?.() }
     catch (err) { alert(err.message) }
   }
 
