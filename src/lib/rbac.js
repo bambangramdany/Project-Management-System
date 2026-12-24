@@ -63,6 +63,11 @@ export function canManageWaGroup(user) {
   return user.id === WA_GROUP_ADMIN_ID || WA_GROUP_ADMIN_EMAILS.includes(user.email?.toLowerCase())
 }
 
+// Yang hanya bisa mengatur WA (tanpa Setup Akun dan Audit Log) melihat menu ini sebagai "Notifikasi WA".
+export function isWaOnlySettings(user) {
+  return canManageWaGroup(user) && user.role !== 'OWNER' && !isFinanceDirector(user)
+}
+
 // Penilaian Tim: Owner, Direktur Finance & HRGA, dan tim Finance/HR melihat semua divisi.
 // Pengguna lain hanya melihat divisinya sendiri.
 export function seesAllDivisi(user) {

@@ -6,7 +6,7 @@ import Navbar from '@/components/Navbar'
 import AdminUsersPanel from '@/components/AdminUsersPanel'
 import AuditLogPanel from '@/components/AuditLogPanel'
 import WaGroupPanel from '@/components/WaGroupPanel'
-import { isFinanceDirector, canManageWaGroup } from '@/lib/rbac'
+import { isFinanceDirector, canManageWaGroup, isWaOnlySettings } from '@/lib/rbac'
 
 export default function SettingsPage() {
   const { data: session, status } = useSession()
@@ -15,6 +15,7 @@ export default function SettingsPage() {
   const isOwner = session?.user.role === 'OWNER'
   const canSeeAudit = isOwner || isFinanceDirector(session?.user)
   const canSeeWa = canManageWaGroup(session?.user)
+  const waOnly = isWaOnlySettings(session?.user)
   const canSeeSettings = isOwner || canSeeAudit || canSeeWa
 
   const [tab, setTab] = useState(null)
@@ -43,11 +44,11 @@ export default function SettingsPage() {
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 space-y-4">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Pengaturan</h1>
-          <p className="text-sm text-gray-500">Kelola akun tim dan riwayat aktivitas sistem{canSeeWa && ', serta grup WA pengingat'}</p>
+          <h1 className="text-xl font-bold text-gray-900">{waOnly ? 'Notifikasi WA' : 'Pengaturan'}</h1>
+          <p className="text-sm text-gray-500">{waOnly ? 'Pesan WhatsApp yang dikirim aplikasi ke grup dan WA pribadi' : `Kelola akun tim dan riwayat aktivitas sistem${canSeeWa ? ', serta notifikasi WA' : ''}`}</p>
         </div>
 
-        <div className="flex gap-2 border-b border-gray-200">
+        {!waOnly && <div className="flex gap-2 border-b border-gray-200">
           {isOwner && (
             <button
               onClick={() => setTab('akun')}
@@ -69,10 +70,10 @@ export default function SettingsPage() {
               onClick={() => setTab('wa')}
               className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${tab === 'wa' ? 'border-brand text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
             >
-              Grup WA
+              Notifikasi WA
             </button>
           )}
-        </div>
+        </div>}
 
         {tab === 'akun' && isOwner && <AdminUsersPanel />}
         {tab === 'audit' && canSeeAudit && <AuditLogPanel />}

@@ -1,17 +1,18 @@
-// Daftar semua pesan WhatsApp yang dikirim aplikasi lewat Fonnte, untuk ditampilkan di Pengaturan › Grup WA.
+// Daftar semua pesan WhatsApp yang dikirim aplikasi lewat Fonnte, untuk ditampilkan di halaman Notifikasi WA.
 // Hanya keterangan: jadwal sebenarnya di vercel.json, isi dan penerima di file masing-masing pesan.
 // Bila menambah, mengubah, atau menghapus kiriman WA, perbarui juga daftar ini.
 // `types` = kolom type di WaLog, dipakai untuk mencari kapan pesan terakhir terkirim.
+// `edit` = kunci di EDITABLE_MESSAGES (lib/waConfig.js) bila teksnya bisa diubah.
 
 export const WA_CATALOG = [
   {
     key: 'group', label: 'Ke grup WA', note: 'Otomatis, ke grup terpilih di atas.',
     items: [
-      { name: 'Morning Briefing', when: 'Hari kerja, 08.00', to: 'Grup', about: 'Ajakan isi to-do list lalu masuk briefing. Kalimatnya bergilir per hari dan pekan.', types: ['WA_GROUP_DAILY_MORNING'] },
-      { name: 'Status Mangkir', when: 'Hari kerja, 13.00', to: 'Grup', about: 'Nama yang status briefing-nya masih Mangkir. Tidak dikirim bila tidak ada.', types: ['WA_GROUP_BRIEFING_MANGKIR'] },
-      { name: 'Update progres', when: 'Hari kerja, 17.00', to: 'Grup', about: 'Ajakan update progres di halaman Tugas. Kalimatnya bergilir per hari dan pekan.', types: ['WA_GROUP_DAILY_EVENING'] },
-      { name: 'Laporan malam semua divisi', when: 'Hari kerja, 21.00', to: 'Grup', about: 'Yang belum laporan sore, yang cuti, dan angka pekerjaan per tim.', types: ['WA_GROUP_EVENING_SUMMARY'] },
-      { name: 'Pengingat Penilaian Diri dan KPI', when: 'Sebulan sekali, 09.00, 5 hari sebelum batas pengisian', to: 'Grup', about: 'Batas pengisian dan akibat bila terlambat.', types: ['WA_GROUP_KPI_REMINDER'] },
+      { name: 'Morning Briefing', when: 'Hari kerja, 08.00', to: 'Grup', about: 'Ajakan isi to-do list lalu masuk briefing. Kalimatnya bergilir per hari dan pekan.', types: ['WA_GROUP_DAILY_MORNING'], edit: 'morning' },
+      { name: 'Status Mangkir', when: 'Hari kerja, 13.00', to: 'Grup', about: 'Nama yang status briefing-nya masih Mangkir. Tidak dikirim bila tidak ada.', types: ['WA_GROUP_BRIEFING_MANGKIR'], edit: 'mangkir' },
+      { name: 'Update progres', when: 'Hari kerja, 17.00', to: 'Grup', about: 'Ajakan update progres di halaman Tugas. Kalimatnya bergilir per hari dan pekan.', types: ['WA_GROUP_DAILY_EVENING'], edit: 'evening' },
+      { name: 'Laporan malam semua divisi', when: 'Hari kerja, 21.00', to: 'Grup', about: 'Yang belum laporan sore, yang cuti, dan angka pekerjaan per tim.', types: ['WA_GROUP_EVENING_SUMMARY'], edit: 'eveningSummary' },
+      { name: 'Pengingat Penilaian Diri dan KPI', when: 'Sebulan sekali, 09.00, 5 hari sebelum batas pengisian', to: 'Grup', about: 'Batas pengisian dan akibat bila terlambat.', types: ['WA_GROUP_KPI_REMINDER'], edit: 'kpi' },
     ],
   },
   {

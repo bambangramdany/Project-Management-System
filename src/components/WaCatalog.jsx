@@ -1,9 +1,10 @@
 'use client'
+import WaMessageEditor from '@/components/WaMessageEditor'
 
 const fmtLast = iso => new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 
-// Daftar semua pesan WA lewat Fonnte (isi dari lib/waCatalog.js). Hanya untuk dilihat.
-export default function WaCatalog({ sections, logOk }) {
+// Daftar semua pesan WA lewat Fonnte (isi dari lib/waCatalog.js). Pesan grup bisa diubah teksnya atau dimatikan.
+export default function WaCatalog({ sections, logOk, messages, post, onConfig }) {
   return (
     <div className="card p-4 sm:p-5 space-y-2">
       <div>
@@ -25,6 +26,7 @@ export default function WaCatalog({ sections, logOk }) {
                   <p className="text-gray-700">{m.when}</p>
                   <p className="text-gray-600">Ke: {m.to}</p>
                   <p className="text-gray-600">Isi: {m.about}</p>
+                  {messages[m.edit] && <WaMessageEditor id={m.edit} message={messages[m.edit]} post={post} onConfig={onConfig} />}
                   {logOk && <p className="text-xs text-gray-500">{m.lastSent ? `Terakhir terkirim ${fmtLast(m.lastSent)}` : 'Belum ada catatan terkirim'}</p>}
                 </li>
               ))}

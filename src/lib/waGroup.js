@@ -88,9 +88,10 @@ export function dailyGroupBody(slot, ymd) {
   return list[week % list.length]
 }
 
-export function dailyGroupMessage(slot, ymd) {
+/** `text`: isi pengganti dari halaman Notifikasi WA; kosong = kalimat bawaan yang bergilir. */
+export function dailyGroupMessage(slot, ymd, text = '') {
   const t = DAILY_GROUP_TEXT[slot]
-  return `*${t.title}*\n\n${dailyGroupBody(slot, ymd)}\n\n${t.linkLabel}:\n${APP_URL}${t.link}`
+  return `*${t.title}*\n\n${text || dailyGroupBody(slot, ymd)}\n\n${t.linkLabel}:\n${APP_URL}${t.link}`
 }
 
 export async function getDailyGroup() {

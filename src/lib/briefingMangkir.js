@@ -2,16 +2,15 @@ import { prisma } from '@/lib/prisma'
 import { buildBriefingRekap, isDireksi, todayWIB } from '@/lib/briefing'
 import { isWorkDay } from '@/lib/holidays'
 import { sendToDailyGroup } from '@/lib/waGroup'
-import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
+import { getMessageConfig } from '@/lib/waConfig'
 import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Pengingat grup WA 13.00: nama yang statusnya masih Mangkir di Rekap Briefing hari ini, supaya
 // yang sebenarnya sedang event/shooting minta HRD mengubah statusnya sebelum batas laporan sore.
 
-const HRD_CONTACT = 'Bima (HRD)'
 const DIV_LABEL = { EVENT: 'Event', CREATIVE: 'Creative', PH: 'PH', FINANCE_HRGA: 'Finance & HRGA', MARKETING: 'Marketing' }
 
-export function mangkirMessage(people) {
+export function mangkirMessage(people, { opening, closing }) {
   const byDiv = new Map()
   for (const p of people) {
     const label = DIV_LABEL[p.divisi] || 'Lainnya'
@@ -21,10 +20,10 @@ export function mangkirMessage(people) {
   const lists = [...byDiv].map(([label, names]) => `*${label}*\n${names.map(n => `- ${n}`).join('\n')}`)
   return [
     `*Status briefing hari ini masih Mangkir (${people.length} orang)*`,
+    opening,
     ...lists,
-    `Jika ada data yang belum benar, misalnya kamu sedang event, shooting, sakit, atau izin, silakan hubungi ${HRD_CONTACT} hari ini supaya statusnya diperbaiki.`,
-    `Selama status belum Event atau Shooting, batas laporan sore tetap ${EVENING_DEADLINE_HOUR_WIB}.00 WIB.`,
-  ].join('\n\n')
+    closing,
+  ].filter(Boolean).join('\n\n')
 }
 
 /** Direksi tidak didaftar (tidak wajib briefing). Hari tanpa briefing di app tidak punya rekap, jadi dilewati. */
@@ -36,7 +35,9 @@ export async function runMangkirReminder({ dryRun = false } = {}) {
   if (!days.length) return { date, skipped: 'tidak ada briefing hari ini' }
   const people = days[0].tidakHadir.filter(r => !r.excuse && !isDireksi(r))
   if (!people.length) return { date, skipped: 'tidak ada yang Mangkir' }
-  const message = mangkirMessage(people)
+  const config = await getMessageConfig('mangkir')
+  if (!config.enabled) return { date, skipped: 'dimatikan di Notifikasi WA' }
+  const message = mangkirMessage(people, config)
   if (dryRun) return { date, dryRun: true, count: people.length, message }
 
   // Sekali per hari walau cron terpanggil dua kali; bila gagal kirim, boleh dicoba lagi

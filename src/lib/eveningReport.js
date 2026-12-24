@@ -11,6 +11,7 @@
 import { prisma } from '@/lib/prisma'
 import { paced, waText } from '@/lib/notify'
 import { sendToDailyGroup } from '@/lib/waGroup'
+import { getMessageConfig } from '@/lib/waConfig'
 import {
   BLOCKED_LABEL, EVENT_GROUPS, EVENT_TEAMS, DIVISION_DIGESTS, EXCLUDED_ROLES, HIDDEN_EMAILS,
   ZERO_NOTE, IDLE_CHECK_NOTE, AWAY_TAG, listByPerson, activeUsers, groupByRole, groupByName, waBold, ymdWIB, sendInOrder,
@@ -250,7 +251,7 @@ function statsText(everyone, items) {
  * Ringkasan untuk grup WA: semua divisi dalam satu pesan. `missing`: yang belum laporan sore
  * di semua divisi (null = datanya tidak ada). `away`: yang cuti/ganti hari, nama saja. Akun sistem dan yang tidak wajib lapor tidak didaftar.
  */
-export function buildGroupEveningSummary({ teams, missing, away = [], hhmm }) {
+export function buildGroupEveningSummary({ teams, missing, away = [], hhmm, opening, closing }) {
   const title = 'Laporan malam semua divisi'
   const people = missing?.filter(p => !isBriefingExempt(p) && !HIDDEN_EMAILS.includes(p.email))
   const awayNames = away.filter(p => !HIDDEN_EMAILS.includes(p.email)).map(p => p.name).sort((a, b) => a.localeCompare(b))
@@ -260,10 +261,11 @@ export function buildGroupEveningSummary({ teams, missing, away = [], hhmm }) {
   return {
     title, waTitle: waBold(title), link: '/workload',
     message: [
+      opening,
       people && (people.length ? formatMissingSection('evening', people, hhmm, { showDivision: true }) : '✅ *Semua yang wajib lapor sudah laporan sore.*'),
       awayNames.length && `🌴 *${ABSENCE_LABEL}:* ${awayNames.join(', ')}`,
       `Update hari ini per divisi:\n\n${perDivision.join('\n\n')}`,
-      'Rincian per orang dikirim ke WA pribadi atasan tim.',
+      closing,
     ].filter(Boolean).join('\n\n'),
   }
 }
@@ -278,11 +280,13 @@ async function sendSummaryToGroup(summary) {
   }
 }
 
-/** Ringkasan grup dengan data saat ini, untuk kirim manual dari Pengaturan. `send` false = teksnya saja. */
-export async function groupSummaryNow({ send = false } = {}) {
+/** Ringkasan grup dengan data saat ini, untuk kirim manual dan pratinjau. `send` false = teksnya saja. `config`: teks yang belum disimpan. */
+export async function groupSummaryNow({ send = false, config } = {}) {
   const today = todayWIBStr()
-  const [teams, { people, away }] = await Promise.all([loadEveningTeams(today), missingBySuperior('evening', today)])
-  const summary = buildGroupEveningSummary({ teams, missing: people, away, hhmm: hhmmWIB() })
+  const [teams, { people, away }, { opening, closing }] = await Promise.all([
+    loadEveningTeams(today), missingBySuperior('evening', today), config || getMessageConfig('eveningSummary'),
+  ])
+  const summary = buildGroupEveningSummary({ teams, missing: people, away, hhmm: hhmmWIB(), opening, closing })
   return send ? sendSummaryToGroup(summary) : { text: waText(summary) }
 }
 
@@ -293,10 +297,18 @@ export async function sendEveningReports(todayWIB, { decorate = m => m, missing 
   messages = messages.map(m => (m.groupSummary ? decorate(m) : m))
 
   // Ringkasan semua divisi ke grup WA. Pesan pembuka tim Event isinya sudah tercakup di sana, jadi
-  // tidak dikirim lagi ke WA pribadi, kecuali grup belum dipilih atau gagal kirim. Rincian tetap WA pribadi.
+  // tidak dikirim lagi ke WA pribadi, kecuali grup belum dipilih, dimatikan, atau gagal kirim. Rincian tetap WA pribadi.
   let group = { skipped: 'tidak ada ringkasan' }
   if (teams.length) {
-    group = await sendSummaryToGroup(buildGroupEveningSummary({ teams, missing, away, hhmm: hhmmWIB() }))
+    try {
+      const { enabled, opening, closing } = await getMessageConfig('eveningSummary')
+      group = enabled
+        ? await sendSummaryToGroup(buildGroupEveningSummary({ teams, missing, away, hhmm: hhmmWIB(), opening, closing }))
+        : { skipped: 'dimatikan di Notifikasi WA' }
+    } catch (e) {
+      console.error('[evening-report] pengaturan grup WA gagal dibaca', e)
+      group = { ok: false, detail: String(e?.message || e) }
+    }
     if (group.ok) messages = messages.map(m => (m.groupSummary ? { ...m, whatsapp: false } : m))
   }
 

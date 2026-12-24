@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60 // pengiriman WA ditunggu satu per satu
 import { NextResponse } from 'next/server'
+import { runCustomReminders } from '@/lib/waConfig'
 import { sendEveningReports } from '@/lib/eveningReport'
 import { startWaPacing } from '@/lib/notify'
 import { missingBySuperior, createRecapMerger, hhmmWIB } from '@/lib/checkinRecap'
@@ -16,6 +17,7 @@ export async function GET(req) {
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  await runCustomReminders('21.00', req) // pengingat sendiri dari halaman Notifikasi WA
   const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000)
   const dayOfWeek = nowWIB.getUTCDay()
   const todayDate = nowWIB.toISOString().slice(0, 10)
