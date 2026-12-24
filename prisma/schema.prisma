@@ -838,6 +838,18 @@ model Vendor {
   @@index([qualityTier])
 }
 
+// Vendor yang terlibat di project (tab Vendor). Tabelnya dibuat lib/projectVendor.js
+model ProjectVendor {
+  id        String   @id @default(cuid())
+  projectId String
+  vendorId  String
+  addedById String
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, vendorId])
+  @@index([vendorId])
+}
+
 model VendorRating {
   id          String    @id @default(cuid())
   vendorId    String
