@@ -245,6 +245,29 @@ model HrdHoliday {
   syncedAt DateTime @default(now())
 }
 
+// Cermin data dari aplikasi HRD (lib/hrdProjects.js). Tabel dibuat otomatis di sana.
+model HrdProject {
+  id              String  @id
+  quotationNumber String
+  clientName      String
+  projectName     String
+  parentId        String?
+  isActive        Boolean @default(true)
+  dealStatus      String?
+  offerValue      Float?
+  hppValue        Float?
+  locked          Boolean @default(false)
+  used            Float   @default(0)
+  approved        Float   @default(0)
+  paid            Float   @default(0)
+}
+
+model HrdOpex {
+  month String @id // YYYY-MM (WIB)
+  used  Float  @default(0)
+  paid  Float  @default(0)
+}
+
 model BriefingAttendance {
   id         String    @id @default(cuid())
   userId     String
