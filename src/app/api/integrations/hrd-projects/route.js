@@ -7,7 +7,7 @@ import { replaceHrdProjects, pmProjectsForHrd } from '@/lib/hrdProjects'
  * Penerima data project & budget dari aplikasi HRD (lihat lib/hrdProjects.js).
  * Header `x-hrd-secret` harus sama dengan env HRD_SYNC_SECRET.
  *
- * POST { fromYear, projects: [...], opex: [{ month: 'YYYY-MM', used, paid }] }
+ * POST { fromYear, projects: [...], opex: [{ month: 'YYYY-MM', used, paid, approved }], costs: [{ projectId, month, amount }] }
  * Balasannya memuat pmProjects: project tahap brief di PM, untuk dibuatkan nomor quotation di HRD.
  * Isinya SEMUA data sejak fromYear, jadi aman dikirim berulang. Daftar kosong sah
  * (awal tahun belum ada project) dan mengosongkan cermin.
@@ -21,6 +21,7 @@ const digest = s => crypto.createHash('sha256').update(s).digest()
 
 function invalid(body) {
   const { projects, opex } = body || {}
+  if (body?.costs !== undefined && !Array.isArray(body.costs)) return 'costs wajib berupa daftar'
   if (!Array.isArray(projects) || projects.length > MAX_PROJECTS) return 'projects wajib berupa daftar'
   if (!Array.isArray(opex) || opex.length > MAX_PROJECTS) return 'opex wajib berupa daftar'
   const ids = new Set()
@@ -38,6 +39,14 @@ function invalid(body) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(o?.month || '') || months.has(o.month)) return 'month wajib YYYY-MM dan unik'
     months.add(o.month)
     if (![o.used, o.paid].every(isAmount)) return 'opex used, paid wajib angka'
+  }
+  const costKeys = new Set()
+  for (const c of body.costs ?? []) {
+    const key = `${c?.projectId}|${c?.month}`
+    if (!isText(c?.projectId) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(c.month || '') || !isAmount(c.amount) || costKeys.has(key)) {
+      return 'costs wajib { projectId, month, amount } yang unik'
+    }
+    costKeys.add(key)
   }
   return null
 }

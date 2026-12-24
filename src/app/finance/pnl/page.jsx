@@ -129,10 +129,10 @@ export default function PnLPage() {
         ) : (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              <SummaryCard label="Total Revenue" value={fmtRp(totals.revenue)}
-                sub={`Terkumpul: ${fmtRp(totals.revenueCollected)}`} colorKey="blue" />
+              <SummaryCard label="Revenue (tanpa PPN)" value={fmtRp(totals.revenue)}
+                sub={`Dengan PPN: ${fmtRp(totals.revenueIncl)} · Terkumpul: ${fmtRp(totals.revenueCollected)}`} colorKey="blue" />
               <SummaryCard label="HPP (Biaya Project)" value={fmtRp(totals.hpp)}
-                sub={`PR: ${fmtRp(totals.hppPR)} · Langsung: ${fmtRp(totals.hppDirect)}`} colorKey="orange" />
+                sub={[totals.hppHrd ? `HRD: ${fmtRp(totals.hppHrd)}` : null, totals.hppPR || totals.hppDirect ? `PR: ${fmtRp(totals.hppPR)} · Langsung: ${fmtRp(totals.hppDirect)}` : null].filter(Boolean).join(' · ') || 'Belum ada biaya'} colorKey="orange" />
               <SummaryCard label="Gross Profit" value={fmtRp(totals.grossProfit)}
                 sub={`Margin: ${pctStr(totals.grossMarginPct)}`}
                 colorKey={totals.grossProfit >= 0 ? 'emerald' : 'red'} />
@@ -148,11 +148,12 @@ export default function PnLPage() {
                 <h3 className="text-sm font-semibold text-gray-700">Rincian Per Bulan</h3>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm min-w-[820px]">
+                <table className="w-full text-sm min-w-[920px]">
                   <thead>
                     <tr className="text-left text-xs text-gray-500 border-b bg-gray-50">
                       <th className="px-4 py-2.5">Bulan</th>
                       <th className="px-4 py-2.5 text-right">Revenue</th>
+                      <th className="px-4 py-2.5 text-right text-gray-400">Dengan PPN</th>
                       <th className="px-4 py-2.5 text-right text-gray-400">Terkumpul</th>
                       <th className="px-4 py-2.5 text-right">HPP</th>
                       <th className="px-4 py-2.5 text-right">Gross Profit</th>
@@ -165,7 +166,7 @@ export default function PnLPage() {
                   <tbody>
                     {rows.length === 0 && (
                       <tr>
-                        <td colSpan={9} className="px-4 py-10 text-center text-gray-400 text-sm">
+                        <td colSpan={10} className="px-4 py-10 text-center text-gray-400 text-sm">
                           Tidak ada data untuk periode ini
                         </td>
                       </tr>
@@ -176,6 +177,7 @@ export default function PnLPage() {
                         <tr key={r.period} className="border-b hover:bg-gray-50">
                           <td className="px-4 py-2.5 font-medium text-gray-700">{MONTH_LABEL[mo - 1]} {yr}</td>
                           <td className="px-4 py-2.5 text-right text-gray-800">{fmtRp(r.revenue)}</td>
+                          <td className="px-4 py-2.5 text-right text-gray-400 text-xs">{fmtRp(r.revenueIncl)}</td>
                           <td className="px-4 py-2.5 text-right text-gray-400 text-xs">{fmtRp(r.revenueCollected)}</td>
                           <td className="px-4 py-2.5 text-right text-orange-600">{fmtRp(r.hpp)}</td>
                           <td className={`px-4 py-2.5 text-right font-medium ${r.grossProfit < 0 ? 'text-red-600' : 'text-emerald-600'}`}>
@@ -196,6 +198,7 @@ export default function PnLPage() {
                       <tr className="bg-gray-50 text-sm border-t-2 border-gray-200 font-semibold">
                         <td className="px-4 py-2.5 text-gray-700">TOTAL</td>
                         <td className="px-4 py-2.5 text-right text-gray-800">{fmtRp(totals.revenue)}</td>
+                        <td className="px-4 py-2.5 text-right text-gray-400 text-xs">{fmtRp(totals.revenueIncl)}</td>
                         <td className="px-4 py-2.5 text-right text-gray-400 text-xs">{fmtRp(totals.revenueCollected)}</td>
                         <td className="px-4 py-2.5 text-right text-orange-600">{fmtRp(totals.hpp)}</td>
                         <td className={`px-4 py-2.5 text-right ${totals.grossProfit < 0 ? 'text-red-600' : 'text-emerald-600'}`}>
@@ -232,10 +235,10 @@ export default function PnLPage() {
 
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-700 space-y-1">
               <p className="font-semibold">Catatan Metodologi</p>
-              <p>• <strong>Revenue</strong>: Nilai Receivable (invoice/piutang) yang dibuat dalam periode ini, terlepas dari status pembayaran.</p>
-              <p>• <strong>Terkumpul</strong>: Bagian revenue yang sudah berstatus PAID (cash basis).</p>
-              <p>• <strong>HPP</strong>: Payment Request yang sudah dibayarkan (PAID, berdasarkan tanggal bayar) + Direct Expense project dalam periode.</p>
-              <p>• <strong>Opex</strong>: Entri biaya operasional (sewa, gaji overhead, utilitas, dll) dari halaman Opex.</p>
+              <p>• <strong>Revenue</strong>: nilai invoice yang terbit dalam periode ini, sebelum PPN. Invoice yang diketik manual dianggap sudah termasuk PPN 11%.</p>
+              <p>• <strong>Terkumpul</strong>: bagian revenue (sebelum PPN) yang sudah berstatus PAID.</p>
+              <p>• <strong>HPP</strong>: mulai 2027 dari pengajuan budget, CC, dan reimburse yang disetujui di HRD (menurut tanggal pengajuan). Sebelumnya dari Payment Request PAID + Direct Expense.</p>
+              <p>• <strong>Opex</strong>: gaji dari data gaji PM, ditambah Opex yang disetujui di HRD (mulai 2027) atau halaman Opex (sebelumnya).</p>
               <p>• <strong>Gross Profit</strong> = Revenue − HPP &nbsp;|&nbsp; <strong>Net Profit</strong> = Gross Profit − Opex</p>
             </div>
           </>

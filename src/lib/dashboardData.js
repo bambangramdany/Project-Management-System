@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { WON_STATUSES } from '@/lib/constants'
+import { getHrdFigures, HRD_FROM_MONTH } from '@/lib/hrdFigures'
+import { salaryByPeriod } from '@/lib/salaryOpex'
 
 // Shared data-fetching helpers used by both the individual API routes
 // (/api/cashflow/position, /api/cashflow/summary, /api/debts/summary,
@@ -152,8 +154,9 @@ export async function getFinanceOverview(fromParam, toParam) {
     cursor.setMonth(cursor.getMonth() + 1)
   }
 
-  // All 5 queries are independent — run in parallel
-  const [allProjects, opexEntries, unpaidReceivables, assets, activeDebts] = await Promise.all([
+  const hrd = await getHrdFigures()
+  // All queries are independent — run in parallel
+  const [allProjects, opexEntries, unpaidReceivables, assets, activeDebts, hrdOpex, salaries] = await Promise.all([
     prisma.project.findMany({
       where: { projectValue: { not: null } },
       select: {
@@ -163,14 +166,19 @@ export async function getFinanceOverview(fromParam, toParam) {
         directExpenses: { select: { amount: true } },
       },
     }),
-    prisma.opexEntry.findMany({ where: { period: { in: periods } }, select: { amount: true } }),
+    prisma.opexEntry.findMany({ where: { period: { in: periods.filter(p => p < HRD_FROM_MONTH) } }, select: { amount: true } }),
     prisma.receivable.findMany({ where: { status: 'UNPAID' }, select: { amount: true } }),
     prisma.asset.findMany({ select: { currentValue: true } }),
     prisma.debt.findMany({
       where: { status: 'ACTIVE' },
       include: { payments: { where: { status: 'PENDING' } } },
     }),
+    prisma.hrdOpex.findMany({ where: { month: { in: periods.filter(p => p >= HRD_FROM_MONTH) } } }),
+    salaryByPeriod(periods),
   ])
+
+  // HPP dari HRD bila sudah diisi, selain itu forecast di PM
+  const forecastOf = p => hrd.get(p.id)?.hpp || p.budgetItems.reduce((s, b) => s + (b.quotedAmount || 0), 0)
 
   const inRange = (p) => {
     const d = p.startDate || p.briefDate
@@ -186,25 +194,26 @@ export async function getFinanceOverview(fromParam, toParam) {
   const totalOmset = wonProjects.reduce((sum, p) => sum + (p.projectValue || 0), 0)
 
   const ekspektasiProfit = wonProjects.reduce((sum, p) => {
-    const forecastCost = p.budgetItems.reduce((s, b) => s + (b.quotedAmount || 0), 0)
-    return sum + (p.projectValue || 0) - forecastCost
+    return sum + (p.projectValue || 0) - forecastOf(p)
   }, 0)
 
   const aktualCostTotal = wonProjects.reduce((sum, p) => {
+    if (hrd.has(p.id)) return sum + hrd.get(p.id).actual
     const budgetActual = p.budgetItems.reduce((s, b) => s + (b.actualAmount ?? b.quotedAmount ?? 0), 0)
     const directTotal = p.directExpenses.reduce((s, e) => s + e.amount, 0)
     return sum + budgetActual + directTotal
   }, 0)
 
   const totalOpex = opexEntries.reduce((sum, e) => sum + e.amount, 0)
+    + hrdOpex.reduce((sum, o) => sum + o.approved, 0)
+    + Object.values(salaries).reduce((sum, v) => sum + v, 0)
   const aktualNettProfit = (totalOmset - aktualCostTotal) - totalOpex
 
   const piutang = unpaidReceivables.reduce((sum, r) => sum + r.amount, 0)
 
   const pitchGagalValue = loseProjects.reduce((sum, p) => sum + (p.projectValue || 0), 0)
   const pitchGagalLostProfit = loseProjects.reduce((sum, p) => {
-    const forecastCost = p.budgetItems.reduce((s, b) => s + (b.quotedAmount || 0), 0)
-    return sum + (p.projectValue || 0) - forecastCost
+    return sum + (p.projectValue || 0) - forecastOf(p)
   }, 0)
 
   const totalNilaiAset = assets.reduce((sum, a) => sum + a.currentValue, 0)

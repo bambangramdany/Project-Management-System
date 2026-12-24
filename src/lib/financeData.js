@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { WON_STATUSES } from '@/lib/constants'
 import { isFinanceDirector } from '@/lib/rbac'
+import { getHrdFigures } from '@/lib/hrdFigures'
 
 // Shared data-fetching helpers used by both the individual Finance API routes
 // (/api/finance/cashflow, /api/finance/margin-report, /api/finance/profitability,
@@ -51,6 +52,8 @@ export async function getCashflowForecast(user) {
 
 // Margin summary across won/active projects, grouped by division.
 export async function getMarginReport(user) {
+  const hrd = await getHrdFigures()
+  const spentInHrd = [...hrd].filter(([, f]) => f.actual > 0).map(([id]) => id)
   // Sertakan CANCELED jika punya pengeluaran aktual (directExpenses)
   // Catatan: { pitchResult: { not: 'LOSE' } } di Prisma/PostgreSQL tidak include NULL,
   // jadi project tanpa pitching (pitchResult=null) harus ditambahkan eksplisit
@@ -59,6 +62,7 @@ export async function getMarginReport(user) {
       { status: { in: WON_STATUSES }, projectValue: { not: null }, pitchResult: null },
       { status: { in: WON_STATUSES }, projectValue: { not: null }, pitchResult: { not: 'LOSE' } },
       { status: 'CANCELED', directExpenses: { some: {} }, projectValue: { not: null } },
+      { status: 'CANCELED', id: { in: spentInHrd }, projectValue: { not: null } },
     ],
   }
   // Semua DIRECTOR (David/Guna/Fakhril/Anung) bisa lihat semua divisi
@@ -81,12 +85,13 @@ export async function getMarginReport(user) {
     const titipanTotal = titipan.reduce((sum, b) => sum + (b.quotedAmount || 0), 0)
     // Revenue riil = project value - dana titipan klien
     const revenueRiil = (p.projectValue || 0) - titipanTotal
-    const forecastCost = murni.reduce((sum, b) => sum + (b.quotedAmount || 0), 0)
+    const h = hrd.get(p.id)
+    const forecastCost = h?.hpp || murni.reduce((sum, b) => sum + (b.quotedAmount || 0), 0)
 
     // Actual cost: budget items actualAmount + direct expenses
     const budgetActual = murni.reduce((s, b) => s + (b.actualAmount ?? 0), 0)
     const directTotal = p.directExpenses.reduce((s, e) => s + e.amount, 0)
-    const actualCost = budgetActual + directTotal
+    const actualCost = h ? h.actual : budgetActual + directTotal
     return {
       id: p.id, name: p.name, clientName: p.client?.name || null, division: p.division, status: p.status,
       projectValue: p.projectValue,
@@ -94,7 +99,7 @@ export async function getMarginReport(user) {
       titipanTotal,
       forecastCost,
       actualCost,
-      directExpenseTotal: directTotal,
+      directExpenseTotal: h ? 0 : directTotal,
       marginForecast: revenueRiil - forecastCost,
       marginActual: revenueRiil - actualCost,
     }
@@ -119,12 +124,15 @@ export async function getMarginReport(user) {
 
 // Profitability analysis grouped by client and by category.
 export async function getProfitability() {
+  const hrd = await getHrdFigures()
+  const spentInHrd = [...hrd].filter(([, f]) => f.actual > 0).map(([id]) => id)
   // Sertakan CANCELED jika punya pengeluaran aktual (directExpenses)
   const where = {
     OR: [
       { status: { in: WON_STATUSES }, projectValue: { not: null }, pitchResult: null },
       { status: { in: WON_STATUSES }, projectValue: { not: null }, pitchResult: { not: 'LOSE' } },
       { status: 'CANCELED', directExpenses: { some: {} }, projectValue: { not: null } },
+      { status: 'CANCELED', id: { in: spentInHrd }, projectValue: { not: null } },
     ],
   }
 
@@ -167,10 +175,11 @@ export async function getProfitability() {
     // 3. Direct expenses (petty cash, reimburse, import)
     const directTotal = p.directExpenses.reduce((s, e) => s + e.amount, 0)
 
-    const actualCost = paidPRTotal + manualActualTotal + directTotal
+    const h = hrd.get(p.id)
+    const actualCost = h ? h.actual : paidPRTotal + manualActualTotal + directTotal
 
     // Forecast cost (from budget quotedAmount, for forecast margin)
-    const forecastCost = murni.reduce((s, b) => s + (b.quotedAmount || 0), 0)
+    const forecastCost = h?.hpp || murni.reduce((s, b) => s + (b.quotedAmount || 0), 0)
 
     const margin = revenueRiil - actualCost
     const marginPct = revenueRiil ? (margin / revenueRiil) * 100 : 0
@@ -178,11 +187,11 @@ export async function getProfitability() {
     const forecastMarginPct = revenueRiil ? (forecastMargin / revenueRiil) * 100 : 0
 
     // Cost breakdown by source (for insight)
-    const costByCategory = {}
-    for (const pr of p.payments) {
+    const costByCategory = h?.actual ? { HRD: h.actual } : {}
+    for (const pr of h ? [] : p.payments) {
       costByCategory[pr.category] = (costByCategory[pr.category] || 0) + pr.amount
     }
-    for (const de of p.directExpenses) {
+    for (const de of h ? [] : p.directExpenses) {
       costByCategory[de.category] = (costByCategory[de.category] || 0) + de.amount
     }
 
@@ -198,9 +207,9 @@ export async function getProfitability() {
       forecastCost,
       actualCost,
       // Sources breakdown
-      paidPRTotal,
-      manualActualTotal,
-      directTotal,
+      paidPRTotal: h ? 0 : paidPRTotal,
+      manualActualTotal: h ? 0 : manualActualTotal,
+      directTotal: h ? 0 : directTotal,
       costByCategory,
       margin,
       marginPct,

@@ -1443,8 +1443,11 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
           <input className="input text-lg font-bold" placeholder="Contoh: 150.000.000"
             value={formatRpInput(nilai)}
             onChange={e => setNilai(e.target.value.replace(/\D/g, ''))}
+            readOnly={!!project.hrd?.value}
             autoFocus />
-          <p className="text-xs text-gray-400 mt-1">Angka final setelah deal dengan klien. Ini yang jadi acuan invoice dan laporan keuangan.</p>
+          <p className="text-xs text-gray-400 mt-1">{project.hrd?.value
+            ? 'Diisi otomatis dari penawaran di HRD (sebelum PPN). Ubah di sana.'
+            : 'Angka final setelah deal dengan klien. Ini yang jadi acuan invoice dan laporan keuangan.'}</p>
         </div>
         <div>
           <label className="label">Estimasi Total Budget Belanja (Rp)</label>
@@ -1558,7 +1561,7 @@ function CatatNilaiFinalCard({ project, canEdit, canView = false, fetchProject }
                     Estimasi Budget: <span className="font-semibold text-gray-700">Rp {Math.round(project.estimasiBudget).toLocaleString('id-ID')}</span>
                   </p>
                   {(() => {
-                    const margin = project.projectValue - project.estimasiBudget
+                    const margin = project.projectValue - (project.hrd?.hpp || project.estimasiBudget)
                     const pct = Math.round((margin / project.projectValue) * 100)
                     return (
                       <p className="text-xs">
@@ -1692,6 +1695,7 @@ function QuotationInvoiceInfoSection({ project, isManager, canFinance, fetchProj
             <div>
               <label className="label">Nilai Project (Rp)</label>
               <input aria-label="Nilai Project (Rp)" type="number" className="input" value={form.projectValue}
+                readOnly={!!project.hrd?.value} title={project.hrd?.value ? 'Diisi dari penawaran di HRD' : undefined}
                 onChange={e => setForm(f => ({ ...f, projectValue: e.target.value }))}
                 placeholder="0" />
             </div>

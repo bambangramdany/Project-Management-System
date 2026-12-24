@@ -3,6 +3,8 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { isFinanceDirector } from '@/lib/rbac'
 import { NextResponse } from 'next/server'
+import { getHrdFigures, HRD_FROM_MONTH } from '@/lib/hrdFigures'
+import { salaryByPeriod } from '@/lib/salaryOpex'
 
 const ALLOWED_ROLES = ['OWNER', 'FINANCE', 'DIRECTOR']
 const WON_STATUSES = ['DONE', 'REPORTING', 'INVOICING', 'PREPARATION', 'EVENT_DAY']
@@ -23,6 +25,13 @@ export async function GET(req) {
 
   const rangeStart = new Date(year, 0, 1)
   const rangeEnd = new Date(year + 1, 0, 1)
+
+  const hrd = await getHrdFigures()
+  const periods = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`)
+  const [hrdOpex, salaries] = await Promise.all([
+    prisma.hrdOpex.findMany({ where: { month: { in: periods.filter(p => p >= HRD_FROM_MONTH) } } }),
+    salaryByPeriod(periods),
+  ])
 
   // Fetch all projects in the year + their budget items
   const [projects, targets, opexEntries] = await Promise.all([
@@ -51,9 +60,7 @@ export async function GET(req) {
     prisma.opexEntry.findMany({
       where: {
         period: {
-          in: Array.from({ length: 12 }, (_, i) =>
-            `${year}-${String(i + 1).padStart(2, '0')}`
-          ),
+          in: periods.filter(p => p < HRD_FROM_MONTH),
         },
       },
       select: { period: true, amount: true },
@@ -69,6 +76,8 @@ export async function GET(req) {
   // Opex per month
   const opexByMonth = {}
   for (const e of opexEntries) opexByMonth[e.period] = (opexByMonth[e.period] || 0) + e.amount
+  for (const o of hrdOpex) opexByMonth[o.month] = (opexByMonth[o.month] || 0) + o.approved
+  for (const [period, v] of Object.entries(salaries)) opexByMonth[period] = (opexByMonth[period] || 0) + v
 
   // Revenue & profit per month per division
   const revenueByMonth = {}
@@ -86,8 +95,9 @@ export async function GET(req) {
 
     const div = p.division === 'PH' ? 'PH' : 'EO'
     const val = p.projectValue || 0
-    const quotedCost = p.budgetItems.reduce((s, b) => s + (b.quotedAmount || 0), 0)
-    const aktualCost = p.budgetItems.reduce((s, b) => s + (b.actualAmount ?? b.quotedAmount ?? 0), 0)
+    const h = hrd.get(p.id)
+    const quotedCost = h?.hpp || p.budgetItems.reduce((s, b) => s + (b.quotedAmount || 0), 0)
+    const aktualCost = h ? h.actual : p.budgetItems.reduce((s, b) => s + (b.actualAmount ?? b.quotedAmount ?? 0), 0)
 
     if (!revenueByMonth[mk]) revenueByMonth[mk] = { EO: 0, PH: 0 }
     revenueByMonth[mk][div] += val

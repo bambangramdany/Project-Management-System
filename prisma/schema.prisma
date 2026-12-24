@@ -267,6 +267,16 @@ model HrdOpex {
   month String @id // YYYY-MM (WIB)
   used  Float  @default(0)
   paid  Float  @default(0)
+  approved Float @default(0)
+}
+
+/// Biaya project yang disetujui di HRD, per bulan pengajuan (untuk P&L).
+model HrdProjectCost {
+  projectId String
+  month     String
+  amount    Float  @default(0)
+
+  @@id([projectId, month])
 }
 
 model BriefingAttendance {
