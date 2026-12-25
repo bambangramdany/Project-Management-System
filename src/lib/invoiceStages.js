@@ -20,6 +20,7 @@ import { getHrdFigures, billableValue } from '@/lib/hrdFigures'
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { ADDCOST_GO_LIVE, QUOTATION_BILLING_SELECT, withBillingState } from '@/lib/quotationBilling'
+import { isWorkDay } from '@/lib/holidays'
 import { projectLabel } from '@/lib/projectLabel'
 import { addedUsers } from '@/lib/teamDigest'
 import { PERSONAL_MESSAGES, resolvePersonal, waAllowed } from '@/lib/waPersonalDefs'
@@ -28,8 +29,9 @@ import { PERSONAL_MESSAGES, resolvePersonal, waAllowed } from '@/lib/waPersonalD
 export const WON_STATUSES = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
 // Project yang selesai dalam rentang ini dibuatkan tahap 1 (agar tidak membanjiri saat pertama aktif)
 export const WINDOW_DAYS = 30
-// Notifikasi H+1 untuk project yang selesai dalam rentang ini (cron hanya Senin–Jumat → akhir pekan
-// terkejar hari Senin). Project lama yang baru masuk tahap 1 tidak dinotifikasi.
+// Notifikasi H+1 untuk project yang selesai dalam rentang ini, atau sejak hari kerja sebelumnya bila
+// liburnya lebih panjang (tidak dikirim di akhir pekan dan hari libur, jadi terkejar di hari kerja
+// berikutnya). Project lama yang baru masuk tahap 1 tidak dinotifikasi.
 export const NOTIFY_DAYS = 3
 // Piutang tanpa project dalam rentang di atas ikut dilacak bila dicatat sejak fitur ini aktif
 export const GO_LIVE = '2026-12-16'
@@ -88,7 +90,8 @@ function stageDue(n, { end, today, r }) {
  */
 export function planInvoiceStages({ today, staff, projects, receivables, tasks, skipped = new Set(), startStage1 = true }) {
   const windowStart = addDays(today, -WINDOW_DAYS)
-  const notifyStart = addDays(today, -NOTIFY_DAYS)
+  let notifyStart = addDays(today, -NOTIFY_DAYS)
+  while (!isWorkDay(notifyStart) && notifyStart > windowStart) notifyStart = addDays(notifyStart, -1)
   const plan = { create: [], complete: new Set(), tag: [], notifyProjects: [] }
   const byMarker = new Map()
   for (const t of tasks) {

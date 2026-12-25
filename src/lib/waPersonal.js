@@ -206,10 +206,9 @@ async function claim(key, date) {
 }
 
 function skipReason(key, date) {
-  if (key === 'finance') return null
   if (key === 'kpi') return date === kpiReminderDate(date.slice(0, 7)) ? null : 'bukan tanggal pengingat'
   if ([0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) return 'akhir pekan'
-  return key !== 'projectDone' && holidayName(date) ? `libur: ${holidayName(date)}` : null
+  return holidayName(date) ? `libur: ${holidayName(date)}` : null
 }
 
 /** Pesan yang jamnya dipindah ke `slot`; yang memakai jam bawaan dikirim cron aslinya. */
