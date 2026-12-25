@@ -160,7 +160,7 @@ export function listByPerson(arr, nameOf, f, n = 8) {
  * Ringkasan untuk Direktur / Koordinator: angka per orang per kelompok + daftar perhatian.
  * Dipakai untuk tim Event (David) dan tim Creative (Fakhril).
  */
-export function formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel = 'Pekerjaan aktif per orang:', idleLabel = 'Belum ada pekerjaan aktif', idleNote = null, zeroNote = null, selfId = null, byPerson = false }) {
+export function formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel = 'Pekerjaan aktif per orang:', idleLabel = 'Belum ada pekerjaan aktif', idleNote = null, zeroNote = null, selfId = null, byPerson = false, hide = [] }) {
   const people = groups.flatMap(g => g.people)
   const perGroup = groups.map(g => `*${g.label}*\n` + g.people.map(p => {
     const s = personStats(items, p.id, todayWIB)
@@ -179,12 +179,13 @@ export function formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel 
   const busy = new Set(all.map(i => i.who))
   // `selfId`: penerima tidak diminta mengecek dirinya sendiri
   const idle = people.filter(p => !busy.has(p.id) && p.id !== selfId && !p.away).map(p => `- ${p.name}`)
+  const show = k => !hide.includes(k) // bagian yang dihilangkan di halaman Notifikasi WA
   return [
     `${countLabel}\n${perGroup}`,
-    overdue.length ? `⚠️ *Lewat deadline (${overdue.length}):*\n${list(overdue)}` : null,
-    dueToday.length ? `📅 *Deadline hari ini (${dueToday.length}):*\n${list(dueToday)}` : null,
-    blocked.length ? `⛔ *Tertahan (${blocked.length}):*\n${list(blocked, i => ` — ${BLOCKED_LABEL[i.last.status]}${i.last.note ? `: ${i.last.note}` : ''}`)}` : null,
-    idle.length ? `💤 *${idleLabel}:*\n${idle.join('\n')}${idleNote ? `\n${idleNote}` : ''}` : null,
+    show('overdue') && overdue.length ? `⚠️ *Lewat deadline (${overdue.length}):*\n${list(overdue)}` : null,
+    show('dueToday') && dueToday.length ? `📅 *Deadline hari ini (${dueToday.length}):*\n${list(dueToday)}` : null,
+    show('blocked') && blocked.length ? `⛔ *Tertahan (${blocked.length}):*\n${list(blocked, i => ` — ${BLOCKED_LABEL[i.last.status]}${i.last.note ? `: ${i.last.note}` : ''}`)}` : null,
+    show('idle') && idle.length ? `💤 *${idleLabel}:*\n${idle.join('\n')}${idleNote ? `\n${idleNote}` : ''}` : null,
   ].filter(Boolean).join('\n\n')
 }
 
@@ -258,16 +259,16 @@ export async function activeUsers(where) {
  *     PM juga mendapat "Beban kamu hari ini" di pesan pembuka.
  *   - Leader tim informal (Putra, Doddi): satu pesan seperti sebelumnya.
  */
-export function buildEventMessages({ directors, pms, members, items, todayWIB }) {
+export function buildEventMessages({ directors, pms, members, items, todayWIB, hide = [] }) {
   const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
   const out = []
   const groups = groupByRole(members, EVENT_GROUPS)
-  directors.forEach(d => buildEventMorningSplit({ groups, items, todayWIB, nameOf, selfId: d.id })
+  directors.forEach(d => buildEventMorningSplit({ groups, items, todayWIB, nameOf, selfId: d.id, hide })
     .forEach(m => out.push({ kind: 'director', userId: d.id, type: 'TEAM_DIGEST', ...m })))
 
   const executors = groupByRole(members, EVENT_GROUPS, { only: ['PO', 'Production', 'Magang'] }).flatMap(g => g.people)
   pms.forEach(pm => buildEventMorningSplit({
-    groups, items, todayWIB, nameOf, selfId: pm.id,
+    groups, items, todayWIB, nameOf, selfId: pm.id, hide,
     personal: formatPersonalSection({ me: pm, team: [pm, ...executors], items, todayWIB }),
   }).forEach(m => out.push({ kind: 'pm', userId: pm.id, type: 'TEAM_DIGEST', ...m })))
 
@@ -281,20 +282,24 @@ export function buildEventMessages({ directors, pms, members, items, todayWIB })
   return out
 }
 
-/** Direktur Event + PM Event + leader tim informal. */
-/** `decorate`: opsional, menyisipkan rekap check-in ke pesan pertama penerima (lihat checkinRecap). */
-export async function sendEventTeamDigests(todayWIB, { decorate = m => m } = {}) {
+/** Penerima tambahan dari halaman Notifikasi WA: yang masih aktif dan belum menjadi penerima. */
+export async function addedUsers(ids, current = []) {
+  const extra = ids.filter(id => !current.some(u => u.id === id))
+  return extra.length ? activeUsers({ id: { in: extra } }) : []
+}
+
+/** Pesan untuk Direktur Event + PM Event + leader tim informal. `group` = kelompok penerima di waPersonalDefs. */
+export async function eventTeamDigests(todayWIB, { add = [], hide = [] } = {}) {
   const [directors, pms, members] = await Promise.all([
     activeUsers({ role: 'DIRECTOR', divisi: 'EVENT' }),
     activeUsers({ role: 'PROJECT_MANAGER', divisi: 'EVENT' }),
     activeUsers({ divisi: 'EVENT', role: { notIn: EXCLUDED_ROLES } }),
   ])
-  if (!members.length) return { director: 0, pm: 0, leaders: 0 }
+  if (!members.length) return []
+  const extra = await addedUsers(add, [...directors, ...pms])
   const items = await loadOpenItems(members.map(m => m.id))
-  const messages = buildEventMessages({ directors, pms, members, items, todayWIB })
-  await sendInOrder(messages.map(({ kind, ...m }) => m), { decorate })
-  const n = k => new Set(messages.filter(m => m.kind === k).map(m => m.userId)).size
-  return { director: n('director'), pm: n('pm'), leaders: n('leader'), messages: messages.length, items: items.length }
+  return buildEventMessages({ directors: [...directors, ...extra], pms, members, items, todayWIB, hide })
+    .map(({ kind, ...m }) => ({ ...m, group: kind === 'leader' ? 'leaders' : 'event' }))
 }
 
 /**
@@ -315,13 +320,13 @@ export const DIVISION_DIGESTS = {
   },
 }
 
-export function buildDivisionDigest(key, { members, items, todayWIB }) {
+export function buildDivisionDigest(key, { members, items, todayWIB, hide = [] }) {
   const cfg = DIVISION_DIGESTS[key]
   const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
   const groups = groupByName(members, cfg.groups, { skip: cfg.skip })
   return {
     type: 'TEAM_DIGEST', title: cfg.title, waTitle: waBold(cfg.title), link: '/workload',
-    message: formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel: 'Tugas aktif per orang:', idleLabel: 'Belum ada tugas aktif' }),
+    message: formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel: 'Tugas aktif per orang:', idleLabel: 'Belum ada tugas aktif', hide }),
   }
 }
 
@@ -341,22 +346,21 @@ export function buildPeerMessages(key, { members, items, todayWIB }) {
   }))
 }
 
-export async function sendDivisionDigest(key, todayWIB, { decorate = m => m } = {}) {
+export async function divisionDigests(key, todayWIB, { add = [], hide = [] } = {}) {
   const cfg = DIVISION_DIGESTS[key]
   const [directors, all] = await Promise.all([
     activeUsers({ role: 'DIRECTOR', divisi: cfg.divisi }),
     activeUsers({ divisi: cfg.divisi, role: { notIn: EXCLUDED_ROLES } }),
   ])
   const members = all.filter(m => !cfg.skip.some(n => same(n, m.name)))
-  if (!directors.length || !members.length) return { sent: 0 }
+  const recipients = [...directors, ...await addedUsers(add, directors)]
+  if (!recipients.length || !members.length) return []
   const items = await loadOpenItems(members.map(m => m.id))
-  const msg = buildDivisionDigest(key, { members, items, todayWIB })
-  const peerMsgs = buildPeerMessages(key, { members, items, todayWIB })
-  await Promise.all([
-    ...directors.map(d => notifyUser(decorate({ userId: d.id, ...msg }))),
-    ...peerMsgs.map(m => notifyUser(m)),
-  ])
-  return { sent: directors.length, peers: peerMsgs.length, items: items.length }
+  const msg = buildDivisionDigest(key, { members, items, todayWIB, hide })
+  return [
+    ...recipients.map(d => ({ userId: d.id, ...msg, group: key })),
+    ...buildPeerMessages(key, { members, items, todayWIB }).map(m => ({ ...m, group: 'peers' })),
+  ]
 }
 
 export const ZERO_NOTE = 'tidak ada pekerjaan'
@@ -368,7 +372,7 @@ export const IDLE_CHECK_NOTE = 'Mohon dicek ke yang bersangkutan: belum update t
  * lalu 1 pesan per tim — tim tanpa pekerjaan tetap dikirim agar bisa dicek.
  *   `personal`: bagian "Beban kamu hari ini" (PM). `selfId`: penerima (tidak dicek dirinya).
  */
-export function buildEventMorningSplit({ groups, items, todayWIB, nameOf, topSection = null, personal = null, selfId = null }) {
+export function buildEventMorningSplit({ groups, items, todayWIB, nameOf, topSection = null, personal = null, selfId = null, hide = [] }) {
   const stats = g => g.people.reduce((a, p) => {
     const s = personStats(items, p.id, todayWIB)
     return { active: a.active + s.active, overdue: a.overdue + s.overdue, blocked: a.blocked + s.blocked }
@@ -386,7 +390,7 @@ export function buildEventMorningSplit({ groups, items, todayWIB, nameOf, topSec
   }
   const sections = groups.map(g => {
     const t = `Ringkasan pagi Event — ${g.label}`
-    const body = formatTeamSummary({ groups: [g], items, todayWIB, nameOf, zeroNote: ZERO_NOTE, idleNote: IDLE_CHECK_NOTE, selfId, byPerson: true })
+    const body = formatTeamSummary({ groups: [g], items, todayWIB, nameOf, zeroNote: ZERO_NOTE, idleNote: IDLE_CHECK_NOTE, selfId, byPerson: true, hide })
       .replace(/^Pekerjaan aktif per orang:\n\*[^*\n]+\*\n/, 'Pekerjaan aktif per orang:\n')
     return { title: t, waTitle: waBold(t), link: '/workload', message: body }
   })
@@ -395,12 +399,12 @@ export function buildEventMorningSplit({ groups, items, todayWIB, nameOf, topSec
 
 /**
  * Kirim beberapa pesan berurutan per penerima (urutan WA terjaga). Jeda antar-pesan diatur
- * antrean WA cron (startWaPacing di notify); `decorate` hanya menyisipkan rekap sekali.
+ * antrean WA cron (startWaPacing di notify).
  */
-export async function sendInOrder(messages, { decorate = m => m } = {}) {
+export async function sendInOrder(messages) {
   const byUser = new Map()
   for (const m of messages) { if (!byUser.has(m.userId)) byUser.set(m.userId, []); byUser.get(m.userId).push(m) }
   await Promise.all([...byUser.values()].map(async list => {
-    for (const m of list) await notifyUser(decorate(m))
+    for (const m of list) await notifyUser(m)
   }))
 }

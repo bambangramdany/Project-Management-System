@@ -1,5 +1,5 @@
 export const dynamic = 'force-dynamic'
-export const maxDuration = 30
+export const maxDuration = 60
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { NextResponse } from 'next/server'
@@ -9,7 +9,8 @@ import { getDailyGroup, setDailyGroup, clearDailyGroup, sendToDailyGroup, dailyG
 import { groupSummaryNow } from '@/lib/eveningReport'
 import { prisma } from '@/lib/prisma'
 import { catalogWithLastSent } from '@/lib/waCatalog'
-import { getWaConfigForUi, saveMessage, saveCustom, deleteCustom, parseMessageInput, parseCustomInput, resolveMessage, customMessage, WaConfigError } from '@/lib/waConfig'
+import { getWaConfigForUi, getPersonalConfigs, saveMessage, savePersonal, saveCustom, deleteCustom, parseMessageInput, parseCustomInput, resolveMessage, customMessage, WaConfigError } from '@/lib/waConfig'
+import { loadPeople, defaultRecipients, previewPersonal } from '@/lib/waPersonal'
 import { mangkirMessage } from '@/lib/briefingMangkir'
 import { kpiGroupMessage, kpiReminderDate } from '@/lib/kpiReminder'
 import { todayWIBStr } from '@/lib/holidays'
@@ -36,11 +37,21 @@ async function lastSentByType() {
   }
 }
 
+/** Pengaturan untuk halaman, ditambah penerima bawaan pesan pribadi dan daftar karyawan. */
+async function configForUi() {
+  const [config, configs, people] = await Promise.all([getWaConfigForUi(), getPersonalConfigs(), loadPeople()])
+  return {
+    ...config,
+    recipients: defaultRecipients(people, configs),
+    people: people.map(({ id, name, divisi, hasPhone }) => ({ id, name, divisi, hasPhone })),
+  }
+}
+
 // GET: grup yang sedang dipilih dan daftar semua pesan WA
 export async function GET() {
   const { error } = await waAdmin()
   if (error) return error
-  const [selected, logs, config] = await Promise.all([getDailyGroup(), lastSentByType(), getWaConfigForUi()])
+  const [selected, logs, config] = await Promise.all([getDailyGroup(), lastSentByType(), configForUi()])
   return NextResponse.json({ selected, catalog: catalogWithLastSent(logs || []), logOk: !!logs, config })
 }
 
@@ -60,7 +71,7 @@ const audit = (session, summary) =>
   logAudit({ userId: session.user.id, action: 'SETTING_UPDATE', entity: 'AppSetting', entityId: 'wa_group_config', summary: `${session.user.name} ${summary}` })
 
 // POST { action: 'list' | 'select' | 'clear' | 'test' | 'evening-preview' | 'evening-send'
-//   | 'message-preview' | 'message-save' (key, input) | 'custom-preview' | 'custom-save' (input) | 'custom-delete' (id) }
+//   | 'personal-preview' | 'personal-save' (key, input) | 'message-preview' | 'message-save' (key, input) | 'custom-preview' | 'custom-save' (input) | 'custom-delete' (id) }
 export async function POST(req) {
   const { session, error } = await waAdmin()
   if (error) return error
@@ -100,17 +111,23 @@ export async function POST(req) {
     if (body.action === 'message-save') {
       await saveMessage(body.key, body.input)
       await audit(session, `mengubah pesan grup WA "${body.key}"${body.input?.enabled === false ? ' (dimatikan)' : ''}`)
-      return NextResponse.json({ config: await getWaConfigForUi() })
+      return NextResponse.json({ config: await configForUi() })
+    }
+    if (body.action === 'personal-preview') return NextResponse.json(await previewPersonal(body.key, body.input, session.user.id))
+    if (body.action === 'personal-save') {
+      await savePersonal(body.key, body.input)
+      await audit(session, `mengubah pesan WA pribadi "${body.key}" (jam ${body.input.slot}${body.input.enabled === false ? ', dimatikan' : ''})`)
+      return NextResponse.json({ config: await configForUi() })
     }
     if (body.action === 'custom-save') {
       const saved = await saveCustom(body.input)
       await audit(session, `menyimpan pengingat grup WA "${saved.name}"`)
-      return NextResponse.json({ config: await getWaConfigForUi() })
+      return NextResponse.json({ config: await configForUi() })
     }
     if (body.action === 'custom-delete') {
       const removed = await deleteCustom(body.id)
       await audit(session, `menghapus pengingat grup WA "${removed.name}"`)
-      return NextResponse.json({ config: await getWaConfigForUi() })
+      return NextResponse.json({ config: await configForUi() })
     }
     return NextResponse.json({ error: 'Aksi tidak dikenal' }, { status: 400 })
   } catch (e) {

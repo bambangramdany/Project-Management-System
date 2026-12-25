@@ -7,7 +7,7 @@ import WaCustomReminders from '@/components/WaCustomReminders'
 export default function WaGroupPanel() {
   const [selected, setSelected] = useState(undefined)
   const [catalog, setCatalog] = useState(null) // { sections, logOk }
-  const [config, setConfig] = useState(null) // teks pesan grup dan pengingat sendiri
+  const [config, setConfig] = useState(null) // pesan grup, pesan pribadi, pengingat sendiri, dan daftar karyawan
   const [list, setList] = useState(null) // { ok, groups, reason, device }
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
@@ -165,7 +165,7 @@ export default function WaGroupPanel() {
 
       {config && <WaCustomReminders items={config.custom} post={post} onConfig={setConfig} />}
 
-      {catalog && <WaCatalog {...catalog} messages={config?.messages || {}} post={post} onConfig={setConfig} />}
+      {catalog && <WaCatalog {...catalog} config={config} post={post} onConfig={setConfig} />}
     </div>
   )
 }

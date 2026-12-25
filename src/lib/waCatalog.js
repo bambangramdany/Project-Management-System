@@ -2,6 +2,8 @@
 // Hanya keterangan: jadwal sebenarnya di vercel.json, isi dan penerima di file masing-masing pesan.
 // Bila menambah, mengubah, atau menghapus kiriman WA, perbarui juga daftar ini.
 // `types` = kolom type di WaLog, dipakai untuk mencari kapan pesan terakhir terkirim.
+// `personal` = kunci di PERSONAL_MESSAGES (lib/waPersonalDefs.js): jam, penerima, dan isinya bisa diubah.
+// {jam} di `when` diganti jam yang sedang dipakai.
 // `edit` = kunci di EDITABLE_MESSAGES (lib/waConfig.js) bila teksnya bisa diubah.
 
 export const WA_CATALOG = [
@@ -16,16 +18,16 @@ export const WA_CATALOG = [
     ],
   },
   {
-    key: 'personal', label: 'Ke WA pribadi, terjadwal', note: 'Otomatis, ke nomor di profil masing-masing.',
+    key: 'personal', label: 'Ke WA pribadi, terjadwal', note: 'Otomatis, ke nomor di profil masing-masing. Jam, penerima, dan isinya bisa diubah.',
     items: [
-      { name: 'Ringkasan pagi tim', when: 'Hari kerja, 08.11', to: 'Direktur Event, Creative, PH, dan Finance & HRGA, PM Event, leader tim Event, tim PH', about: 'Beban kerja tim. Untuk atasan, ditambah daftar yang belum check-in.', types: ['TEAM_DIGEST', 'TEAM_CAPACITY', 'CREATIVE_DIGEST'] },
-      { name: 'Rekap belum check-in', when: 'Hari kerja, 08.11', to: 'Atasan yang tidak menerima ringkasan pagi', about: 'Nama yang belum check-in pagi.', types: ['CHECKIN_MORNING_MISSING'] },
-      { name: 'Project selesai, siapkan report dan invoice', when: 'Hari kerja, 08.11, setelah project selesai', to: 'PIC project, Direktur divisi, Direktur Finance & HRGA', about: 'Daftar project yang baru selesai.', types: ['INVOICE_PROJECT_DONE'] },
-      { name: 'Data Finance project belum diisi', when: 'Hari kerja, 08.11', to: 'PIC, PM, Produser, dan Direksi di project itu', about: 'Project aktif lebih dari 3 hari tanpa nilai dan estimasi budget.', types: ['FINANCE_REMINDER'] },
-      { name: 'Pengingat Penilaian Diri dan KPI', when: 'Sebulan sekali, 09.00, atau saat tombol pengingat KPI ditekan', to: 'Yang penilaiannya belum lengkap', about: 'Penilaian apa saja yang belum diisi.', types: ['KPI_REMINDER'] },
-      { name: 'Pengingat laporan sore', when: 'Hari kerja, 20.00', to: 'Staf yang belum laporan sore', about: 'Rincian pekerjaannya hari itu dan batas jam 21.00.', types: ['CHECKIN_EVENING_REMINDER'] },
-      { name: 'Laporan malam tim', when: 'Hari kerja, 21.00', to: 'Direktur Event, Creative, PH, dan Finance & HRGA, PM Event, leader tim Event', about: 'Rincian pekerjaan per orang hari itu.', types: ['TEAM_EVENING_REPORT'] },
-      { name: 'Rekap belum laporan sore', when: 'Hari kerja, 21.00', to: 'Atasan yang tidak menerima laporan malam', about: 'Nama yang belum laporan sore.', types: ['CHECKIN_EVENING_MISSING'] },
+      { name: 'Ringkasan pagi tim', when: 'Hari kerja, {jam}', to: 'Direktur Event, Creative, PH, dan Finance & HRGA, PM Event, leader tim Event, tim PH', about: 'Beban kerja tim. Untuk atasan, ditambah daftar yang belum check-in.', types: ['TEAM_DIGEST', 'TEAM_CAPACITY', 'CREATIVE_DIGEST'], personal: 'digest' },
+      { name: 'Rekap belum check-in', when: 'Hari kerja, {jam}', to: 'Atasan yang tidak menerima ringkasan pagi', about: 'Nama yang belum check-in pagi.', types: ['CHECKIN_MORNING_MISSING'], personal: 'recapMorning' },
+      { name: 'Project selesai, siapkan report dan invoice', when: 'Hari kerja, {jam}, setelah project selesai', to: 'PIC project, Direktur divisi, Direktur Finance & HRGA', about: 'Daftar project yang baru selesai.', types: ['INVOICE_PROJECT_DONE'], personal: 'projectDone' },
+      { name: 'Data Finance project belum diisi', when: 'Hari kerja, {jam}', to: 'PIC, PM, Produser, dan Direksi di project itu', about: 'Project aktif lebih dari 3 hari tanpa nilai dan estimasi budget.', types: ['FINANCE_REMINDER'], personal: 'finance' },
+      { name: 'Pengingat Penilaian Diri dan KPI', when: 'Sebulan sekali, {jam}, atau saat tombol pengingat KPI ditekan', to: 'Yang penilaiannya belum lengkap', about: 'Penilaian apa saja yang belum diisi.', types: ['KPI_REMINDER'], personal: 'kpi' },
+      { name: 'Pengingat laporan sore', when: 'Hari kerja, {jam}', to: 'Staf yang belum laporan sore', about: 'Rincian pekerjaannya hari itu dan batas jam 21.00.', types: ['CHECKIN_EVENING_REMINDER'], personal: 'eveningReminder' },
+      { name: 'Laporan malam tim', when: 'Hari kerja, {jam}', to: 'Direktur Event, Creative, PH, dan Finance & HRGA, PM Event, leader tim Event', about: 'Rincian pekerjaan per orang hari itu.', types: ['TEAM_EVENING_REPORT'], personal: 'eveningReport' },
+      { name: 'Rekap belum laporan sore', when: 'Hari kerja, {jam}', to: 'Atasan yang tidak menerima laporan malam', about: 'Nama yang belum laporan sore.', types: ['CHECKIN_EVENING_MISSING'], personal: 'recapEvening' },
     ],
   },
   {
