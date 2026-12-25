@@ -5,6 +5,7 @@ import { canScoreKpi } from '@/lib/rbac'
 import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { KPI_BY_ROLE, DEADLINE_RULE_FROM, kpiDeadlineYmd } from '@/lib/constants'
 import { getMessageConfig } from '@/lib/waConfig'
+import { waAllowed } from '@/lib/waPersonalDefs'
 import { loadHrdCalendar } from '@/lib/hrdCalendar'
 
 // Pengingat Penilaian Diri & KPI bulanan: 5 hari sebelum batas pengisian (bila akhir pekan/tanggal
@@ -47,18 +48,21 @@ export function kpiGroupMessage(period, today, { opening, closing }) {
 }
 
 /** `self`: Penilaian Diri belum lengkap. `targets`: nama anggota yang KPI-nya belum lengkap dinilai. */
-export function kpiPersonalMessage({ name, self, targets, period }) {
+export function kpiPersonalMessage({ name, self, targets, period, opening = '', closing = '' }) {
   const month = monthName(period)
+  const wrap = parts => [opening, ...parts, closing].filter(Boolean).join('\n\n')
   if (!targets.length) {
-    return `Halo ${name}, Penilaian Diri kamu untuk bulan ${month} belum lengkap. ${deadlineLine(period)} Terlambat mengisi berarti Rapor Merah.\n\n` +
-      'Caranya: buka Penilaian › Penilaian Performa, lalu isi bagian Penilaian Diri.'
+    return wrap([
+      `Halo ${name}, Penilaian Diri kamu untuk bulan ${month} belum lengkap. ${deadlineLine(period)} Terlambat mengisi berarti Rapor Merah.`,
+      'Caranya: buka Penilaian › Penilaian Performa, lalu isi bagian Penilaian Diri.',
+    ])
   }
   const more = targets.length - MAX_NAMES
   const names = targets.slice(0, MAX_NAMES).join(', ') + (more > 0 ? `, dan ${more} orang lagi` : '')
-  return [
+  return wrap([
     `Halo ${name}, ada penilaian bulan ${month} yang belum lengkap:\n${self ? '- Penilaian Diri\n' : ''}- KPI tim: ${names}`,
     `${deadlineLine(period)} Isi di Penilaian › Penilaian Performa. Terlambat mengisi berarti Rapor Merah.`,
-  ].join('\n\n')
+  ])
 }
 
 /** Kriteria yang diisi manual per (role, divisi). Aturannya sama dengan GET /api/kpi/criteria. */
@@ -83,13 +87,8 @@ export function findIncomplete({ users, criteriaRows, assessments }) {
   })).filter(r => r.self || r.targets.length)
 }
 
-export async function runKpiReminder({ now = Date.now(), dryRun = false } = {}) {
-  await loadHrdCalendar()
-  const date = todayWIBStr(now)
-  const period = date.slice(0, 7)
-  const sendDate = kpiReminderDate(period)
-  if (!dryRun && date !== sendDate) return { date, period, sendDate, skipped: 'bukan tanggal pengingat' }
-
+/** WA pribadi ke yang belum lengkap. `personal`: pengaturan 'kpi' dari getPersonalConfigs. */
+async function loadPersonal(period, personal) {
   const [users, criteriaRows, assessments] = await Promise.all([
     prisma.user.findMany({
       where: { employeeStatus: 'ACTIVE', email: { notIn: HIDDEN_EMAILS } },
@@ -98,13 +97,36 @@ export async function runKpiReminder({ now = Date.now(), dryRun = false } = {}) 
     prisma.kpiCriterion.findMany({ where: { active: true }, select: { role: true, division: true, key: true } }),
     prisma.kpiAssessment.findMany({ where: { period }, select: { userId: true, evaluatorId: true, kpiKey: true } }),
   ])
-  const title = `Pengingat penilaian bulan ${monthName(period)}`
-  const personal = findIncomplete({ users, criteriaRows, assessments })
-    .map(r => ({ userId: r.user.id, name: r.user.name, message: kpiPersonalMessage({ name: r.user.name, self: r.self, targets: r.targets, period }) }))
-  const config = await getMessageConfig('kpi')
-  const groupMessage = kpiGroupMessage(period, dryRun ? sendDate : date, config)
-  if (dryRun) return { date, period, sendDate, dryRun: true, count: personal.length, groupMessage, personal: personal.map(({ name, message }) => ({ name, message })) }
+  return findIncomplete({ users, criteriaRows, assessments }).map(r => ({
+    userId: r.user.id, name: r.user.name, whatsapp: waAllowed(personal, 'all', r.user.id),
+    message: kpiPersonalMessage({ name: r.user.name, self: r.self, targets: r.targets, period, ...personal.text }),
+  }))
+}
 
+const reminderTitle = period => `Pengingat penilaian bulan ${monthName(period)}`
+
+/** Dipanggil hanya di tanggal pengingat, sekali per hari (lihat runPersonal di waPersonal.js). */
+export async function sendKpiPersonal(date, personal) {
+  const period = date.slice(0, 7)
+  const title = reminderTitle(period)
+  const list = await loadPersonal(period, personal)
+  let notified = 0
+  for (const p of list) {
+    const sent = await notifyUser({ userId: p.userId, type: 'KPI_REMINDER', title, waTitle: `*${title.toUpperCase()}*`, message: p.message, link: SCORES_LINK, whatsapp: p.whatsapp })
+    if (sent) notified++
+  }
+  return { period, pending: list.length, notified }
+}
+
+/** Pesan ke grup WA, sekali per periode. */
+export async function runKpiGroupReminder({ now = Date.now() } = {}) {
+  await loadHrdCalendar()
+  const date = todayWIBStr(now)
+  const period = date.slice(0, 7)
+  const sendDate = kpiReminderDate(period)
+  if (date !== sendDate) return { date, period, sendDate, skipped: 'bukan tanggal pengingat' }
+  const config = await getMessageConfig('kpi')
+  if (!config.enabled) return { date, period, group: { skipped: 'dimatikan di Notifikasi WA' } }
   // Sekali per periode walau cron terpanggil dua kali
   try {
     await prisma.appSetting.create({ data: { key: `kpi_reminder_sent_${period}`, value: new Date(now).toISOString() } })
@@ -112,13 +134,21 @@ export async function runKpiReminder({ now = Date.now(), dryRun = false } = {}) 
     if (e?.code === 'P2002') return { date, period, skipped: 'sudah terkirim bulan ini' }
     throw e
   }
-  const group = config.enabled
-    ? await sendToDailyGroup({ type: 'WA_GROUP_KPI_REMINDER', title, message: groupMessage }).catch(e => ({ ok: false, detail: String(e?.message || e) }))
-    : { skipped: 'dimatikan di Notifikasi WA' }
-  let notified = 0
-  for (const p of personal) {
-    const sent = await notifyUser({ userId: p.userId, type: 'KPI_REMINDER', title, waTitle: `*${title.toUpperCase()}*`, message: p.message, link: SCORES_LINK })
-    if (sent) notified++
+  const group = await sendToDailyGroup({ type: 'WA_GROUP_KPI_REMINDER', title: reminderTitle(period), message: kpiGroupMessage(period, date, config) })
+    .catch(e => ({ ok: false, detail: String(e?.message || e) }))
+  return { date, period, group }
+}
+
+/** Teks dan penerima bulan ini tanpa mengirim (?dry=1). */
+export async function kpiReminderDryRun({ now = Date.now(), personal }) {
+  await loadHrdCalendar()
+  const date = todayWIBStr(now)
+  const period = date.slice(0, 7)
+  const sendDate = kpiReminderDate(period)
+  const list = await loadPersonal(period, personal)
+  return {
+    date, period, sendDate, dryRun: true, count: list.length,
+    groupMessage: kpiGroupMessage(period, sendDate, await getMessageConfig('kpi')),
+    personal: list.map(({ name, message, whatsapp }) => ({ name, message, whatsapp })),
   }
-  return { date, period, group, pending: personal.length, notified }
 }

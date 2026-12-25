@@ -20,14 +20,18 @@ import { getHrdFigures, billableValue } from '@/lib/hrdFigures'
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { ADDCOST_GO_LIVE, QUOTATION_BILLING_SELECT, withBillingState } from '@/lib/quotationBilling'
+import { isWorkDay } from '@/lib/holidays'
 import { projectLabel } from '@/lib/projectLabel'
+import { addedUsers } from '@/lib/teamDigest'
+import { PERSONAL_MESSAGES, resolvePersonal, waAllowed } from '@/lib/waPersonalDefs'
 
 // Project yang dianggap jalan/menang (bukan pitching, batal, gagal)
 export const WON_STATUSES = ['PREPARATION', 'EVENT_DAY', 'POST_PRODUCTION', 'REPORTING', 'INVOICING', 'DONE']
 // Project yang selesai dalam rentang ini dibuatkan tahap 1 (agar tidak membanjiri saat pertama aktif)
 export const WINDOW_DAYS = 30
-// Notifikasi H+1 untuk project yang selesai dalam rentang ini (cron hanya Senin–Jumat → akhir pekan
-// terkejar hari Senin). Project lama yang baru masuk tahap 1 tidak dinotifikasi.
+// Notifikasi H+1 untuk project yang selesai dalam rentang ini, atau sejak hari kerja sebelumnya bila
+// liburnya lebih panjang (tidak dikirim di akhir pekan dan hari libur, jadi terkejar di hari kerja
+// berikutnya). Project lama yang baru masuk tahap 1 tidak dinotifikasi.
 export const NOTIFY_DAYS = 3
 // Piutang tanpa project dalam rentang di atas ikut dilacak bila dicatat sejak fitur ini aktif
 export const GO_LIVE = '2026-12-16'
@@ -86,7 +90,8 @@ function stageDue(n, { end, today, r }) {
  */
 export function planInvoiceStages({ today, staff, projects, receivables, tasks, skipped = new Set(), startStage1 = true }) {
   const windowStart = addDays(today, -WINDOW_DAYS)
-  const notifyStart = addDays(today, -NOTIFY_DAYS)
+  let notifyStart = addDays(today, -NOTIFY_DAYS)
+  while (!isWorkDay(notifyStart) && notifyStart > windowStart) notifyStart = addDays(notifyStart, -1)
   const plan = { create: [], complete: new Set(), tag: [], notifyProjects: [] }
   const byMarker = new Map()
   for (const t of tasks) {
@@ -228,7 +233,7 @@ async function loadState(today) {
   return { staff, projects, receivables, tasks, skipped }
 }
 
-async function notifyProjectsDone(projects, staff) {
+async function notifyProjectsDone(projects, staff, cfg) {
   if (!projects.length) return 0
   const divisions = [...new Set(projects.map(p => p.division))]
   const directors = await prisma.user.findMany({
@@ -242,14 +247,16 @@ async function notifyProjectsDone(projects, staff) {
     directors.filter(d => d.divisi === p.division || d.divisi === 'FINANCE_HRGA').forEach(d => add(d.id, p))
   }
   const finance = staff.map(s => s.name).join(', ') || 'Finance'
+  // Penerima tambahan dari halaman Notifikasi WA mendapat semua project
+  for (const u of await addedUsers(cfg.groups.all.add)) perUser.set(u.id, projects)
   for (const [userId, list] of perUser) {
-    await notifyUser({ userId, ...formatProjectsDoneMessage(list, finance) })
+    await notifyUser({ userId, whatsapp: waAllowed(cfg, 'all', userId), ...formatProjectsDoneMessage(list, finance, cfg.text) })
   }
   return perUser.size
 }
 
 /** Pesan H+1 project selesai (satu pesan per penerima, bisa berisi beberapa project). */
-export function formatProjectsDoneMessage(projects, financeNames) {
+export function formatProjectsDoneMessage(projects, financeNames, { opening, closing }) {
   const lines = projects.map((p, i) => [
     `${i + 1}. *${projectLabel(p)}* (${DIV_LABEL[p.division] || p.division})`,
     `   Selesai: ${fmtLong(p.end)}${p.pic?.name ? ` · PIC: ${p.pic.name}` : ''}`,
@@ -261,19 +268,20 @@ export function formatProjectsDoneMessage(projects, financeNames) {
     title,
     waTitle: '*PROJECT SELESAI — SIAPKAN REPORT & INVOICE*',
     message: [
-      `${n === 1 ? 'Project berikut sudah selesai' : 'Project-project berikut sudah selesai'}. Mohon report dan invoicing segera diproses agar tagihan ke klien bisa diterbitkan:`,
+      // Kalimat bawaan disesuaikan bila project-nya lebih dari satu
+      n > 1 && opening === PERSONAL_MESSAGES.projectDone.fields.opening.default ? opening.replace('Project berikut', 'Project-project berikut') : opening,
       lines.join('\n\n'),
-      `${financeNames} (Finance) sudah mendapat to-do tahapan invoicing. Progresnya (terbit, dikirim, diterima klien, perkiraan bayar) bisa dipantau di halaman Invoice → Tracking Invoice.`,
-    ].join('\n\n'),
+      closing.replaceAll('{finance}', () => financeNames),
+    ].filter(Boolean).join('\n\n'),
     link: '/invoice',
   }
 }
 
 /**
- * Sinkronkan to-do tahapan invoicing. `notify`: kirim notifikasi H+1 (hanya dari cron pagi).
+ * Sinkronkan to-do tahapan invoicing. `notify`: kirim notifikasi H+1 (hanya dari cron), sesuai `config` dari halaman Notifikasi WA.
  * Dipanggil juga setelah piutang disimpan agar tahap berikutnya langsung muncul.
  */
-export async function syncInvoiceStages({ notify = false, today = todayWIB() } = {}) {
+export async function syncInvoiceStages({ notify = false, today = todayWIB(), config = resolvePersonal('projectDone') } = {}) {
   const state = await loadState(today)
   if (!state.staff.length) return { staff: 0 }
   const plan = planInvoiceStages({ today, ...state, startStage1: notify })
@@ -285,7 +293,7 @@ export async function syncInvoiceStages({ notify = false, today = todayWIB() } =
   for (const t of plan.create) {
     await prisma.personalTask.create({ data: { ...t, dueDate: asDate(t.dueDate), status: 'TODO' } })
   }
-  const notified = notify ? await notifyProjectsDone(plan.notifyProjects, state.staff) : 0
+  const notified = notify ? await notifyProjectsDone(plan.notifyProjects, state.staff, config) : 0
   return {
     created: plan.create.length, completed: plan.complete.length, converted: plan.tag.length,
     projectsDone: plan.notifyProjects.map(p => projectLabel(p)), notified,

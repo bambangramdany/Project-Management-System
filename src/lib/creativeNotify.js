@@ -9,7 +9,7 @@
 import { prisma } from '@/lib/prisma'
 import { notifyUser } from '@/lib/notify'
 import { isCreativeCoordinator } from '@/lib/projectAccess'
-import { loadOpenItems, groupByName, formatTeamSummary, waBold, EXCLUDED_ROLES, HIDDEN_EMAILS } from '@/lib/teamDigest'
+import { loadOpenItems, groupByName, formatTeamSummary, addedUsers, waBold, EXCLUDED_ROLES, HIDDEN_EMAILS } from '@/lib/teamDigest'
 import { projectLabel } from '@/lib/projectLabel'
 import { markAway } from '@/lib/absence'
 
@@ -78,28 +78,28 @@ export const CREATIVE_GROUPS = [
   { label: 'Motion', names: ['Noval'] },
 ]
 
-export function buildCreativeDigest({ members, items, todayWIB }) {
+export function buildCreativeDigest({ members, items, todayWIB, hide = [] }) {
   const nameOf = Object.fromEntries(members.map(m => [m.id, m.name]))
   const groups = groupByName(members, CREATIVE_GROUPS)
   const title = 'Ringkasan pagi tim Creative'
   return {
     type: 'CREATIVE_DIGEST', title, waTitle: waBold(title), link: '/workload',
-    message: formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel: 'Tugas aktif per orang:', idleLabel: 'Belum ada tugas aktif' }),
+    message: formatTeamSummary({ groups, items, todayWIB, nameOf, countLabel: 'Tugas aktif per orang:', idleLabel: 'Belum ada tugas aktif', hide }),
   }
 }
 
-export async function sendCreativeMorningDigest(todayWIB, { decorate = m => m } = {}) {
+export async function creativeMorningDigests(todayWIB, { add = [], hide = [] } = {}) {
   const coordinators = await creativeCoordinatorIds()
-  if (!coordinators.length) return { sent: 0 }
+  const recipients = [...coordinators, ...(await addedUsers(add, coordinators.map(id => ({ id })))).map(u => u.id)]
+  if (!recipients.length) return []
 
   const members = await markAway(await prisma.user.findMany({
     where: { divisi: 'CREATIVE', employeeStatus: 'ACTIVE', role: { notIn: EXCLUDED_ROLES }, email: { notIn: HIDDEN_EMAILS } },
     select: { id: true, name: true, role: true },
     orderBy: { name: 'asc' },
   }), todayWIB)
-  if (!members.length) return { sent: 0 }
+  if (!members.length) return []
   const items = await loadOpenItems(members.map(m => m.id)) // judul sudah memuat nama project
-  const msg = buildCreativeDigest({ members, items, todayWIB })
-  await Promise.all(coordinators.map(userId => notifyUser(decorate({ userId, ...msg }))))
-  return { sent: coordinators.length, items: items.length }
+  const msg = buildCreativeDigest({ members, items, todayWIB, hide })
+  return recipients.map(userId => ({ userId, ...msg, group: 'creative' }))
 }

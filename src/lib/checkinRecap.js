@@ -10,7 +10,7 @@ import { notifyUser } from '@/lib/notify'
 import { getSuperiorIds } from '@/lib/checkinNotify'
 import { loadEventDays } from '@/lib/eventDay'
 import { loadAbsences } from '@/lib/absence'
-import { EVENING_DEADLINE_HOUR_WIB, MORNING_DEADLINE_LABEL } from '@/lib/checkinTime'
+import { waAllowed } from '@/lib/waPersonalDefs'
 
 const DIV_LABEL = { EVENT: 'Event', CREATIVE: 'Creative', PH: 'PH', FINANCE_HRGA: 'Finance & HRGA', MARKETING: 'Marketing' }
 const DIV_ORDER = ['EVENT', 'CREATIVE', 'PH', 'FINANCE_HRGA', 'MARKETING']
@@ -21,14 +21,12 @@ const KINDS = {
     emoji: '🕗', label: 'Belum check-in',
     type: 'CHECKIN_MORNING_MISSING',
     title: n => `${n} orang belum check-in pagi`,
-    intro: hhmm => `Belum check-in pagi (batas ${MORNING_DEADLINE_LABEL} WIB) per pukul ${hhmm} WIB hari ini:`,
   },
   evening: {
     done: { OR: [{ eveningAt: { not: null } }, { eveningReasonStatus: 'APPROVED' }] },
     emoji: '📭', label: 'Belum laporan sore',
     type: 'CHECKIN_EVENING_MISSING',
     title: n => `${n} orang belum laporan progress`,
-    intro: hhmm => `Belum submit laporan progress sore (batas ${EVENING_DEADLINE_HOUR_WIB}:00 WIB) per pukul ${hhmm} WIB:`,
   },
 }
 
@@ -69,31 +67,39 @@ export function formatMissingSection(kind, people, hhmm, { showDivision = false 
   return `${k.emoji} *${k.label} (per ${hhmm}):*\n${lines.join('\n')}`
 }
 
+/** Pesan rekap terpisah. `text`: { opening, closing } dari pengaturan Notifikasi WA. */
+export function recapMessage(kind, people, hhmm, { opening, closing }) {
+  const k = KINDS[kind]
+  return {
+    type: k.type, title: k.title(people.length), link: '/my-tasks',
+    message: [
+      [opening.replaceAll('{jam}', hhmm), ...sortPeople(people).map(p => `• ${p.name}`)].filter(Boolean).join('\n'),
+      closing,
+    ].filter(Boolean).join('\n\n'),
+  }
+}
+
 /**
  * Penggabung: `decorate(msg)` menyisipkan bagian rekap ke pesan ringkasan bila penerimanya
- * punya daftar; `sendLeftovers()` mengirim rekap terpisah ke atasan yang belum kebagian.
+ * punya daftar; `leftovers()` menyusun rekap terpisah untuk atasan yang belum kebagian.
+ * Pesan yang tidak dikirim ke WA (`whatsapp: false`) tidak dihitung kebagian.
+ * `show` false: bagiannya dihilangkan dari ringkasan, dan tidak diganti rekap terpisah.
  */
-export function createRecapMerger(kind, map, hhmm) {
+export function createRecapMerger(kind, map, hhmm, { show = true } = {}) {
   const used = new Set()
   return {
     decorate(msg) {
       const people = map.get(msg.userId)
-      if (!people?.length || used.has(msg.userId)) return msg
+      if (!people?.length || used.has(msg.userId) || msg.whatsapp === false) return msg
       used.add(msg.userId)
-      return { ...msg, message: `${formatMissingSection(kind, people, hhmm)}\n\n${msg.message}` }
+      return show ? { ...msg, message: `${formatMissingSection(kind, people, hhmm)}\n\n${msg.message}` } : msg
     },
-    async sendLeftovers() {
-      const k = KINDS[kind]
-      let sent = 0
-      for (const [userId, people] of map) {
-        if (used.has(userId) || !people.length) continue
-        await notifyUser({
-          userId, type: k.type, title: k.title(people.length), link: '/my-tasks',
-          message: `${k.intro(hhmm)}\n${sortPeople(people).map(p => `• ${p.name}`).join('\n')}`,
-        })
-        sent++
-      }
-      return { merged: used.size, separate: sent }
+    /** `covered`: penerima yang daftarnya ikut di ringkasan pada jam lain. `added`: penerima tambahan, mendapat daftar `all`. */
+    leftovers(cfg, { covered = new Set(), added = [], all = [] } = {}) {
+      const lists = new Map([...map].filter(([id]) => !used.has(id) && !covered.has(id)))
+      for (const id of added) if (!lists.has(id)) lists.set(id, all)
+      return [...lists].filter(([, people]) => people.length)
+        .map(([userId, people]) => ({ userId, whatsapp: waAllowed(cfg, 'all', userId), ...recapMessage(kind, people, hhmm, cfg.text) }))
     },
   }
 }

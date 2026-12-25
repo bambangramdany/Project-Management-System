@@ -5,9 +5,11 @@ import { isWorkDay, todayWIBStr } from '@/lib/holidays'
 import { loadHrdCalendar } from '@/lib/hrdCalendar'
 import { EVENING_DEADLINE_HOUR_WIB } from '@/lib/checkinTime'
 import { CUSTOM_SLOTS, MAX_CUSTOM, MAX_NAME, MAX_TEXT } from '@/lib/waSlots'
+import { PERSONAL_MESSAGES, MAX_ADDED, resolvePersonal, slotOptions } from '@/lib/waPersonalDefs'
 
-// Pengaturan pesan grup WA yang diubah dari halaman Notifikasi WA: teks, nyala/mati, dan pengingat sendiri.
-// Disimpan di AppSetting: { messages: { [key]: { enabled, [field]: teks } }, custom: [{ id, name, text, days, slot, enabled }] }.
+// Pengaturan pesan WA yang diubah dari halaman Notifikasi WA: pesan grup, pesan pribadi terjadwal, dan pengingat sendiri.
+// Disimpan di AppSetting: { messages: { [key]: { enabled, [field]: teks } }, custom: [{ id, name, text, days, slot, enabled }],
+//   personal: { [key]: { enabled, slot, text: { [field]: teks }, hide: [bagian], groups: { [group]: { off: [userId], add: [userId] } } } } }.
 // Teks yang tidak diubah tidak disimpan, supaya tetap mengikuti bawaan di sini.
 
 const SETTING_KEY = 'wa_group_config'
@@ -44,7 +46,7 @@ async function readConfig() {
   const row = await prisma.appSetting.findUnique({ where: { key: SETTING_KEY } })
   let c = null
   try { c = row && JSON.parse(row.value) } catch (e) { console.error('[waConfig] isi pengaturan rusak, memakai bawaan', e?.message) }
-  return { messages: c?.messages || {}, custom: Array.isArray(c?.custom) ? c.custom : [] }
+  return { messages: c?.messages || {}, custom: Array.isArray(c?.custom) ? c.custom : [], personal: c?.personal || {} }
 }
 
 async function writeConfig(config) {
@@ -59,15 +61,22 @@ export function resolveMessage(key, saved = {}) {
   return out
 }
 
+/** Pengaturan semua pesan pribadi terjadwal: { [key]: resolvePersonal(...) }. */
+export async function getPersonalConfigs() {
+  const { personal } = await readConfig()
+  return Object.fromEntries(Object.keys(PERSONAL_MESSAGES).map(key => [key, resolvePersonal(key, personal[key])]))
+}
+
 export async function getMessageConfig(key) {
   return resolveMessage(key, (await readConfig()).messages[key])
 }
 
 /** Untuk halaman: { messages: { key: { enabled, fields: [{ name, label, hint, value, default }] } }, custom }. */
 export async function getWaConfigForUi() {
-  const { messages, custom } = await readConfig()
+  const { messages, custom, personal } = await readConfig()
   return {
     custom,
+    personal: Object.fromEntries(Object.keys(PERSONAL_MESSAGES).map(key => [key, resolvePersonal(key, personal[key])])),
     messages: Object.fromEntries(Object.entries(EDITABLE_MESSAGES).map(([key, m]) => {
       const r = resolveMessage(key, messages[key])
       return [key, { enabled: r.enabled, fields: Object.entries(m.fields).map(([name, f]) => ({ name, label: f.label, hint: f.hint || null, default: f.default, value: r[name] })) }]
@@ -93,6 +102,37 @@ export function parseMessageInput(key, input = {}) {
     if (s !== d.default) out[f] = s
   }
   return out
+}
+
+const idList = v => [...new Set(Array.isArray(v) ? v : [])].filter(id => typeof id === 'string' && id && id.length <= 64).slice(0, 200)
+
+/** Periksa isian satu pesan pribadi. Hanya yang berbeda dari bawaan yang disimpan. */
+export function parsePersonalInput(key, input) {
+  if (!Object.hasOwn(PERSONAL_MESSAGES, String(key))) throw new WaConfigError('Pesan tidak dikenal')
+  const def = PERSONAL_MESSAGES[key]
+  if (!slotOptions(key).includes(input?.slot)) throw new WaConfigError('Pilih jam kirim')
+  const out = { enabled: input.enabled !== false, text: {}, groups: {} }
+  if (input.slot !== def.slot) out.slot = input.slot
+  for (const [f, d] of Object.entries(def.fields)) {
+    const s = cleanText(input.text?.[f], MAX_TEXT, d.label)
+    if (d.required && !s.includes(d.required)) throw new WaConfigError(`${d.label} harus memuat ${d.required}`)
+    if (s !== d.default) out.text[f] = s
+  }
+  out.hide = Object.keys(def.sections || {}).filter(s => Array.isArray(input.hide) && input.hide.includes(s))
+  for (const [g, d] of Object.entries(def.groups)) {
+    const off = idList(input.groups?.[g]?.off)
+    const add = d.add ? idList(input.groups?.[g]?.add) : []
+    if (add.length > MAX_ADDED) throw new WaConfigError(`${d.label}: maksimal ${MAX_ADDED} penerima tambahan`)
+    if (off.length || add.length) out.groups[g] = { off, add }
+  }
+  return out
+}
+
+export async function savePersonal(key, input) {
+  const parsed = parsePersonalInput(key, input)
+  const config = await readConfig()
+  config.personal[key] = parsed
+  await writeConfig(config)
 }
 
 export function parseCustomInput(input = {}) {

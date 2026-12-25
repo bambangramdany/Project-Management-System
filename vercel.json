@@ -30,6 +30,130 @@
     {
       "path": "/api/cron/kpi-reminders",
       "schedule": "0 2 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/0700",
+      "schedule": "0 0 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/0730",
+      "schedule": "30 0 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/0800",
+      "schedule": "0 1 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/0830",
+      "schedule": "30 1 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/0900",
+      "schedule": "0 2 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/0930",
+      "schedule": "30 2 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1000",
+      "schedule": "0 3 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1030",
+      "schedule": "30 3 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1100",
+      "schedule": "0 4 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1130",
+      "schedule": "30 4 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1200",
+      "schedule": "0 5 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1230",
+      "schedule": "30 5 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1300",
+      "schedule": "0 6 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1330",
+      "schedule": "30 6 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1400",
+      "schedule": "0 7 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1430",
+      "schedule": "30 7 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1500",
+      "schedule": "0 8 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1530",
+      "schedule": "30 8 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1600",
+      "schedule": "0 9 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1630",
+      "schedule": "30 9 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1700",
+      "schedule": "0 10 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1730",
+      "schedule": "30 10 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1800",
+      "schedule": "0 11 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1830",
+      "schedule": "30 11 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1900",
+      "schedule": "0 12 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/1930",
+      "schedule": "30 12 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/2000",
+      "schedule": "0 13 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/2030",
+      "schedule": "30 13 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/2100",
+      "schedule": "0 14 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/2130",
+      "schedule": "30 14 * * 1-5"
+    },
+    {
+      "path": "/api/cron/wa-slot/2200",
+      "schedule": "0 15 * * 1-5"
     }
   ]
 }
